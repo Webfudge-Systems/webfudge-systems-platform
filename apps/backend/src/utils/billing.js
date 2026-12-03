@@ -26,7 +26,8 @@ function addPeriod(start, cycle) {
 
 /** Per-user price for one full period of the cycle. */
 function perUserPeriodPrice(plan, cycle) {
-  const monthly = Number(plan.pricePerUserMonthly) || 0;
+  // Flat plans (Fudge Connect) charge one org price that includes `maxUsers` agents.
+  const monthly = Number(plan.flatPriceMonthly) || Number(plan.pricePerUserMonthly) || 0;
   if (cycle === 'annual') {
     const discount = Number(plan.yearlyDiscountPercent ?? 15) / 100;
     return round2(monthly * 12 * (1 - discount));
@@ -54,7 +55,8 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = 
   if (!plan || plan.isActive === false) throw new QuoteError('This plan is not available.');
   if (!['monthly', 'annual'].includes(cycle)) throw new QuoteError('Choose monthly or yearly billing.');
   if (plan.code === 'free') throw new QuoteError('The Free plan needs no payment.');
-  const seats = Math.floor(Number(users));
+  const flat = Number(plan.flatPriceMonthly) > 0;
+  const seats = flat && plan.maxUsers ? Number(plan.maxUsers) : Math.floor(Number(users));
   if (!Number.isFinite(seats) || seats < 1) throw new QuoteError('Enter how many users you need.', { field: 'users' });
   if (seats < memberCount) {
     throw new QuoteError(`Your organization has ${memberCount} members, so pay for at least ${memberCount} users.`, { field: 'users', min: memberCount });
@@ -73,11 +75,11 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = 
   let kind = 'new';
   let periodStart = now;
   let periodEnd = addPeriod(now, cycle);
-  let subtotal = round2(unit * seats);
+  let subtotal = flat ? unit : round2(unit * seats);
   let credit = 0;
   let description = `${plan.name} · ${seats} user${seats === 1 ? '' : 's'} · ${cycle === 'annual' ? '1 year' : '1 month'}`;
 
-  if (samePlan && seats > (sub.totalUsers || 0)) {
+  if (samePlan && !flat && seats > (sub.totalUsers || 0)) {
     kind = 'seats';
     periodStart = new Date(sub.currentPeriodStart || now);
     periodEnd = new Date(sub.currentPeriodEnd);

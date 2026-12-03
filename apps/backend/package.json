@@ -33,6 +33,7 @@
     "test:cpq": "node --test tests/cpq.test.js tests/cpq-quote.test.js",
     "test:auto-capture": "node --test --test-concurrency=1 \"tests/auto-capture/*.test.js\"",
     "test:deal-health": "node --test --test-concurrency=1 \"tests/deal-health/*.test.js\"",
+    "test:connect-scaffold": "node --test tests/connect-scaffold.test.js",
     "test:cadences": "node --test --test-concurrency=1 tests/cadences.test.js",
     "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js"
   },

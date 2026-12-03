@@ -31,6 +31,9 @@
       "type": "decimal",
       "default": 0
     },
+    "flatPriceMonthly": {
+      "type": "decimal"
+    },
     "yearlyDiscountPercent": {
       "type": "integer",
       "default": 15

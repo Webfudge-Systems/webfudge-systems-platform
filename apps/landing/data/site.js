@@ -15,6 +15,7 @@ export const company = {
 export const apps = [
   { slug: 'crm', name: 'CRM', href: '/crm', icon: '/apps/crm.svg', tint: '#FFF1E8', text: 'Leads, contacts and deals in one pipeline', available: true },
   { slug: 'pm', name: 'Projects', href: '/projects', icon: '/apps/projects.svg', tint: '#EEF1FF', text: 'Tasks, timelines and team workload', available: true },
+  { slug: 'connect', name: 'Connect', href: '/connect', icon: '/apps/connect.svg', tint: '#E7F8EF', text: 'WhatsApp shared inbox, campaigns and chatbot', available: true },
   { slug: 'books', name: 'Books', href: '/pricing#books', icon: '/apps/books.svg', tint: '#E9F8F1', text: 'Invoices and GST-ready accounts', available: false },
   { slug: 'hr', name: 'HR', href: '/pricing#hr', icon: '/apps/hr.svg', tint: '#F3EEFF', text: 'People, leave and attendance', available: false },
 ]
@@ -52,7 +53,7 @@ export const faqs = [
 ]
 
 export const footerColumns = [
-  { title: 'Products', links: [['CRM', '/crm'], ['Projects', '/projects'], ['Pricing', '/pricing'], ['Books (soon)', '/pricing#books']] },
+  { title: 'Products', links: [['CRM', '/crm'], ['Projects', '/projects'], ['Connect', '/connect'], ['Pricing', '/pricing'], ['Books (soon)', '/pricing#books']] },
   { title: 'Company', links: [['About', '/about'], ['Customers', '/customers'], ['Services', '/services'], ['Contact', '/contact']] },
   { title: 'Legal', links: [['Terms', '/legal/terms'], ['Privacy', '/legal/privacy'], ['Refunds', '/legal/refunds']] },
 ]

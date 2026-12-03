@@ -15,7 +15,7 @@ module.exports = {
         surface: '#F4F4F2',
         night: '#0B0B0B',
         brand: { DEFAULT: '#F5630F', ink: '#B84A0B', soft: '#FFF1E8', glow: '#FF9A5C' },
-        app: { crm: '#F5630F', pm: '#1F4FFF', books: '#0E9F6E', hr: '#7A3FF2' },
+        app: { crm: '#F5630F', pm: '#1F4FFF', connect: '#12B76A', books: '#0E9F6E', hr: '#7A3FF2' },
       },
       maxWidth: { site: '1280px' },
       letterSpacing: { display: '-0.045em', tightish: '-0.03em' },

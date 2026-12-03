@@ -19,6 +19,7 @@ export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'contact@w
 export const APP_META = {
   crm: { name: 'CRM', icon: '/apps/crm.svg', tint: '#FFF1E8', accent: '#F5630F', url: () => getAppUrl('crm') },
   pm: { name: 'Projects', icon: '/apps/projects.svg', tint: '#EEF1FF', accent: '#1F4FFF', url: () => getAppUrl('pm') },
+  connect: { name: 'Connect', icon: '/apps/connect.svg', tint: '#E7F8EF', accent: '#12B76A', url: () => getAppUrl('connect') },
   books: { name: 'Books', icon: '/apps/books.svg', tint: '#E9F8F1', accent: '#0E9F6E', url: null },
   hr: { name: 'HR', icon: '/apps/hr.svg', tint: '#F3EEFF', accent: '#7A3FF2', url: null },
 }
@@ -74,7 +75,7 @@ export function safeNext(next, fallback = '/home') {
   if (next.startsWith('/') && !next.startsWith('//')) return next
   try {
     const url = new URL(next)
-    const allowed = ['crm', 'pm', 'landing', 'accounts'].map((s) => new URL(getAppUrl(s)).host)
+    const allowed = ['crm', 'pm', 'connect', 'landing', 'accounts'].map((s) => new URL(getAppUrl(s)).host)
     if (allowed.includes(url.host)) return url.toString()
   } catch {
     /* not a URL */
