@@ -30,7 +30,7 @@ export function useSaasApps() {
 
 export const REFRESH_EVENT = 'webfudge:saas-access-refresh'
 
-const APP_NAMES = { crm: 'CRM', pm: 'Projects' }
+const APP_NAMES = { crm: 'CRM', pm: 'Projects', connect: 'Connect' }
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const fmt = (value) =>

@@ -10,6 +10,7 @@ export default function sitemap() {
     page('/', 1.0, 'weekly'),
     page('/crm', 0.9, 'weekly'),
     page('/projects', 0.9, 'weekly'),
+    page('/connect', 0.9, 'weekly'),
     page('/pricing', 0.9, 'weekly'),
     page('/customers', 0.8),
     ...customers.map((c) => page(`/customers/${c.slug}`, 0.7)),

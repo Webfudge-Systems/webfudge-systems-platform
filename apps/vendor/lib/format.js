@@ -116,8 +116,8 @@ export const planLabel = (code) =>
   code ? String(code).replace(/(^|_)(\w)/g, (_, sep, c) => `${sep ? ' ' : ''}${c.toUpperCase()}`) : '—'
 export const cycleLabel = (v) => (v === 'annual' ? 'Yearly' : v === 'monthly' ? 'Monthly' : v || '—')
 
-export const APP_ICONS = { crm: '/apps/crm.svg', pm: '/apps/projects.svg', books: '/apps/books.svg', hr: '/apps/hr.svg' }
-export const APP_COLORS = { crm: '#F5630F', pm: '#1F4FFF', books: '#0E9F6E', hr: '#7A3FF2', other: '#9CA3AF' }
+export const APP_ICONS = { crm: '/apps/crm.svg', pm: '/apps/projects.svg', connect: '/apps/connect.svg', books: '/apps/books.svg', hr: '/apps/hr.svg' }
+export const APP_COLORS = { crm: '#F5630F', pm: '#1F4FFF', connect: '#12B76A', books: '#0E9F6E', hr: '#7A3FF2', other: '#9CA3AF' }
 // Brand colours win for known apps; older catalogue rows store names like "teal".
 export const appColor = (app) =>
   APP_COLORS[app?.slug] || (/^#[0-9a-f]{3,8}$/i.test(app?.color || '') ? app.color : APP_COLORS.other)

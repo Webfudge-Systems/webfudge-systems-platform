@@ -67,7 +67,7 @@ export function AppShell({
     const showSidebar = Sidebar && (!isHideMode || !sidebarHidden)
 
     return (
-      <div className="flex h-screen overflow-hidden bg-white flex-col">
+      <div className="flex h-screen overflow-hidden bg-white dark:bg-neutral-950 flex-col">
         {isHideMode && sidebarHidden ? (
           <WorkspaceTopBar
             onOpenSidebar={() => setSidebarHidden(false)}
@@ -85,7 +85,7 @@ export function AppShell({
               }
             />
           ) : null}
-          <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-white">
+          <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-white dark:bg-neutral-950">
             {children}
           </main>
         </div>

@@ -40,6 +40,7 @@ const FEATURES = {
   'crm.deal_health': { app: 'crm', tier: 'pro', label: 'AI deal health and call list' }, // G19
   'pm.risk_radar': { app: 'pm', tier: 'business', label: 'Risk radar' }, // W19
   'pm.scope_watch': { app: 'pm', tier: 'business', label: 'Scope-creep watcher' }, // W19
+  'connect.ai': { app: 'connect', tier: 'business', label: 'AI replies and chatbot' }, // C1
 };
 
 /**
@@ -61,9 +62,15 @@ const PLAN_LIMITS = {
     professional: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
     enterprise: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
   },
+  // Connect: maxUsers = agents included in the flat plan price (C1).
+  connect: {
+    trial: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 100 },
+    standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0 },
+    professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 1000 },
+  },
 };
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work' };
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect' };
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 

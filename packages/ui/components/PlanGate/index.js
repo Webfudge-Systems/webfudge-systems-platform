@@ -15,7 +15,7 @@ import { AppAccessContext, IS_SAAS_PLATFORM, REFRESH_EVENT } from '../SaasAccess
  *   const prompt = planErrorDetails(error)   // from a 402/400 API error → <UpgradePrompt {...prompt} />
  */
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work' }
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect' }
 const TIER_LABEL = { free: 'Free', pro: 'Pro', business: 'Business' }
 
 export function upgradeHref(app) {

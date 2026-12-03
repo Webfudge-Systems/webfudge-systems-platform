@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=!backend",
+    "dev": "turbo run dev --filter=!backend --filter=!@webfudge/connect",
     "dev:all": "turbo run dev",
     "dev:accounts": "turbo run dev --filter=@webfudge/accounts",
     "dev:crm": "turbo run dev --filter=@webfudge/crm",
@@ -22,7 +22,8 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md,js,jsx,json}\"",
     "clean": "turbo run clean && rm -rf node_modules",
-    "verify": "node verify-setup.js"
+    "verify": "node verify-setup.js",
+    "dev:connect": "turbo run dev --filter=@webfudge/connect"
   },
   "devDependencies": {
     "prettier": "^3.1.1",
