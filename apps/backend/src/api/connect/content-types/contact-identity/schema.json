@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_contact_identities",
+  "info": { "singularName": "contact-identity", "pluralName": "contact-identities", "displayName": "Connect Contact Identity", "description": "Maps a phone / email / IG / PSID to the one Grow contact; unique per org (C2)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "kind": { "type": "string", "required": true },
+    "value": { "type": "string", "required": true },
+    "identityKey": { "type": "string", "required": true, "unique": true, "private": true },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

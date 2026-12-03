@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_channels",
+  "info": { "singularName": "channel", "pluralName": "channels", "displayName": "Connect Channel", "description": "A connected messaging channel (WhatsApp, Instagram, ...). Credentials are AES-256-GCM encrypted (C2)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "type": { "type": "enumeration", "enum": ["whatsapp", "instagram", "messenger", "webchat", "email", "sms"], "required": true },
+    "provider": { "type": "enumeration", "enum": ["gupshup", "meta_cloud", "none"], "default": "none" },
+    "externalId": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["active", "disabled", "error"], "default": "active" },
+    "credentialsEncrypted": { "type": "text", "private": true },
+    "credentialsMeta": { "type": "json" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

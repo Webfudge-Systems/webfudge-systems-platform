@@ -1,0 +1,24 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_messages",
+  "info": { "singularName": "message", "pluralName": "messages", "displayName": "Connect Message", "description": "One message in a conversation; idempotent by (channel, providerMessageId) (C2)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "direction": { "type": "enumeration", "enum": ["inbound", "outbound"], "required": true },
+    "type": { "type": "enumeration", "enum": ["text", "media", "template", "interactive"], "default": "text" },
+    "body": { "type": "text" },
+    "media": { "type": "json" },
+    "template": { "type": "json" },
+    "interactive": { "type": "json" },
+    "providerMessageId": { "type": "string" },
+    "dedupeKey": { "type": "string", "unique": true, "private": true },
+    "status": { "type": "enumeration", "enum": ["queued", "sent", "delivered", "read", "failed"], "default": "sent" },
+    "errorMessage": { "type": "string" },
+    "sentAt": { "type": "datetime" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },
+    "sentBy": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}
