@@ -14,6 +14,9 @@ const SKIP_PREFIXES = [
   '/api/entity-attachments',
   '/api/invest', // internal investment manager: live prices + financial data stay out of Redis
   '/api/crm-meta', // Meta Lead Ads (G6): webhook + live connection status; ingestion invalidates the org itself
+  '/api/channels', // Connect (C2): inbox data and the SSE stream are never cached
+  '/api/conversations',
+  '/api/messages',
   '/api/lead-capture', // G7 public lead capture (webhooks / website forms)
   '/api/crm-lead-capture', // G7 settings: secrets + live event log
   '/api/vendor', // staff portal: has its own short cache and must reflect staff actions at once

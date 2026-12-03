@@ -34,7 +34,8 @@
     "test:auto-capture": "node --test --test-concurrency=1 \"tests/auto-capture/*.test.js\"",
     "test:deal-health": "node --test --test-concurrency=1 \"tests/deal-health/*.test.js\"",
     "test:cadences": "node --test --test-concurrency=1 tests/cadences.test.js",
-    "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js"
+    "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js",
+    "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\""
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",

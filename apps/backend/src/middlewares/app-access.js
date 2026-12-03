@@ -80,6 +80,10 @@ const RESOURCE_APPS = {
   // Cadences + booking page settings (G14); the public /api/booking endpoints check the org's access themselves
   'crm-cadences': ['crm'],
   'crm-booking-pages': ['crm'],
+  // Connect (C2): channels, conversations (+ SSE stream, messages). Public provider webhooks arrive in C4/C5.
+  channels: ['connect'],
+  conversations: ['connect'],
+  messages: ['connect'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);

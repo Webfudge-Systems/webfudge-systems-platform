@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_conversations",
+  "info": { "singularName": "conversation", "pluralName": "conversations", "displayName": "Connect Conversation", "description": "A thread with one Grow contact on one channel (C2)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "status": { "type": "enumeration", "enum": ["open", "pending", "resolved"], "default": "open" },
+    "tags": { "type": "json" },
+    "slaDueAt": { "type": "datetime" },
+    "externalContactId": { "type": "string" },
+    "lastMessageAt": { "type": "datetime" },
+    "lastMessagePreview": { "type": "string" },
+    "unreadCount": { "type": "integer", "default": 0 },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },
+    "assignee": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}
