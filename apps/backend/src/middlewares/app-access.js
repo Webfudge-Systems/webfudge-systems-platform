@@ -84,6 +84,8 @@ const RESOURCE_APPS = {
   channels: ['connect'],
   conversations: ['connect'],
   messages: ['connect'],
+  // Consent, retention, export/delete (C20)
+  'connect-consent': ['connect'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
