@@ -84,6 +84,8 @@ const RESOURCE_APPS = {
   channels: ['connect'],
   conversations: ['connect'],
   messages: ['connect'],
+  // Website chat (C11): settings need Connect; the public /connect-webchat/public/* endpoints have no user and check access themselves
+  'connect-webchat': ['connect'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);

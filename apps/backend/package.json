@@ -36,7 +36,8 @@
     "test:connect-scaffold": "node --test tests/connect-scaffold.test.js",
     "test:cadences": "node --test --test-concurrency=1 tests/cadences.test.js",
     "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js",
-    "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\""
+    "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\"",
+    "test:connect-webchat": "node --test --test-concurrency=1 \"tests/connect-webchat/*.test.js\""
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",
