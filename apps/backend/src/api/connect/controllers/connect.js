@@ -10,6 +10,7 @@ const { canManageOrganizationProfile } = require('../../../utils/rbac');
 const { encryptCredentials } = require('../../../utils/connect-crypto');
 const realtime = require('../../../utils/connect-realtime');
 const I = require('../../../utils/connect-inbox');
+const X = require('../../../utils/connect-inbox-ext');
 
 const CHANNEL_TYPES = ['whatsapp', 'instagram', 'messenger', 'webchat', 'email', 'sms'];
 const PROVIDERS = ['gupshup', 'meta_cloud', 'none'];
@@ -110,9 +111,11 @@ async function removeChannel(ctx) {
 async function listConversations(ctx) {
   if (!gate(ctx)) return;
   const { scope = 'all', channel, status, tag, search } = ctx.query;
+  const role = await X.resolveRole(ctx);
   const where = { organization: ctx.state.orgId };
   if (scope === 'mine') where.assignee = ctx.state.user.id;
   else if (scope === 'unassigned') where.assignee = null;
+  else if (!X.isPrivileged(role)) where.$or = [{ assignee: null }, { assignee: ctx.state.user.id }]; // agents: mine + unassigned
   if (channel) where.channel = intId(channel) || -1;
   if (status) {
     if (!STATUSES.includes(status)) return ctx.badRequest('Invalid status');
@@ -132,7 +135,9 @@ async function listConversations(ctx) {
 
 async function ownConversation(ctx) {
   const id = intId(ctx.params.id);
-  return id ? I.loadConversation(ctx.state.orgId, id) : null;
+  const c = id ? await I.loadConversation(ctx.state.orgId, id) : null;
+  if (!c) return null;
+  return X.canSee(await X.resolveRole(ctx), ctx.state.user.id, c) ? c : null; // agents can't open others' threads
 }
 
 async function getConversation(ctx) {
@@ -170,7 +175,7 @@ async function setConversationStatus(ctx) {
   if (!c) return ctx.notFound('Conversation not found');
   const status = body(ctx).status;
   if (!STATUSES.includes(status)) return ctx.badRequest(`status must be one of ${STATUSES.join(', ')}`);
-  return patchConversation(ctx, { status });
+  return patchConversation(ctx, { status, resolvedAt: status === 'resolved' ? new Date() : null });
 }
 
 async function setConversationTags(ctx) {
@@ -204,9 +209,20 @@ async function listMessages(ctx) {
 
 async function sendMessage(ctx) {
   if (!gate(ctx)) return;
-  const c = await ownConversation(ctx);
+  // Not role-filtered on purpose: an agent racing for a thread someone else just claimed gets a clear 409 from claimForReply.
+  const c = intId(ctx.params.id) ? await I.loadConversation(ctx.state.orgId, intId(ctx.params.id)) : null;
   if (!c) return ctx.notFound('Conversation not found');
+  const claim = await X.claimForReply({ orgId: ctx.state.orgId, conversationId: c.id, userId: ctx.state.user.id, role: await X.resolveRole(ctx) });
+  if (!claim.ok) {
+    ctx.status = 409;
+    ctx.body = { error: { status: 409, name: 'ConflictError', message: claim.message, details: { assignee: claim.assignee } } };
+    return;
+  }
   try {
+    if (claim.claimed) {
+      c.assignee = { id: ctx.state.user.id };
+      realtime.publish(ctx.state.orgId, { type: 'conversation.updated', conversation: I.serializeConversation(await I.loadConversation(ctx.state.orgId, c.id)) });
+    }
     const msg = await I.queueOutboundMessage({ orgId: ctx.state.orgId, conversation: c, userId: ctx.state.user.id, message: body(ctx) });
     ctx.status = 201;
     ctx.body = { data: I.serializeMessage({ ...msg, conversation: { id: c.id } }) };

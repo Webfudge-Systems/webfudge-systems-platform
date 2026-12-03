@@ -1,0 +1,63 @@
+// Minimal authenticated client for the Strapi API (same token + org keys @webfudge/auth stores).
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+
+export function authHeaders() {
+  if (typeof window === 'undefined') return {}
+  const token = localStorage.getItem('auth-token') || localStorage.getItem('strapi_token')
+  const org = localStorage.getItem('current-org-id')
+  return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(org ? { 'X-Organization-Id': org } : {}) }
+}
+
+export class ApiError extends Error {
+  constructor(message, status, details) {
+    super(message)
+    this.status = status
+    this.details = details
+  }
+}
+
+export async function request(method, path, body) {
+  const res = await fetch(`${API_BASE}/api${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  let json = null
+  try {
+    json = await res.json()
+  } catch {
+    /* empty body */
+  }
+  if (!res.ok) throw new ApiError(json?.error?.message || `Request failed (${res.status})`, res.status, json?.error?.details)
+  return json
+}
+
+const qs = (o) => {
+  const p = new URLSearchParams()
+  Object.entries(o || {}).forEach(([k, v]) => v !== undefined && v !== null && v !== '' && p.set(k, v))
+  const s = p.toString()
+  return s ? `?${s}` : ''
+}
+
+export const inboxApi = {
+  conversations: (filters) => request('GET', `/conversations${qs({ pageSize: 50, ...filters })}`),
+  conversation: (id) => request('GET', `/conversations/${id}`),
+  messages: (id, before) => request('GET', `/conversations/${id}/messages${qs({ before, pageSize: 30 })}`),
+  send: (id, text) => request('POST', `/conversations/${id}/messages`, { type: 'text', body: text }),
+  assign: (id, userId) => request('PUT', `/conversations/${id}/assign`, { userId }),
+  setStatus: (id, status) => request('PUT', `/conversations/${id}/status`, { status }),
+  setTags: (id, tags) => request('PUT', `/conversations/${id}/tags`, { tags }),
+  markRead: (id) => request('POST', `/conversations/${id}/read`),
+  channels: () => request('GET', '/channels'),
+  agents: () => request('GET', '/inbox/agents'),
+  counts: () => request('GET', '/inbox/counts'),
+  settings: () => request('GET', '/inbox/settings'),
+  saveSettings: (s) => request('PUT', '/inbox/settings', s),
+  notes: (id) => request('GET', `/inbox/conversations/${id}/notes`),
+  addNote: (id, text) => request('POST', `/inbox/conversations/${id}/notes`, { body: text }),
+  context: (id) => request('GET', `/inbox/conversations/${id}/context`),
+  canned: () => request('GET', '/inbox/canned'),
+  renderCanned: (id, text) => request('POST', `/inbox/conversations/${id}/render-canned`, { body: text }),
+  presence: (id, mode) => request('POST', `/inbox/conversations/${id}/presence`, { mode }),
+}

@@ -7,6 +7,7 @@
 const { normalizePhone, normalizeEmail } = require('./connect-phone');
 const { decryptCredentials, maskCredentials } = require('./connect-crypto');
 const realtime = require('./connect-realtime');
+const ext = require('./connect-inbox-ext');
 
 const UID = {
   channel: 'api::connect.channel',
@@ -152,6 +153,11 @@ function serializeConversation(c) {
     status: c.status,
     tags: Array.isArray(c.tags) ? c.tags : [],
     slaDueAt: c.slaDueAt || null,
+    firstResponseDueAt: c.firstResponseDueAt || null,
+    firstRespondedAt: c.firstRespondedAt || null,
+    resolutionDueAt: c.resolutionDueAt || null,
+    resolvedAt: c.resolvedAt || null,
+    sla: ext.slaView(c),
     lastMessageAt: c.lastMessageAt || null,
     lastMessagePreview: c.lastMessagePreview || null,
     unreadCount: c.unreadCount || 0,
@@ -223,6 +229,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
         data: { organization: orgId, channel: ch.id, contact: contact.id, status: 'open', tags: [], unreadCount: 0, externalContactId: String(externalContactId) },
       });
       newConversation = true;
+      conv = (await ext.onNewConversation(orgId, conv)) || conv; // C6: SLA due dates + optional round-robin
     }
     if (dedupeKey) {
       // re-check inside the lock: concurrent deliveries of the same provider message id
@@ -269,7 +276,7 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
       status: 'queued', sentBy: userId, sentAt: new Date(),
     },
   });
-  await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0 } });
+  await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0, ...(conversation.firstRespondedAt ? {} : { firstRespondedAt: new Date() }) } });
   realtime.publish(orgId, { type: 'message.created', conversationId: conversation.id, message: serializeMessage({ ...msg, conversation: { id: conversation.id } }) });
   return msg;
 }

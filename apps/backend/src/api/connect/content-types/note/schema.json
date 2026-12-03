@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_notes",
+  "info": { "singularName": "note", "pluralName": "notes", "displayName": "Connect Internal Note", "description": "Internal team note on a conversation, never sent to the customer (C6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "body": { "type": "text", "required": true },
+    "mentions": { "type": "json" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

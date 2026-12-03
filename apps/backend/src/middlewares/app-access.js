@@ -84,6 +84,8 @@ const RESOURCE_APPS = {
   channels: ['connect'],
   conversations: ['connect'],
   messages: ['connect'],
+  // Connect inbox (C6): notes, canned replies, presence, side panel, settings
+  inbox: ['connect'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
