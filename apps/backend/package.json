@@ -40,6 +40,7 @@
     "test:connect-inbox": "node --test --test-concurrency=1 \"tests/connect-inbox/*.test.js\"",
     "seed:connect-inbox-dev": "node scripts/dev-seed-connect-inbox.js",
     "test:connect-webchat": "node --test --test-concurrency=1 \"tests/connect-webchat/*.test.js\"",
+    "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\""
   },
   "dependencies": {

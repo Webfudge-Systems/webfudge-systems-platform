@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * subscription controller
- */
+const { orgScopedController } = require('../../../utils/org-scoped-core');
 
-const { createCoreController } = require('@strapi/strapi').factories;
-
-module.exports = createCoreController('api::subscription.subscription');
+module.exports = orgScopedController('api::subscription.subscription', {});
