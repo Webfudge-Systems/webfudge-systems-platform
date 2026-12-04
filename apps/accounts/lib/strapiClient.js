@@ -1,3 +1,4 @@
+import { getApiUrl } from '@webfudge/utils'
 /**
  * Org-scoped Strapi client for Accounts.
  *
@@ -8,8 +9,7 @@
  * All `lib/api/*` services use this instance only — no hardcoded API hosts elsewhere.
  */
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+  getApiUrl()
 
 class StrapiClient {
   constructor() {

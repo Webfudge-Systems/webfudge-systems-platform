@@ -1,6 +1,7 @@
+import { getApiUrl } from '@webfudge/utils'
 // Minimal authenticated client for the Strapi API (same token + org keys @webfudge/auth stores).
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+  getApiUrl()
 
 export function authHeaders() {
   if (typeof window === 'undefined') return {}
@@ -63,7 +64,7 @@ export const inboxApi = {
 }
 
 /** Minimal Strapi client for Connect (same auth + X-Organization-Id convention as the other apps). */
-const BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+const BASE = getApiUrl()
 
 export async function api(path, { method = 'GET', body } = {}) {
   const token = localStorage.getItem('auth-token')

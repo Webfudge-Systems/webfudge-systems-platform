@@ -6,6 +6,7 @@
   "types": "./src/index.d.ts",
   "exports": {
     ".": "./src/index.js",
+    "./apiUrl": "./src/apiUrl.js",
     "./formatters": "./src/formatters/index.js",
     "./formatters/calendarDate": "./src/formatters/calendarDate.js",
     "./crmShared": "./src/crmShared/index.js",

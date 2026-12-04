@@ -1,5 +1,6 @@
 // Cross-app base URLs
 export { getAppUrl } from './appUrls';
+export { getApiUrl } from './apiUrl';
 
 // Export all formatters
 export * from './formatters';

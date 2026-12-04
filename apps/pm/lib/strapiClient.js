@@ -1,6 +1,5 @@
-const DEFAULT_API_BASE_URL =
-  process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338';
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL;
+import { getApiUrl } from '@webfudge/utils'
+const API_BASE_URL = getApiUrl();
 
 class StrapiClient {
   constructor() {
