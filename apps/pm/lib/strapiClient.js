@@ -1,6 +1,5 @@
-const DEFAULT_API_BASE_URL =
-  process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338';
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL;
+import { getApiUrl } from '@webfudge/utils'
+const API_BASE_URL = getApiUrl();
 
 class StrapiClient {
   constructor() {
@@ -192,6 +191,10 @@ class StrapiClient {
       }
     }
 
+    // SaaS: GET /users lists users of every tenant, so never fall back to it.
+    if ((process.env.NEXT_PUBLIC_PLATFORM_MODE || '').toLowerCase() === 'saas') {
+      return { data: [], meta: { pagination: { page: 1, pageSize: 0, pageCount: 1, total: 0 } } };
+    }
     return this.get('/users', queryParams);
   }
 }

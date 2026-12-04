@@ -2,14 +2,14 @@
 
 import { authService } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
+import { getApiUrl } from '@webfudge/utils'
 
 /** NEXT_PUBLIC_PLATFORM_MODE=saas switches Accounts to the self-serve sign-up, Home hub and billing. */
 export const IS_SAAS = (process.env.NEXT_PUBLIC_PLATFORM_MODE || '').toLowerCase() === 'saas'
 
 export const API_BASE = (
   process.env.NEXT_PUBLIC_STRAPI_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+  getApiUrl()
 ).replace(/\/$/, '')
 
 export const WEBSITE_URL = getAppUrl('landing')

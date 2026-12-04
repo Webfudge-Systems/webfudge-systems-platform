@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * organization-user controller
- */
+const { orgScopedController } = require('../../../utils/org-scoped-core');
 
-const { createCoreController } = require('@strapi/strapi').factories;
-
-module.exports = createCoreController('api::organization-user.organization-user');
+module.exports = orgScopedController('api::organization-user.organization-user', {});

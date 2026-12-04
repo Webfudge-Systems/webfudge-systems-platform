@@ -1,12 +1,10 @@
 // Use env override first; otherwise use production or local default by environment.
 import { flattenUser } from '../utils/userProfile';
+import { getApiUrl } from '@webfudge/utils'
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_STRAPI_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production'
-    ? 'https://api.webfudge.in'
-    : 'http://localhost:1338');
+  getApiUrl();
 
 const ACCESS_RANK = { none: 0, read: 1, write: 2, manage: 3 };
 

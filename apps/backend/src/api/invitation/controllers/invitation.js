@@ -4,9 +4,9 @@
  * invitation controller
  */
 
-const { createCoreController } = require('@strapi/strapi').factories;
+const { orgScopedController } = require('../../../utils/org-scoped-core');
 
-module.exports = createCoreController('api::invitation.invitation', ({ strapi }) => ({
+module.exports = orgScopedController('api::invitation.invitation', {}, ({ strapi }) => ({
   // Accept invitation
   async accept(ctx) {
     const { token, password } = ctx.request.body;

@@ -1,5 +1,6 @@
+import { getApiUrl } from '@webfudge/utils'
 // Website chat settings API (C11). Admin/Owner only on the server too.
-const API = (process.env.NEXT_PUBLIC_STRAPI_URL || process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')).replace(/\/+$/, '')
+const API = (process.env.NEXT_PUBLIC_STRAPI_URL || getApiUrl()).replace(/\/+$/, '')
 export const API_BASE = API.replace(/\/api$/, '')
 export const WIDGET_VERSION = '1'
 

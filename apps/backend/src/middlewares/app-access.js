@@ -92,6 +92,10 @@ const RESOURCE_APPS = {
   'connect-webchat': ['connect'],
   // Consent, retention, export/delete (C20)
   'connect-consent': ['connect'],
+  // Shared surfaces (tenant isolation hardening): open with any app the org has.
+  'entity-attachments': ['crm', 'pm'],
+  'direct-messages': ['crm', 'pm'],
+  notifications: ['crm', 'pm', 'connect', 'invest'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
