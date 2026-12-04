@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_messaging_settings",
+  "info": { "singularName": "messaging-setting", "pluralName": "messaging-settings", "displayName": "Connect Messaging Setting", "description": "Per-org consent policy and message retention (C20)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "retentionDays": { "type": "integer", "min": 1 },
+    "requireOptInForMarketing": { "type": "boolean", "default": true },
+    "blockNonMarketingOnOptOut": { "type": "boolean", "default": true },
+    "organization": { "type": "relation", "relation": "oneToOne", "target": "api::organization.organization" }
+  }
+}

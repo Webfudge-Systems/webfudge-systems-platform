@@ -1,0 +1,18 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_consent_records",
+  "info": { "singularName": "consent-record", "pluralName": "consent-records", "displayName": "Connect Consent Record", "description": "Opt-in / opt-out state per contact per channel type, with change history (C20)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "consentKey": { "type": "string", "required": true, "unique": true, "private": true },
+    "channelType": { "type": "string", "required": true },
+    "status": { "type": "enumeration", "enum": ["opted_in", "opted_out", "unknown"], "default": "unknown", "required": true },
+    "source": { "type": "string" },
+    "changedAt": { "type": "datetime" },
+    "evidence": { "type": "json" },
+    "history": { "type": "json" },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

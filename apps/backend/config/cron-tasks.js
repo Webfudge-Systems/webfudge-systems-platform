@@ -160,4 +160,17 @@ module.exports = {
     },
     options: { rule: process.env.CRM_CADENCE_CRON_RULE || '*/15 * * * *' },
   },
+  /** C20: daily 03:15 IST, delete Connect messages older than each org's retention days (SaaS only; default keep forever). */
+  connectRetention: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/connect-consent').runRetention();
+        if (r.messages) strapi.log.info(`[cron] connect retention: ${r.messages} message(s), ${r.conversations} conversation(s) removed`);
+      } catch (e) {
+        strapi.log.error(`[cron] connect retention failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.CONNECT_RETENTION_CRON_RULE || '15 3 * * *', tz: 'Asia/Kolkata' },
+  },
 };
