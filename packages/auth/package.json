@@ -22,6 +22,9 @@
   ],
   "author": "WebFudge Systems",
   "license": "MIT",
+  "dependencies": {
+    "@webfudge/utils": "*"
+  },
   "peerDependencies": {
     "react": "^18.0.0",
     "react-dom": "^18.0.0"
