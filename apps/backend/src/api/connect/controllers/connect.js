@@ -212,6 +212,7 @@ async function sendMessage(ctx) {
     ctx.body = { data: I.serializeMessage({ ...msg, conversation: { id: c.id } }) };
   } catch (e) {
     if (e.status === 400) return ctx.badRequest(e.message);
+    if (e.status === 403) return ctx.forbidden(e.message, { code: e.code });
     throw e;
   }
 }

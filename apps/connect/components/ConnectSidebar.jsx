@@ -19,6 +19,7 @@ const NAV = [
   { label: 'Templates', icon: FileText, area: 'templates' },
   { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
+  { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {
