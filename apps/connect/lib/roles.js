@@ -13,6 +13,7 @@ export const AREA_MIN_ROLE = {
   campaigns: 'manager',
   settings: 'admin',
   billing: 'owner',
+  analytics: 'manager',
 }
 
 export const ROLE_LABEL = { owner: 'Owner', admin: 'Admin', manager: 'Manager', agent: 'Agent' }

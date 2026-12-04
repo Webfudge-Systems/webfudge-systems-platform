@@ -20,6 +20,7 @@ const AREA_MIN_ROLE = {
   campaigns: 'manager',
   settings: 'admin',
   billing: 'owner',
+  analytics: 'manager',
 };
 
 function connectRoleFor(orgRole, { isOwner = false } = {}) {

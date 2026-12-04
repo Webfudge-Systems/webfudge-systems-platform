@@ -77,3 +77,10 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (!res.ok) throw new Error(json?.error?.message || `Request failed (${res.status})`)
   return json.data
 }
+
+/** Inbox analytics (C19). Manager / Admin / Owner only, enforced by the server. */
+export const analyticsApi = {
+  summary: (f) => request('GET', `/connect-analytics/summary${qs(f)}`),
+  timeseries: (f) => request('GET', `/connect-analytics/timeseries${qs(f)}`),
+  agents: (f) => request('GET', `/connect-analytics/agents${qs(f)}`),
+}

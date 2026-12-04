@@ -90,6 +90,7 @@ const RESOURCE_APPS = {
   'connect-webchat': ['connect'],
   // Consent, retention, export/delete (C20)
   'connect-consent': ['connect'],
+  'connect-analytics': ['connect'], // Connect inbox analytics (C19): Manager+ checked in the controller
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
