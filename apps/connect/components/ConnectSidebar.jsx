@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
-import { Home, Inbox, Users, FileText, Megaphone, Settings, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid } from 'lucide-react'
+import { Home, Inbox, Users, FileText, Megaphone, Settings, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3 } from 'lucide-react'
 import { CONNECT_SITE } from '../lib/site'
 import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
@@ -15,6 +15,7 @@ import { useTheme } from '../lib/theme'
 const NAV = [
   { label: 'Home', href: '/', icon: Home, area: 'inbox' },
   { label: 'Inbox', href: '/inbox', icon: Inbox, area: 'inbox' },
+  { label: 'Analytics', href: '/analytics', icon: BarChart3, area: 'analytics' },
   { label: 'Contacts', icon: Users, area: 'contacts' },
   { label: 'Templates', icon: FileText, area: 'templates' },
   { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },

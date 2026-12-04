@@ -7,7 +7,7 @@
     "build": "node scripts/saas-only.js next build",
     "start": "node scripts/saas-only.js next start -p 3009",
     "lint": "node scripts/saas-only.js next lint",
-    "test": "node --test tests/roles.test.mjs tests/build-guard.test.mjs tests/inbox.test.mjs",
+    "test": "node --test tests/roles.test.mjs tests/build-guard.test.mjs tests/inbox.test.mjs tests/analytics.test.mjs",
     "clean": "rm -rf .next node_modules"
   },
   "dependencies": {
