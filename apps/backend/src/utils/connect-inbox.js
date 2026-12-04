@@ -258,6 +258,8 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
       where: { id: conv.id },
       data: { lastMessageAt: sentAt, lastMessagePreview: previewOf(msg), unreadCount: (conv.unreadCount || 0) + 1 },
     });
+    // C20: STOP / START keywords flip consent (no auto-reply; provider not wired yet)
+    await require('./connect-consent').handleInboundKeyword({ orgId, contact, channelType: ch.type, message: msg }).catch((e) => strapi.log.warn(`[connect] keyword handling failed: ${e?.message || e}`));
     const full = await loadConversation(orgId, conv.id);
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
@@ -269,6 +271,10 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
 async function queueOutboundMessage({ orgId, conversation, userId, message = {} }) {
   const type = ['text', 'media', 'template', 'interactive'].includes(message.type) ? message.type : 'text';
   if (type === 'text' && !String(message.body || '').trim()) throw Object.assign(new Error('body is required'), { status: 400 });
+  // C20: the single consent gate; throws 403 for a blocked recipient (category is derived server-side)
+  const consent = require('./connect-consent');
+  const category = consent.resolveCategory({ ...message, type });
+  await consent.assertCanSend({ orgId, conversation, userId, category });
   const msg = await q(UID.message).create({
     data: {
       organization: orgId, conversation: conversation.id, channel: conversation.channel?.id ?? conversation.channel, direction: 'outbound', type,
@@ -277,6 +283,8 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
     },
   });
   await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0, ...(conversation.firstRespondedAt ? {} : { firstRespondedAt: new Date() }) } });
+  await consent.auditSend({ orgId, userId, msg, conversation, category });
+  await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0 } });
   realtime.publish(orgId, { type: 'message.created', conversationId: conversation.id, message: serializeMessage({ ...msg, conversation: { id: conversation.id } }) });
   return msg;
 }

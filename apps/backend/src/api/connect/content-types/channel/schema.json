@@ -12,6 +12,7 @@
     "status": { "type": "enumeration", "enum": ["active", "disabled", "error"], "default": "active" },
     "credentialsEncrypted": { "type": "text", "private": true },
     "credentialsMeta": { "type": "json" },
+    "config": { "type": "json" },
     "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
   }
 }
