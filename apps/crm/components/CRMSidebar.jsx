@@ -336,7 +336,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
     return visibleNavigationData.some((section) => section.id === item.id)
   })
   const canReadAnalytics = canReadCRM('analytics') && !isHiddenInSaas('/analytics')
-  const showAutomations = !isHiddenInSaas('/automations')
+  const showAutomations = process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' // P6 engine is SaaS-only
   // Settings link follows the SaaS hide list too (/settings is hidden on SaaS until enabled there).
   const canOpenSettings = (canReadCRM('settings') || canManageCRM('settings')) && !isHiddenInSaas('/settings')
   const isSettingsActive = () => pathname.startsWith('/settings')

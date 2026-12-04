@@ -95,7 +95,8 @@ function formatRelative(iso) {
 function getTriggerLabel(workflow) {
   if (!workflow) return '—';
   const startNode = (workflow.nodes || []).find((n) => n.isStart || n.type === 'trigger');
-  return startNode?.label || '—';
+  if (startNode?.label) return startNode.label;
+  return workflow.triggerEvent ? workflow.triggerEvent.replace('.', ' ').replace('_', ' ') : '—';
 }
 
 function workflowSearchHaystack(w) {
@@ -315,9 +316,10 @@ export default function AutomationsPage() {
     try {
       const updated =
         action === 'publish' ? await publishWorkflow(wf.id) : await pauseWorkflow(wf.id);
-      setWorkflows((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
+      setWorkflows((prev) => prev.map((w) => (w.id === updated.id ? { ...w, ...updated } : w)));
     } catch (e) {
       console.error(e);
+      if (typeof window !== 'undefined') window.alert(e?.message || 'Could not change the workflow status.');
     }
   }, []);
 

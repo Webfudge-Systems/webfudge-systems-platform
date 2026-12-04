@@ -160,6 +160,21 @@ module.exports = {
     },
     options: { rule: process.env.CRM_CADENCE_CRON_RULE || '*/15 * * * *' },
   },
+  /** P6: run due workflow jobs (retries, delays) every minute, and emit task.overdue every 15 minutes (SaaS only). */
+  workflowJobs: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const W = require('../src/utils/workflows');
+        const n = await W.processDue(strapi);
+        if (n) strapi.log.info(`[cron] workflows: ${n} run(s) processed`);
+        if (new Date().getMinutes() % 15 === 0) await W.emitOverdueTasks(strapi);
+      } catch (e) {
+        strapi.log.error(`[cron] workflows failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '* * * * *' },
+  },
   /** C20: daily 03:15 IST, delete Connect messages older than each org's retention days (SaaS only; default keep forever). */
   connectRetention: {
     task: async ({ strapi }) => {

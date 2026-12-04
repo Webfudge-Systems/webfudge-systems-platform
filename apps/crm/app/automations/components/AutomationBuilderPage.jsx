@@ -2,14 +2,16 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Play, Upload, Save, ChevronLeft, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Play, Upload, Save, ChevronLeft, Loader2, CheckCircle2, AlertTriangle, History, Sparkles, Pause } from 'lucide-react';
 import { Button, Modal, LoadingSpinner, WorkflowStatusBadge } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import NodeLibrary from './NodeLibrary';
 import AutomationCanvas from './AutomationCanvas';
 import NodeConfigPanel from './NodeConfigPanel';
 import { useAutomationBuilder } from '../hooks/useAutomationBuilder';
-import { getWorkflow, saveWorkflow, runTestWorkflow, publishWorkflow } from '../services/automationService';
+import ExecutionLogsPanel from './ExecutionLogsPanel';
+import { getWorkflow, saveWorkflow, runTestWorkflow, publishWorkflow, pauseWorkflow, getWorkflowMeta } from '../services/automationService';
+import { generateWorkflowFromPrompt } from '../utils/aiWorkflowGenerator';
 
 // ─── Toast notification ───────────────────────────────────────────────────────
 
@@ -51,36 +53,37 @@ function TestRunModal({ isOpen, onClose, result, isRunning }) {
         </div>
       ) : result ? (
         <div className="space-y-4">
-          <div className={`flex items-center gap-2 p-3 rounded-xl border ${result.status === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
-            {result.status === 'success'
+          <div className={`flex items-center gap-2 p-3 rounded-xl border ${result.status === 'succeeded' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            {result.status === 'succeeded'
               ? <CheckCircle2 className="w-5 h-5 text-green-600" />
               : <AlertTriangle className="w-5 h-5 text-red-600" />
             }
-            <span className={`text-sm font-semibold ${result.status === 'success' ? 'text-green-800' : 'text-red-800'}`}>
-              {result.status === 'success' ? 'Test passed — all nodes executed successfully' : 'Test failed'}
+            <span className={`text-sm font-semibold ${result.status === 'succeeded' ? 'text-green-800' : 'text-red-800'}`}>
+              {result.error
+                ? result.error
+                : result.status === 'succeeded'
+                  ? 'Dry run passed. Nothing was changed or sent.'
+                  : 'Dry run found a problem. Nothing was changed or sent.'}
             </span>
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Node Results</p>
-            {(result.nodes || []).map((n) => (
-              <div key={n.nodeId} className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg border border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">What each step would do</p>
+            {(result.steps || []).map((n) => (
+              <div key={n.nodeId} className="p-2.5 bg-gray-50 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
-                  <span className="text-sm text-gray-700">{n.nodeLabel}</span>
+                  {n.status === 'would_fail'
+                    ? <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+                    : <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />}
+                  <span className="text-sm text-gray-700">{n.label}</span>
                 </div>
-                <span className="text-xs text-gray-400">{n.durationMs}ms</span>
+                {n.error && <p className="text-xs text-red-600 mt-1 ml-5">{n.error}</p>}
+                {n.output && <p className="text-xs text-gray-500 mt-1 ml-5 font-mono break-all">{JSON.stringify(n.output)}</p>}
               </div>
             ))}
-          </div>
-
-          <div className="bg-gray-900 rounded-xl p-4">
-            <p className="text-xs font-semibold text-gray-400 mb-2">Logs</p>
-            <div className="space-y-1 font-mono text-xs text-green-400">
-              {(result.logs || []).map((log, i) => (
-                <p key={i}>{log}</p>
-              ))}
-            </div>
+            {result.samplePayload && (
+              <p className="text-[11px] text-gray-400">Tested with a sample {Object.keys(result.samplePayload)[0]} record.</p>
+            )}
           </div>
         </div>
       ) : null}
@@ -98,6 +101,12 @@ export default function AutomationBuilderPage({ workflowId }) {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [testModal, setTestModal] = useState({ open: false, result: null, running: false });
+  const [logsOpen, setLogsOpen] = useState(false);
+  const [aiModal, setAiModal] = useState({ open: false, prompt: '', busy: false, error: '' });
+  const [meta, setMeta] = useState(null);
+
+  useEffect(() => { getWorkflowMeta().then(setMeta).catch(() => {}); }, []);
+  const canEdit = meta ? meta.canEdit : true;
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -157,8 +166,8 @@ export default function AutomationBuilderPage({ workflowId }) {
     try {
       const result = await runTestWorkflow(workflowPayload);
       setTestModal({ open: true, result, running: false });
-    } catch {
-      setTestModal({ open: true, result: { status: 'error', nodes: [], logs: ['Test run failed.'] }, running: false });
+    } catch (e) {
+      setTestModal({ open: true, result: { status: 'failed', steps: [], error: e?.message || 'Test run failed.' }, running: false });
     }
   }, [workflowPayload]);
 
@@ -166,32 +175,48 @@ export default function AutomationBuilderPage({ workflowId }) {
   const handlePublish = useCallback(async () => {
     setSaving(true);
     try {
-      let wf = workflowPayload;
-      if (!wf.id) {
-        wf = await saveWorkflow(wf);
-        setWorkflowMeta({ id: wf.id });
-      }
-      const published = await publishWorkflow(wf.id);
+      const wf = await saveWorkflow(workflowPayload);
+      setWorkflowMeta({ id: wf.id });
+      await publishWorkflow(wf.id);
       setWorkflowMeta({ status: 'active' });
       showToast('Workflow published and active');
       if (isNew) router.replace(`/automations/${wf.id}`);
-    } catch {
-      showToast('Failed to publish workflow', 'error');
+    } catch (e) {
+      showToast(e?.message || 'Failed to publish workflow', 'error');
     } finally {
       setSaving(false);
     }
   }, [workflowPayload, setWorkflowMeta, isNew, router, showToast]);
 
-  // Auto-save on dirty after 2s debounce
-  const autoSaveTimer = useRef(null);
-  useEffect(() => {
-    if (!isDirty || !workflow.id) return;
-    clearTimeout(autoSaveTimer.current);
-    autoSaveTimer.current = setTimeout(() => {
-      saveWorkflow(workflowPayload).catch(() => {});
-    }, 2000);
-    return () => clearTimeout(autoSaveTimer.current);
-  }, [isDirty, workflow.id, workflowPayload]);
+  // Pause (active toggle off)
+  const handlePause = useCallback(async () => {
+    if (!workflow.id) return;
+    setSaving(true);
+    try {
+      await pauseWorkflow(workflow.id);
+      setWorkflowMeta({ status: 'paused' });
+      showToast('Workflow paused');
+    } catch (e) {
+      showToast(e?.message || 'Failed to pause workflow', 'error');
+    } finally {
+      setSaving(false);
+    }
+  }, [workflow.id, setWorkflowMeta, showToast]);
+
+  // AI draft: loads into the canvas for review. Never saved or activated automatically.
+  const handleGenerate = useCallback(async () => {
+    if (!aiModal.prompt.trim()) return;
+    setAiModal((m) => ({ ...m, busy: true, error: '' }));
+    try {
+      const draft = await generateWorkflowFromPrompt(aiModal.prompt);
+      loadWorkflow({ ...workflow, name: draft.name || workflow.name, nodes: draft.graph.nodes, edges: draft.graph.edges });
+      setWorkflowMeta({ name: draft.name || workflow.name });
+      setAiModal({ open: false, prompt: '', busy: false, error: '' });
+      showToast('Draft generated. Review it, then Save. It is not active.');
+    } catch (e) {
+      setAiModal((m) => ({ ...m, busy: false, error: e?.message || 'Could not generate a draft.' }));
+    }
+  }, [aiModal.prompt, workflow, loadWorkflow, setWorkflowMeta, showToast]);
 
   const breadcrumb = [
     { label: 'Home', href: '/' },
@@ -254,12 +279,23 @@ export default function AutomationBuilderPage({ workflowId }) {
             )}
 
             <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
+              {meta && !canEdit && <span className="text-[11px] text-gray-400">Read-only: only admins and managers can edit</span>}
+              {meta?.aiEnabled && canEdit && (
+                <Button variant="outline" size="sm" onClick={() => setAiModal({ open: true, prompt: '', busy: false, error: '' })} disabled={saving}>
+                  <Sparkles className="w-3.5 h-3.5 mr-1" />
+                  Draft with AI
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={() => setLogsOpen(true)} disabled={!workflow.id}>
+                <History className="w-3.5 h-3.5 mr-1" />
+                Runs
+              </Button>
               {/* Save */}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || !canEdit}
               >
                 {saving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
@@ -274,25 +310,31 @@ export default function AutomationBuilderPage({ workflowId }) {
                 variant="secondary"
                 size="sm"
                 onClick={handleTest}
-                disabled={saving}
+                disabled={saving || !canEdit}
               >
                 <Play className="w-3.5 h-3.5 mr-1" />
                 Test
               </Button>
 
+              {workflow.status === 'active' && (
+                <Button variant="outline" size="sm" onClick={handlePause} disabled={saving || !canEdit}>
+                  <Pause className="w-3.5 h-3.5 mr-1" />
+                  Pause
+                </Button>
+              )}
               {/* Publish */}
               <Button
                 variant="primary"
                 size="sm"
                 onClick={handlePublish}
-                disabled={saving || workflow.status === 'active'}
+                disabled={saving || !canEdit || (workflow.status === 'active' && !isDirty)}
               >
                 {saving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
                 ) : (
                   <Upload className="w-3.5 h-3.5 mr-1" />
                 )}
-                {workflow.status === 'active' ? 'Published' : 'Publish'}
+                {workflow.status === 'active' ? (isDirty ? 'Publish changes' : 'Published') : 'Publish'}
               </Button>
             </div>
           </div>
@@ -329,6 +371,31 @@ export default function AutomationBuilderPage({ workflowId }) {
           />
         </div>
       </div>
+
+      <Modal isOpen={logsOpen} onClose={() => setLogsOpen(false)} title="Run history" size="lg">
+        {logsOpen && <ExecutionLogsPanel workflowId={workflow.id} />}
+      </Modal>
+
+      <Modal isOpen={aiModal.open} onClose={() => setAiModal((m) => ({ ...m, open: false }))} title="Draft a workflow with AI" size="md">
+        <div className="space-y-3">
+          <textarea
+            value={aiModal.prompt}
+            onChange={(e) => setAiModal((m) => ({ ...m, prompt: e.target.value }))}
+            rows={4}
+            maxLength={2000}
+            placeholder="When a deal is won, create a project in Work and email the owner."
+            className="w-full text-sm border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-orange-500"
+          />
+          {aiModal.error && <p className="text-xs text-red-600">{aiModal.error}</p>}
+          <p className="text-xs text-gray-400">Uses Fudge AI credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
+          <div className="flex justify-end">
+            <Button variant="primary" size="sm" onClick={handleGenerate} disabled={aiModal.busy || !aiModal.prompt.trim()}>
+              {aiModal.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}
+              Generate draft
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Test run modal */}
       <TestRunModal

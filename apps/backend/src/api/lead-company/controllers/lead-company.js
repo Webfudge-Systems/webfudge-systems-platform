@@ -322,6 +322,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     if (customFieldError) return ctx.badRequest(customFieldError);
 
     const entry = await strapi.entityService.create(UID, { data });
+    require('../../../utils/workflows').emit(strapi, 'lead.created', { orgId: ctx.state.orgId, eventId: `lead.created:${entry.id}`, payload: { lead: { id: entry.id, companyName: entry.companyName, status: entry.status, source: entry.source, email: entry.email, assignedTo: entry.assignedTo?.id ?? entry.assignedTo ?? data.assignedTo ?? null } }, actorId: ctx.state.user?.id }); // P6
     if (data.assignedByRule && Number(data.assignedTo) !== Number(ctx.state.user?.id)) {
       await notifyUsers(strapi, {
         userIds: [Number(data.assignedTo)],

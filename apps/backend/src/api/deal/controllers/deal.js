@@ -189,6 +189,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
     let entry = await strapi.entityService.update(UID, id, { data });
     const changedKeys = collectChangedKeys(data);
+    require('../../../utils/workflows').emitDealEvents(strapi, { orgId: ctx.state.orgId, actorId: ctx.state.user?.id, before: existing, after: entry, changedKeys }); // P6
 
     // When a deal is won, link an existing client account converted from the same lead (Clients module).
     try {
