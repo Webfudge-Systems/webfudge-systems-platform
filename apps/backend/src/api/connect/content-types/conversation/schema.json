@@ -12,6 +12,7 @@
     "lastMessageAt": { "type": "datetime" },
     "lastMessagePreview": { "type": "string" },
     "unreadCount": { "type": "integer", "default": 0 },
+    "metadata": { "type": "json" },
     "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
     "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },
     "assignee": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
