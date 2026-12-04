@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "wf_workflow_run_steps",
+  "info": { "singularName": "workflow-run-step", "pluralName": "workflow-run-steps", "displayName": "Workflow Run Step", "description": "Per-node result of a workflow run, with the error log (P6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "nodeId": { "type": "string" },
+    "nodeType": { "type": "string" },
+    "label": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["succeeded", "failed", "skipped", "waiting"], "default": "succeeded" },
+    "attempt": { "type": "integer", "default": 1 },
+    "output": { "type": "json" },
+    "error": { "type": "text" },
+    "errorCode": { "type": "string" },
+    "startedAt": { "type": "datetime" },
+    "durationMs": { "type": "integer" },
+    "run": { "type": "relation", "relation": "manyToOne", "target": "api::workflow.workflow-run" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

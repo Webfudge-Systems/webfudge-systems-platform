@@ -250,6 +250,7 @@ async function ingestLead(strapi, input) {
       };
       await applyAssignmentOnCreate(strapi, orgId, data, { explicitOwner: false, fallbackUserId: await orgOwnerId(strapi, orgId) });
       const entry = await strapi.entityService.create(LEAD_UID, { data });
+      require('./workflows').emit(strapi, 'lead.created', { orgId, eventId: `lead.created:${entry.id}`, payload: { lead: { id: entry.id, companyName: entry.companyName, status: entry.status, source: entry.source, email: entry.email, assignedTo: data.assignedTo ?? null } } }); // P6
       const contact = await createContact(strapi, orgId, entry.id, lead, email, phone, source, data.assignedTo);
       await writeActivity(strapi, {
         orgId,

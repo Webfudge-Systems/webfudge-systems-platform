@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "wf_workflows",
+  "info": { "singularName": "workflow", "pluralName": "workflows", "displayName": "Workflow", "description": "Per-org automation: trigger, conditions, actions (P6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "description": { "type": "text" },
+    "status": { "type": "enumeration", "enum": ["draft", "active", "paused"], "default": "draft" },
+    "triggerEvent": { "type": "string" },
+    "latestVersion": { "type": "integer", "default": 1 },
+    "runCount": { "type": "integer", "default": 0 },
+    "lastRunAt": { "type": "datetime" },
+    "archived": { "type": "boolean", "default": false },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "editor": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

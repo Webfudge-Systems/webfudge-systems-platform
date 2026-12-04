@@ -1,0 +1,50 @@
+'use strict';
+
+/** Domain event catalog + canvas trigger-node mapping + trigger matching (pure). */
+
+const EVENTS = {
+  'lead.created': 'A lead is created',
+  'deal.updated': 'A deal changes',
+  'deal.stage_changed': 'A deal moves to another stage',
+  'deal.won': 'A deal is won',
+  'task.overdue': 'A task passes its due date',
+  'message.received': 'A customer message arrives in Connect',
+};
+
+/** Canvas trigger node typeId → event. */
+const TRIGGER_EVENT = {
+  trigger_lead_created: 'lead.created',
+  trigger_deal_updated: 'deal.updated',
+  trigger_deal_stage_changed: 'deal.stage_changed',
+  trigger_deal_won: 'deal.won',
+  trigger_task_overdue: 'task.overdue',
+  trigger_message_received: 'message.received',
+};
+
+const any = (v) => v == null || v === '' || v === 'any';
+const eq = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase();
+
+/** Does the trigger node's config accept this event payload? */
+function matchesTrigger(event, config = {}, payload = {}) {
+  switch (event) {
+    case 'lead.created':
+      return (any(config.source) || eq(payload.lead?.source, config.source)) &&
+        (any(config.segment) || String(payload.lead?.segment ?? '').toLowerCase().includes(String(config.segment).toLowerCase()));
+    case 'deal.updated': {
+      const changed = payload.changed || [];
+      if (!any(config.field) && !changed.includes(config.field)) return false;
+      if (!any(config.fromStage) && !eq(payload.previous?.stage, config.fromStage)) return false;
+      return any(config.toStage) || eq(payload.deal?.stage, config.toStage);
+    }
+    case 'deal.stage_changed':
+      return (any(config.fromStage) || eq(payload.previous?.stage, config.fromStage)) && (any(config.toStage) || eq(payload.deal?.stage, config.toStage));
+    case 'task.overdue':
+      return any(config.priority) || eq(payload.task?.priority, config.priority);
+    case 'message.received':
+      return any(config.channel) || eq(payload.message?.channel, config.channel);
+    default:
+      return Object.prototype.hasOwnProperty.call(EVENTS, event);
+  }
+}
+
+module.exports = { EVENTS, TRIGGER_EVENT, matchesTrigger };
