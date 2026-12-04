@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_canned_replies",
+  "info": { "singularName": "canned-reply", "pluralName": "canned-replies", "displayName": "Connect Canned Reply", "description": "Org-level quick reply with /shortcut and {{variables}} (C6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "shortcut": { "type": "string", "required": true },
+    "title": { "type": "string" },
+    "body": { "type": "text", "required": true },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

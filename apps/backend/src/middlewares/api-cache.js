@@ -17,6 +17,7 @@ const SKIP_PREFIXES = [
   '/api/channels', // Connect (C2): inbox data and the SSE stream are never cached
   '/api/conversations',
   '/api/messages',
+  '/api/inbox', // Connect inbox (C6): notes, canned replies, presence, counts
   '/api/lead-capture', // G7 public lead capture (webhooks / website forms)
   '/api/crm-lead-capture', // G7 settings: secrets + live event log
   '/api/vendor', // staff portal: has its own short cache and must reflect staff actions at once

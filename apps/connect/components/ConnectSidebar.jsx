@@ -11,10 +11,10 @@ import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
 import { useTheme } from '../lib/theme'
 
-// Only Home is built (C1). The rest are placeholders for C2+ and are marked, not linked.
+// Home (C1) and Inbox (C6) are built. The rest are placeholders and are marked, not linked.
 const NAV = [
   { label: 'Home', href: '/', icon: Home, area: 'inbox' },
-  { label: 'Inbox', icon: Inbox, area: 'inbox' },
+  { label: 'Inbox', href: '/inbox', icon: Inbox, area: 'inbox' },
   { label: 'Contacts', icon: Users, area: 'contacts' },
   { label: 'Templates', icon: FileText, area: 'templates' },
   { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
@@ -71,7 +71,7 @@ export default function ConnectSidebar({ collapsed = false, onToggle }) {
               </div>
             )
           }
-          const active = pathname === href
+          const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
           return (
             <Link key={label} href={href} className={`${base} ${active ? 'bg-emerald-50 font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'text-gray-700 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}>
               <Icon className="h-4 w-4 shrink-0" />

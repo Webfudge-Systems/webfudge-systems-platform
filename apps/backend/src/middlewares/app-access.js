@@ -84,6 +84,8 @@ const RESOURCE_APPS = {
   channels: ['connect'],
   conversations: ['connect'],
   messages: ['connect'],
+  // Connect inbox (C6): notes, canned replies, presence, side panel, settings
+  inbox: ['connect'],
   // Website chat (C11): settings need Connect; the public /connect-webchat/public/* endpoints have no user and check access themselves
   'connect-webchat': ['connect'],
   // Consent, retention, export/delete (C20)
