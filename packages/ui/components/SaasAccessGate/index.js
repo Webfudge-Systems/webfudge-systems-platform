@@ -3,14 +3,14 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { Clock, Lock, Sparkles, X } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
+import { getApiUrl } from '@webfudge/utils'
 
 /** True when this app is deployed as part of the self-serve SaaS (NEXT_PUBLIC_PLATFORM_MODE=saas). */
 export const IS_SAAS_PLATFORM = (process.env.NEXT_PUBLIC_PLATFORM_MODE || '').toLowerCase() === 'saas'
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_STRAPI_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
+  getApiUrl()
 ).replace(/\/$/, '')
 
 /** SaaS access state from /api/saas/access ({ apps, isAdmin, features }), or null while loading. */

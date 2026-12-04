@@ -34,6 +34,7 @@
     "test:auto-capture": "node --test --test-concurrency=1 \"tests/auto-capture/*.test.js\"",
     "test:deal-health": "node --test --test-concurrency=1 \"tests/deal-health/*.test.js\"",
     "test:connect-scaffold": "node --test tests/connect-scaffold.test.js",
+    "test:workflows": "node --test --test-concurrency=1 \"tests/workflows/*.test.js\"",
     "test:cadences": "node --test --test-concurrency=1 tests/cadences.test.js",
     "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js",
     "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\"",
@@ -42,7 +43,9 @@
     "test:connect-webchat": "node --test --test-concurrency=1 \"tests/connect-webchat/*.test.js\"",
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\"",
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
-    "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js"
+    "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
+    "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
+    "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\""
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",

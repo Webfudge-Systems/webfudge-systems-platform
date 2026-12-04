@@ -19,6 +19,8 @@ function mockRespond(req) {
   const w19 = require('./mock-work-risk').mockWorkRisk(req); // W19 risk radar + scope watcher
   if (w19) return w19;
   const g10 = require('./mock-capture').mockCapture(req); // G10 auto-capture
+  const p6 = require('./mock-workflow-draft').mockWorkflowDraft(req); // P6 workflow draft
+  if (p6) return p6;
   if (g10) return g10;
   const g19 = require('./mock-grow-deals').mockGrowDeals(req); // G19 deal health + forecast
   if (g19) return g19;

@@ -1,28 +1,12 @@
-/**
- * AI Workflow Generator — Future placeholder.
- *
- * Will accept a natural language prompt and return a structured workflow
- * (nodes + edges) via an AI model integrated with the Webfudge backend.
- *
- * @param {string} prompt - Natural language description of desired workflow
- * @param {object} options - Generation options (model, temperature, etc.)
- * @returns {Promise<{ nodes: Array, edges: Array, name: string }>}
- */
-export async function generateWorkflowFromPrompt(prompt, options = {}) {
-  // TODO: Connect to AI backend endpoint
-  // POST /api/ai/workflow-generator { prompt, options }
-  throw new Error('AI Workflow Generator is not yet implemented.');
-}
+import { generateWorkflowFromPrompt as generate } from '../services/automationService';
 
 /**
- * Suggest next nodes based on current workflow state.
- * @param {Array} nodes - Current nodes in workflow
- * @param {Array} edges - Current edges in workflow
- * @returns {Promise<Array>} Suggested node type IDs
+ * AI Workflow Generator: plain-language prompt → canvas draft (nodes + edges) from the backend (Fudge AI).
+ * The draft is only loaded into the canvas for review; it is never saved or activated automatically.
+ * @returns {Promise<{ name: string, graph: { nodes: Array, edges: Array } }>}
  */
-export async function suggestNextNodes(nodes, edges) {
-  // TODO: Implement heuristic or ML-based suggestions
-  return [];
+export async function generateWorkflowFromPrompt(prompt) {
+  return generate(prompt);
 }
 
-export default { generateWorkflowFromPrompt, suggestNextNodes };
+export default { generateWorkflowFromPrompt };

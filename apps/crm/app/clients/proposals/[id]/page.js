@@ -23,6 +23,7 @@ import {
   IndianRupee, Target, Flag,
   Layers, List, AlignLeft,
 } from 'lucide-react';
+import { getApiUrl } from '@webfudge/utils'
 
 // ─── Shared helpers (kept inline to avoid cross-page import complexity) ───────
 
@@ -35,8 +36,7 @@ const formatCurrency = (value, currency = 'INR') => {
 };
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338');
+  getApiUrl();
 
 function getProposalFileUrl(proposalFile) {
   const raw = proposalFile?.url;

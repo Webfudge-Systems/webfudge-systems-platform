@@ -108,6 +108,7 @@ module.exports = [
   'strapi::favicon',
   'strapi::public',
   'global::jwt-auth', // Custom JWT authentication middleware
+  'global::tenant-guard', // SaaS: anonymous 401 outside utils/public-routes.js, closes cross-tenant plugin routes
   'global::app-access', // SaaS: trial / plan / lock rules per app (no-op on Internal)
   'global::api-cache', // Redis cache for GET /api/* (leads, contacts, tasks, projects, …)
 ];

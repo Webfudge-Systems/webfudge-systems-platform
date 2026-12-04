@@ -1,0 +1,15 @@
+{
+  "kind": "collectionType",
+  "collectionName": "wf_workflow_versions",
+  "info": { "singularName": "workflow-version", "pluralName": "workflow-versions", "displayName": "Workflow Version", "description": "Immutable snapshot of a workflow graph; runs pin one (P6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "version": { "type": "integer", "required": true },
+    "graph": { "type": "json" },
+    "triggerEvent": { "type": "string" },
+    "workflow": { "type": "relation", "relation": "manyToOne", "target": "api::workflow.workflow" },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

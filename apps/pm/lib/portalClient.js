@@ -2,10 +2,9 @@
  * Client portal (W10) API client. Uses the portal session token only — never the team's
  * `auth-token` — so a team login on the same browser cannot leak into the portal or the reverse.
  */
+import { getApiUrl } from '@webfudge/utils'
 
-const DEFAULT_API_BASE_URL =
-  process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338';
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL;
+export const API_BASE_URL = getApiUrl();
 
 const TOKEN_KEY = 'wf-portal-token';
 

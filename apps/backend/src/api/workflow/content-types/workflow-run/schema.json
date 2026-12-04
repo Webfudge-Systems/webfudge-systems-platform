@@ -1,0 +1,26 @@
+{
+  "kind": "collectionType",
+  "collectionName": "wf_workflow_runs",
+  "info": { "singularName": "workflow-run", "pluralName": "workflow-runs", "displayName": "Workflow Run", "description": "One execution of a workflow; doubles as the DB-backed job queue row (P6)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "status": { "type": "enumeration", "enum": ["queued", "running", "waiting", "succeeded", "failed", "cancelled"], "default": "queued" },
+    "event": { "type": "string" },
+    "idempotencyKey": { "type": "string" },
+    "payload": { "type": "json" },
+    "chain": { "type": "json" },
+    "state": { "type": "json" },
+    "attempt": { "type": "integer", "default": 0 },
+    "maxAttempts": { "type": "integer", "default": 4 },
+    "nextRunAt": { "type": "datetime" },
+    "startedAt": { "type": "datetime" },
+    "finishedAt": { "type": "datetime" },
+    "lastError": { "type": "text" },
+    "retryOfRunId": { "type": "integer" },
+    "workflowVersion": { "type": "integer" },
+    "workflow": { "type": "relation", "relation": "manyToOne", "target": "api::workflow.workflow" },
+    "version": { "type": "relation", "relation": "manyToOne", "target": "api::workflow.workflow-version" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

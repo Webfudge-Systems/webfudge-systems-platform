@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * organization-role controller
- */
+const { orgScopedController } = require('../../../utils/org-scoped-core');
 
-const { createCoreController } = require('@strapi/strapi').factories;
-
-module.exports = createCoreController('api::organization-role.organization-role');
+module.exports = orgScopedController('api::organization-role.organization-role', { allowGlobal: true });

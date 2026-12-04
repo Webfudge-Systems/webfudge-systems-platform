@@ -35,6 +35,7 @@ const SKIP_PREFIXES = [
   '/api/booking', // G14 public booking pages: live free slots, no user id
   '/api/crm-cadences', // G14 cadences: enrolment state changes from the cron
   '/api/crm-booking-pages', // G14 booking page settings
+  '/api/workflows', // P6 workflows: runs are written by the engine and the cron
   '/admin',
   '/_health',
 ];

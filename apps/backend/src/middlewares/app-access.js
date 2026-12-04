@@ -80,6 +80,8 @@ const RESOURCE_APPS = {
   // Cadences + booking page settings (G14); the public /api/booking endpoints check the org's access themselves
   'crm-cadences': ['crm'],
   'crm-booking-pages': ['crm'],
+  // Workflows + event bus (P6); the CRM Automations canvas
+  workflows: ['crm'],
   // Connect (C2): channels, conversations (+ SSE stream, messages). Public provider webhooks arrive in C4/C5.
   channels: ['connect'],
   conversations: ['connect'],
@@ -91,6 +93,10 @@ const RESOURCE_APPS = {
   // Consent, retention, export/delete (C20)
   'connect-consent': ['connect'],
   'connect-analytics': ['connect'], // Connect inbox analytics (C19): Manager+ checked in the controller
+  // Shared surfaces (tenant isolation hardening): open with any app the org has.
+  'entity-attachments': ['crm', 'pm'],
+  'direct-messages': ['crm', 'pm'],
+  notifications: ['crm', 'pm', 'connect', 'invest'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
