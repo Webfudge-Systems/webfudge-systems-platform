@@ -96,6 +96,8 @@ export async function fetchPmAssignableUsers() {
   } catch (e) {
     console.warn('fetchPmAssignableUsers: organization members unavailable', e)
   }
+  // SaaS: GET /users lists every tenant's users, never fall back to it.
+  if ((process.env.NEXT_PUBLIC_PLATFORM_MODE || '').toLowerCase() === 'saas') return []
   try {
     const res = await strapiClient.get('/users', {
       'pagination[page]': 1,
