@@ -36,3 +36,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx turbo run build
+      - name: Tenant isolation suite (cross-tenant read/write must fail)
+        run: npm run test:tenant --workspace=apps/backend

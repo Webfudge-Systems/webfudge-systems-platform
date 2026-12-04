@@ -191,6 +191,10 @@ class StrapiClient {
       }
     }
 
+    // SaaS: GET /users lists users of every tenant, so never fall back to it.
+    if ((process.env.NEXT_PUBLIC_PLATFORM_MODE || '').toLowerCase() === 'saas') {
+      return { data: [], meta: { pagination: { page: 1, pageSize: 0, pageCount: 1, total: 0 } } };
+    }
     return this.get('/users', queryParams);
   }
 }
