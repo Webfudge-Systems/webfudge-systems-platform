@@ -60,6 +60,8 @@ export const inboxApi = {
   canned: () => request('GET', '/inbox/canned'),
   renderCanned: (id, text) => request('POST', `/inbox/conversations/${id}/render-canned`, { body: text }),
   presence: (id, mode) => request('POST', `/inbox/conversations/${id}/presence`, { mode }),
+}
+
 /** Minimal Strapi client for Connect (same auth + X-Organization-Id convention as the other apps). */
 const BASE = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api.webfudge.in' : 'http://localhost:1338')
 
