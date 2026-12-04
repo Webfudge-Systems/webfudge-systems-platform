@@ -44,6 +44,11 @@ console.log = (...args) => {
 const DAY = 864e5;
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
 const dateIn = (days) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
+// The 15th of the 4th calendar month from now: always outside the 3-month forecast window, whatever today's date is.
+const monthFourDate = () => {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 3, 15)).toISOString().slice(0, 10);
+};
 
 async function api(method, url, { token, body, org } = {}) {
   const res = await fetch(`${base}/api${url}`, {
@@ -135,7 +140,7 @@ before(async () => {
   await activity(ids.silent, { action: 'comment', summary: 'Call went ok but they are also looking at Zoho, price is a concern' }, 20);
   ids.soon = await deal({ name: 'Beta closing', value: 8000, stage: 'negotiation', assignedTo: ids.userAm, expectedCloseDate: dateIn(3) }, 5);
   await activity(ids.soon, { action: 'comment', summary: 'Ready to sign, waiting on PO' }, 1);
-  ids.far = await deal({ name: 'Gamma healthy', value: 1000, stage: 'discovery', assignedTo: ids.userAm, expectedCloseDate: dateIn(80) }, 2);
+  ids.far = await deal({ name: 'Gamma healthy', value: 1000, stage: 'discovery', assignedTo: ids.userAm, expectedCloseDate: monthFourDate() }, 2);
   // Rep A (admin) owns one deal with an overdue task.
   ids.adminDeal = await deal({ name: 'Delta overdue', value: 20000, stage: 'negotiation', assignedTo: ids.userA, expectedCloseDate: dateIn(20) }, 3);
   await create('api::task.task', { organization: ids.orgA, name: 'Send revised quote', status: 'SCHEDULED', scheduledDate: ago(2), deal: ids.adminDeal, priority: 'medium' });
