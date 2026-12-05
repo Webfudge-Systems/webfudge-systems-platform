@@ -294,6 +294,12 @@ module.exports = createCoreService('api::invitation.invitation', ({ strapi }) =>
       throw new Error('Invitation has expired');
     }
 
+    // Connect agent seats (C18): the invitation's own seat is already counted as pending.
+    if (require('../../../utils/platform').isSaas()) {
+      const seat = await require('../../../utils/connect-plan').seatProblem(strapi, organizationId, 1, { excludeInvitationId: inv.id });
+      if (seat) throw new Error(seat.message);
+    }
+
     // Check if user already exists
     let user = await strapi.query('plugin::users-permissions.user').findOne({
       where: { email: inv.email }

@@ -92,6 +92,7 @@ const RESOURCE_APPS = {
   'connect-webchat': ['connect'],
   // Consent, retention, export/delete (C20)
   'connect-consent': ['connect'],
+  'connect-billing': ['connect'], // C18 wallet, seats, top-ups: Admin/Owner checked in the controller
   'connect-analytics': ['connect'], // Connect inbox analytics (C19): Manager+ checked in the controller
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],

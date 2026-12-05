@@ -45,7 +45,8 @@
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
     "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
-    "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\""
+    "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\"",
+    "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\""
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",
