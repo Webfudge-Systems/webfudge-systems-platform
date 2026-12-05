@@ -134,6 +134,11 @@ async function applyPaidPayment(paymentId, razorpayPaymentId) {
     populate: { subscription: true, plan: true, app: true, organization: true, createdByUser: true },
   });
   if (!payment) return null;
+  if (payment.kind === 'wallet_topup') {
+    // Connect wallet top-up (C18): credits the wallet instead of moving a subscription.
+    const res = await require('../../../utils/connect-wallet-topup').applyTopupPayment(payment.id, razorpayPaymentId);
+    return res?.payment || payment;
+  }
   if (payment.status === 'paid') return payment;
 
   const paidAt = new Date();

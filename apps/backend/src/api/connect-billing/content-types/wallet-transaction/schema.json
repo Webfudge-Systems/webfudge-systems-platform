@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_wallet_transactions",
+  "info": { "singularName": "wallet-transaction", "pluralName": "wallet-transactions", "displayName": "Connect Wallet Transaction", "description": "Append-only wallet ledger (C18). Never updated or deleted." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "type": { "type": "enumeration", "enum": ["topup", "charge", "refund", "adjustment"], "required": true },
+    "amountPaise": { "type": "integer", "required": true },
+    "balanceAfterPaise": { "type": "integer", "required": true },
+    "ref": { "type": "string", "required": true },
+    "refKey": { "type": "string", "required": true, "unique": true, "private": true },
+    "category": { "type": "string" },
+    "reason": { "type": "string" },
+    "metadata": { "type": "json" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "wallet": { "type": "relation", "relation": "manyToOne", "target": "api::connect-billing.wallet" }
+  }
+}
