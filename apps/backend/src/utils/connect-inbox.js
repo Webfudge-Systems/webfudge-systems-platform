@@ -185,6 +185,8 @@ function serializeMessage(m) {
     errorMessage: m.errorMessage || null,
     sentAt: m.sentAt,
     sentBy: userBrief(m.sentBy),
+    sender: m.sender || (m.direction === 'outbound' ? 'agent' : null),
+    aiMeta: m.aiMeta || null,
     createdAt: m.createdAt,
   };
 }
@@ -263,6 +265,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     const full = await loadConversation(orgId, conv.id);
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
+    require('./connect-ai/agent').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C14 AI agent (fire and forget, checks automation.handler)
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
     return { duplicate: false, message: msg, conversation: full, contactCreated: created };
   });
@@ -281,6 +284,7 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
       organization: orgId, conversation: conversation.id, channel: conversation.channel?.id ?? conversation.channel, direction: 'outbound', type,
       body: message.body ?? null, media: message.media ?? null, template: message.template ?? null, interactive: message.interactive ?? null,
       status: 'queued', sentBy: userId, sentAt: new Date(),
+      ...(message.sender ? { sender: message.sender, aiMeta: message.aiMeta || null } : {}), // C14: AI replies
     },
   });
   await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0, ...(conversation.firstRespondedAt ? {} : { firstRespondedAt: new Date() }) } });

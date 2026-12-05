@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
-import { Home, Inbox, Users, FileText, Megaphone, Settings, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3 } from 'lucide-react'
+import { Home, Inbox, Users, FileText, Megaphone, Settings, Bot, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3 } from 'lucide-react'
 import { CONNECT_SITE } from '../lib/site'
 import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
@@ -21,6 +21,7 @@ const NAV = [
   { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
   { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
+  { label: 'AI agent', href: '/settings/ai-agent', icon: Bot, area: 'settings' },
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {
