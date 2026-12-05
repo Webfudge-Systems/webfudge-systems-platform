@@ -40,6 +40,7 @@
     "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\"",
     "test:connect-inbox": "node --test --test-concurrency=1 \"tests/connect-inbox/*.test.js\"",
     "seed:connect-inbox-dev": "node scripts/dev-seed-connect-inbox.js",
+    "test:connect-flows": "node --test --test-concurrency=1 \"tests/connect-flows/*.test.js\"",
     "test:connect-webchat": "node --test --test-concurrency=1 \"tests/connect-webchat/*.test.js\"",
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\"",
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",

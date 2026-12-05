@@ -264,6 +264,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
+    try { require('./connect-flows').schedule({ orgId, conversationId: conv.id, message: msg }); } catch { /* C13: flows never break ingestion */ }
     return { duplicate: false, message: msg, conversation: full, contactCreated: created };
   });
 }
