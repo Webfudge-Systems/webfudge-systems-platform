@@ -83,7 +83,6 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
 
   const name = APP_META[app.slug]?.name || app.name
   const selected = paidPlans.find((p) => p.code === planCode)
-  const selected = paidPlans.find((p) => p.code === planCode)
   const flat = Number(selected?.flatPriceMonthly) > 0 // flat org price: no per-user choice
   const minUsers = Math.max(memberCount, 1)
 
