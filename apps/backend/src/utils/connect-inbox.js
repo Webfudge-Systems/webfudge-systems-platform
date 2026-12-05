@@ -264,6 +264,8 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
+    if (newConversation) require('./workflows').emit(strapi, 'conversation.created', { orgId, eventId: `conversation.created:${conv.id}`, payload: { conversation: { id: conv.id, channel: ch.type, contactId: contact.id } } }); // P6
+    require('./connect-crm-sync').afterMessage({ orgId, conversationId: conv.id, direction: 'inbound' }); // C9: lead, timeline, score (non-blocking)
     return { duplicate: false, message: msg, conversation: full, contactCreated: created };
   });
 }
@@ -287,6 +289,7 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
   await consent.auditSend({ orgId, userId, msg, conversation, category });
   await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0 } });
   realtime.publish(orgId, { type: 'message.created', conversationId: conversation.id, message: serializeMessage({ ...msg, conversation: { id: conversation.id } }) });
+  require('./connect-crm-sync').afterMessage({ orgId, conversationId: conversation.id, direction: 'outbound' }); // C9 timeline (non-blocking)
   return msg;
 }
 

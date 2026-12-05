@@ -42,6 +42,7 @@
     "seed:connect-inbox-dev": "node scripts/dev-seed-connect-inbox.js",
     "test:connect-webchat": "node --test --test-concurrency=1 \"tests/connect-webchat/*.test.js\"",
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\"",
+    "test:connect-crm-sync": "node --test --test-concurrency=1 \"tests/connect-crm-sync/*.test.js\"",
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
     "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
