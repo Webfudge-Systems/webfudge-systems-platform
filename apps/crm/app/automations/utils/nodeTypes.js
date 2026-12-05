@@ -146,6 +146,42 @@ export const TRIGGER_NODES = [
     ],
     templates: [],
   },
+  {
+    id: 'trigger_conversation_created',
+    type: 'trigger',
+    label: 'Conversation Started',
+    description: 'Fires when a new chat conversation starts in Fudge Connect',
+    iconName: 'Users',
+    color: 'orange',
+    handles: { input: false, output: true },
+    defaultConfig: {},
+    configSchema: [],
+    templates: [],
+  },
+  {
+    id: 'trigger_conversation_status_changed',
+    type: 'trigger',
+    label: 'Conversation Status Changed',
+    description: 'Fires when a Connect conversation is resolved, reopened or set to pending',
+    iconName: 'Users',
+    color: 'orange',
+    handles: { input: false, output: true },
+    defaultConfig: {},
+    configSchema: [],
+    templates: [],
+  },
+  {
+    id: 'trigger_lead_linked',
+    type: 'trigger',
+    label: 'Chat Linked to Lead',
+    description: 'Fires when a Connect chat is linked to (or creates) a Grow lead',
+    iconName: 'Users',
+    color: 'orange',
+    handles: { input: false, output: true },
+    defaultConfig: {},
+    configSchema: [],
+    templates: [],
+  },
 ];
 
 // ─── ACTIONS ─────────────────────────────────────────────────────────────────
@@ -558,4 +594,15 @@ export const NODE_TYPE_COLORS = {
 };
 
 /** Workflow execution templates (future marketplace) */
-export const WORKFLOW_TEMPLATES = [];
+export const WORKFLOW_TEMPLATES = [
+  {
+    id: 'chat-enquiry-follow-up',
+    name: 'New chat enquiry → follow-up task for the owner',
+    description: 'When a chat is linked to a Grow lead, create a follow-up task for the lead owner, due tomorrow.',
+    nodes: [
+      { id: 'trigger', typeId: 'trigger_lead_linked', type: 'trigger', label: 'Chat Linked to Lead', config: {} },
+      { id: 'task', typeId: 'action_create_task', type: 'action', label: 'Create Task', config: { title: 'Follow up on new chat enquiry: {{lead.companyName}}', assignedTo: '', dueInDays: 1, priority: 'high' } },
+    ],
+    edges: [{ sourceNodeId: 'trigger', sourceHandle: 'output', targetNodeId: 'task' }],
+  },
+];
