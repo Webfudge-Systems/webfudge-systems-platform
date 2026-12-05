@@ -71,7 +71,7 @@ const poll = pub(async (ctx) => {
 
 const send = pub(async (ctx) => {
   const b = bodyOf(ctx);
-  const out = await W.sendVisitorMessage({ token: b.token, body: b.body, clientId: b.clientId, ...ctxInfo(ctx) });
+  const out = await W.sendVisitorMessage({ token: b.token, body: b.body, clientId: b.clientId, payload: b.payload, ...ctxInfo(ctx) });
   ctx.status = 201;
   ctx.body = { ok: true, data: out.message };
 });
