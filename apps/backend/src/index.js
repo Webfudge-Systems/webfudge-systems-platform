@@ -29,6 +29,16 @@ module.exports = {
   async bootstrap({ strapi }) {
     console.log(`🚀 Strapi is bootstrapping (PLATFORM_MODE=${platformMode()})...`);
 
+    // Tests only (`node --test` sets NODE_TEST_CONTEXT): Strapi's upload plugin schedules a weekly-metrics
+    // job 15s after boot on a fresh DB; it throws "strapi is not defined" and kills the test process.
+    if (process.env.NODE_TEST_CONTEXT) {
+      try {
+        strapi.cron.remove('uploadWeekly');
+      } catch (_) {
+        /* job not registered */
+      }
+    }
+
     // G10: AI auto-capture on new CRM comments / meeting notes (SaaS only, debounced).
     try {
       require('./utils/ai/auto-capture').registerCaptureHooks(strapi);
