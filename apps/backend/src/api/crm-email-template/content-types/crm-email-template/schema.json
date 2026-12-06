@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_email_templates",
+  "info": {
+    "singularName": "crm-email-template",
+    "pluralName": "crm-email-templates",
+    "displayName": "CRM Email Template",
+    "description": "Reusable email with merge fields such as {{contact.firstName|there}} (G9). Shared with the whole organization."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "name": { "type": "string", "required": true },
+    "subject": { "type": "string" },
+    "body": { "type": "text" },
+    "uses": { "type": "integer", "default": 0 }
+  }
+}

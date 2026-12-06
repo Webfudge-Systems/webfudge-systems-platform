@@ -28,6 +28,8 @@ const PUBLIC_ROUTES = [
   { path: '/api/intake/*', anon: 'reject', reason: 'Work intake forms and e-mail intake: channel secret' },
   { path: '/api/booking/:slug', anon: 'open', reason: 'public booking page: page slug' },
   { path: '/api/crm-meta/webhook', anon: 'reject', reason: 'Meta Lead Ads webhook: verify token + signature' },
+  { path: '/api/crm-email/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Gmail / Outlook OAuth redirect: signed state' },
+  { path: '/api/email-track/*', methods: ['GET'], anon: 'open', reason: 'email open pixel and click redirect: random tracking id; the click link is HMAC signed' },
   { path: '/api/crm-meta/oauth/callback', methods: ['GET'], anon: 'open', reason: 'Meta OAuth redirect: signed state' },
 ];
 

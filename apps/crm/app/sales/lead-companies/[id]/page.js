@@ -74,6 +74,7 @@ import AiCaptureCard from '../../../../components/AiCaptureCard'; // G10
 import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
 import DuplicateWarning from '../../../../components/DuplicateWarning';
 import LeadCadencePanel from '../../../../components/LeadCadencePanel';
+import LeadEmailPanel from '../../../../components/LeadEmailPanel'; // G9
 import { useLeadSourceLabel } from '../../../../lib/leadSources';
 
 function formatCurrency(value) {
@@ -1826,6 +1827,7 @@ export default function LeadCompanyDetailPage() {
                   }}
                 />
                 <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
+                <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6">

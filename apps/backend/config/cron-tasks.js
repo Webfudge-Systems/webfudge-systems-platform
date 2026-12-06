@@ -175,6 +175,19 @@ module.exports = {
     },
     options: { rule: '* * * * *' },
   },
+  /** G9: pull new mail for every connected Gmail/Outlook mailbox every 5 minutes (SaaS only). */
+  emailSync: {
+    task: async ({ strapi }) => {
+      if (!isSaas() || String(process.env.EMAIL_SYNC_CRON || '').toLowerCase() === 'off') return;
+      try {
+        const r = await require('../src/utils/email-sync/service').syncAll(strapi);
+        if (r.stored || r.failed) strapi.log.info(`[cron] email sync: ${r.stored} stored from ${r.accounts} mailbox(es), ${r.failed} failed`);
+      } catch (e) {
+        strapi.log.error(`[cron] email sync failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.EMAIL_SYNC_CRON_RULE || '*/5 * * * *' },
+  },
   /** C20: daily 03:15 IST, delete Connect messages older than each org's retention days (SaaS only; default keep forever). */
   connectRetention: {
     task: async ({ strapi }) => {
