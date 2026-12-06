@@ -160,6 +160,13 @@
     },
     "aiScoredAt": {
       "type": "datetime"
+    },
+    "gstin": {
+      "type": "string",
+      "maxLength": 15
+    },
+    "enrichment": {
+      "type": "json"
     }
   }
 }

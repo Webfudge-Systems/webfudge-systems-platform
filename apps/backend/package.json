@@ -46,6 +46,7 @@
     "test:connect-crm-sync": "node --test --test-concurrency=1 \"tests/connect-crm-sync/*.test.js\"",
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
     "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
+    "test:enrichment": "node --test --test-concurrency=1 \"tests/enrichment/*.test.js\"",
     "test:ad-attribution": "node --test --test-concurrency=1 \"tests/ad-attribution/*.test.js\"",
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",

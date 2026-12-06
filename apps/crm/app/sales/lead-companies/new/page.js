@@ -43,6 +43,7 @@ import {
 import { companyTypes } from '@webfudge/utils';
 import { fetchStoredIndustriesForCrm } from '../../../../lib/industryOptionsLoader';
 import DuplicateWarning from '../../../../components/DuplicateWarning';
+import GstinAutofill from '../../../../components/GstinAutofill'; // G25
 
 export default function AddLeadCompanyPage() {
   const router = useRouter();
@@ -64,6 +65,7 @@ export default function AddLeadCompanyPage() {
     industry: '',
     type: '',
     website: '',
+    gstin: '',
     phone: '',
     email: '',
     address: '',
@@ -280,6 +282,7 @@ export default function AddLeadCompanyPage() {
       };
       if (companyData.type) leadCompanyPayload.type = companyData.type;
       if (companyData.website?.trim()) leadCompanyPayload.website = companyData.website.trim();
+      if (companyData.gstin?.trim()) leadCompanyPayload.gstin = companyData.gstin.trim().toUpperCase();
       if (companyData.phone?.trim()) leadCompanyPayload.phone = companyData.phone.trim();
       if (companyData.email?.trim()) leadCompanyPayload.email = companyData.email.trim();
       if (companyData.address?.trim()) leadCompanyPayload.address = companyData.address.trim();
@@ -508,6 +511,14 @@ export default function AddLeadCompanyPage() {
                   options={companyTypes.map((t) => ({ value: t.id, label: t.name }))}
                   placeholder="Select company type"
                   icon={Layers}
+                />
+              </div>
+
+              <div>
+                <GstinAutofill
+                  value={companyData.gstin}
+                  onChange={(v) => handleCompanyChange('gstin', v)}
+                  onFill={(f) => setCompanyData((d) => ({ ...d, ...Object.fromEntries(Object.entries(f).filter(([k, v]) => v && ['gstin', 'companyName', 'address', 'city', 'state', 'zipCode'].includes(k))) }))}
                 />
               </div>
 

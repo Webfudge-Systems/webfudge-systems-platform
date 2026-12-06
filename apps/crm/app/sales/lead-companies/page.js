@@ -1495,6 +1495,11 @@ export default function LeadCompaniesPage() {
         onImportClick={() => router.push('/sales/import?entity=lead')}
         onExportClick={() => console.log('Export clicked')}
       />
+      {process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && (
+        <button type="button" onClick={() => router.push('/sales/lead-companies/duplicates')} className="-mt-2 self-start text-sm font-medium text-orange-700 hover:underline">
+          Review probable duplicates →
+        </button>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
