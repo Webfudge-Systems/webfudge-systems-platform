@@ -188,4 +188,17 @@ module.exports = {
     },
     options: { rule: process.env.CONNECT_RETENTION_CRON_RULE || '15 3 * * *', tz: 'Asia/Kolkata' },
   },
+  /** G21: retry Meta Conversions API events that failed transiently, every 10 minutes (SaaS only). */
+  metaCapiRetry: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const n = await require('../src/utils/meta-capi').retryDue(strapi);
+        if (n) strapi.log.info(`[cron] meta capi: ${n} event(s) retried`);
+      } catch (e) {
+        strapi.log.error(`[cron] meta capi retry failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '*/10 * * * *' },
+  },
 };
