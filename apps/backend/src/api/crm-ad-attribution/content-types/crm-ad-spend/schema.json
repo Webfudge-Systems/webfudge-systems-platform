@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_ad_spends",
+  "info": {
+    "singularName": "crm-ad-spend",
+    "pluralName": "crm-ad-spends",
+    "displayName": "CRM Ad Spend",
+    "description": "Daily ad spend per campaign / ad, entered by hand, imported from CSV or pulled by an adapter (G24)"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "date": { "type": "date", "required": true },
+    "platform": { "type": "string", "required": true, "default": "meta" },
+    "campaignId": { "type": "string" },
+    "campaignName": { "type": "string" },
+    "adId": { "type": "string" },
+    "adName": { "type": "string" },
+    "spend": { "type": "decimal", "required": true, "default": 0 },
+    "currency": { "type": "string", "default": "INR" },
+    "impressions": { "type": "integer", "default": 0 },
+    "clicks": { "type": "integer", "default": 0 },
+    "source": { "type": "string", "default": "manual" },
+    "externalKey": { "type": "string", "required": true },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

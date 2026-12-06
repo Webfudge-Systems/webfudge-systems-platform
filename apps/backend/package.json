@@ -44,6 +44,7 @@
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\"",
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
     "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
+    "test:ad-attribution": "node --test --test-concurrency=1 \"tests/ad-attribution/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
     "test:connect-consent": "node --test --test-concurrency=1 \"tests/connect-consent/*.test.js\""
   },
