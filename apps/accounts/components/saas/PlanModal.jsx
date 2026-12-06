@@ -83,6 +83,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
 
   const name = APP_META[app.slug]?.name || app.name
   const selected = paidPlans.find((p) => p.code === planCode)
+  const flat = Number(selected?.flatPriceMonthly) > 0 // flat org price: no per-user choice
   const minUsers = Math.max(memberCount, 1)
 
   if (done) {
@@ -114,7 +115,9 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
 
       <div role="radiogroup" aria-label="Plan" className="grid gap-3 sm:grid-cols-3">
         {paidPlans.map((p) => {
-          const monthly = cycle === 'annual' ? p.pricePerUserMonthly * (1 - p.yearlyDiscountPercent / 100) : p.pricePerUserMonthly
+          const isFlat = Number(p.flatPriceMonthly) > 0
+          const base = isFlat ? p.flatPriceMonthly : p.pricePerUserMonthly
+          const monthly = cycle === 'annual' ? base * (1 - p.yearlyDiscountPercent / 100) : base
           const on = p.code === planCode
           return (
             <button
@@ -130,7 +133,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
                 {p.isPopular && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-[#8F3907]">Popular</span>}
               </span>
               <span className="mt-2 text-2xl font-semibold">{formatINR(monthly)}</span>
-              <span className="text-xs text-gray-500">per user / month{cycle === 'annual' ? ', billed yearly' : ''}</span>
+              <span className="text-xs text-gray-500">{isFlat ? `per month · includes ${p.maxUsers} agents` : 'per user / month'}{cycle === 'annual' ? ', billed yearly' : ''}</span>
               <ul className="mt-3 space-y-1.5">
                 {p.features.slice(0, 4).map((f) => (
                   <li key={f} className="flex gap-1.5 text-[13px] text-gray-700">
@@ -144,6 +147,12 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
         })}
       </div>
 
+      {flat ? (
+        <div className="mt-5 rounded-xl bg-gray-50 p-4">
+          <p className="font-semibold">{selected.maxUsers} agents included</p>
+          <p className="text-[13px] text-gray-500">One price for the whole organization, not per user. Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}.</p>
+        </div>
+      ) : (
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-gray-50 p-4">
         <div>
           <p id="users-label" className="font-semibold">Users</p>
@@ -165,6 +174,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
           </button>
         </div>
       </div>
+      )}
 
       <div className="mt-5 rounded-xl border border-gray-200 p-5" aria-live="polite">
         {quoting && !quote ? (

@@ -9,6 +9,9 @@ const EVENTS = {
   'deal.won': 'A deal is won',
   'task.overdue': 'A task passes its due date',
   'message.received': 'A customer message arrives in Connect',
+  'conversation.created': 'A new Connect conversation starts',
+  'conversation.status_changed': 'A Connect conversation changes status',
+  'lead.linked': 'A Connect chat is linked to a Grow lead',
 };
 
 /** Canvas trigger node typeId → event. */
@@ -19,6 +22,9 @@ const TRIGGER_EVENT = {
   trigger_deal_won: 'deal.won',
   trigger_task_overdue: 'task.overdue',
   trigger_message_received: 'message.received',
+  trigger_conversation_created: 'conversation.created',
+  trigger_conversation_status_changed: 'conversation.status_changed',
+  trigger_lead_linked: 'lead.linked',
 };
 
 const any = (v) => v == null || v === '' || v === 'any';

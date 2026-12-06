@@ -234,6 +234,8 @@ async function startSession({ key, origin, referer, ip, input = {} }) {
     },
   });
   const full = await I.loadConversation(orgId, conv.id);
+  require('./workflows').emit(strapi, 'conversation.created', { orgId, eventId: `conversation.created:${conv.id}`, payload: { conversation: { id: conv.id, channel: 'webchat', contactId: contact.id } } }); // P6
+  require('./connect-crm-sync').afterMessage({ orgId, conversationId: conv.id, direction: 'inbound' }); // C9: link the captured lead
   realtime.publish(orgId, { type: 'conversation.created', conversation: I.serializeConversation(full) });
   return { token: `${conv.id}.${secret}`, online, leadStatus: lead?.status || null };
 }
