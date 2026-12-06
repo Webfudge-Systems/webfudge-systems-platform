@@ -38,6 +38,7 @@ const FEATURES = {
   'pm.profitability': { app: 'pm', tier: 'business', label: 'Project profitability' },
   'pm.ai_teammates': { app: 'pm', tier: 'business', label: 'AI teammates' },
   'crm.deal_health': { app: 'crm', tier: 'pro', label: 'AI deal health and call list' }, // G19
+  'crm.enrichment': { app: 'crm', tier: 'pro', label: 'Data enrichment and duplicate scan' }, // G25
   'pm.risk_radar': { app: 'pm', tier: 'business', label: 'Risk radar' }, // W19
   'pm.scope_watch': { app: 'pm', tier: 'business', label: 'Scope-creep watcher' }, // W19
   'connect.ai': { app: 'connect', tier: 'business', label: 'AI replies and chatbot' }, // C1

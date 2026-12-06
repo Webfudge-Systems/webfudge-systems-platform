@@ -27,7 +27,7 @@ function allowList() {
 const blocked = (msg) => Object.assign(new Error(msg), { code: 'URL_BLOCKED', retryable: false });
 
 /** Throws URL_BLOCKED unless the URL is safe to call. Returns the pinned address to connect to. */
-async function assertSafeUrl(raw, { lookup = (h) => dns.lookup(h, { all: true }) } = {}) {
+async function assertSafeUrl(raw, { lookup = (h) => dns.lookup(h, { all: true }), ignoreAllowList = false } = {}) {
   let u;
   try {
     u = new URL(String(raw));
@@ -37,7 +37,7 @@ async function assertSafeUrl(raw, { lookup = (h) => dns.lookup(h, { all: true })
   if (!['https:', 'http:'].includes(u.protocol)) throw blocked('Webhook URL must be http or https.');
   if (u.username || u.password) throw blocked('Webhook URL must not contain credentials.');
   const host = u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  const list = allowList();
+  const list = ignoreAllowList ? [] : allowList();
   if (list.length && !list.some((a) => host === a || host.endsWith(`.${a}`))) throw blocked(`Webhook host ${host} is not on the allow-list.`);
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local')) throw blocked('Webhook URL points at an internal address.');
   const addrs = net.isIP(host) ? [{ address: host }] : await lookup(host);

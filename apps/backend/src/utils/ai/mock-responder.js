@@ -26,6 +26,8 @@ function mockRespond(req) {
   if (g19) return g19;
   const g20 = require('./mock-grow-ask').mockGrowAsk(req); // G20 Ask Grow
   if (g20) return g20;
+  const g25 = require('./mock-enrichment').mockEnrichment(req); // G25 data enrichment
+  if (g25) return g25;
   if (props.score && props.reasons) {
     const hasEmail = /\\"email\\"/.test(user);
     const hasPhone = /\\"phone\\"/.test(user);

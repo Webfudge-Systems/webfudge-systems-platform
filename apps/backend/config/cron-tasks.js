@@ -188,4 +188,17 @@ module.exports = {
     },
     options: { rule: process.env.CONNECT_RETENTION_CRON_RULE || '15 3 * * *', tz: 'Asia/Kolkata' },
   },
+  /** G25: 01:45 IST, scan every org on the plan for probable duplicate companies and store the report (SaaS only; nothing is merged). */
+  crmDedupeScan: {
+    task: async ({ strapi }) => {
+      if (!isSaas() || String(process.env.CRM_DEDUPE_CRON || '').toLowerCase() === 'off') return;
+      try {
+        const r = await require('../src/utils/enrichment/dedupe').runNightly(strapi);
+        strapi.log.info(`[cron] duplicate scan: ${r.groups} group(s) in ${r.orgs} orgs, ${r.failed} failed`);
+      } catch (e) {
+        strapi.log.error(`[cron] duplicate scan failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.CRM_DEDUPE_CRON_RULE || '45 1 * * *', tz: 'Asia/Kolkata' },
+  },
 };
