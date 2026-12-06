@@ -1,0 +1,34 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_capi_events",
+  "info": {
+    "singularName": "crm-capi-event",
+    "pluralName": "crm-capi-events",
+    "displayName": "CRM Meta CAPI Event",
+    "description": "G21: log of lead-quality events sent to the Meta Conversions API. One row per (org, lead, trigger). Hashed payload is private."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {
+    "content-manager": { "visible": false },
+    "content-type-builder": { "visible": false }
+  },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "eventId": { "type": "string" },
+    "eventName": { "type": "string" },
+    "trigger": { "type": "string" },
+    "leadCompanyId": { "type": "integer" },
+    "dealId": { "type": "integer" },
+    "metaLeadId": { "type": "string" },
+    "value": { "type": "decimal" },
+    "currency": { "type": "string" },
+    "matchKeys": { "type": "json" },
+    "status": { "type": "string", "default": "pending" },
+    "attempts": { "type": "integer", "default": 0 },
+    "testMode": { "type": "boolean", "default": false },
+    "sentAt": { "type": "datetime" },
+    "error": { "type": "text" },
+    "fbtraceId": { "type": "string" },
+    "payload": { "type": "json", "private": true }
+  }
+}

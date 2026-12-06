@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_flow_sessions",
+  "info": { "singularName": "flow-session", "pluralName": "flow-sessions", "displayName": "Connect Flow Session", "description": "A conversation running a flow (C13)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "version": { "type": "integer", "required": true },
+    "status": { "type": "enumeration", "enum": ["active", "waiting_input", "waiting_delay", "completed", "handoff", "stopped", "expired", "error"], "default": "active" },
+    "state": { "type": "json" },
+    "resumeAt": { "type": "datetime" },
+    "lastActivityAt": { "type": "datetime" },
+    "endedReason": { "type": "string" },
+    "endedAt": { "type": "datetime" },
+    "flow": { "type": "relation", "relation": "manyToOne", "target": "api::connect-flow.flow" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

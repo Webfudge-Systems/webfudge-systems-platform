@@ -58,6 +58,9 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = 
   const flat = Number(plan.flatPriceMonthly) > 0;
   const seats = flat && plan.maxUsers ? Number(plan.maxUsers) : Math.floor(Number(users));
   if (!Number.isFinite(seats) || seats < 1) throw new QuoteError('Enter how many users you need.', { field: 'users' });
+  if (flat && seats < memberCount) {
+    throw new QuoteError(`${plan.name} includes ${seats} agents but your organization has ${memberCount} members. Remove members or choose a bigger plan.`, { field: 'users', min: memberCount });
+  }
   if (seats < memberCount) {
     throw new QuoteError(`Your organization has ${memberCount} members, so pay for at least ${memberCount} users.`, { field: 'users', min: memberCount });
   }

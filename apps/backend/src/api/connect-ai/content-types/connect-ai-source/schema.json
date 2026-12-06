@@ -1,0 +1,24 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_ai_sources",
+  "info": {
+    "singularName": "connect-ai-source",
+    "pluralName": "connect-ai-sources",
+    "displayName": "Connect AI Knowledge Source",
+    "description": "One knowledge source of the Connect AI agent (C14): FAQ entry, document, web page or product catalogue. Chunks live in P5 business memory (sourceType connect_kb)."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "kind": { "type": "enumeration", "enum": ["faq", "text", "file", "url", "products"], "required": true },
+    "title": { "type": "string", "required": true },
+    "content": { "type": "text", "maxLength": 300000 },
+    "url": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["pending", "ready", "failed"], "default": "pending" },
+    "error": { "type": "string" },
+    "chunkCount": { "type": "integer", "default": 0 },
+    "charCount": { "type": "integer", "default": 0 },
+    "indexedAt": { "type": "datetime" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

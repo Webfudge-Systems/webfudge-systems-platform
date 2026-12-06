@@ -64,9 +64,9 @@ const PLAN_LIMITS = {
   },
   // Connect: maxUsers = agents included in the flat plan price (C1).
   connect: {
-    trial: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 100 },
-    standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0 },
-    professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 1000 },
+    trial: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 100, maxChatbots: 10 },
+    standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0, maxChatbots: 1 }, // C18: chatbot caps per plan
+    professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 1000, maxChatbots: 10 },
   },
 };
 

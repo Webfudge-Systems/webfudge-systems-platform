@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_wallets",
+  "info": { "singularName": "wallet", "pluralName": "wallets", "displayName": "Connect Wallet", "description": "Prepaid WhatsApp wallet, one per organization (C18). Balance is in paise." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "balancePaise": { "type": "integer", "default": 0, "required": true },
+    "alertThresholdsPaise": { "type": "json" },
+    "alertsFired": { "type": "json" },
+    "rateOverridesPaise": { "type": "json" },
+    "organization": { "type": "relation", "relation": "oneToOne", "target": "api::organization.organization" }
+  }
+}
