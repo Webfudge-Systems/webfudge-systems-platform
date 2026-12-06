@@ -22,6 +22,7 @@ const NAV = [
   { label: 'Billing & wallet', href: '/settings/billing', icon: Wallet, area: 'settings' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
   { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
+  { label: 'CRM sync', href: '/settings/crm-sync', icon: Settings, area: 'settings' },
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {
