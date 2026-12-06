@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Info, RotateCcw, Send, StickyNote, UserPlus } from 'l
 import { cannedQuery, contactName, insertMention, matchCanned, mentionQuery, personName, presenceOthers } from '../../lib/inbox'
 import { inboxApi } from '../../lib/api'
 import { Avatar, Chip, MessageBubble, NoteText, SlaBadge } from './bits'
+import AiBar from './AiBar'
 
 export default function Thread({ conv, messages, notes, agents, canned, me, role, presence, now, assignOpen, setAssignOpen, composerRef, onBack, onInfo, onSend, onNote, onAssign, onStatus, error, hasMore, onMore }) {
   const [mode, setMode] = useState('reply')
@@ -101,7 +102,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         {hasMore ? <button onClick={onMore} className="mx-auto block text-xs text-emerald-700 underline dark:text-emerald-400">Load earlier messages</button> : null}
         {timeline.map((t) => t.kind === 'message' ? <MessageBubble key={`m${t.m.id}`} m={t.m} /> : (
           <div key={`n${t.n.id}`} className="mx-auto max-w-[90%] rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium"><StickyNote className="h-3 w-3" aria-hidden="true" />Internal note · {personName(t.n.author)}</p>
+            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium"><StickyNote className="h-3 w-3" aria-hidden="true" />Internal note · {t.n.author ? personName(t.n.author) : 'AI agent'}</p>
             <NoteText text={t.n.body} />
           </div>
         ))}
@@ -114,6 +115,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
             : viewing.length ? <span className="text-gray-500">{viewing.map((u) => u.name).join(', ')} {viewing.length > 1 ? 'are' : 'is'} also viewing this conversation.</span> : null}
           {!typing.length && otherOwner && mode === 'reply' ? <span className="text-gray-500"> Assigned to {personName(conv.assignee)}.</span> : null}
         </div>
+        <AiBar conv={conv} count={messages.length} onUse={(t) => { setMode('reply'); setText(t); composerRef.current?.focus() }} />
         {error ? <p role="alert" className="mb-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p> : null}
         <div className="mb-1.5 flex gap-1" role="tablist" aria-label="Composer mode">
           {[['reply', 'Reply'], ['note', 'Internal note']].map(([k, l]) => (
