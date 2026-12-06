@@ -307,6 +307,10 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
           icon: BarChart3,
           href: comingSoonHref('Analytics'),
         },
+        // G24: ad attribution (SaaS only)
+        ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas'
+          ? [{ id: 'ad-attribution', module: 'analytics', label: 'Ad attribution', icon: BarChart3, href: '/analytics/ad-attribution' }]
+          : []),
       ],
     },
   ]

@@ -71,6 +71,26 @@
     "leadsCaptured": {
       "type": "integer",
       "default": 0
+    },
+    "capiEnabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "capiPixelId": {
+      "type": "string"
+    },
+    "capiTokenEnc": {
+      "type": "text",
+      "private": true
+    },
+    "capiTestEventCode": {
+      "type": "string"
+    },
+    "capiCurrency": {
+      "type": "string"
+    },
+    "capiMapping": {
+      "type": "json"
     }
   }
 }

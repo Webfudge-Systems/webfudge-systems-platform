@@ -44,10 +44,12 @@ export function MessageBubble({ m }) {
       <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm sm:max-w-[70%] ${out ? 'rounded-br-sm bg-emerald-600 text-white' : 'rounded-bl-sm bg-white text-gray-900 shadow-sm ring-1 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-neutral-700'}`}>
         <p className="whitespace-pre-wrap break-words">{m.body || `[${m.type}]`}</p>
         <p className={`mt-1 flex items-center gap-1 text-[10px] ${out ? 'text-emerald-100' : 'text-gray-400'}`}>
+          {out && m.sender === 'ai' ? <span className="rounded bg-white/25 px-1 font-semibold" data-testid="ai-badge">AI</span> : null}
           {out && m.sentBy ? <span>{personName(m.sentBy)} ·</span> : null}
           <time dateTime={m.sentAt || m.createdAt}>{new Date(m.sentAt || m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
           {out ? <span data-status={m.status}>· {TICK[m.status] || m.status}</span> : null}
         </p>
+        {out && m.sender === 'ai' && m.aiMeta?.sources?.length ? <p className="mt-1 text-[10px] text-emerald-100">Sources: {m.aiMeta.sources.map((x) => x.title).join(', ')}</p> : null}
         {m.status === 'failed' && m.errorMessage ? <p className="mt-1 text-[11px] text-red-100">{m.errorMessage}</p> : null}
       </div>
     </div>

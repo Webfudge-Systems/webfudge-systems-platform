@@ -61,6 +61,13 @@ export const inboxApi = {
   canned: () => request('GET', '/inbox/canned'),
   renderCanned: (id, text) => request('POST', `/inbox/conversations/${id}/render-canned`, { body: text }),
   presence: (id, mode) => request('POST', `/inbox/conversations/${id}/presence`, { mode }),
+  // C9: Inbox is the CRM
+  crmCreateLead: (id) => request('POST', `/inbox/conversations/${id}/crm/lead`),
+  crmCreateDeal: (id) => request('POST', `/inbox/conversations/${id}/crm/deal`),
+  crmLink: (id, target) => request('POST', `/inbox/conversations/${id}/crm/link`, target),
+  crmSearch: (q) => request('GET', `/inbox/crm-sync/search${qs({ q })}`),
+  crmSettings: () => request('GET', '/inbox/crm-sync/settings'),
+  saveCrmSettings: (s) => request('PUT', '/inbox/crm-sync/settings', s),
 }
 
 /** Minimal Strapi client for Connect (same auth + X-Organization-Id convention as the other apps). */
