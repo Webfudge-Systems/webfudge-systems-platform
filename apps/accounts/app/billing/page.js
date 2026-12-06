@@ -257,7 +257,7 @@ function BillingContent() {
                         <td className="px-2 py-3">{formatDate(p.paidAt || p.createdAt)}</td>
                         <td className="px-2 py-3">{APP_META[p.app]?.name || p.appName}</td>
                         <td className="px-2 py-3">
-                          {PLAN_LABEL[p.planCode]} · {p.users} users · {p.billingCycle === 'annual' ? 'yearly' : 'monthly'}
+                          {p.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[p.planCode]} · ${p.users} users · ${p.billingCycle === 'annual' ? 'yearly' : 'monthly'}`}
                         </td>
                         <td className="px-2 py-3 font-medium">{formatINR(p.amountTotal, { decimals: 2 })}</td>
                         <td className="px-2 py-3">

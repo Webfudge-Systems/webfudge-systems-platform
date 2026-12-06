@@ -58,6 +58,7 @@ function serializePlan(plan) {
     name: plan.name,
     description: plan.description || '',
     pricePerUserMonthly: Number(plan.pricePerUserMonthly) || 0,
+    flatPriceMonthly: Number(plan.flatPriceMonthly) || 0, // flat org price (Fudge Connect); includes maxUsers agents
     yearlyDiscountPercent: plan.yearlyDiscountPercent ?? 15,
     maxUsers: plan.maxUsers || null,
     tier: plan.tier || CODE_TIER[plan.code] || null,
@@ -129,6 +130,14 @@ async function findPendingInvitation(token) {
   });
   if (!inv || new Date(inv.expiresAt).getTime() < Date.now()) return null;
   return inv;
+}
+
+/** Connect agent seats (C18): answers 400 and returns true when the plan's agents are all taken. The invitation's own seat is already pending. */
+async function seatBlocked(ctx, inv) {
+  const seat = await require('../../../utils/connect-plan').seatProblem(strapi, relationId(inv.organization), 1, { excludeInvitationId: inv.id });
+  if (!seat) return false;
+  ctx.badRequest(seat.message, { code: seat.code, limit: seat.limit });
+  return true;
 }
 
 async function acceptInvite(inv, user) {
@@ -392,6 +401,7 @@ module.exports = {
     if (normalizeEmail(inv.email) !== normalizeEmail(user.email)) {
       return ctx.forbidden(`This invitation is for ${inv.email}. Sign in with that email to accept it.`);
     }
+    if (await seatBlocked(ctx, inv)) return;
     const organizationId = await acceptInvite(inv, user);
     ctx.send({ organizationId });
   },
@@ -412,6 +422,7 @@ module.exports = {
     if (!ensureSaas(ctx)) return;
     const inv = await findPendingInvitation(ctx.params.token);
     if (!inv) return ctx.notFound('This invitation has expired or was already used.');
+    if (await seatBlocked(ctx, inv)) return;
     const { firstName, lastName, password } = ctx.request.body || {};
     if (!String(firstName || '').trim()) return ctx.badRequest('Enter your name.', { field: 'firstName' });
     const weak = passwordProblem(password);
