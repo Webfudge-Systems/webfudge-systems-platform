@@ -40,6 +40,12 @@ const SECTIONS = [
           title: 'Meta Lead Ads',
           description: 'Connect your Facebook Page and bring leads from Facebook and Instagram lead forms into Grow automatically.',
         },
+        {
+          href: '/settings/meta-capi',
+          icon: Megaphone,
+          title: 'Meta lead quality',
+          description: 'Send qualified, junk and won leads back to Meta (Conversions API) so your campaigns find real buyers.',
+        },
       ]
     : []),
   // G7: lead capture connectors (SaaS only).

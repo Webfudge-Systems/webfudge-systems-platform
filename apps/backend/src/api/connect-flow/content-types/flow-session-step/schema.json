@@ -1,0 +1,15 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_flow_session_steps",
+  "info": { "singularName": "flow-session-step", "pluralName": "flow-session-steps", "displayName": "Connect Flow Session Step", "description": "One step of a flow session (C13 log)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "nodeId": { "type": "string" },
+    "nodeType": { "type": "string" },
+    "event": { "type": "string" },
+    "data": { "type": "json" },
+    "session": { "type": "relation", "relation": "manyToOne", "target": "api::connect-flow.flow-session" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

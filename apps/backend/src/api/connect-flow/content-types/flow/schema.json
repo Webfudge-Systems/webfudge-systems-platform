@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_flows",
+  "info": { "singularName": "flow", "pluralName": "flows", "displayName": "Connect Flow", "description": "Chatbot flow (C13): draft graph, trigger, publish state" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "description": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["draft", "active", "paused"], "default": "draft" },
+    "triggerType": { "type": "enumeration", "enum": ["keyword", "first_message", "ad_click", "outside_hours"], "default": "keyword" },
+    "triggerConfig": { "type": "json" },
+    "draftGraph": { "type": "json" },
+    "settings": { "type": "json" },
+    "publishedVersion": { "type": "integer", "default": 0 },
+    "publishedAt": { "type": "datetime" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

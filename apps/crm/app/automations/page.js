@@ -37,7 +37,8 @@ import {
   TableEmptyBelow,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
-import { getWorkflows, deleteWorkflow, publishWorkflow, pauseWorkflow } from './services/automationService';
+import { getWorkflows, deleteWorkflow, publishWorkflow, pauseWorkflow, saveWorkflow } from './services/automationService';
+import { WORKFLOW_TEMPLATES } from './utils/nodeTypes';
 
 // ─── Column visibility (localStorage) ───────────────────────────────────────
 
@@ -295,6 +296,7 @@ export default function AutomationsPage() {
     }
   }, [filteredWorkflows]);
 
+  const applyTemplate = useCallback(async (t) => { const wf = await saveWorkflow({ name: t.name, description: t.description, nodes: t.nodes, edges: t.edges }); router.push(`/automations/${wf.id}`); }, [router]);
   const handleEdit = useCallback((wf) => router.push(`/automations/${wf.id}`), [router]);
 
   const handleDelete = async () => {
@@ -661,13 +663,15 @@ export default function AutomationsPage() {
             <div>
               <p className="text-sm font-semibold text-gray-900">Workflow Templates</p>
               <p className="text-xs text-gray-500">
-                Pre-built automations for common CRM workflows — coming soon
+                Pre-built automations for common CRM workflows
               </p>
             </div>
           </div>
-          <span className="rounded-full border border-orange-200 bg-orange-100 px-2.5 py-1 text-xs font-medium text-orange-600">
-            Coming Soon
-          </span>
+          {WORKFLOW_TEMPLATES.map((t) => (
+            <Button key={t.id} variant="outline" onClick={() => applyTemplate(t)} title={t.description}>
+              Use: {t.name}
+            </Button>
+          ))}
         </div>
       </Card>
 

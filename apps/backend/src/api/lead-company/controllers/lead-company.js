@@ -398,6 +398,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
     const entry = await strapi.entityService.update(UID, id, { data });
     const changedKeys = collectChangedKeys(data);
+    require('../../../utils/meta-capi').onLeadUpdated(strapi, { orgId: ctx.state.orgId, before: existing, after: entry }); // G21 (fire-and-forget, SaaS only)
     try {
       const actorName = await actorDisplayName(strapi, ctx.state.user?.id);
       await emitUpdateNotifications(strapi, {
