@@ -256,9 +256,9 @@ async function authVisitor(token, { origin, referer, ip } = {}) {
   return { conv, ch, orgId: ch.organization.id };
 }
 
-const visitorMsg = (m) => ({ id: m.id, direction: m.direction, body: m.body, at: m.sentAt || m.createdAt });
+const visitorMsg = (m) => ({ id: m.id, direction: m.direction, body: m.body, at: m.sentAt || m.createdAt, ...(m.interactive && m.direction === 'outbound' ? { interactive: m.interactive } : {}) }); // C13: quick replies / lists
 
-async function sendVisitorMessage({ token, origin, referer, ip, body, clientId }) {
+async function sendVisitorMessage({ token, origin, referer, ip, body, clientId, payload }) {
   const { conv, ch, orgId } = await authVisitor(token, { origin, referer, ip });
   rate('msg', conv.id, envNum('WEBCHAT_MSG_LIMIT_PER_MIN', 20));
   const text = multiLine(body, LIMITS.body);
@@ -266,9 +266,10 @@ async function sendVisitorMessage({ token, origin, referer, ip, body, clientId }
   if (String(body).length > LIMITS.body * 2) throw new WebchatError(413, 'Message is too long', 'TOO_LONG');
   if (conv.status === 'resolved') await q(I.UID.conversation).update({ where: { id: conv.id }, data: { status: 'open' } });
   const cid = String(clientId || '').replace(/[^\w-]/g, '').slice(0, 40);
+  const replyId = /^[\w:.-]{1,60}$/.test(String(payload || '')) ? String(payload) : ''; // C13: chosen quick-reply option
   const r = await I.ingestInboundMessage({
     org: orgId, channel: ch, externalContactId: conv.metadata.webchat.visitorId,
-    message: { type: 'text', body: text, providerMessageId: cid ? `wc:${conv.id}:${cid}` : undefined },
+    message: { type: replyId ? 'interactive' : 'text', body: text, interactive: replyId ? { reply: { id: replyId, title: text } } : undefined, providerMessageId: cid ? `wc:${conv.id}:${cid}` : undefined },
   });
   return { message: visitorMsg(r.message), duplicate: r.duplicate };
 }

@@ -175,6 +175,19 @@ module.exports = {
     },
     options: { rule: '* * * * *' },
   },
+  /** C13: resume chatbot sessions whose delay is over and expire stale ones, every minute (SaaS only). */
+  connectFlowJobs: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/connect-flows').processDue();
+        if (r.resumed || r.expired) strapi.log.info(`[cron] connect flows: ${r.resumed} resumed, ${r.expired} expired`);
+      } catch (e) {
+        strapi.log.error(`[cron] connect flows failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '* * * * *' },
+  },
   /** C20: daily 03:15 IST, delete Connect messages older than each org's retention days (SaaS only; default keep forever). */
   connectRetention: {
     task: async ({ strapi }) => {

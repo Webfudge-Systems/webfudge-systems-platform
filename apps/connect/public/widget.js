@@ -70,6 +70,7 @@
     '.row{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#4b5563;line-height:1.35}.row input{margin-top:2px}.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}' +
     '.btn{background:var(--c);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;display:block}.btn.alt{background:#16a34a}' +
     '.err{color:#b91c1c;font-size:13px}.compose{display:flex;flex-direction:row;align-items:flex-start;gap:8px;padding:10px;border-top:1px solid #e5e7eb;background:#fff}.compose textarea{resize:none;height:42px}.compose .btn{padding:0 14px}' +
+    '.opts{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%}.opts.list{flex-direction:column;align-items:stretch;min-width:60%}.opt{background:#fff;color:var(--c);border:1px solid var(--c);border-radius:16px;padding:7px 12px;font-size:14px;cursor:pointer;text-align:left}.opt:hover{background:var(--c);color:#fff}' +
     '@media(max-width:480px){.panel{inset:0;right:0;bottom:0;width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}.launcher{right:14px;bottom:14px}}' +
     '@media(prefers-reduced-motion:no-preference){.panel{animation:pop .15s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}';
 
@@ -154,10 +155,23 @@
   }
   function onAuthError(e) { if (e && (e.status === 401 || e.status === 404)) { stop(); state = {}; save(); if (open) showForm(); } }
 
+  // C13: quick replies. Only the newest bot message keeps its options; a click sends the title with the option id as a normal message.
+  var optsEl = null;
+  function clearOpts() { if (optsEl && optsEl.parentNode) optsEl.parentNode.removeChild(optsEl); optsEl = null; }
+  function quick(m) {
+    var it = m.interactive; if (!it || !it.options || !it.options.length) return;
+    var g = el('div', { class: 'opts' + (it.kind === 'list' ? ' list' : ''), role: 'group', 'aria-label': 'Quick replies' });
+    it.options.slice(0, 10).forEach(function (o) {
+      if (!o || !o.id || !o.title) return;
+      g.appendChild(el('button', { class: 'opt', type: 'button', text: String(o.title).slice(0, 40), onclick: function () { clearOpts(); sendText(String(o.title), String(o.id)); } }));
+    });
+    ui.body.appendChild(g); ui.body.scrollTop = ui.body.scrollHeight; optsEl = g;
+  }
   function addMsg(m) {
     if (seen[m.id]) return; seen[m.id] = true; if (m.id > lastId) lastId = m.id; save();
+    clearOpts();
     if (m.direction === 'inbound') { bubble(m); return; }
-    bubble(m);
+    bubble(m); quick(m);
     if (open) { state.readId = lastId; save(); } else { unread++; ui.badge.textContent = String(unread); ui.badge.classList.remove('hidden'); ui.launcher.setAttribute('aria-label', 'Open chat, ' + unread + ' unread'); }
   }
 
@@ -187,9 +201,14 @@
     e.preventDefault();
     var text = ui.input.value.trim(); if (!text || !state.token) return;
     ui.input.value = '';
+    sendText(text);
+  }
+  function sendText(text, payload) {
+    if (!state.token) return;
+    clearOpts();
     var node = bubble({ direction: 'inbound', body: text }), cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     (function attempt() {
-      api('POST', '/messages', { token: state.token, body: text, clientId: cid })
+      api('POST', '/messages', { token: state.token, body: text, clientId: cid, payload: payload })
         .then(function (m) { seen[m.id] = true; if (m.id > lastId) lastId = m.id; save(); node.classList.remove('fail'); })
         .catch(function (ex) {
           if (ex.status === 401 || ex.status === 404) return onAuthError(ex);
