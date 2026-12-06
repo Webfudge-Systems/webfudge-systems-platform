@@ -71,6 +71,7 @@ import { fetchStoredIndustriesForCrm } from '../../../../lib/industryOptionsLoad
 import { canEditCRMRecord, canManageCRM } from '../../../../lib/rbac';
 import CustomFieldsCard from '../../../../components/customFields/CustomFieldsCard';
 import AiCaptureCard from '../../../../components/AiCaptureCard'; // G10
+import EnrichmentCard from '../../../../components/EnrichmentCard'; // G25
 import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
 import DuplicateWarning from '../../../../components/DuplicateWarning';
 import LeadCadencePanel from '../../../../components/LeadCadencePanel';
@@ -1807,6 +1808,14 @@ export default function LeadCompanyDetailPage() {
                   phone={lead?.phone}
                   excludeId={lead?.id}
                   allowMerge={canManageCRM('leads')}
+                />
+                <EnrichmentCard
+                  lead={lead}
+                  canEdit={canEditLeadCompany}
+                  onApplied={async () => {
+                    const r = await leadCompanyService.getOne(id);
+                    if (r?.data) setLead(r.data);
+                  }}
                 />
                 <AiCaptureCard
                   subjectType="lead_company"

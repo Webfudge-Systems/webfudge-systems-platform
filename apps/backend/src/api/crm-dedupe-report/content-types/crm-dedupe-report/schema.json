@@ -1,0 +1,39 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_dedupe_reports",
+  "info": {
+    "singularName": "crm-dedupe-report",
+    "pluralName": "crm-dedupe-reports",
+    "displayName": "CRM Duplicate Report",
+    "description": "G25: nightly scan of an organization's companies for probable duplicates, with merge suggestions"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "runDate": {
+      "type": "date",
+      "required": true
+    },
+    "scanned": {
+      "type": "integer",
+      "default": 0
+    },
+    "groupCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "groups": {
+      "type": "json"
+    },
+    "trigger": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

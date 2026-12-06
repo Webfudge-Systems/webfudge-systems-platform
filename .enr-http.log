@@ -1,0 +1,43 @@
+(node:21424) [DEP0187] DeprecationWarning: Passing invalid argument types to fs.existsSync is deprecated
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[2026-12-06 17:06:56.592] [33mwarn[39m: admin.auth.options.expiresIn is deprecated and will be removed in Strapi 6. Please configure admin.auth.sessions.maxRefreshTokenLifespan and admin.auth.sessions.maxSessionLifespan.
+[2026-12-06 17:07:14.638] [32mhttp[39m: POST /api/crm-enrichment/gstin/lookup (64 ms) 200
+[2026-12-06 17:07:14.669] [32mhttp[39m: POST /api/crm-enrichment/gstin/lookup (19 ms) 400
+[2026-12-06 17:07:14.676] [32mhttp[39m: POST /api/crm-enrichment/gstin/lookup (2 ms) 401
+✔ GSTIN lookup fills legal name, address and state; a bad GSTIN is a 400; anonymous is refused (2124596.6077ms)
+[2026-12-06 17:07:14.794] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (108 ms) 200
+✔ run proposes suggestions from GSTIN + website (+AI) + pasted LinkedIn and writes nothing to the record (120.0759ms)
+[2026-12-06 17:07:14.901] [32mhttp[39m: POST /api/crm-enrichment/lead/1/apply (99 ms) 200
+[2026-12-06 17:07:14.930] [32mhttp[39m: POST /api/crm-enrichment/lead/1/dismiss (18 ms) 200
+[2026-12-06 17:07:14.943] [32mhttp[39m: POST /api/crm-enrichment/lead/1/dismiss (10 ms) 400
+[2026-12-06 17:07:15.043] [32mhttp[39m: POST /api/ai/actions/1/undo (98 ms) 200
+✔ accept with an edit applies, logs and is undoable; dismiss hides a field (267.3754ms)
+[2026-12-06 17:07:15.088] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (18 ms) 200
+[2026-12-06 17:07:15.108] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (18 ms) 200
+[2026-12-06 17:07:15.132] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (22 ms) 200
+[2026-12-06 17:07:15.186] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (49 ms) 200
+✔ a website on a private or internal address is refused without any request; LinkedIn people links are refused (120.4027ms)
+[2026-12-06 17:07:15.217] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (26 ms) 200
+[2026-12-06 17:07:15.245] [32mhttp[39m: GET /api/crm-enrichment/lead/1 (23 ms) 404
+[2026-12-06 17:07:15.259] [32mhttp[39m: POST /api/crm-enrichment/lead/1/run (11 ms) 404
+[2026-12-06 17:07:15.272] [32mhttp[39m: POST /api/crm-enrichment/lead/1/apply (11 ms) 404
+✔ AI off: GSTIN + website still enrich without AI; other orgs get 404 and cannot apply (85.2901ms)
+[2026-12-06 17:07:15.302] [32mhttp[39m: POST /api/crm-enrichment/duplicates/run (27 ms) 200
+[2026-12-06 17:07:15.312] [32mhttp[39m: GET /api/crm-enrichment/duplicates (8 ms) 200
+[2026-12-06 17:07:15.323] [32mhttp[39m: GET /api/crm-enrichment/duplicates (10 ms) 200
+[2026-12-06 17:07:15.392] [32mhttp[39m: GET /api/crm-enrichment/duplicates (17 ms) 200
+[2026-12-06 17:07:15.443] [32mhttp[39m: POST /api/crm-enrichment/duplicates/c0e3a7e07213/dismiss (47 ms) 200
+[2026-12-06 17:07:15.457] [32mhttp[39m: GET /api/crm-enrichment/duplicates (11 ms) 200
+[2026-12-06 17:07:15.493] [32mhttp[39m: POST /api/crm-enrichment/duplicates/run (33 ms) 200
+[2026-12-06 17:07:15.496] [32minfo[39m: Shutting down Strapi
+[2026-12-06 17:07:15.504] [32minfo[39m: Strapi has been shut down
+✔ duplicate scan: report lists probable duplicates for this org only, dismiss removes a group, nightly runs per org (221.5983ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2138963.1478
+done

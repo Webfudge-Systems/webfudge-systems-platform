@@ -219,3 +219,12 @@ All of these stay configurable.
 - "Open in the list" goes to `/sales/lead-companies?ai=<filter>`; the list calls `POST /api/ask-grow/run` (no AI, no credits) and restricts GET /lead-companies to the returned ids.
 - **Draft anything**: "Draft with AI" on lead / deal / contact pages → `POST /api/ask-grow/draft` (`grow.draft_message`, metered as `grow.draft`), in the org brand tone (`GET|PUT /api/ask-grow/brand-tone`, crm-org-setting `brand_tone`; PUT needs CRM settings manage). The draft opens in the email composer (mailto); nothing is sent by the server. WhatsApp shows as needing Fudge Connect.
 - Tests: `tests/ai/ask-grow.test.js` (pure) and `tests/ai/ask-grow.api.test.js` (in-process Strapi), both in `npm run test:ai`.
+
+## G25 Data enrichment agent + nightly dedupe (Fudge Grow, SaaS only)
+
+- Code: `apps/backend/src/utils/enrichment/` (`gstin.js`, `website.js`, `linkedin.js`, `safe-fetch.js`, `dedupe.js`, `index.js`); API `/api/crm-enrichment/*`; plan feature `crm.enrichment` (Pro); tests `npm run test:enrichment`.
+- GSTIN: format + state + check-character validation, then a provider adapter. `GSTIN_PROVIDER=mock` (default outside production) / `http` (`GSTIN_API_URL` with `{gstin}`, optional `GSTIN_API_KEY`) / `off` (production default). `POST /crm-enrichment/gstin/lookup` returns fields for the form to fill; it writes nothing.
+- Per-company enrichment (`POST /crm-enrichment/lead/:id/run`): GSTIN + website + LinkedIn. Results are suggestions kept on `lead-company.enrichment`; accepting one runs the undoable agent action `grow.enrichment.apply` (activity log, undo via `/ai/actions/:id/undo`). The website text is read by the `grow.enrich_company` template (metered credits; skipped when AI is off or credits are out).
+- Every server-side fetch (website, GSTIN and LinkedIn providers) goes through `safe-fetch.js`: the P6 SSRF guard on every hop, manual redirects (max 3), 512 KB cap, 8 s timeout.
+- LinkedIn is never scraped or fetched. Only a pasted `linkedin.com/company/...` link and size, or a licensed provider (`LINKEDIN_PROVIDER=http`, `LINKEDIN_API_URL` with `{slug}`, `LINKEDIN_API_KEY`).
+- Nightly dedupe: cron `crmDedupeScan` 01:45 IST (`CRM_DEDUPE_CRON=off` to stop), one report per org per day in `api::crm-dedupe-report`. Groups by GSTIN, e-mail, phone, website domain, cleaned name, and similar names in the same state. Nothing is merged: each group suggests which record to keep and what to fill; the merge page does the merge. UI: `/sales/lead-companies/duplicates`.
