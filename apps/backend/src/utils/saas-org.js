@@ -95,7 +95,10 @@ async function seatLimitProblem(strapi, orgId, adding) {
   if (!tight.length) return null;
   const names = tight.map((l) => l.app).join(' and ');
   const cap = Math.min(...tight.map((l) => l.cap));
-  const message = tight.some((l) => l.free)
+  const connectOnly = tight.length === 1 && tight[0].slug === 'connect';
+  const message = connectOnly
+    ? `Your Fudge Connect plan includes ${cap} agents and all seats are taken. Upgrade the plan to add more agents.`
+    : tight.some((l) => l.free)
     ? `The ${names} Free plan allows up to ${cap} people. Upgrade to Pro to invite more.`
     : `Your ${names} plan covers ${cap} users. Add users in Apps & billing first.`;
   return { message, apps: tight.map((l) => l.slug), limit: cap };

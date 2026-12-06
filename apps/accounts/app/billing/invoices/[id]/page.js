@@ -85,9 +85,9 @@ export default function InvoicePage() {
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">Service period</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">{invoice.kind === 'wallet_topup' ? 'Date' : 'Service period'}</p>
             <p className="mt-2 text-sm">
-              {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}
+              {invoice.kind === 'wallet_topup' ? formatDate(invoice.paidAt) : `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
             </p>
             {invoice.razorpayPaymentId && <p className="mt-2 text-sm text-gray-500">Payment ref. {invoice.razorpayPaymentId}</p>}
           </div>
@@ -103,7 +103,7 @@ export default function InvoicePage() {
           <tbody>
             <tr className="border-t border-gray-100">
               <td className="py-3">
-                <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {PLAN_LABEL[invoice.planCode]} plan
+                <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {invoice.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[invoice.planCode]} plan`}
                 <span className="block text-[13px] text-gray-500">{invoice.description}
                   {invoice.seller.sac ? ` · SAC ${invoice.seller.sac}` : ''}</span>
               </td>

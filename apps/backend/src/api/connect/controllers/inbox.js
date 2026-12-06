@@ -200,6 +200,9 @@ async function context(ctx) {
     const deals = await q('api::deal.deal').findMany({ where: { organization: ctx.state.orgId, contact: c.contact.id }, orderBy: { id: 'desc' }, limit: 20 });
     out.deals = deals.map((d) => ({ id: d.id, name: d.name, value: d.value, stage: d.stage }));
   }
+  // C9: link state + whether the caller may create/link Grow records
+  out.link = await require('../../../utils/connect-crm-sync').linkState(ctx.state.orgId, c);
+  out.canWrite = { leads: canAccess(ctx, 'crm', 'leads', 'write'), deals: canAccess(ctx, 'crm', 'deals', 'write') };
   ctx.body = { data: out };
 }
 
