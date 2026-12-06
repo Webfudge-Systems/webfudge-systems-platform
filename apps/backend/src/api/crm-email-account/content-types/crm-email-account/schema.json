@@ -1,0 +1,26 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_email_accounts",
+  "info": {
+    "singularName": "crm-email-account",
+    "pluralName": "crm-email-accounts",
+    "displayName": "CRM Email Account",
+    "description": "A user's connected Gmail or Outlook mailbox (G9). OAuth tokens are AES-256-GCM encrypted and never leave the server."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "provider": { "type": "enumeration", "enum": ["google", "microsoft"], "required": true },
+    "email": { "type": "string" },
+    "credentialsEnc": { "type": "text", "private": true },
+    "tokenExpiresAt": { "type": "datetime" },
+    "status": { "type": "string", "default": "active" },
+    "syncCursor": { "type": "string" },
+    "lastSyncAt": { "type": "datetime" },
+    "lastError": { "type": "text" },
+    "lastErrorAt": { "type": "datetime" },
+    "messagesSynced": { "type": "integer", "default": 0 }
+  }
+}

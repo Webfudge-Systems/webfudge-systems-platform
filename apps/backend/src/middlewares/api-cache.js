@@ -18,6 +18,8 @@ const SKIP_PREFIXES = [
   '/api/conversations',
   '/api/messages',
   '/api/inbox', // Connect inbox (C6): notes, canned replies, presence, counts
+  '/api/crm-email', // G9 email sync: live mailbox status, messages and tracking counters
+  '/api/email-track', // G9 public open pixel / click redirect
   '/api/lead-capture', // G7 public lead capture (webhooks / website forms)
   '/api/crm-lead-capture', // G7 settings: secrets + live event log
   '/api/vendor', // staff portal: has its own short cache and must reflect staff actions at once

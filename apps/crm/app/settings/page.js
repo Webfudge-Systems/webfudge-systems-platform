@@ -70,6 +70,17 @@ const SECTIONS = [
         },
       ]
     : []),
+  // G9: Gmail / Outlook sync, send, tracking, templates (SaaS only).
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/email',
+          icon: MessageSquare,
+          title: 'Email (Gmail / Outlook)',
+          description: 'Connect your mailbox to see emails on each lead, send from Grow with open and click tracking, and keep merge-field templates.',
+        },
+      ]
+    : []),
   // G14: cadences + public booking page (SaaS only).
   ...(IS_SAAS_PLATFORM
     ? [

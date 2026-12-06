@@ -24,7 +24,7 @@
     },
     "action": {
       "type": "enumeration",
-      "enum": ["create", "update", "delete", "comment"],
+      "enum": ["create", "update", "delete", "comment", "email"],
       "required": true
     },
     "subjectType": {
