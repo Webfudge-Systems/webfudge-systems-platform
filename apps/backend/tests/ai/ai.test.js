@@ -34,7 +34,8 @@ Object.assign(process.env, {
   AI_ENABLED: 'true',
   AI_PROVIDER: 'mock',
 });
-for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_EMBEDDINGS_PROVIDER', 'AI_CREDIT_USD', 'AI_MIN_CREDITS_PER_CALL']) delete process.env[k];
+for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_CREDIT_USD', 'AI_MIN_CREDITS_PER_CALL']) delete process.env[k];
+process.env.AI_EMBEDDINGS_PROVIDER = 'hash'; // a local .env may select voyage; tests never call it
 
 let app;
 let base;
