@@ -73,3 +73,6 @@ backups/
 
 # Graphify knowledge graph output (local, rebuilt per checkout)
 graphify-out/
+
+# stray test/build output from ad-hoc runs
+.*.log

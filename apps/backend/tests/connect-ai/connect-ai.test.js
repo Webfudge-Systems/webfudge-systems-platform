@@ -19,7 +19,7 @@ Object.assign(process.env, {
   JWT_SECRET: rand(), ADMIN_JWT_SECRET: rand(), API_TOKEN_SALT: rand(), TRANSFER_TOKEN_SALT: rand(), ENCRYPTION_KEY: rand(),
   APP_KEYS: [rand(), rand()].join(','), CACHE_API_ENABLED: 'false', CONNECT_CREDENTIALS_KEY: crypto.randomBytes(32).toString('base64'),
   WEBCHAT_START_LIMIT_PER_MIN: '1000', WEBCHAT_IP_LIMIT_PER_MIN: '10000', WEBCHAT_MSG_LIMIT_PER_MIN: '1000',
-  AI_ENABLED: 'true', AI_PROVIDER: 'mock', CONNECT_AI_AUTORUN: 'on',
+  AI_ENABLED: 'true', AI_PROVIDER: 'mock', AI_EMBEDDINGS_PROVIDER: 'hash', CONNECT_AI_AUTORUN: 'on',
 });
 delete process.env.REDIS_URL;
 delete process.env.VOYAGE_API_KEY;
