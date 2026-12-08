@@ -55,3 +55,13 @@ export function MessageBubble({ m }) {
     </div>
   )
 }
+
+/** C15: customer mood from the inbound-message check. Only shows for negative or urgent threads. */
+export function SentimentBadge({ s }) {
+  if (!s || (s.label !== 'negative' && !s.urgent && s.label !== 'positive')) return null
+  const hot = s.label === 'negative' || s.urgent
+  const text = s.urgent && s.label === 'negative' ? 'Upset · urgent' : s.urgent ? 'Urgent' : s.label === 'negative' ? 'Unhappy' : 'Happy'
+  return (
+    <span data-sentiment={s.label} className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${hot ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}`} title={s.reason || (s.reasons || []).join(', ') || undefined}>{text}</span>
+  )
+}

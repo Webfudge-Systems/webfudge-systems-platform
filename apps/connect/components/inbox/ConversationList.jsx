@@ -2,7 +2,7 @@
 
 import { Search } from 'lucide-react'
 import { contactName, personName } from '../../lib/inbox'
-import { Avatar, SlaBadge } from './bits'
+import { Avatar, SentimentBadge, SlaBadge } from './bits'
 
 const SCOPES = [['mine', 'Mine'], ['unassigned', 'Unassigned'], ['all', 'All']]
 const sel = 'rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200'
@@ -66,6 +66,7 @@ export default function ConversationList({ items, loading, activeId, onSelect, f
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-1">
                   <SlaBadge conv={c} now={now} />
+                  <SentimentBadge s={c.sentiment} />
                   <span className="text-[11px] text-gray-400">{c.assignee ? personName(c.assignee) : 'Unassigned'}</span>
                   {(c.tags || []).slice(0, 2).map((t) => <span key={t} className="rounded bg-gray-100 px-1 text-[10px] text-gray-600 dark:bg-neutral-800 dark:text-neutral-400">{t}</span>)}
                 </span>
