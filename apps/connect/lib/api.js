@@ -46,6 +46,7 @@ export const inboxApi = {
   conversation: (id) => request('GET', `/conversations/${id}`),
   messages: (id, before) => request('GET', `/conversations/${id}/messages${qs({ before, pageSize: 30 })}`),
   send: (id, text) => request('POST', `/conversations/${id}/messages`, { type: 'text', body: text }),
+  sendTemplate: (id, template) => request('POST', `/conversations/${id}/messages`, { type: 'template', template }), // C5: WhatsApp outside the 24h window
   assign: (id, userId) => request('PUT', `/conversations/${id}/assign`, { userId }),
   setStatus: (id, status) => request('PUT', `/conversations/${id}/status`, { status }),
   setTags: (id, tags) => request('PUT', `/conversations/${id}/tags`, { tags }),

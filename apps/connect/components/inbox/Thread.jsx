@@ -7,11 +7,12 @@ import { inboxApi } from '../../lib/api'
 import { Avatar, Chip, MessageBubble, NoteText, SlaBadge } from './bits'
 import AiBar from './AiBar'
 
-export default function Thread({ conv, messages, notes, agents, canned, me, role, presence, now, assignOpen, setAssignOpen, composerRef, onBack, onInfo, onSend, onNote, onAssign, onStatus, error, hasMore, onMore }) {
+export default function Thread({ conv, messages, notes, agents, canned, me, role, presence, now, assignOpen, setAssignOpen, composerRef, onBack, onInfo, onSend, onSendTemplate, onNote, onAssign, onStatus, error, hasMore, onMore }) {
   const [mode, setMode] = useState('reply')
   const [text, setText] = useState('')
   const [pick, setPick] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [tpl, setTpl] = useState({ id: '', name: '', params: '' })
   const endRef = useRef(null)
   const lastTyping = useRef(0)
 
@@ -32,6 +33,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
   const { typing, viewing } = presenceOthers(presence, me.id)
   const resolved = conv.status === 'resolved'
   const otherOwner = conv.assignee && conv.assignee.id !== me.id
+  const windowClosed = conv.serviceWindow?.required && !conv.serviceWindow.open // C5: WhatsApp 24h rule, only a template may be sent
 
   async function chooseCanned(r) {
     try {
@@ -55,6 +57,13 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
     const ok = await (mode === 'note' ? onNote(t) : onSend(t))
     setBusy(false)
     if (ok) setText('')
+  }
+  async function submitTemplate() {
+    if (!tpl.id.trim() || busy) return
+    setBusy(true)
+    const ok = await onSendTemplate({ id: tpl.id.trim(), name: tpl.name.trim() || tpl.id.trim(), category: 'utility', params: tpl.params.split(',').map((p) => p.trim()).filter(Boolean) })
+    setBusy(false)
+    if (ok) setTpl({ id: '', name: '', params: '' })
   }
   function onKey(e) {
     if (popup) {
@@ -122,6 +131,17 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
             <button key={k} role="tab" aria-selected={mode === k} onClick={() => { setMode(k); composerRef.current?.focus() }} className={`rounded-md px-2.5 py-1 text-xs font-medium ${mode === k ? (k === 'note' ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300') : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800'}`}>{l}</button>
           ))}
         </div>
+        {windowClosed && mode === 'reply' ? (
+          <div className="mb-1.5 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100" data-testid="template-required">
+            <p>The 24-hour WhatsApp window is closed. Only an approved template can be sent until the customer replies.</p>
+            <div className="flex flex-wrap gap-2">
+              <input aria-label="Template id" value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} placeholder="Template id" className="min-w-[8rem] flex-1 rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />
+              <input aria-label="Template name" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} placeholder="Name (optional)" className="min-w-[8rem] flex-1 rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />
+              <input aria-label="Template variables" value={tpl.params} onChange={(e) => setTpl({ ...tpl, params: e.target.value })} placeholder="Variables, comma separated" className="min-w-[10rem] flex-[2] rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />
+              <button onClick={submitTemplate} disabled={busy || !tpl.id.trim()} className="rounded bg-emerald-600 px-3 py-1 font-medium text-white disabled:opacity-40">Send template</button>
+            </div>
+          </div>
+        ) : null}
         <div className="relative">
           {popup ? (
             <ul role="listbox" aria-label={popup === 'canned' ? 'Canned replies' : 'Mention someone'} className="absolute bottom-full left-0 z-20 mb-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
@@ -133,14 +153,14 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
             </ul>
           ) : null}
           <div className="flex items-end gap-2">
-            <textarea ref={composerRef} rows={2} value={text} onChange={onChange} onKeyDown={onKey} disabled={resolved && mode === 'reply'}
+            <textarea ref={composerRef} rows={2} value={text} onChange={onChange} onKeyDown={onKey} disabled={(resolved || windowClosed) && mode === 'reply'}
               aria-label={mode === 'note' ? 'Internal note' : 'Reply'}
-              placeholder={resolved && mode === 'reply' ? 'Reopen to reply' : mode === 'note' ? 'Write a note. @ to mention a teammate' : 'Reply. / for canned replies, Enter to send'}
+              placeholder={windowClosed && mode === 'reply' ? 'Window closed: send a template above' : resolved && mode === 'reply' ? 'Reopen to reply' : mode === 'note' ? 'Write a note. @ to mention a teammate' : 'Reply. / for canned replies, Enter to send'}
               className={`min-h-[2.75rem] flex-1 resize-none rounded-lg border px-3 py-2 text-sm dark:bg-neutral-900 ${mode === 'note' ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800' : 'border-gray-200 dark:border-neutral-700'}`} />
             <button onClick={submit} disabled={busy || !text.trim()} aria-label={mode === 'note' ? 'Add note' : 'Send reply'} className="rounded-lg bg-emerald-600 p-2.5 text-white hover:bg-emerald-700 disabled:opacity-40"><Send className="h-4 w-4" /></button>
           </div>
         </div>
-        <p className="mt-1 hidden text-[11px] text-gray-400 sm:block">j/k move · e resolve · a assign · / canned · replies are queued until a WhatsApp provider is connected</p>
+        <p className="mt-1 hidden text-[11px] text-gray-400 sm:block">j/k move · e resolve · a assign · / canned · WhatsApp replies are sent through the connected provider</p>
       </div>
     </section>
   )

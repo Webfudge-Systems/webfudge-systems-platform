@@ -231,6 +231,11 @@ async function sendMessage(ctx) {
   } catch (e) {
     if (e.status === 400) return ctx.badRequest(e.message);
     if (e.status === 403) return ctx.forbidden(e.message, { code: e.code });
+    if (e.status === 422) {
+      ctx.status = 422; // C5: WhatsApp 24h window closed, the UI must offer a template
+      ctx.body = { error: { status: 422, name: 'UnprocessableEntityError', message: e.message, details: { code: e.code, templateRequired: Boolean(e.templateRequired), expiresAt: e.expiresAt || null } } };
+      return;
+    }
     throw e;
   }
 }

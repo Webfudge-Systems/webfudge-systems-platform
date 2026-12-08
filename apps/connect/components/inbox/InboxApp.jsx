@@ -87,6 +87,8 @@ export default function InboxApp() {
       } else if (ev.type === 'message.created' && ev.conversationId === s.activeId) {
         setMessages((m) => (m.some((x) => x.id === ev.message.id) ? m : [...m, ev.message]))
         if (ev.message.direction === 'inbound') inboxApi.markRead(s.activeId).catch(() => {})
+      } else if (ev.type === 'message.updated' && ev.conversationId === s.activeId) {
+        setMessages((m) => m.map((x) => (x.id === ev.message.id ? ev.message : x))) // C5: delivery / read / failed ticks
       } else if (ev.type === 'note.created' && ev.conversationId === s.activeId) {
         setNotes((n) => (n.some((x) => x.id === ev.note.id) ? n : [...n, ev.note]))
       } else if (ev.type === 'presence.updated' && ev.conversationId === s.activeId) {
@@ -102,6 +104,7 @@ export default function InboxApp() {
     try { const r = await fn(); if (r?.data?.id) patch(r.data); return true } catch (e) { setError(e.message); if (e.status === 409) loadList(); return false }
   }
   const onSend = (text) => act(() => inboxApi.send(activeId, text))
+  const onSendTemplate = (template) => act(() => inboxApi.sendTemplate(activeId, template))
   const onNote = (text) => act(() => inboxApi.addNote(activeId, text))
   const onAssign = (userId) => { setAssignOpen(false); return act(() => inboxApi.assign(activeId, userId)) }
   const onStatus = (status) => act(() => inboxApi.setStatus(activeId, status))
@@ -137,7 +140,7 @@ export default function InboxApp() {
       <div className={`${colBase} ${pane === 'thread' ? 'block' : 'hidden'} lg:block`}>
         {active ? (
           <Thread conv={active} messages={messages} notes={notes} agents={agents} canned={canned} me={me} role={role} presence={presence} now={now} assignOpen={assignOpen} setAssignOpen={setAssignOpen}
-            composerRef={composerRef} onBack={() => setPane('list')} onInfo={() => setPane('info')} onSend={onSend} onNote={onNote} onAssign={onAssign} onStatus={onStatus} error={error} hasMore={hasMore} onMore={more} />
+            composerRef={composerRef} onBack={() => setPane('list')} onInfo={() => setPane('info')} onSend={onSend} onSendTemplate={onSendTemplate} onNote={onNote} onAssign={onAssign} onStatus={onStatus} error={error} hasMore={hasMore} onMore={more} />
         ) : (
           <div className="flex h-full items-center justify-center bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-neutral-900">{error || 'Pick a conversation. Use j / k to move through the list.'}</div>
         )}
