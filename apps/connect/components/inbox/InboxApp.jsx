@@ -87,6 +87,8 @@ export default function InboxApp() {
       } else if (ev.type === 'message.created' && ev.conversationId === s.activeId) {
         setMessages((m) => (m.some((x) => x.id === ev.message.id) ? m : [...m, ev.message]))
         if (ev.message.direction === 'inbound') inboxApi.markRead(s.activeId).catch(() => {})
+      } else if (ev.type === 'message.updated' && ev.conversationId === s.activeId) {
+        setMessages((m) => m.map((x) => (x.id === ev.message.id ? ev.message : x)))
       } else if (ev.type === 'note.created' && ev.conversationId === s.activeId) {
         setNotes((n) => (n.some((x) => x.id === ev.note.id) ? n : [...n, ev.note]))
       } else if (ev.type === 'presence.updated' && ev.conversationId === s.activeId) {

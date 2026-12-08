@@ -27,6 +27,7 @@ const PUBLIC_ROUTES = [
   { path: '/api/lead-capture/*', anon: 'reject', reason: 'lead capture webhooks: per-source capture token in the URL' },
   { path: '/api/intake/*', anon: 'reject', reason: 'Work intake forms and e-mail intake: channel secret' },
   { path: '/api/booking/:slug', anon: 'open', reason: 'public booking page: page slug' },
+  { path: '/api/connect-meta/webhook', anon: 'reject', reason: 'Instagram + Messenger webhook (C10): verify token (GET) + X-Hub-Signature-256 (POST)' },
   { path: '/api/crm-meta/webhook', anon: 'reject', reason: 'Meta Lead Ads webhook: verify token + signature' },
   { path: '/api/crm-email/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Gmail / Outlook OAuth redirect: signed state' },
   { path: '/api/email-track/*', methods: ['GET'], anon: 'open', reason: 'email open pixel and click redirect: random tracking id; the click link is HMAC signed' },

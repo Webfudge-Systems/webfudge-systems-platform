@@ -6,6 +6,7 @@ import { cannedQuery, contactName, insertMention, matchCanned, mentionQuery, per
 import { inboxApi } from '../../lib/api'
 import { Avatar, Chip, MessageBubble, NoteText, SlaBadge } from './bits'
 import AiBar from './AiBar'
+import { ChannelBadge, MetaWindowNotice } from './ChannelBadge'
 
 export default function Thread({ conv, messages, notes, agents, canned, me, role, presence, now, assignOpen, setAssignOpen, composerRef, onBack, onInfo, onSend, onNote, onAssign, onStatus, error, hasMore, onMore }) {
   const [mode, setMode] = useState('reply')
@@ -79,7 +80,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         <Avatar name={contactName(conv.contact)} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">{contactName(conv.contact)}</h2>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500"><Chip>{conv.status}</Chip><SlaBadge conv={conv} now={now} long /></p>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500"><ChannelBadge type={conv.channel?.type} /><Chip>{conv.status}</Chip><SlaBadge conv={conv} now={now} long /></p>
         </div>
         <div className="relative">
           <button onClick={() => setAssignOpen(!assignOpen)} aria-haspopup="listbox" aria-expanded={assignOpen} className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-neutral-700 dark:hover:bg-neutral-800">
@@ -116,6 +117,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
           {!typing.length && otherOwner && mode === 'reply' ? <span className="text-gray-500"> Assigned to {personName(conv.assignee)}.</span> : null}
         </div>
         <AiBar conv={conv} count={messages.length} onUse={(t) => { setMode('reply'); setText(t); composerRef.current?.focus() }} />
+        <MetaWindowNotice conv={conv} refreshKey={messages.length} />
         {error ? <p role="alert" className="mb-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p> : null}
         <div className="mb-1.5 flex gap-1" role="tablist" aria-label="Composer mode">
           {[['reply', 'Reply'], ['note', 'Internal note']].map(([k, l]) => (
