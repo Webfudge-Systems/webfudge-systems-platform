@@ -50,6 +50,7 @@
     "test:enrichment": "node --test --test-concurrency=1 \"tests/enrichment/*.test.js\"",
     "test:ad-attribution": "node --test --test-concurrency=1 \"tests/ad-attribution/*.test.js\"",
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",
+    "test:calling": "node --test --test-concurrency=1 \"tests/calling/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
     "test:connect-ai-agent": "node --test --test-concurrency=1 \"tests/connect-ai/*.test.js\"",
     "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\""

@@ -99,6 +99,8 @@ const RESOURCE_APPS = {
   'connect-ai': ['connect'], // C14 AI agent: Admin/Owner + Business plan checked in the controller
   'connect-billing': ['connect'], // C18 wallet, seats, top-ups: Admin/Owner checked in the controller
   'connect-analytics': ['connect'], // Connect inbox analytics (C19): Manager+ checked in the controller
+  // Built-in calling (G17). The public /crm-calling/webhook/* has no user and checks its own secret.
+  'crm-calling': ['crm'],
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],
   'direct-messages': ['crm', 'pm'],

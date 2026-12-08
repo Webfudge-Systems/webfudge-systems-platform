@@ -25,6 +25,10 @@
     "website": {
       "type": "string"
     },
+    "doNotCall": {
+      "type": "boolean",
+      "default": false
+    },
     "phone": {
       "type": "string"
     },

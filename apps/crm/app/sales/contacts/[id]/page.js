@@ -41,6 +41,7 @@ import DraftWithAiButton from '../../../../components/ai/DraftWithAiButton';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import contactService from '../../../../lib/api/contactService';
 import { fetchActivityTimeline, fetchContactComments, addContactComment } from '../../../../lib/api/crmActivityService';
+import CallPanel from '../../../../components/CallPanel'; // G17
 import { canEditCRMRecord, canManageCRM } from '../../../../lib/rbac';
 import { fetchChatMentionUsers } from '../../../../lib/chatMentionUsers';
 import { entityChatMediaProps } from '../../../../lib/entityMedia';
@@ -1295,6 +1296,9 @@ export default function ContactDetailPage() {
 
               {/* Right: Activity + Chat panel */}
               <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <CallPanel contactId={contact?.id ?? id} canEdit={canEditContact} doNotCall={contact?.doNotCall} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} />
+                </div>
                 <EntityActivityPanel
                   entityType="contact"
                   entityId={id}

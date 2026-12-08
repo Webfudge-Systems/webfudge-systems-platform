@@ -1,0 +1,12 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_calling_agents",
+  "info": { "singularName": "crm-calling-agent", "pluralName": "crm-calling-agents", "displayName": "CRM Calling Agent", "description": "Maps a team member to the phone that rings first on click-to-call (G17)." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "phone": { "type": "string", "required": true }
+  }
+}

@@ -2,6 +2,7 @@
  * CRM navigation structure (sidebar + sub-sidebar).
  * Primary areas: Dashboard, Sales, Workspace, Clients, Analytics.
  */
+import { IS_SAAS_PLATFORM } from '@webfudge/ui';
 import {
   LayoutDashboard,
   LayoutGrid,
@@ -58,6 +59,8 @@ export const navigationData = [
         icon: BarChart3,
         href: '/sales/deals/pipeline',
       },
+      // G17: call log + stats (SaaS only)
+      ...(IS_SAAS_PLATFORM ? [{ id: 'calls', label: 'Calls', icon: Phone, href: '/calls' }] : []),
     ],
   },
   {
@@ -120,7 +123,7 @@ export const automationNavItems = [
 
 export const quickActionItems = [
   { label: 'Add Lead', icon: Users, href: '/sales/lead-companies/new' },
-  { label: 'Log Call', icon: Phone, href: comingSoonUrl('Log Call') },
+  { label: 'Log Call', icon: Phone, href: IS_SAAS_PLATFORM ? '/calls' : comingSoonUrl('Log Call') }, // G17
   { label: 'Send WhatsApp', icon: MessageSquare, href: comingSoonUrl('Send WhatsApp') },
   { label: 'Create Proposal', icon: FileText, href: '/clients/proposals' },
   { label: 'Schedule Meeting', icon: Calendar, href: '/meetings/new' },

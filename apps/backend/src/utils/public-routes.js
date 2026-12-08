@@ -31,6 +31,7 @@ const PUBLIC_ROUTES = [
   { path: '/api/crm-email/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Gmail / Outlook OAuth redirect: signed state' },
   { path: '/api/email-track/*', methods: ['GET'], anon: 'open', reason: 'email open pixel and click redirect: random tracking id; the click link is HMAC signed' },
   { path: '/api/crm-meta/oauth/callback', methods: ['GET'], anon: 'open', reason: 'Meta OAuth redirect: signed state' },
+  { path: '/api/crm-calling/webhook/:provider/:token', anon: 'reject', reason: 'telephony provider callbacks (Exotel / Knowlarity): per-org secret in the URL + provider account check' },
 ];
 
 const escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
