@@ -26,6 +26,7 @@ const NAV = [
   { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
   { label: 'AI agent', href: '/settings/ai-agent', icon: Bot, area: 'settings' },
   { label: 'CRM sync', href: '/settings/crm-sync', icon: Settings, area: 'settings' },
+  { label: 'Channels', href: '/settings/channels', icon: Settings, area: 'settings' },
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {

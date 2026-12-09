@@ -240,4 +240,17 @@ module.exports = {
     },
     options: { rule: '*/10 * * * *' },
   },
+  /** C5: retry WhatsApp (Gupshup) sends that failed transiently, every minute (SaaS only). */
+  connectWhatsappRetry: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const n = await require('../src/utils/connect-whatsapp').retryDue();
+        if (n) strapi.log.info(`[cron] whatsapp: ${n} queued message(s) re-dispatched`);
+      } catch (e) {
+        strapi.log.error(`[cron] whatsapp retry failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '* * * * *' },
+  },
 };

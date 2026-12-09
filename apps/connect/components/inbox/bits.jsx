@@ -35,14 +35,15 @@ export function NoteText({ text }) {
   )
 }
 
-const TICK = { queued: 'Queued', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed' }
-/** Only the real status from the API is shown: C2 only produces `queued`; provider adapters (C4/C5) will advance it. */
+const TICK = { queued: 'Queued', sent: '✓ Sent', delivered: '✓✓ Delivered', read: '✓✓ Read', failed: 'Failed' }
+/** Only the real status from the API is shown (C5 advances it from the provider's delivery / read / failed callbacks). */
+const bodyOf = (m) => m.body || (m.type === 'template' && m.template?.name ? `Template: ${m.template.name}` : m.type === 'media' && m.media?.kind ? `[${m.media.kind}]` : `[${m.type}]`)
 export function MessageBubble({ m }) {
   const out = m.direction === 'outbound'
   return (
     <div className={`flex ${out ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm sm:max-w-[70%] ${out ? 'rounded-br-sm bg-emerald-600 text-white' : 'rounded-bl-sm bg-white text-gray-900 shadow-sm ring-1 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-neutral-700'}`}>
-        <p className="whitespace-pre-wrap break-words">{m.body || `[${m.type}]`}</p>
+        <p className="whitespace-pre-wrap break-words">{bodyOf(m)}</p>
         <p className={`mt-1 flex items-center gap-1 text-[10px] ${out ? 'text-emerald-100' : 'text-gray-400'}`}>
           {out && m.sender === 'ai' ? <span className="rounded bg-white/25 px-1 font-semibold" data-testid="ai-badge">AI</span> : null}
           {out && m.sentBy ? <span>{personName(m.sentBy)} ·</span> : null}
