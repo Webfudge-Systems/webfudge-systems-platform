@@ -1,0 +1,211 @@
+'use strict';
+
+/**
+ * Gupshup WhatsApp adapter (C5): pure request builders, webhook parsing, signature check and the
+ * transport. No database access here.
+ *
+ * Gupshup docs used: session message  POST {base}/wa/api/v1/msg           (form, header `apikey`)
+ *                    template message POST {base}/wa/api/v1/template/msg  (form, header `apikey`)
+ *                    callbacks v2     {type:'message'|'message-event'|'user-event', payload:{...}}
+ *
+ * Transport: `GUPSHUP_TRANSPORT=mock` (or NODE_ENV=test) uses the in-process mock, which never touches
+ * the network. The real transport is plain fetch with a timeout. Credentials are never logged.
+ */
+const crypto = require('node:crypto');
+
+const DEFAULT_BASE = 'https://api.gupshup.io';
+const KINDS = { image: 'image', video: 'video', audio: 'audio', document: 'file', file: 'file', sticker: 'sticker' };
+
+const fail = (status, message, code, extra = {}) => Object.assign(new Error(message), { status, code, ...extra });
+
+// ---- credentials ------------------------------------------------------------------------
+/** Channel credentials win; env only fills the API key / base URL gaps (shared platform account). */
+function resolveCredentials(creds = {}) {
+  return {
+    apiKey: creds.apiKey || process.env.GUPSHUP_API_KEY || '',
+    appName: creds.appName || process.env.GUPSHUP_APP_NAME || '',
+    sourceNumber: String(creds.sourceNumber || process.env.GUPSHUP_SOURCE_NUMBER || '').replace(/\D/g, ''),
+    webhookSecret: creds.webhookSecret || '',
+    signatureSecret: creds.signatureSecret || '',
+    baseUrl: (creds.baseUrl || process.env.GUPSHUP_API_BASE || DEFAULT_BASE).replace(/\/+$/, ''),
+  };
+}
+
+// ---- outbound request builders -----------------------------------------------------------
+const digits = (phone) => String(phone || '').replace(/\D/g, '');
+
+function mediaPayload(media = {}, body) {
+  const kind = KINDS[String(media.kind || 'image').toLowerCase()];
+  if (!kind) throw fail(400, `Unsupported media kind "${media.kind}"`, 'BAD_MEDIA');
+  const url = String(media.url || '');
+  if (!/^https:\/\//i.test(url)) throw fail(400, 'media.url must be a public https URL', 'BAD_MEDIA');
+  const caption = media.caption ?? body ?? undefined;
+  if (kind === 'image') return { type: 'image', originalUrl: url, previewUrl: media.previewUrl || url, ...(caption ? { caption } : {}) };
+  if (kind === 'video') return { type: 'video', url, ...(caption ? { caption } : {}) };
+  if (kind === 'audio') return { type: 'audio', url };
+  if (kind === 'sticker') return { type: 'sticker', url };
+  return { type: 'file', url, filename: media.filename || 'file', ...(caption ? { caption } : {}) };
+}
+
+/** @returns {{method, url, headers, form}} ready for a transport. Throws 400 for unsendable input. */
+function buildSendRequest({ creds, destination, message }) {
+  const c = resolveCredentials(creds);
+  if (!c.apiKey) throw fail(400, 'Gupshup API key is not configured', 'NOT_CONFIGURED');
+  if (!c.sourceNumber) throw fail(400, 'Gupshup source number is not configured', 'NOT_CONFIGURED');
+  const to = digits(destination);
+  if (to.length < 8) throw fail(400, 'Invalid recipient number', 'BAD_RECIPIENT');
+  const base = { source: c.sourceNumber, destination: to, ...(c.appName ? { 'src.name': c.appName } : {}) };
+  const headers = { apikey: c.apiKey, 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
+
+  if (message.type === 'template') {
+    const t = message.template || {};
+    if (!t.id) throw fail(400, 'template.id (the approved Gupshup template id) is required', 'TEMPLATE_ID_REQUIRED');
+    const params = Array.isArray(t.params) ? t.params.map((p) => String(p ?? '')) : [];
+    const form = { ...base, channel: 'whatsapp', template: JSON.stringify({ id: String(t.id), params }) };
+    if (message.media?.url) form.message = JSON.stringify(mediaPayload(message.media)); // media header
+    return { method: 'POST', url: `${c.baseUrl}/wa/api/v1/template/msg`, headers, form };
+  }
+  let payload;
+  if (message.type === 'media') payload = mediaPayload(message.media, message.body);
+  else if (message.type === 'interactive') payload = interactivePayload(message.interactive, message.body);
+  else {
+    if (!String(message.body || '').trim()) throw fail(400, 'body is required', 'EMPTY_BODY');
+    payload = { type: 'text', text: String(message.body) };
+  }
+  return { method: 'POST', url: `${c.baseUrl}/wa/api/v1/msg`, headers, form: { ...base, channel: 'whatsapp', message: JSON.stringify(payload) } };
+}
+
+function interactivePayload(i = {}, body) {
+  const title = String(i.title || body || '').slice(0, 1024);
+  if (i.kind === 'buttons' && Array.isArray(i.buttons) && i.buttons.length) {
+    return { type: 'quick_reply', content: { type: 'text', text: title }, options: i.buttons.slice(0, 3).map((b) => ({ type: 'text', title: String(b.title || b).slice(0, 20), postbackText: String(b.id || b.title || b) })) };
+  }
+  if (i.kind === 'list' && Array.isArray(i.sections)) {
+    return { type: 'list', title: String(i.header || title).slice(0, 60), body: title, globalButtons: [{ type: 'text', title: String(i.button || 'Options').slice(0, 20) }], items: i.sections };
+  }
+  throw fail(400, 'Unsupported interactive message', 'BAD_INTERACTIVE');
+}
+
+/** @returns {{providerMessageId: string}}; throws an error carrying `.transient` (retry) or a 4xx `.status`. */
+function parseSendResponse(res) {
+  const body = res?.body || {};
+  const id = body.messageId || body.id;
+  if (res?.status >= 200 && res.status < 300 && body.status !== 'error' && id) return { providerMessageId: String(id) };
+  const message = String(body.message || body.error || `Gupshup send failed (${res?.status ?? 'no response'})`).slice(0, 300);
+  const transient = !res || res.status === 429 || res.status >= 500 || res.status === 0;
+  throw fail(res?.status || 502, message, 'PROVIDER_ERROR', { transient });
+}
+
+// ---- inbound parsing ---------------------------------------------------------------------
+const STATUS_MAP = { enqueued: 'queued', sent: 'sent', delivered: 'delivered', read: 'read', failed: 'failed' };
+
+function mapInbound(p = {}) {
+  const t = String(p.type || 'text');
+  const inner = p.payload || {};
+  if (t === 'text') return { type: 'text', body: String(inner.text ?? '') };
+  if (['image', 'video', 'audio', 'file', 'sticker', 'voice'].includes(t)) {
+    const kind = t === 'file' ? 'document' : t === 'voice' ? 'audio' : t;
+    const caption = inner.caption || null;
+    return { type: 'media', body: caption, media: { kind, url: inner.url || inner.urlExpiry || null, mimeType: inner.contentType || null, filename: inner.name || null, caption, voice: t === 'voice' || inner.voice === true || undefined, source: 'gupshup' } };
+  }
+  if (t === 'location') {
+    const lat = Number(inner.latitude);
+    const lng = Number(inner.longitude);
+    return { type: 'interactive', body: `Location: ${lat},${lng}`, interactive: { kind: 'location', latitude: lat, longitude: lng, name: inner.name || null, address: inner.address || null } };
+  }
+  if (t === 'button_reply' || t === 'list_reply' || t === 'quick_reply') {
+    const title = inner.title || inner.text || inner.postbackText || '';
+    return { type: 'interactive', body: String(title), interactive: { kind: t === 'list_reply' ? 'list_reply' : 'button_reply', id: inner.id ?? inner.postbackText ?? null, title: String(title) } };
+  }
+  if (t === 'contact') return { type: 'interactive', body: '[Contact shared]', interactive: { kind: 'contacts', contacts: inner.contacts || null } };
+  if (t === 'order') return { type: 'interactive', body: '[Order]', interactive: { kind: 'order', order: inner } };
+  return { type: 'text', body: '[Unsupported message]' };
+}
+
+/**
+ * Normalises one Gupshup v2 callback.
+ * @returns {{kind:'message', providerMessageId, from, profileName, message, sentAt}
+ *   | {kind:'status', providerMessageId, altIds, status, errorMessage, at}
+ *   | {kind:'ignored', reason}}
+ */
+function parseWebhook(body) {
+  if (!body || typeof body !== 'object') return { kind: 'ignored', reason: 'empty' };
+  const p = body.payload || {};
+  if (body.type === 'message') {
+    const from = digits(p.source || p.sender?.phone);
+    if (!from || !p.id) return { kind: 'ignored', reason: 'incomplete message' };
+    const ts = Number(body.timestamp || p.timestamp);
+    return { kind: 'message', providerMessageId: String(p.id), from, profileName: p.sender?.name || null, message: mapInbound(p), sentAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date() };
+  }
+  if (body.type === 'message-event') {
+    const status = STATUS_MAP[String(p.type || '').toLowerCase()];
+    if (!status || !p.id) return { kind: 'ignored', reason: 'unknown event' };
+    const inner = p.payload || {};
+    const ts = Number(inner.ts);
+    return {
+      kind: 'status', providerMessageId: String(p.id), altIds: [p.gsId, inner.whatsappMessageId].filter(Boolean).map(String), status,
+      errorMessage: status === 'failed' ? String(inner.reason || inner.message || `Delivery failed${inner.code ? ` (code ${inner.code})` : ''}`).slice(0, 300) : null,
+      at: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date(),
+    };
+  }
+  return { kind: 'ignored', reason: body.type || 'unknown' };
+}
+
+// ---- webhook verification ----------------------------------------------------------------
+const safeEq = (a, b) => {
+  const x = Buffer.from(String(a ?? ''));
+  const y = Buffer.from(String(b ?? ''));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+};
+
+/** URL secret is mandatory; when the channel also stores a signatureSecret the HMAC-SHA256 (hex) of the raw body must match too. */
+function verifyWebhook({ creds, urlSecret, rawBody, signature, urlOnly = false }) {
+  const c = resolveCredentials(creds);
+  if (!c.webhookSecret || !safeEq(urlSecret, c.webhookSecret)) return false;
+  if (c.signatureSecret && !urlOnly) {
+    if (!rawBody || !signature) return false;
+    const expected = crypto.createHmac('sha256', c.signatureSecret).update(rawBody).digest('hex');
+    return safeEq(String(signature).replace(/^sha256=/i, '').toLowerCase(), expected);
+  }
+  return true;
+}
+
+// ---- transports --------------------------------------------------------------------------
+function createMockTransport() {
+  const calls = [];
+  let n = 0;
+  const transport = async (req) => {
+    calls.push({ ...req, headers: { ...req.headers, apikey: '[redacted]' } });
+    n += 1;
+    return { status: 200, body: { status: 'submitted', messageId: `mock-gs-${Date.now().toString(36)}-${n}` } };
+  };
+  transport.calls = calls;
+  return transport;
+}
+
+async function fetchTransport(req) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), Number(process.env.GUPSHUP_TIMEOUT_MS) || 15000);
+  try {
+    const res = await fetch(req.url, { method: req.method, headers: req.headers, body: new URLSearchParams(req.form).toString(), signal: ctl.signal });
+    let body = null;
+    try { body = await res.json(); } catch { /* non-json */ }
+    return { status: res.status, body };
+  } catch (e) {
+    return { status: 0, body: { message: e?.name === 'AbortError' ? 'Gupshup request timed out' : 'Gupshup request failed' } };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let override = null;
+let mock = null;
+/** Tests inject their own transport; pass null to reset. */
+const setTransport = (fn) => { override = fn || null; };
+function getTransport() {
+  if (override) return override;
+  if (process.env.GUPSHUP_TRANSPORT === 'mock' || process.env.NODE_ENV === 'test') return (mock = mock || createMockTransport());
+  return fetchTransport;
+}
+
+module.exports = { resolveCredentials, buildSendRequest, parseSendResponse, parseWebhook, verifyWebhook, setTransport, getTransport, createMockTransport, mapInbound, digits };
