@@ -23,6 +23,10 @@
     "email": {
       "type": "email"
     },
+    "doNotCall": {
+      "type": "boolean",
+      "default": false
+    },
     "phone": {
       "type": "string"
     },

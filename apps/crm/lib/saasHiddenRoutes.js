@@ -3,7 +3,7 @@ import { IS_SAAS_PLATFORM } from '@webfudge/ui'
 /**
  * Placeholder / fake screens hidden from paying SaaS customers until the real feature ships (ticket GF3).
  * Internal deployment is unchanged. Remove an entry when its feature ticket lands:
- * Log Call → G17, Send WhatsApp → Connect. (/automations is real since P6; the workflow engine is SaaS-only,
+ * Send WhatsApp → Connect. (Log Call became real in G17: SaaS links to /calls.) (/automations is real since P6; the workflow engine is SaaS-only,
  * so the Internal sidebar no longer links to it.)
  * (Unhidden: /analytics — real analytics shipped in G15; /settings — real Grow settings shipped in GF4.)
  */

@@ -38,6 +38,7 @@ function actionStyles(action) {
   if (a === 'delete') return 'bg-red-50 text-red-800 ring-red-200/80';
   if (a === 'comment') return 'bg-blue-50 text-blue-800 ring-blue-200/80';
   if (a === 'email') return 'bg-violet-50 text-violet-800 ring-violet-200/80';
+  if (a === 'call') return 'bg-sky-50 text-sky-800 ring-sky-200/80';
   return 'bg-slate-100 text-slate-800 ring-slate-200/90';
 }
 

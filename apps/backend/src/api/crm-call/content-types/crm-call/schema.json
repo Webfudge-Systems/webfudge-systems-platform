@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_calls",
+  "info": { "singularName": "crm-call", "pluralName": "crm-calls", "displayName": "CRM Call", "description": "A phone call made or received through Grow telephony (G17)." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "agent": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "leadCompany": { "type": "relation", "relation": "manyToOne", "target": "api::lead-company.lead-company" },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "deal": { "type": "relation", "relation": "manyToOne", "target": "api::deal.deal" },
+    "provider": { "type": "string" },
+    "providerCallId": { "type": "string" },
+    "direction": { "type": "enumeration", "enum": ["outbound", "inbound"], "required": true },
+    "status": { "type": "enumeration", "enum": ["initiated", "ringing", "in_progress", "completed", "no_answer", "busy", "failed", "canceled", "missed"], "default": "initiated" },
+    "fromNumber": { "type": "string" },
+    "toNumber": { "type": "string" },
+    "startedAt": { "type": "datetime" },
+    "answeredAt": { "type": "datetime" },
+    "endedAt": { "type": "datetime" },
+    "durationSec": { "type": "integer", "default": 0 },
+    "recordingUrl": { "type": "text" },
+    "outcome": { "type": "string" },
+    "notes": { "type": "text" },
+    "error": { "type": "text" },
+    "activityIds": { "type": "json" },
+    "transcript": { "type": "text" },
+    "summary": { "type": "text" }
+  }
+}

@@ -9,7 +9,7 @@ import {
   Calendar,
   CheckSquare,
 } from 'lucide-react'
-import { QuickActionsFab } from '@webfudge/ui'
+import { QuickActionsFab, IS_SAAS_PLATFORM } from '@webfudge/ui'
 import { canWriteCRM } from '../lib/rbac'
 import { isHiddenInSaas } from '../lib/saasHiddenRoutes'
 
@@ -56,7 +56,7 @@ const ACTION_ITEMS = [
     label: 'Log Call',
     module: 'leads',
     icon: Phone,
-    href: comingSoonHref('Log Call'),
+    href: IS_SAAS_PLATFORM ? '/calls' : comingSoonHref('Log Call'), // G17: the real call log on SaaS
     color: 'text-sky-600',
     bgColor: 'bg-sky-50',
     borderColor: 'border-sky-200',

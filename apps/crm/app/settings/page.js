@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, ChevronRight, ExternalLink, GitBranch, Inbox, ListChecks, Megaphone, MessageSquare, Package, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck } from 'lucide-react';
+import { Bell, ChevronRight, ExternalLink, GitBranch, Inbox, ListChecks, Megaphone, MessageSquare, Package, Phone, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck } from 'lucide-react';
 import { Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import { getAppUrl } from '@webfudge/utils';
 import CRMPageHeader from '../../components/CRMPageHeader';
@@ -78,6 +78,17 @@ const SECTIONS = [
           icon: MessageSquare,
           title: 'Email (Gmail / Outlook)',
           description: 'Connect your mailbox to see emails on each lead, send from Grow with open and click tracking, and keep merge-field templates.',
+        },
+      ]
+    : []),
+  // G17: built-in calling (SaaS only).
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/calling',
+          icon: Phone,
+          title: 'Calling (Exotel / Knowlarity)',
+          description: 'Call leads from Grow: we ring your phone first, then the customer, and log the call with duration and recording. Missed calls become leads.',
         },
       ]
     : []),

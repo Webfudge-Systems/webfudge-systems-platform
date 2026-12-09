@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_calling_configs",
+  "info": { "singularName": "crm-calling-config", "pluralName": "crm-calling-configs", "displayName": "CRM Calling Config", "description": "Org telephony provider settings (G17). Credentials are AES-256-GCM encrypted and never leave the server." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "provider": { "type": "enumeration", "enum": ["exotel", "knowlarity"], "required": true },
+    "credentialsEnc": { "type": "text", "private": true },
+    "virtualNumber": { "type": "string" },
+    "enabled": { "type": "boolean", "default": false },
+    "recordCalls": { "type": "boolean", "default": true },
+    "missedCallToLead": { "type": "boolean", "default": true },
+    "webhookToken": { "type": "string", "private": true }
+  }
+}

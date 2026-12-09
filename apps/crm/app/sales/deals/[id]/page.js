@@ -59,6 +59,7 @@ import pipelineService, { dealPipelineId, dealStageKey } from '../../../../lib/a
 import contactService from '../../../../lib/api/contactService';
 import taskService from '../../../../lib/api/taskService';
 import { fetchActivityTimeline, fetchDealComments, addDealComment } from '../../../../lib/api/crmActivityService';
+import CallPanel from '../../../../components/CallPanel'; // G17
 import { MeetingsEmbedList } from '@webfudge/ui';
 import meetingService from '../../../../lib/api/meetingService';
 import {
@@ -2120,6 +2121,9 @@ export default function DealDetailPage() {
 
               {/* Right: Activity + Chat panel */}
               <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <CallPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
+                </div>
                 <EntityActivityPanel
                   entityType="deal"
                   entityId={deal?.id ?? id}
