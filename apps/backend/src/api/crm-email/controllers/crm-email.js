@@ -101,6 +101,7 @@ module.exports = {
     const q = ctx.query || {};
     if (q.error) return redirectToCrm(ctx, { email: q.error === 'access_denied' ? 'denied' : 'cancelled' });
     const state = verifyState(q.state);
+    if (state?.purpose === 'connect-email') return ctx.redirect(await require('../../../utils/connect-email').completeOAuth({ provider, state, query: q })); // C12: shared-mailbox channel in Connect
     if (!state || state.p !== provider) return redirectToCrm(ctx, { email: 'expired' });
     if (missingConfig(provider).length) return redirectToCrm(ctx, { email: 'not_configured' });
 

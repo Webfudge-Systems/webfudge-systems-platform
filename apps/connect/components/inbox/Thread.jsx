@@ -136,7 +136,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         </div>
         {windowClosed && mode === 'reply' ? (
           <div className="mb-1.5 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100" data-testid="template-required">
-            <p>The 24-hour WhatsApp window is closed. Only an approved template can be sent until the customer replies.</p>
+            <p>{conv.serviceWindow.notice || 'The 24-hour WhatsApp window is closed. Only an approved template can be sent until the customer replies.'}</p>
             <TemplatePicker conv={conv} />
             <details><summary className="cursor-pointer">Send by raw template id</summary><div className="mt-2 flex flex-wrap gap-2">
               <input aria-label="Template id" value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} placeholder="Template id" className="min-w-[8rem] flex-1 rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />

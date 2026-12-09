@@ -29,6 +29,8 @@ const PUBLIC_ROUTES = [
   { path: '/api/booking/:slug', anon: 'open', reason: 'public booking page: page slug' },
   { path: '/api/connect-meta/webhook', anon: 'reject', reason: 'Instagram + Messenger webhook (C10): verify token (GET) + X-Hub-Signature-256 (POST)' },
   { path: '/api/connect-whatsapp/webhook/:channelId/:secret', anon: 'reject', reason: 'Gupshup WhatsApp callbacks (C5): per-channel URL secret + optional HMAC signature' },
+  { path: '/api/connect-email/inbound/:channelId/:secret', methods: ['POST'], anon: 'reject', reason: 'Inbound e-mail from a forwarding address / inbound-parse service (C12): per-channel URL secret' },
+  { path: '/api/connect-sms/webhook/:channelId/:secret', anon: 'reject', reason: 'SMS provider inbound + delivery-report callbacks (C12): per-channel URL secret' },
   { path: '/api/crm-meta/webhook', anon: 'reject', reason: 'Meta Lead Ads webhook: verify token + signature' },
   { path: '/api/crm-email/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Gmail / Outlook OAuth redirect: signed state' },
   { path: '/api/email-track/*', methods: ['GET'], anon: 'open', reason: 'email open pixel and click redirect: random tracking id; the click link is HMAC signed' },

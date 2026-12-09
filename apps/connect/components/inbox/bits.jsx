@@ -43,6 +43,7 @@ export function MessageBubble({ m }) {
   return (
     <div className={`flex ${out ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm sm:max-w-[70%] ${out ? 'rounded-br-sm bg-emerald-600 text-white' : 'rounded-bl-sm bg-white text-gray-900 shadow-sm ring-1 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-neutral-700'}`}>
+        {m.email?.subject ? <p className="mb-0.5 break-words text-xs font-semibold opacity-80" data-testid="email-subject">{m.email.subject}</p> : null}
         <p className="whitespace-pre-wrap break-words">{bodyOf(m)}</p>
         <p className={`mt-1 flex items-center gap-1 text-[10px] ${out ? 'text-emerald-100' : 'text-gray-400'}`}>
           {out && m.sender === 'ai' ? <span className="rounded bg-white/25 px-1 font-semibold" data-testid="ai-badge">AI</span> : null}

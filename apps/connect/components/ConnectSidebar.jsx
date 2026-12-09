@@ -28,6 +28,7 @@ const NAV = [
   { label: 'CRM sync', href: '/settings/crm-sync', icon: Settings, area: 'settings' },
   { label: 'Channels', href: '/settings/channels', icon: Settings, area: 'settings' },
   { label: 'WhatsApp number', href: '/settings/whatsapp', icon: Settings, area: 'settings' }, // C4
+  { label: 'Email & SMS', href: '/settings/email-sms', icon: Settings, area: 'settings' }, // C12
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {

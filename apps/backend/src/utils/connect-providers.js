@@ -6,7 +6,7 @@
  * Adapter shape: { beforeQueue?({orgId, conversation, message}), dispatch?({orgId, messageId}), serviceWindow?(conversation) }.
  * Register new adapters in ADAPTER_MODULES (one line each).
  */
-const ADAPTER_MODULES = ['./connect-whatsapp']; // C5 Gupshup WhatsApp. Other channels (C10) append here.
+const ADAPTER_MODULES = ['./connect-whatsapp', './connect-email', './connect-sms']; // C5 Gupshup WhatsApp. C12 email + SMS. Other channels append here.
 
 const adapters = new Map();
 let loaded = false;

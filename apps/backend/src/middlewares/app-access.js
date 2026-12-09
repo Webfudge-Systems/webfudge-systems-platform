@@ -98,6 +98,8 @@ const RESOURCE_APPS = {
   'connect-meta': ['connect'], // Instagram + Messenger (C10): Admin/Owner checked in the controller; /connect-meta/webhook is public
 
   'connect-templates': ['connect'], // C7 WhatsApp templates: Manager+ manages (checked in the controller)
+  'connect-email': ['connect'], // C12 email channel: Admin/Owner for setup; /connect-email/inbound/* is public (channel secret)
+  'connect-sms': ['connect'], // C12 SMS channel (DLT): Admin/Owner for setup; /connect-sms/webhook/* is public (channel secret)
   'connect-whatsapp': ['connect'], // C5 Gupshup webhook (public, secret-verified in the controller)
   'connect-flow': ['connect'], // Chatbot flows (C13): Manager+ checked in the controller
   'connect-ai': ['connect'], // C14 AI agent: Admin/Owner + Business plan checked in the controller
