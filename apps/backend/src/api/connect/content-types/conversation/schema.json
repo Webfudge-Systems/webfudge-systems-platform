@@ -15,6 +15,7 @@
     "externalContactId": { "type": "string" },
     "lastMessageAt": { "type": "datetime" },
     "lastMessagePreview": { "type": "string" },
+    "lastInboundAt": { "type": "datetime" },
     "unreadCount": { "type": "integer", "default": 0 },
     "metadata": { "type": "json" },
     "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
