@@ -132,6 +132,9 @@
       "type": "string",
       "default": "INR"
     },
+    "ctwa": {
+      "type": "json"
+    },
     "billingAddress": {
       "type": "json"
     },

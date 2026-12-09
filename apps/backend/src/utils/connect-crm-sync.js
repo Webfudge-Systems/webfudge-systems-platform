@@ -104,6 +104,7 @@ async function adopt(orgId, conv, leadId, { source = 'manual' } = {}) {
   const crm = conv.metadata?.crm || {};
   if (crm.leadCompanyId === leadId) return false;
   await setCrm(orgId, conv.id, { leadCompanyId: leadId, logged: null });
+  await require('./connect-ctwa').applyToLead(orgId, conv, leadId); // C17: CTWA ad -> lead attribution (G24 / G21)
   if (conv.contact) {
     const c = await q(UID.contact).findOne({ where: { id: idOf(conv.contact), organization: orgId }, populate: { leadCompany: true } });
     if (c && !c.leadCompany) await q(UID.contact).update({ where: { id: c.id }, data: { leadCompany: leadId } });
@@ -200,7 +201,7 @@ async function createDeal({ orgId, conversationId, userId }) {
           leadCompany: lead.leadCompanyId, ...(contact ? { contact: contact.id } : {}),
           assignedTo: idOf(conv.assignee) || idOf(leadRow?.assignedTo) || userId || undefined,
           notes: await recentNote(orgId, conv.id),
-          customFields: { connect: { conversationId: conv.id, ...(wc.utm ? { utm: wc.utm } : {}) } },
+          customFields: { connect: { conversationId: conv.id, ...(wc.utm ? { utm: wc.utm } : {}), ...(conv.metadata?.ctwa ? { ctwa: { adId: conv.metadata.ctwa.adId, campaignName: conv.metadata.ctwa.campaignName || null } } : {}) } },
         },
       });
       created = true;
@@ -307,6 +308,7 @@ async function handleMessage({ orgId, conversationId, direction }) {
     } else if (id) {
       await adopt(orgId, conv, id, { source: 'auto' });
     }
+    if (id) await require('./connect-ctwa').applyToLead(orgId, conv, id); // C17: a referral may arrive after the lead exists
     if (id) await logTimelineLocked(orgId, conv.id);
     return id;
   });

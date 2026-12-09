@@ -168,6 +168,7 @@ function serializeConversation(c) {
     contact: c.contact ? { id: c.contact.id, firstName: c.contact.firstName, lastName: c.contact.lastName, phone: c.contact.phone, email: c.contact.email } : null,
     channel: c.channel ? { id: c.channel.id, name: c.channel.name, type: c.channel.type, provider: c.channel.provider } : null,
     assignee: userBrief(c.assignee),
+    ctwa: require('./connect-ctwa').publicView(c.metadata?.ctwa), // C17: ad that started the chat
     sentiment: c.metadata?.sentiment ? { label: c.metadata.sentiment.label, urgent: Boolean(c.metadata.sentiment.urgent) } : null, // C15
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
@@ -264,6 +265,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
       where: { id: conv.id },
       data: { lastMessageAt: sentAt, lastInboundAt: sentAt, lastMessagePreview: previewOf(msg), unreadCount: (conv.unreadCount || 0) + 1 }, // lastInboundAt: C5 24h service window
     });
+    if (message.referral) await require('./connect-ctwa').capture({ orgId, conversationId: conv.id, contactId: contact.id, referral: message.referral, sentAt }); // C17: CTWA ad referral, before the CRM sync reads it
     // C20: STOP / START keywords flip consent (no auto-reply; provider not wired yet)
     await require('./connect-consent').handleInboundKeyword({ orgId, contact, channelType: ch.type, message: msg }).catch((e) => strapi.log.warn(`[connect] keyword handling failed: ${e?.message || e}`));
     const full = await loadConversation(orgId, conv.id);

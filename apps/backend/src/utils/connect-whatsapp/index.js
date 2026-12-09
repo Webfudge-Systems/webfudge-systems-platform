@@ -192,7 +192,7 @@ async function handleWebhook({ channelId, urlSecret, rawBody, signature, body, u
     const I = require('../connect-inbox');
     const r = await I.ingestInboundMessage({
       org, channel, externalContactId: ev.from,
-      message: { ...ev.message, providerMessageId: ev.providerMessageId, sentAt: ev.sentAt, profileName: ev.profileName, phone: ev.from },
+      message: { ...ev.message, providerMessageId: ev.providerMessageId, sentAt: ev.sentAt, profileName: ev.profileName, phone: ev.from, referral: ev.referral }, // C17
     });
     return { status: 200, body: { ok: true, duplicate: Boolean(r.duplicate) } };
   }

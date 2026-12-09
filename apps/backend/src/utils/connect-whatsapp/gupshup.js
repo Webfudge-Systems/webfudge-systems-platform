@@ -135,7 +135,8 @@ function parseWebhook(body) {
     const from = digits(p.source || p.sender?.phone);
     if (!from || !p.id) return { kind: 'ignored', reason: 'incomplete message' };
     const ts = Number(body.timestamp || p.timestamp);
-    return { kind: 'message', providerMessageId: String(p.id), from, profileName: p.sender?.name || null, message: mapInbound(p), sentAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date() };
+    return { kind: 'message', providerMessageId: String(p.id), from, profileName: p.sender?.name || null, message: mapInbound(p), referral: require('../connect-ctwa').fromGupshup(body), // C17 CTWA ad referral
+      sentAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date() };
   }
   if (body.type === 'message-event') {
     const status = STATUS_MAP[String(p.type || '').toLowerCase()];

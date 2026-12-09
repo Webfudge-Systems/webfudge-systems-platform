@@ -88,6 +88,11 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 /** Inbox analytics (C19). Manager / Admin / Owner only, enforced by the server. */
+/** Click-to-WhatsApp ads report (C17). Manager / Admin / Owner only, enforced by the server. */
+export const ctwaApi = {
+  report: (f) => request('GET', `/connect-ctwa/report${qs(f)}`),
+}
+
 export const analyticsApi = {
   summary: (f) => request('GET', `/connect-analytics/summary${qs(f)}`),
   timeseries: (f) => request('GET', `/connect-analytics/timeseries${qs(f)}`),
