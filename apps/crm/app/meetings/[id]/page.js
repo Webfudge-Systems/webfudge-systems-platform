@@ -51,6 +51,7 @@ import {
   IS_SAAS_PLATFORM,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
+import MeetingAiPanel from '../../../components/MeetingAiPanel'; // G18 (SaaS)
 import meetingService from '../../../lib/api/meetingService';
 import taskService from '../../../lib/api/taskService';
 import { fetchMeetingTimeline } from '../../../lib/api/crmActivityService';
@@ -1264,7 +1265,9 @@ export default function MeetingDetailPage() {
                 )}
               </Card>
 
-              {/* AI Summary */}
+              {/* AI Summary: SaaS = G18 AI summary; Internal keeps the Fireflies placeholder */}
+              {IS_SAAS_PLATFORM && <MeetingAiPanel meeting={meeting} canEdit onSaved={loadMeeting} />}
+              {!IS_SAAS_PLATFORM && (
               <Card variant="elevated" className="rounded-xl">
                 <div className="mb-6 flex items-center gap-3">
                   <h2 className="text-xl font-semibold text-gray-900">AI Summary</h2>
@@ -1299,6 +1302,7 @@ export default function MeetingDetailPage() {
                   </div>
                 )}
               </Card>
+              )}
             </div>
           )}
 

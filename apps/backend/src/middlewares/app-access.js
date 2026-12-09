@@ -110,6 +110,7 @@ const RESOURCE_APPS = {
   'crm-calling': ['crm'],
   // WhatsApp thread on Grow records (G8). Connect access is checked inside the controller/util so Grow can show a clear state.
   'crm-whatsapp': ['crm'],
+  'crm-call-coach': ['crm'], // G18 AI call coach + meeting summaries (SaaS only, checked in the controller)
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],
   'direct-messages': ['crm', 'pm'],

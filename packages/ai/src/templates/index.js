@@ -97,3 +97,4 @@ require('./work-risk'); // W19 risk radar + scope-creep watcher
 require('./grow-capture'); // G10 AI auto-capture
 require('./grow-deals'); // G19 deal health + forecast
 require('./grow-ask'); // G20 Ask Grow + Draft anything
+require('./grow-call-coach'); // G18 call coach + meeting summaries
