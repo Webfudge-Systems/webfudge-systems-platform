@@ -253,4 +253,17 @@ module.exports = {
     },
     options: { rule: '* * * * *' },
   },
+  /** C8: start due scheduled broadcasts and send one throttled batch per sending broadcast, every minute (SaaS only). */
+  connectBroadcastsTick: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/connect-broadcasts').tick();
+        if (r.started || r.sent) strapi.log.info(`[cron] broadcasts: ${r.started} started, ${r.sent} recipient(s) processed`);
+      } catch (e) {
+        strapi.log.error(`[cron] broadcasts failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '* * * * *' },
+  },
 };

@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_broadcasts",
+  "info": { "singularName": "broadcast", "pluralName": "broadcasts", "displayName": "Connect Broadcast", "description": "A bulk WhatsApp campaign: audience, message, schedule, throttle (C8)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "status": { "type": "enumeration", "enum": ["draft", "scheduled", "sending", "paused", "completed", "cancelled"], "default": "draft" },
+    "audience": { "type": "json" },
+    "message": { "type": "json" },
+    "scheduledAt": { "type": "datetime" },
+    "throttlePerMinute": { "type": "integer", "default": 60 },
+    "startedAt": { "type": "datetime" },
+    "completedAt": { "type": "datetime" },
+    "lastBatchAt": { "type": "datetime", "private": true },
+    "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}
