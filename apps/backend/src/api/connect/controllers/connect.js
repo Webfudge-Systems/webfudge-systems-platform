@@ -13,7 +13,7 @@ const I = require('../../../utils/connect-inbox');
 const X = require('../../../utils/connect-inbox-ext');
 
 const CHANNEL_TYPES = ['whatsapp', 'instagram', 'messenger', 'webchat', 'email', 'sms'];
-const PROVIDERS = ['gupshup', 'meta_cloud', 'meta_graph', 'none'];
+const PROVIDERS = ['gupshup', 'meta_cloud', 'meta_graph', 'google', 'microsoft', 'forwarding', 'none'];
 const STATUSES = ['open', 'pending', 'resolved'];
 const q = (uid) => strapi.db.query(uid);
 const body = (ctx) => ctx.request?.body?.data || ctx.request?.body || {};

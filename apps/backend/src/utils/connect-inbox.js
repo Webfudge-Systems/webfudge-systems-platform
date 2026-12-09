@@ -163,6 +163,7 @@ function serializeConversation(c) {
     lastInboundAt: c.lastInboundAt || null,
     serviceWindow: providers.serviceWindow(c), // C5: { required, open, expiresAt }
     lastMessagePreview: c.lastMessagePreview || null,
+    subject: c.metadata?.email?.subject || null, // C12: e-mail thread subject
     unreadCount: c.unreadCount || 0,
     externalContactId: c.externalContactId || null,
     contact: c.contact ? { id: c.contact.id, firstName: c.contact.firstName, lastName: c.contact.lastName, phone: c.contact.phone, email: c.contact.email } : null,
@@ -191,6 +192,7 @@ function serializeMessage(m) {
     sentBy: userBrief(m.sentBy),
     sender: m.sender || (m.direction === 'outbound' ? 'agent' : null),
     aiMeta: m.aiMeta || null,
+    email: m.email || null, // C12: { subject, messageId, from, to } for e-mail messages
     createdAt: m.createdAt,
   };
 }
@@ -225,14 +227,21 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
   });
 
   return withLock(`conv:${orgId}:${ch.id}:${contact.id}`, async () => {
-    let conv = await q(UID.conversation).findOne({
-      where: { organization: orgId, channel: ch.id, contact: contact.id, status: { $in: ['open', 'pending'] } },
-      orderBy: { id: 'desc' },
-    });
+    // C12 email threading: the adapter may name the thread (conversationId) or demand a new one (newConversation)
+    let conv = message.conversationId
+      ? await q(UID.conversation).findOne({ where: { id: message.conversationId, organization: orgId, channel: ch.id } })
+      : message.newConversation ? null : await q(UID.conversation).findOne({
+        where: { organization: orgId, channel: ch.id, contact: contact.id, status: { $in: ['open', 'pending'] } },
+        orderBy: { id: 'desc' },
+      });
+    if (conv && conv.status === 'resolved') {
+      await q(UID.conversation).update({ where: { id: conv.id }, data: { status: 'open', resolvedAt: null } }); // a reply on a resolved thread reopens it
+      conv = { ...conv, status: 'open' };
+    }
     let newConversation = false;
     if (!conv) {
       conv = await q(UID.conversation).create({
-        data: { organization: orgId, channel: ch.id, contact: contact.id, status: 'open', tags: [], unreadCount: 0, externalContactId: String(externalContactId) },
+        data: { organization: orgId, channel: ch.id, contact: contact.id, status: 'open', tags: [], unreadCount: 0, externalContactId: String(externalContactId), ...(message.conversationMetadata ? { metadata: message.conversationMetadata } : {}) },
       });
       newConversation = true;
       conv = (await ext.onNewConversation(orgId, conv)) || conv; // C6: SLA due dates + optional round-robin
@@ -250,7 +259,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
         data: {
           organization: orgId, conversation: conv.id, channel: ch.id, direction: 'inbound', type, body: message.body ?? null,
           media: message.media ?? null, template: message.template ?? null, interactive: message.interactive ?? null,
-          providerMessageId: message.providerMessageId ?? null, dedupeKey, status: 'delivered', sentAt,
+          providerMessageId: message.providerMessageId ?? null, dedupeKey, status: 'delivered', sentAt, ...(message.emailMeta ? { email: message.emailMeta } : {}),
         },
       });
     } catch (e) {

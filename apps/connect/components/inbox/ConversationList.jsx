@@ -62,7 +62,7 @@ export default function ConversationList({ items, loading, activeId, onSelect, f
                   <time className="shrink-0 text-[11px] text-gray-400" dateTime={c.lastMessageAt || undefined}>{c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</time>
                 </span>
                 <span className="mt-0.5 flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-neutral-400">{c.lastMessagePreview || 'No messages yet'}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-neutral-400">{c.subject ? `${c.subject} — ` : ''}{c.lastMessagePreview || 'No messages yet'}</span>
                   {c.unreadCount ? <span aria-label={`${c.unreadCount} unread`} className="rounded-full bg-emerald-600 px-1.5 text-[10px] font-semibold text-white">{c.unreadCount}</span> : null}
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-1">
