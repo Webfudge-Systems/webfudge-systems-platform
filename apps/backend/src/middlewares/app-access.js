@@ -108,6 +108,8 @@ const RESOURCE_APPS = {
   'connect-broadcasts': ['connect'], // Broadcast campaigns (C8): Manager+ checked in the controller
   // Built-in calling (G17). The public /crm-calling/webhook/* has no user and checks its own secret.
   'crm-calling': ['crm'],
+  // WhatsApp thread on Grow records (G8). Connect access is checked inside the controller/util so Grow can show a clear state.
+  'crm-whatsapp': ['crm'],
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],
   'direct-messages': ['crm', 'pm'],

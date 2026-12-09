@@ -56,6 +56,7 @@
     "test:connect-meta": "node --test --test-concurrency=1 \"tests/connect-meta/*.test.js\"",
     "test:connect-broadcasts": "node --test --test-concurrency=1 \"tests/connect-broadcasts/*.test.js\"",
     "test:connect-email-sms": "node --test --test-concurrency=1 \"tests/connect-email-sms/*.test.js\"",
+    "test:grow-whatsapp": "node --test --test-concurrency=1 \"tests/grow-whatsapp/*.test.js\"",
     "test:connect-whatsapp": "node --test --test-concurrency=1 \"tests/connect-whatsapp/*.test.js\"",
     "test:connect-templates": "node --test --test-concurrency=1 \"tests/connect-templates/*.test.js\"",
     "test:connect-onboarding": "node --test --test-concurrency=1 \"tests/connect-onboarding/*.test.js\"",
