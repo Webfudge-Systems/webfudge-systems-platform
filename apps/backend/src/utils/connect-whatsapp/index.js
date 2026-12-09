@@ -186,6 +186,7 @@ async function handleWebhook({ channelId, urlSecret, rawBody, signature, body, u
   }
   if (!creds || !gupshup.verifyWebhook({ creds, urlSecret, rawBody, signature, urlOnly })) return notFound;
 
+  if (!urlOnly) require('./onboarding').touchWebhook(channel); // C4: "last webhook received" for the channel health panel
   const ev = gupshup.parseWebhook(body);
   const org = channel.organization;
   if (ev.kind === 'message') {

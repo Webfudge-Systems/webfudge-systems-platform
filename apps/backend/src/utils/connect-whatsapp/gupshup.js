@@ -235,6 +235,31 @@ function verifyWebhook({ creds, urlSecret, rawBody, signature, urlOnly = false }
   return true;
 }
 
+// ---- credential validation (C4) ---------------------------------------------------------
+/** Read-only request that proves apiKey + appName work: Gupshup's template list for the app. */
+function buildValidateRequest({ creds }) {
+  const c = resolveCredentials(creds);
+  if (!c.apiKey) throw fail(400, 'Gupshup API key is required', 'NOT_CONFIGURED');
+  if (!c.appName) throw fail(400, 'Gupshup app name is required', 'NOT_CONFIGURED');
+  if (c.sourceNumber.length < 8) throw fail(400, 'WhatsApp business number is required (digits with country code)', 'NOT_CONFIGURED');
+  return { method: 'GET', url: `${c.baseUrl}/wa/api/v1/template/list/${encodeURIComponent(c.appName)}`, headers: { apikey: c.apiKey, Accept: 'application/json' }, form: {} };
+}
+
+/** @returns {{ok: true, templates: number|null}}; throws `.code` INVALID_CREDENTIALS (401/403), APP_NOT_FOUND (404) or PROVIDER_UNAVAILABLE (transient). */
+function parseValidateResponse(res) {
+  const status = res?.status ?? 0;
+  const body = res?.body || {};
+  if (status >= 200 && status < 300 && body.status !== 'error') return { ok: true, templates: Array.isArray(body.templates) ? body.templates.length : null };
+  if (status === 401 || status === 403) throw fail(422, 'Gupshup rejected the API key. Check it and try again.', 'INVALID_CREDENTIALS');
+  if (status === 404) throw fail(422, 'Gupshup could not find an app with this name.', 'APP_NOT_FOUND');
+  if (!status || status === 429 || status >= 500) throw fail(503, 'Gupshup is not reachable right now. Try again in a minute.', 'PROVIDER_UNAVAILABLE', { transient: true });
+  throw fail(422, String(body.message || body.error || `Gupshup refused the credentials (${status})`).slice(0, 200), 'INVALID_CREDENTIALS');
+}
+
+async function validateCredentials(creds) {
+  return parseValidateResponse(await getTransport()(buildValidateRequest({ creds })));
+}
+
 // ---- transports --------------------------------------------------------------------------
 function createMockTransport() {
   const calls = [];
@@ -283,4 +308,4 @@ function getTransport() {
   return fetchTransport;
 }
 
-module.exports = { buildTemplateCreateRequest, buildTemplateListRequest, parseTemplateCreate, parseTemplateList, parseTemplateEvent, mapTemplateStatus, resolveCredentials, buildSendRequest, parseSendResponse, parseWebhook, verifyWebhook, setTransport, getTransport, createMockTransport, mapInbound, digits };
+module.exports = { buildTemplateCreateRequest, buildTemplateListRequest, parseTemplateCreate, parseTemplateList, parseTemplateEvent, mapTemplateStatus, buildValidateRequest, parseValidateResponse, validateCredentials, resolveCredentials, buildSendRequest, parseSendResponse, parseWebhook, verifyWebhook, setTransport, getTransport, createMockTransport, mapInbound, digits };
