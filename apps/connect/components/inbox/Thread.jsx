@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Check, Info, RotateCcw, Send, StickyNote, UserPlus } from 'lucide-react'
 import { cannedQuery, contactName, insertMention, matchCanned, mentionQuery, personName, presenceOthers } from '../../lib/inbox'
 import { inboxApi } from '../../lib/api'
-import { Avatar, Chip, MessageBubble, NoteText, SlaBadge } from './bits'
+import { Avatar, Chip, MessageBubble, NoteText, SentimentBadge, SlaBadge } from './bits'
 import AiBar from './AiBar'
 import { ChannelBadge, MetaWindowNotice } from './ChannelBadge'
 
@@ -89,7 +89,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         <Avatar name={contactName(conv.contact)} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">{contactName(conv.contact)}</h2>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500"><ChannelBadge type={conv.channel?.type} /><Chip>{conv.status}</Chip><SlaBadge conv={conv} now={now} long /></p>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500"><ChannelBadge type={conv.channel?.type} /><Chip>{conv.status}</Chip><SlaBadge conv={conv} now={now} long /><SentimentBadge s={conv.sentiment} /></p>
         </div>
         <div className="relative">
           <button onClick={() => setAssignOpen(!assignOpen)} aria-haspopup="listbox" aria-expanded={assignOpen} className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 dark:border-neutral-700 dark:hover:bg-neutral-800">

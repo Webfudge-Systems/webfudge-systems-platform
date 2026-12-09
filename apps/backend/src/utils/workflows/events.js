@@ -12,6 +12,7 @@ const EVENTS = {
   'conversation.created': 'A new Connect conversation starts',
   'conversation.status_changed': 'A Connect conversation changes status',
   'lead.linked': 'A Connect chat is linked to a Grow lead',
+  'conversation.sentiment_alert': 'A Connect customer sounds unhappy or urgent',
 };
 
 /** Canvas trigger node typeId → event. */

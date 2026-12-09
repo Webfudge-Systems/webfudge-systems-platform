@@ -168,6 +168,7 @@ function serializeConversation(c) {
     contact: c.contact ? { id: c.contact.id, firstName: c.contact.firstName, lastName: c.contact.lastName, phone: c.contact.phone, email: c.contact.email } : null,
     channel: c.channel ? { id: c.channel.id, name: c.channel.name, type: c.channel.type, provider: c.channel.provider } : null,
     assignee: userBrief(c.assignee),
+    sentiment: c.metadata?.sentiment ? { label: c.metadata.sentiment.label, urgent: Boolean(c.metadata.sentiment.urgent) } : null, // C15
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
@@ -269,6 +270,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
     require('./connect-ai/agent').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C14 AI agent (fire and forget, checks automation.handler)
+    require('./connect-ai/features').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C15 sentiment + alerts (free heuristic, fire and forget)
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
     try { require('./connect-flows').schedule({ orgId, conversationId: conv.id, message: msg }); } catch { /* C13: flows never break ingestion */ }
     if (newConversation) require('./workflows').emit(strapi, 'conversation.created', { orgId, eventId: `conversation.created:${conv.id}`, payload: { conversation: { id: conv.id, channel: ch.type, contactId: contact.id } } }); // P6

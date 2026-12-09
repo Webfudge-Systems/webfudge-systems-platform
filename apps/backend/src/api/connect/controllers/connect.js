@@ -151,6 +151,7 @@ async function patchConversation(ctx, data) {
   const before = data.status ? await q(I.UID.conversation).findOne({ where: { id: ctx.params.id ? intId(ctx.params.id) : 0, organization: ctx.state.orgId } }) : null;
   const updated = await q(I.UID.conversation).update({ where: { id: ctx.params.id ? intId(ctx.params.id) : 0 }, data });
   if (before && before.status !== data.status) require('../../../utils/workflows').emit(strapi, 'conversation.status_changed', { orgId: ctx.state.orgId, eventId: `conversation.status_changed:${updated.id}:${data.status}:${Date.now()}`, payload: { conversation: { id: updated.id, status: data.status, previousStatus: before.status } } }); // P6
+  if (before && data.status === 'resolved' && before.status !== 'resolved') require('../../../utils/connect-ai/features').afterResolved(strapi, { orgId: ctx.state.orgId, conversationId: updated.id }); // C15 auto summary
   const full = await I.loadConversation(ctx.state.orgId, updated.id);
   const out = I.serializeConversation(full);
   realtime.publish(ctx.state.orgId, { type: 'conversation.updated', conversation: out });

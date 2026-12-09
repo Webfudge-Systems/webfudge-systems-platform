@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
-import { Home, Inbox, Users, FileText, Megaphone, Settings, Bot, Workflow, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3, Wallet } from 'lucide-react'
+import { Home, Inbox, Users, FileText, Megaphone, Settings, Bot, Workflow, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3, Wallet, PenLine } from 'lucide-react'
 import { CONNECT_SITE } from '../lib/site'
 import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
@@ -20,6 +20,7 @@ const NAV = [
   { label: 'Templates', icon: FileText, area: 'templates' },
   { label: 'Chatbot flows', href: '/flows', icon: Workflow, area: 'templates' },
   { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
+  { label: 'Campaign writer', href: '/campaigns/writer', icon: PenLine, area: 'campaigns' }, // C15
   { label: 'Billing & wallet', href: '/settings/billing', icon: Wallet, area: 'settings' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
   { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
