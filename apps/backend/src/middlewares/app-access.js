@@ -95,6 +95,8 @@ const RESOURCE_APPS = {
   'connect-webchat': ['connect'],
   // Consent, retention, export/delete (C20)
   'connect-consent': ['connect'],
+  'connect-meta': ['connect'], // Instagram + Messenger (C10): Admin/Owner checked in the controller; /connect-meta/webhook is public
+
   'connect-whatsapp': ['connect'], // C5 Gupshup webhook (public, secret-verified in the controller)
   'connect-flow': ['connect'], // Chatbot flows (C13): Manager+ checked in the controller
   'connect-ai': ['connect'], // C14 AI agent: Admin/Owner + Business plan checked in the controller

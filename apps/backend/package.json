@@ -52,6 +52,7 @@
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
     "test:connect-ai-agent": "node --test --test-concurrency=1 \"tests/connect-ai/*.test.js\"",
+    "test:connect-meta": "node --test --test-concurrency=1 \"tests/connect-meta/*.test.js\"",
     "test:connect-whatsapp": "node --test --test-concurrency=1 \"tests/connect-whatsapp/*.test.js\"",
     "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\""
   },

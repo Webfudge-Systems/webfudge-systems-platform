@@ -286,7 +286,9 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
   const consent = require('./connect-consent');
   const category = consent.resolveCategory({ ...message, type });
   await consent.assertCanSend({ orgId, conversation, userId, category });
-  const msg = await q(UID.message).create({
+  const meta = require('./connect-meta'); // C10: Instagram / Messenger window guard (no-op for other channels)
+  const metaWindow = await meta.beforeSend({ orgId, conversation, message: { ...message, type } });
+  let msg = await q(UID.message).create({
     data: {
       organization: orgId, conversation: conversation.id, channel: conversation.channel?.id ?? conversation.channel, direction: 'outbound', type,
       body: message.body ?? null, media: message.media ?? null, template: message.template ?? null, interactive: message.interactive ?? null,
@@ -299,6 +301,7 @@ async function queueOutboundMessage({ orgId, conversation, userId, message = {} 
   await q(UID.conversation).update({ where: { id: conversation.id }, data: { lastMessageAt: new Date(), lastMessagePreview: previewOf(msg), unreadCount: 0 } });
   realtime.publish(orgId, { type: 'message.created', conversationId: conversation.id, message: serializeMessage({ ...msg, conversation: { id: conversation.id } }) });
   require('./connect-crm-sync').afterMessage({ orgId, conversationId: conversation.id, direction: 'outbound' }); // C9 timeline (non-blocking)
+  if (metaWindow) msg = await meta.afterSend({ orgId, conversation, msg, window: metaWindow }); // C10: Graph send, records sent / failed
   providers.dispatch({ orgId, conversation, messageId: msg.id }); // C5: send through the channel adapter (fire and forget; status + retries live on the message)
   return msg;
 }
