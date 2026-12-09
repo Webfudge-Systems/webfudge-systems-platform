@@ -201,6 +201,10 @@ async function handleWebhook({ channelId, urlSecret, rawBody, signature, body, u
     if (!r) stash(ev); // may beat our own send response; unknown ids are otherwise ignored
     return { status: 200, body: { ok: true, matched: Boolean(r), applied: Boolean(r?.applied) } };
   }
+  if (ev.kind === 'template') {
+    const r = await require('./templates').applyProviderStatus(org.id, channel.id, ev);
+    return { status: 200, body: { ok: true, matched: Boolean(r) } };
+  }
   return { status: 200, body: { ok: true, ignored: ev.reason } };
 }
 
