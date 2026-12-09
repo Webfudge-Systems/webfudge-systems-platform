@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_broadcast_recipients",
+  "info": { "singularName": "recipient", "pluralName": "recipients", "displayName": "Connect Broadcast Recipient", "description": "One contact in a broadcast; delivery status is read from the linked message (C8)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "phone": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["pending", "queued", "failed", "skipped"], "default": "pending" },
+    "skipReason": { "type": "string" },
+    "errorMessage": { "type": "string" },
+    "variables": { "type": "json" },
+    "broadcast": { "type": "relation", "relation": "manyToOne", "target": "api::connect-broadcast.broadcast" },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "message": { "type": "relation", "relation": "manyToOne", "target": "api::connect.message" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

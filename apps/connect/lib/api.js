@@ -41,6 +41,20 @@ const qs = (o) => {
   return s ? `?${s}` : ''
 }
 
+// C8: broadcast campaigns (Manager+)
+export const broadcastsApi = {
+  list: (page) => request('GET', `/connect-broadcasts${qs({ page })}`),
+  get: (id) => request('GET', `/connect-broadcasts/${id}`),
+  create: (b) => request('POST', '/connect-broadcasts', b),
+  preview: (b) => request('POST', '/connect-broadcasts/preview', b),
+  savedViews: () => request('GET', '/connect-broadcasts/saved-views'),
+  send: (id) => request('POST', `/connect-broadcasts/${id}/send`),
+  schedule: (id, scheduledAt) => request('POST', `/connect-broadcasts/${id}/schedule`, { scheduledAt }),
+  action: (id, action) => request('POST', `/connect-broadcasts/${id}/${action}`),
+  remove: (id) => request('DELETE', `/connect-broadcasts/${id}`),
+  recipients: (id, params) => request('GET', `/connect-broadcasts/${id}/recipients${qs(params)}`),
+}
+
 export const inboxApi = {
   conversations: (filters) => request('GET', `/conversations${qs({ pageSize: 50, ...filters })}`),
   conversation: (id) => request('GET', `/conversations/${id}`),

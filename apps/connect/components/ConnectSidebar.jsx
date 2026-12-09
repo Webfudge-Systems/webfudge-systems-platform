@@ -19,7 +19,7 @@ const NAV = [
   { label: 'Contacts', icon: Users, area: 'contacts' },
   { label: 'Templates', href: '/templates', icon: FileText, area: 'templates' },
   { label: 'Chatbot flows', href: '/flows', icon: Workflow, area: 'templates' },
-  { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
+  { label: 'Broadcasts', href: '/campaigns', icon: Megaphone, area: 'campaigns' }, // C8
   { label: 'Campaign writer', href: '/campaigns/writer', icon: PenLine, area: 'campaigns' }, // C15
   { label: 'Billing & wallet', href: '/settings/billing', icon: Wallet, area: 'settings' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
