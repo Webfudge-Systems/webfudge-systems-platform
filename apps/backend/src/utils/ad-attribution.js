@@ -126,8 +126,12 @@ function normalizeSpendRow(raw, defaults = {}) {
 // ── Lead → campaign ──────────────────────────────────────────────────────────
 
 /** Where a lead came from: { platform, campaignId, campaignName, adId, adName } or null. */
-function attributionOfLead(lead) {
-  const meta = lead?.metaAttribution;
+function attributionOfLead(lead, adIndex) {
+  let meta = lead?.metaAttribution;
+  if (meta && !meta.campaignId && !meta.campaignName && meta.adId) { // C17: a CTWA ad id alone resolves to its campaign through the spend rows
+    const hit = adIndex?.get(`meta:${lc(meta.adId)}`);
+    meta = { ...meta, campaignId: hit?.campaignId || '', campaignName: hit?.campaignName || `CTWA ad ${s(meta.adId, 60)}`, adName: meta.adName || hit?.adName || '' };
+  }
   if (meta && (meta.campaignId || meta.campaignName)) {
     return {
       platform: 'meta', campaignId: s(meta.campaignId), campaignName: s(meta.campaignName), adId: s(meta.adId), adName: s(meta.adName),
@@ -216,11 +220,13 @@ function buildReport({ spendRows = [], leads = [], deals = [], invoices = [], pl
     billed.set(inv.dealId, (billed.get(inv.dealId) || 0) + num(inv.total));
   }
 
+  const adIndex = new Map();
+  for (const r of spendRows) if (r.adId && (r.campaignId || r.campaignName)) adIndex.set(`${r.platform}:${lc(r.adId)}`, r);
   const unattributed = blank();
   let invoicedSales = 0;
   let valueFallbackSales = 0;
   for (const lead of leads) {
-    const at = attributionOfLead(lead);
+    const at = attributionOfLead(lead, adIndex);
     if (at && platform && at.platform !== platform) continue;
     const myDeals = dealsByLead.get(lead.id) || [];
     const won = myDeals.filter((d) => lc(d.stage) === 'won');

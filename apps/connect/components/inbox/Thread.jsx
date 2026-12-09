@@ -6,6 +6,7 @@ import { cannedQuery, contactName, insertMention, matchCanned, mentionQuery, per
 import { inboxApi } from '../../lib/api'
 import { Avatar, Chip, MessageBubble, NoteText, SentimentBadge, SlaBadge } from './bits'
 import AiBar from './AiBar'
+import AdSource from './AdSource'
 import { ChannelBadge, MetaWindowNotice } from './ChannelBadge'
 import TemplatePicker from '../templates/TemplatePicker'
 
@@ -108,6 +109,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         </button>
         <button onClick={onInfo} aria-label="Contact details" className="rounded p-1.5 text-gray-600 hover:bg-gray-100 xl:hidden dark:text-neutral-300 dark:hover:bg-neutral-800"><Info className="h-4 w-4" /></button>
       </header>
+      <AdSource ctwa={conv.ctwa} compact />
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-4" data-testid="thread">
         {hasMore ? <button onClick={onMore} className="mx-auto block text-xs text-emerald-700 underline dark:text-emerald-400">Load earlier messages</button> : null}
