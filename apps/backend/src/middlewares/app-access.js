@@ -104,6 +104,7 @@ const RESOURCE_APPS = {
   'connect-analytics': ['connect'], // Connect inbox analytics (C19): Manager+ checked in the controller
   // Built-in calling (G17). The public /crm-calling/webhook/* has no user and checks its own secret.
   'crm-calling': ['crm'],
+  'crm-call-coach': ['crm'], // G18 AI call coach + meeting summaries (SaaS only, checked in the controller)
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],
   'direct-messages': ['crm', 'pm'],

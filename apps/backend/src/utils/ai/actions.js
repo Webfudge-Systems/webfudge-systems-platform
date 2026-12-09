@@ -159,6 +159,7 @@ function getActionRunner(strapi) {
   require('./work-triage').registerWorkTriageActions(runner, strapi); // W20
   require('./auto-capture').registerCaptureActions(runner, strapi); // G10
   require('../enrichment').registerEnrichmentActions(runner, strapi); // G25
+  require('../call-coach/actions').register(runner, strapi); // G18
   return runner;
 }
 

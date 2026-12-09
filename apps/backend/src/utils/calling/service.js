@@ -221,6 +221,8 @@ function shape(c) {
     error: c.error || null,
     transcript: c.transcript || null,
     summary: c.summary || null,
+    coachStatus: c.coachStatus || null, // G18
+    coachScore: c.aiCoach?.scriptScore ?? null,
     agent: c.agent ? { id: c.agent.id, name: personName(c.agent) } : null,
     leadCompany: c.leadCompany ? { id: c.leadCompany.id, name: c.leadCompany.companyName } : null,
     contact: c.contact ? { id: c.contact.id, name: personName(c.contact).replace(/^Someone$/, 'Contact') } : null,

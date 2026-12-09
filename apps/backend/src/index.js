@@ -46,6 +46,13 @@ module.exports = {
       console.warn('ai auto-capture hooks not registered:', e?.message || e);
     }
 
+    // G18: AI call coach runs when a recorded call completes (SaaS + AI_ENABLED only; failures are stored on the call).
+    try {
+      require('./utils/call-coach/service').registerCallHook(strapi);
+    } catch (e) {
+      console.warn('call coach hook not registered:', e?.message || e);
+    }
+
     // W14: retainer usage alerts (80% / 100%) every 15 minutes.
     try {
       strapi.cron.add({

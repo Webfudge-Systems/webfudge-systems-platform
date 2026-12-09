@@ -105,6 +105,12 @@
     "transcriptUrl": {
       "type": "string"
     },
+    "aiTranscript": {
+      "type": "text"
+    },
+    "aiInsights": {
+      "type": "json"
+    },
     "externalMeetingId": {
       "type": "string"
     },

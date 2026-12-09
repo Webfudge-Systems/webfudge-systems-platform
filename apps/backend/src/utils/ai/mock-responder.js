@@ -28,6 +28,8 @@ function mockRespond(req) {
   if (c14) return c14;
   const c15 = require('./mock-connect-features').mockConnectFeatures(req); // C15 Connect AI features
   if (c15) return c15;
+  const g18 = require('./mock-call-coach').mockCallCoach(req); // G18 call coach + meeting summaries
+  if (g18) return g18;
   const g20 = require('./mock-grow-ask').mockGrowAsk(req); // G20 Ask Grow
   if (g20) return g20;
   const g25 = require('./mock-enrichment').mockEnrichment(req); // G25 data enrichment

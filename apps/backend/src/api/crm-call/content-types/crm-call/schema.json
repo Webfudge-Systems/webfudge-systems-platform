@@ -26,6 +26,10 @@
     "error": { "type": "text" },
     "activityIds": { "type": "json" },
     "transcript": { "type": "text" },
-    "summary": { "type": "text" }
+    "summary": { "type": "text" },
+    "transcriptSegments": { "type": "json" },
+    "transcriptLanguage": { "type": "string" },
+    "coachStatus": { "type": "enumeration", "enum": ["processing", "done", "failed"] },
+    "aiCoach": { "type": "json" }
   }
 }
