@@ -6,6 +6,7 @@ import { contactName } from '../../lib/inbox'
 import { Chip } from './bits'
 import CrmLink from './CrmLink'
 import AiSummary from './AiSummary'
+import AdSource from './AdSource'
 
 const money = (v) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(Number(v) || 0)
 
@@ -29,6 +30,7 @@ export default function SidePanel({ conv, onTags }) {
         <p className="mt-1 text-[11px] text-gray-400">{conv.channel?.name} · {conv.channel?.type}</p>
       </div>
       <CrmLink conv={conv} ctx={ctx} onChange={() => inboxApi.context(conv.id).then((r) => setCtx(r.data)).catch(() => {})} />
+      <AdSource ctwa={conv.ctwa} />
       <AiSummary conv={conv} />
       <section>
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">Lead score</h3>

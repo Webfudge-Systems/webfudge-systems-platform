@@ -19,6 +19,7 @@
     "nextRetryAt": { "type": "datetime", "private": true },
     "sender": { "type": "enumeration", "enum": ["agent", "ai", "system"] },
     "aiMeta": { "type": "json" },
+    "email": { "type": "json" },
     "sentAt": { "type": "datetime" },
     "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
     "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },

@@ -80,11 +80,13 @@ function buildUserData(lead, contact) {
   put('country', hashCountry(lead.country));
   put('external_id', sha256(`lead:${lead.id}`));
   if (lead.metaLeadId) ud.lead_id = String(lead.metaLeadId); // not hashed: it is Meta's own id
+  if (!lead.metaLeadId && lead.metaAttribution?.ctwaClid) ud.ctwa_clid = String(lead.metaAttribution.ctwaClid); // C17: Click-to-WhatsApp click id, not hashed
   return { userData: ud, matchKeys: Object.keys(ud) };
 }
 
 /** The CAPI-for-CRM event body. `value` only for events that carry money. */
 function buildEvent({ eventName, eventId, userData, time = Date.now(), value, currency }) {
+  const ctwa = Boolean(userData?.ctwa_clid); // C17: business messaging event instead of a Lead Ads one
   const custom = { event_source: 'crm', lead_event_source: 'Webfudge Grow' };
   if (value != null && Number.isFinite(Number(value))) {
     custom.value = Number(value);
@@ -94,7 +96,8 @@ function buildEvent({ eventName, eventId, userData, time = Date.now(), value, cu
     event_name: eventName,
     event_time: Math.floor(Number(time) / 1000),
     event_id: eventId,
-    action_source: 'system_generated',
+    action_source: ctwa ? 'business_messaging' : 'system_generated',
+    ...(ctwa ? { messaging_channel: 'whatsapp' } : {}),
     user_data: userData,
     custom_data: custom,
   };
@@ -230,7 +233,7 @@ async function sendLeadEvent(strapi, conn, { orgId, lead, trigger, deal, time })
   const payload = buildEvent({ eventName, eventId, userData, time: time || Date.now(), value: money, currency });
   const row = await strapi.entityService.create(EVENT_UID, {
     data: {
-      organization: orgId, eventId, eventName, trigger, leadCompanyId: lead.id, dealId: deal?.id || null, metaLeadId: String(lead.metaLeadId),
+      organization: orgId, eventId, eventName, trigger, leadCompanyId: lead.id, dealId: deal?.id || null, metaLeadId: lead.metaLeadId ? String(lead.metaLeadId) : null,
       value: money, currency: money != null ? currency : null, matchKeys, status: 'pending', attempts: 0, testMode: false, payload,
     },
   });
@@ -246,7 +249,7 @@ async function loadConn(strapi, orgId) {
 /** Hook: a lead was updated. Sends when the status changed on a Meta lead. Never throws. */
 async function onLeadUpdated(strapi, { orgId, before, after }) {
   try {
-    if (!isSaas() || !before || !after || !after.metaLeadId) return null;
+    if (!isSaas() || !before || !after || !(after.metaLeadId || after.metaAttribution?.ctwaClid)) return null;
     if (before.status === after.status) return null;
     const conn = await loadConn(strapi, orgId);
     if (!conn) return null;
@@ -266,7 +269,7 @@ async function onDealUpdated(strapi, { orgId, before, after }) {
     const leadId = before.leadCompany?.id ?? before.leadCompany;
     if (!leadId) return null;
     const lead = await strapi.entityService.findOne(LEAD_UID, leadId, { populate: { organization: { fields: ['id'] } } });
-    if (!lead || !lead.metaLeadId || Number(lead.organization?.id) !== Number(orgId)) return null;
+    if (!lead || !(lead.metaLeadId || lead.metaAttribution?.ctwaClid) || Number(lead.organization?.id) !== Number(orgId)) return null;
     const conn = await loadConn(strapi, orgId);
     if (!conn) return null;
     return await sendLeadEvent(strapi, conn, { orgId, lead, trigger, deal: after });

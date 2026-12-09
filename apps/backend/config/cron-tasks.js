@@ -188,6 +188,23 @@ module.exports = {
     },
     options: { rule: process.env.EMAIL_SYNC_CRON_RULE || '*/5 * * * *' },
   },
+  /** C12: pull new mail for every connected Connect mailbox channel and retry queued e-mail / SMS sends, every 2 minutes (SaaS only). */
+  connectEmailSmsJobs: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        if (String(process.env.EMAIL_SYNC_CRON || '').toLowerCase() !== 'off') {
+          const r = await require('../src/utils/connect-email').syncAll();
+          if (r.stored || r.failed) strapi.log.info(`[cron] connect email: ${r.stored} stored from ${r.channels} mailbox(es), ${r.failed} failed`);
+        }
+        const n = (await require('../src/utils/connect-email').retryDue()) + (await require('../src/utils/connect-sms').retryDue());
+        if (n) strapi.log.info(`[cron] connect email/sms: ${n} queued message(s) re-dispatched`);
+      } catch (e) {
+        strapi.log.error(`[cron] connect email/sms failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '*/2 * * * *' },
+  },
   /** C13: resume chatbot sessions whose delay is over and expire stale ones, every minute (SaaS only). */
   connectFlowJobs: {
     task: async ({ strapi }) => {
@@ -249,6 +266,19 @@ module.exports = {
         if (n) strapi.log.info(`[cron] whatsapp: ${n} queued message(s) re-dispatched`);
       } catch (e) {
         strapi.log.error(`[cron] whatsapp retry failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '* * * * *' },
+  },
+  /** C8: start due scheduled broadcasts and send one throttled batch per sending broadcast, every minute (SaaS only). */
+  connectBroadcastsTick: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/connect-broadcasts').tick();
+        if (r.started || r.sent) strapi.log.info(`[cron] broadcasts: ${r.started} started, ${r.sent} recipient(s) processed`);
+      } catch (e) {
+        strapi.log.error(`[cron] broadcasts failed: ${e?.message || e}`);
       }
     },
     options: { rule: '* * * * *' },

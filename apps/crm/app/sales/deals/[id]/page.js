@@ -60,6 +60,7 @@ import contactService from '../../../../lib/api/contactService';
 import taskService from '../../../../lib/api/taskService';
 import { fetchActivityTimeline, fetchDealComments, addDealComment } from '../../../../lib/api/crmActivityService';
 import CallPanel from '../../../../components/CallPanel'; // G17
+import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
 import { MeetingsEmbedList } from '@webfudge/ui';
 import meetingService from '../../../../lib/api/meetingService';
 import {
@@ -2123,6 +2124,7 @@ export default function DealDetailPage() {
               <div className="lg:col-span-3">
                 <div className="mb-6">
                   <CallPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
+                  <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
                 </div>
                 <EntityActivityPanel
                   entityType="deal"

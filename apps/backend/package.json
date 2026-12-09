@@ -51,11 +51,18 @@
     "test:ad-attribution": "node --test --test-concurrency=1 \"tests/ad-attribution/*.test.js\"",
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",
     "test:calling": "node --test --test-concurrency=1 \"tests/calling/*.test.js\"",
+    "test:call-coach": "node --test --test-concurrency=1 \"tests/call-coach/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
     "test:connect-ai-agent": "node --test --test-concurrency=1 \"tests/connect-ai/*.test.js\"",
     "test:connect-meta": "node --test --test-concurrency=1 \"tests/connect-meta/*.test.js\"",
+    "test:connect-broadcasts": "node --test --test-concurrency=1 \"tests/connect-broadcasts/*.test.js\"",
+    "test:connect-email-sms": "node --test --test-concurrency=1 \"tests/connect-email-sms/*.test.js\"",
+    "test:grow-whatsapp": "node --test --test-concurrency=1 \"tests/grow-whatsapp/*.test.js\"",
     "test:connect-whatsapp": "node --test --test-concurrency=1 \"tests/connect-whatsapp/*.test.js\"",
+    "test:connect-templates": "node --test --test-concurrency=1 \"tests/connect-templates/*.test.js\"",
+    "test:connect-onboarding": "node --test --test-concurrency=1 \"tests/connect-onboarding/*.test.js\"",
     "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\"",
+    "test:connect-ctwa": "node --test --test-concurrency=1 \"tests/connect-ctwa/*.test.js\"",
     "test:connect-ai-features": "node --test --test-concurrency=1 \"tests/connect-ai-features/*.test.js\""
   },
   "dependencies": {

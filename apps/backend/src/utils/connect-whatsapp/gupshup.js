@@ -96,6 +96,70 @@ function parseSendResponse(res) {
   throw fail(res?.status || 502, message, 'PROVIDER_ERROR', { transient });
 }
 
+// ---- templates (C7) ----------------------------------------------------------------------
+// Self-serve template API: POST {base}/sm/api/v1/template/add/{appName}, GET {base}/sm/api/v1/template/list/{appName}.
+// NOTE: written from Gupshup's public docs and exercised only against the mock transport; verify against a real account before launch.
+const TPL_STATUS = { APPROVED: 'approved', REJECTED: 'rejected', PENDING: 'pending', SUBMITTED: 'pending', CREATED: 'pending', PENDING_REVIEW: 'pending', IN_APPEAL: 'pending', PAUSED: 'paused', FLAGGED: 'paused', DISABLED: 'disabled' };
+const mapTemplateStatus = (s) => TPL_STATUS[String(s || '').toUpperCase().replace(/[\s-]/g, '_')] || 'pending';
+const TPL_TYPE = { none: 'TEXT', text: 'TEXT', image: 'IMAGE', video: 'VIDEO', document: 'DOCUMENT' };
+
+const fillExample = (text, examples = []) => String(text || '').replace(/\{\{(\d+)\}\}/g, (_, n) => String(examples[Number(n) - 1] ?? ''));
+
+function buildTemplateCreateRequest({ creds, template }) {
+  const c = resolveCredentials(creds);
+  if (!c.apiKey) throw fail(400, 'Gupshup API key is not configured', 'NOT_CONFIGURED');
+  if (!c.appName) throw fail(400, 'Gupshup app name is not configured', 'NOT_CONFIGURED');
+  const h = template.header && template.header.type !== 'none' ? template.header : null;
+  const ex = template.examples || {};
+  const form = {
+    elementName: template.name, languageCode: template.language, category: String(template.category).toUpperCase(), vertical: template.name,
+    templateType: TPL_TYPE[h?.type || 'none'], content: template.body, example: fillExample(template.body, ex.body), enableSample: 'true', allowTemplateCategoryChange: 'false',
+  };
+  if (h?.type === 'text') { form.header = h.text; form.exampleHeader = fillExample(h.text, ex.header); }
+  if (h && h.type !== 'text' && h.mediaUrl) form.exampleMedia = h.mediaUrl;
+  if (template.footer) form.footer = template.footer;
+  if (Array.isArray(template.buttons) && template.buttons.length) {
+    form.buttons = JSON.stringify(template.buttons.map((b) => (b.type === 'url' ? { type: 'URL', text: b.text, url: b.url } : b.type === 'call' ? { type: 'PHONE_NUMBER', text: b.text, phone_number: b.phone } : { type: 'QUICK_REPLY', text: b.text })));
+  }
+  return { method: 'POST', url: `${c.baseUrl}/sm/api/v1/template/add/${encodeURIComponent(c.appName)}`, headers: { apikey: c.apiKey, 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, form };
+}
+
+function buildTemplateListRequest({ creds }) {
+  const c = resolveCredentials(creds);
+  if (!c.apiKey) throw fail(400, 'Gupshup API key is not configured', 'NOT_CONFIGURED');
+  if (!c.appName) throw fail(400, 'Gupshup app name is not configured', 'NOT_CONFIGURED');
+  return { method: 'GET', url: `${c.baseUrl}/sm/api/v1/template/list/${encodeURIComponent(c.appName)}`, headers: { apikey: c.apiKey, Accept: 'application/json' }, form: null };
+}
+
+const templateFailure = (res, fallback) => {
+  const body = res?.body || {};
+  const transient = !res || res.status === 429 || res.status >= 500 || res.status === 0;
+  return fail(res?.status && res.status >= 400 ? res.status : 502, String(body.message || body.error || fallback).slice(0, 300), 'PROVIDER_ERROR', { transient });
+};
+
+/** @returns {{providerTemplateId: string, status: string}} */
+function parseTemplateCreate(res) {
+  const t = res?.body?.template;
+  if (res?.status >= 200 && res.status < 300 && res.body?.status === 'success' && t?.id) return { providerTemplateId: String(t.id), status: mapTemplateStatus(t.status) };
+  throw templateFailure(res, `Gupshup template submit failed (${res?.status ?? 'no response'})`);
+}
+
+/** @returns {Array<{providerTemplateId, name, language, category, status, reason, body}>} */
+function parseTemplateList(res) {
+  if (!(res?.status >= 200 && res.status < 300) || !Array.isArray(res.body?.templates)) throw templateFailure(res, `Gupshup template list failed (${res?.status ?? 'no response'})`);
+  return res.body.templates.map((t) => ({
+    providerTemplateId: String(t.id), name: t.elementName, language: t.languageCode || 'en', category: String(t.category || '').toLowerCase(),
+    status: mapTemplateStatus(t.status), reason: t.reason || null, body: t.data || '',
+  }));
+}
+
+/** Template status callback: {type:'template-event', payload:{id, status, reason}} */
+function parseTemplateEvent(body) {
+  const p = body?.payload || {};
+  if (!p.id || !p.status) return { kind: 'ignored', reason: 'incomplete template event' };
+  return { kind: 'template', providerTemplateId: String(p.id), status: mapTemplateStatus(p.status), reason: p.reason || p.rejectedReason || null };
+}
+
 // ---- inbound parsing ---------------------------------------------------------------------
 const STATUS_MAP = { enqueued: 'queued', sent: 'sent', delivered: 'delivered', read: 'read', failed: 'failed' };
 
@@ -135,7 +199,8 @@ function parseWebhook(body) {
     const from = digits(p.source || p.sender?.phone);
     if (!from || !p.id) return { kind: 'ignored', reason: 'incomplete message' };
     const ts = Number(body.timestamp || p.timestamp);
-    return { kind: 'message', providerMessageId: String(p.id), from, profileName: p.sender?.name || null, message: mapInbound(p), sentAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date() };
+    return { kind: 'message', providerMessageId: String(p.id), from, profileName: p.sender?.name || null, message: mapInbound(p), referral: require('../connect-ctwa').fromGupshup(body), // C17 CTWA ad referral
+      sentAt: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date() };
   }
   if (body.type === 'message-event') {
     const status = STATUS_MAP[String(p.type || '').toLowerCase()];
@@ -148,6 +213,7 @@ function parseWebhook(body) {
       at: ts ? new Date(ts < 1e12 ? ts * 1000 : ts) : new Date(),
     };
   }
+  if (body.type === 'template-event') return parseTemplateEvent(body);
   return { kind: 'ignored', reason: body.type || 'unknown' };
 }
 
@@ -170,16 +236,51 @@ function verifyWebhook({ creds, urlSecret, rawBody, signature, urlOnly = false }
   return true;
 }
 
+// ---- credential validation (C4) ---------------------------------------------------------
+/** Read-only request that proves apiKey + appName work: Gupshup's template list for the app. */
+function buildValidateRequest({ creds }) {
+  const c = resolveCredentials(creds);
+  if (!c.apiKey) throw fail(400, 'Gupshup API key is required', 'NOT_CONFIGURED');
+  if (!c.appName) throw fail(400, 'Gupshup app name is required', 'NOT_CONFIGURED');
+  if (c.sourceNumber.length < 8) throw fail(400, 'WhatsApp business number is required (digits with country code)', 'NOT_CONFIGURED');
+  return { method: 'GET', url: `${c.baseUrl}/wa/api/v1/template/list/${encodeURIComponent(c.appName)}`, headers: { apikey: c.apiKey, Accept: 'application/json' }, form: {} };
+}
+
+/** @returns {{ok: true, templates: number|null}}; throws `.code` INVALID_CREDENTIALS (401/403), APP_NOT_FOUND (404) or PROVIDER_UNAVAILABLE (transient). */
+function parseValidateResponse(res) {
+  const status = res?.status ?? 0;
+  const body = res?.body || {};
+  if (status >= 200 && status < 300 && body.status !== 'error') return { ok: true, templates: Array.isArray(body.templates) ? body.templates.length : null };
+  if (status === 401 || status === 403) throw fail(422, 'Gupshup rejected the API key. Check it and try again.', 'INVALID_CREDENTIALS');
+  if (status === 404) throw fail(422, 'Gupshup could not find an app with this name.', 'APP_NOT_FOUND');
+  if (!status || status === 429 || status >= 500) throw fail(503, 'Gupshup is not reachable right now. Try again in a minute.', 'PROVIDER_UNAVAILABLE', { transient: true });
+  throw fail(422, String(body.message || body.error || `Gupshup refused the credentials (${status})`).slice(0, 200), 'INVALID_CREDENTIALS');
+}
+
+async function validateCredentials(creds) {
+  return parseValidateResponse(await getTransport()(buildValidateRequest({ creds })));
+}
+
 // ---- transports --------------------------------------------------------------------------
 function createMockTransport() {
   const calls = [];
+  const templates = new Map(); // C7: in-memory "Gupshup account" templates
   let n = 0;
   const transport = async (req) => {
     calls.push({ ...req, headers: { ...req.headers, apikey: '[redacted]' } });
     n += 1;
+    if (req.url.includes('/template/add/')) {
+      const id = `mock-tpl-${n}`;
+      templates.set(id, { id, elementName: req.form.elementName, languageCode: req.form.languageCode, category: req.form.category, status: 'PENDING', data: req.form.content, reason: null });
+      return { status: 200, body: { status: 'success', template: { id, status: 'PENDING', elementName: req.form.elementName } } };
+    }
+    if (req.url.includes('/template/list/')) return { status: 200, body: { status: 'success', templates: [...templates.values()] } };
     return { status: 200, body: { status: 'submitted', messageId: `mock-gs-${Date.now().toString(36)}-${n}` } };
   };
   transport.calls = calls;
+  transport.templates = templates;
+  /** Test/dev helper: what Meta would decide. */
+  transport.setTemplateStatus = (id, status, reason = null) => { const t = templates.get(id); if (t) Object.assign(t, { status, reason }); };
   return transport;
 }
 
@@ -187,7 +288,7 @@ async function fetchTransport(req) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), Number(process.env.GUPSHUP_TIMEOUT_MS) || 15000);
   try {
-    const res = await fetch(req.url, { method: req.method, headers: req.headers, body: new URLSearchParams(req.form).toString(), signal: ctl.signal });
+    const res = await fetch(req.url, { method: req.method, headers: req.headers, body: req.method === 'GET' || !req.form ? undefined : new URLSearchParams(req.form).toString(), signal: ctl.signal });
     let body = null;
     try { body = await res.json(); } catch { /* non-json */ }
     return { status: res.status, body };
@@ -208,4 +309,4 @@ function getTransport() {
   return fetchTransport;
 }
 
-module.exports = { resolveCredentials, buildSendRequest, parseSendResponse, parseWebhook, verifyWebhook, setTransport, getTransport, createMockTransport, mapInbound, digits };
+module.exports = { buildTemplateCreateRequest, buildTemplateListRequest, parseTemplateCreate, parseTemplateList, parseTemplateEvent, mapTemplateStatus, buildValidateRequest, parseValidateResponse, validateCredentials, resolveCredentials, buildSendRequest, parseSendResponse, parseWebhook, verifyWebhook, setTransport, getTransport, createMockTransport, mapInbound, digits };

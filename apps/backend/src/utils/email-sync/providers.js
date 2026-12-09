@@ -48,6 +48,21 @@ async function call(fetchImpl, url, { method = 'GET', headers = {}, body } = {})
   return json;
 }
 
+/** C12: text of a Gmail `format=full` payload (first text/plain part; HTML stripped as a fallback). */
+function gmailBodyText(payload) {
+  const dec = (d) => Buffer.from(String(d || ''), 'base64url').toString('utf8');
+  let html = '';
+  const walk = (p) => {
+    if (!p) return '';
+    if (p.mimeType === 'text/plain' && p.body?.data) return dec(p.body.data);
+    if (p.mimeType === 'text/html' && p.body?.data) html = html || dec(p.body.data);
+    for (const c of p.parts || []) { const t = walk(c); if (t) return t; }
+    return '';
+  };
+  const text = walk(payload) || (payload?.body?.data && !payload.parts ? dec(payload.body.data) : '');
+  return text || html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>|<\/p>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+}
+
 const bearer = (t) => ({ Authorization: `Bearer ${t}` });
 const expiresAtFrom = (sec, now) => new Date(now() + (Number(sec) || 3600) * 1000).toISOString();
 
@@ -93,7 +108,7 @@ function gmailAdapter({ fetchImpl = globalThis.fetch, cfg = emailConfig(), now =
       const t = await token({ refresh_token: refreshToken, grant_type: 'refresh_token' });
       return { accessToken: t.access_token, refreshToken: t.refresh_token || refreshToken, expiresAt: expiresAtFrom(t.expires_in, now) };
     },
-    async listNew({ accessToken, cursor }) {
+    async listNew({ accessToken, cursor, withBody = false }) {
       const since = cursor ? Math.max(0, Number(cursor) - OVERLAP_SECONDS) : Math.floor(now() / 1000) - 3 * 86400;
       const startedAt = Math.floor(now() / 1000);
       const list = await call(fetchImpl, `https://gmail.googleapis.com/gmail/v1/users/me/messages?${form({ maxResults: MAX_PER_SYNC, q: `after:${since} -in:drafts -in:spam -in:trash` })}`, { headers: bearer(accessToken) });
@@ -101,7 +116,7 @@ function gmailAdapter({ fetchImpl = globalThis.fetch, cfg = emailConfig(), now =
       for (const ref of list?.messages || []) {
         const m = await call(
           fetchImpl,
-          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Subject&metadataHeaders=Message-ID`,
+          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=${withBody ? 'full' : 'metadata'}&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Subject&metadataHeaders=Message-ID${withBody ? '&metadataHeaders=In-Reply-To&metadataHeaders=References&metadataHeaders=Auto-Submitted&metadataHeaders=Precedence' : ''}`,
           { headers: bearer(accessToken) }
         );
         const h = Object.fromEntries((m.payload?.headers || []).map((x) => [x.name.toLowerCase(), x.value]));
@@ -115,14 +130,15 @@ function gmailAdapter({ fetchImpl = globalThis.fetch, cfg = emailConfig(), now =
           subject: h.subject || '',
           snippet: m.snippet || '',
           sentAt: new Date(Number(m.internalDate) || now()).toISOString(),
+          ...(withBody ? { bodyText: gmailBodyText(m.payload), inReplyTo: h['in-reply-to'] || null, references: h.references || null, auto: Boolean((h['auto-submitted'] && h['auto-submitted'] !== 'no') || /bulk|list|junk/i.test(h.precedence || '')) } : {}),
         });
       }
       return { messages, cursor: String(startedAt) };
     },
-    async send({ accessToken, accountEmail, fromName, to, cc = [], subject, text, html, inReplyTo, threadId }) {
+    async send({ accessToken, accountEmail, fromName, to, cc = [], subject, text, html, inReplyTo, references, threadId }) {
       const rfcMessageId = `<${crypto.randomUUID()}@${accountEmail.split('@')[1] || 'mail.local'}>`;
       const from = fromName ? `"${String(fromName).replace(/["\\]/g, '')}" <${accountEmail}>` : accountEmail;
-      const raw = Buffer.from(buildMime({ from, to, cc, subject, text, html, messageId: rfcMessageId, inReplyTo, references: inReplyTo })).toString('base64url');
+      const raw = Buffer.from(buildMime({ from, to, cc, subject, text, html, messageId: rfcMessageId, inReplyTo, references: references || inReplyTo })).toString('base64url');
       const r = await call(fetchImpl, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
         method: 'POST',
         headers: { ...bearer(accessToken), 'Content-Type': 'application/json' },
@@ -162,14 +178,15 @@ function outlookAdapter({ fetchImpl = globalThis.fetch, cfg = emailConfig(), now
       const t = await token({ refresh_token: refreshToken, grant_type: 'refresh_token' });
       return { accessToken: t.access_token, refreshToken: t.refresh_token || refreshToken, expiresAt: expiresAtFrom(t.expires_in, now) };
     },
-    async listNew({ accessToken, cursor }) {
+    async listNew({ accessToken, cursor, withBody = false }) {
       const since = cursor ? new Date(new Date(cursor).getTime() - OVERLAP_SECONDS * 1000) : new Date(now() - 3 * 86400 * 1000);
       const startedAt = new Date(now()).toISOString();
       const url =
         `${GRAPH}/me/messages?$top=${MAX_PER_SYNC}&$orderby=receivedDateTime asc` +
         `&$filter=${encodeURIComponent(`receivedDateTime ge ${since.toISOString()} and isDraft eq false`)}` +
-        `&$select=id,conversationId,internetMessageId,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime`;
-      const r = await call(fetchImpl, url, { headers: bearer(accessToken) });
+        `&$select=id,conversationId,internetMessageId,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime${withBody ? ',body,internetMessageHeaders' : ''}`;
+      const r = await call(fetchImpl, url, { headers: { ...bearer(accessToken), ...(withBody ? { Prefer: 'outlook.body-content-type="text"' } : {}) } });
+      const hdr = (m, n) => (m.internetMessageHeaders || []).find((x) => String(x.name).toLowerCase() === n)?.value || null;
       const messages = (r?.value || []).map((m) => ({
         providerMessageId: m.id,
         rfcMessageId: m.internetMessageId || null,
@@ -180,6 +197,7 @@ function outlookAdapter({ fetchImpl = globalThis.fetch, cfg = emailConfig(), now
         subject: m.subject || '',
         snippet: m.bodyPreview || '',
         sentAt: m.sentDateTime || m.receivedDateTime || startedAt,
+        ...(withBody ? { bodyText: m.body?.content || '', inReplyTo: hdr(m, 'in-reply-to'), references: hdr(m, 'references'), auto: Boolean((hdr(m, 'auto-submitted') && hdr(m, 'auto-submitted') !== 'no') || /bulk|list|junk/i.test(hdr(m, 'precedence') || '')) } : {}),
       }));
       return { messages, cursor: startedAt };
     },

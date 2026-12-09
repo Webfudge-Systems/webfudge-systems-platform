@@ -17,9 +17,9 @@ const NAV = [
   { label: 'Inbox', href: '/inbox', icon: Inbox, area: 'inbox' },
   { label: 'Analytics', href: '/analytics', icon: BarChart3, area: 'analytics' },
   { label: 'Contacts', icon: Users, area: 'contacts' },
-  { label: 'Templates', icon: FileText, area: 'templates' },
+  { label: 'Templates', href: '/templates', icon: FileText, area: 'templates' },
   { label: 'Chatbot flows', href: '/flows', icon: Workflow, area: 'templates' },
-  { label: 'Campaigns', icon: Megaphone, area: 'campaigns' },
+  { label: 'Broadcasts', href: '/campaigns', icon: Megaphone, area: 'campaigns' }, // C8
   { label: 'Campaign writer', href: '/campaigns/writer', icon: PenLine, area: 'campaigns' }, // C15
   { label: 'Billing & wallet', href: '/settings/billing', icon: Wallet, area: 'settings' },
   { label: 'Settings', href: '/settings/website-chat', icon: Settings, area: 'settings' },
@@ -27,6 +27,8 @@ const NAV = [
   { label: 'AI agent', href: '/settings/ai-agent', icon: Bot, area: 'settings' },
   { label: 'CRM sync', href: '/settings/crm-sync', icon: Settings, area: 'settings' },
   { label: 'Channels', href: '/settings/channels', icon: Settings, area: 'settings' },
+  { label: 'WhatsApp number', href: '/settings/whatsapp', icon: Settings, area: 'settings' }, // C4
+  { label: 'Email & SMS', href: '/settings/email-sms', icon: Settings, area: 'settings' }, // C12
 ]
 
 export default function ConnectSidebar({ collapsed = false, onToggle }) {

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Phone, PhoneIncoming, PhoneOutgoing, PhoneMissed, Ban } from 'lucide-react';
 import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import callingService, { errorMessage } from '../lib/api/callingService';
+import CallCoach from './CallCoach'; // G18 (renders nothing off SaaS)
 
 const inputClass =
   'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
@@ -60,6 +61,7 @@ export function CallDetails({ call, outcomes, canEdit, onSaved }) {
         </audio>
       ) : null}
       {call.error ? <p className="text-xs text-red-600">{call.error}</p> : null}
+      <CallCoach call={call} canEdit={canEdit} onChanged={onSaved} />
       {editing ? (
         <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
           <label className="block text-xs font-medium text-gray-700">

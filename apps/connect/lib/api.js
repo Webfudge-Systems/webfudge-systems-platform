@@ -41,6 +41,20 @@ const qs = (o) => {
   return s ? `?${s}` : ''
 }
 
+// C8: broadcast campaigns (Manager+)
+export const broadcastsApi = {
+  list: (page) => request('GET', `/connect-broadcasts${qs({ page })}`),
+  get: (id) => request('GET', `/connect-broadcasts/${id}`),
+  create: (b) => request('POST', '/connect-broadcasts', b),
+  preview: (b) => request('POST', '/connect-broadcasts/preview', b),
+  savedViews: () => request('GET', '/connect-broadcasts/saved-views'),
+  send: (id) => request('POST', `/connect-broadcasts/${id}/send`),
+  schedule: (id, scheduledAt) => request('POST', `/connect-broadcasts/${id}/schedule`, { scheduledAt }),
+  action: (id, action) => request('POST', `/connect-broadcasts/${id}/${action}`),
+  remove: (id) => request('DELETE', `/connect-broadcasts/${id}`),
+  recipients: (id, params) => request('GET', `/connect-broadcasts/${id}/recipients${qs(params)}`),
+}
+
 export const inboxApi = {
   conversations: (filters) => request('GET', `/conversations${qs({ pageSize: 50, ...filters })}`),
   conversation: (id) => request('GET', `/conversations/${id}`),
@@ -88,6 +102,11 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 /** Inbox analytics (C19). Manager / Admin / Owner only, enforced by the server. */
+/** Click-to-WhatsApp ads report (C17). Manager / Admin / Owner only, enforced by the server. */
+export const ctwaApi = {
+  report: (f) => request('GET', `/connect-ctwa/report${qs(f)}`),
+}
+
 export const analyticsApi = {
   summary: (f) => request('GET', `/connect-analytics/summary${qs(f)}`),
   timeseries: (f) => request('GET', `/connect-analytics/timeseries${qs(f)}`),

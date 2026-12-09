@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analyticsApi, inboxApi } from '../../lib/api'
+import CtwaReport from './CtwaReport'
 import { connectCan } from '../../lib/roles'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { PRESETS, browserTz, presetRange, buildQuery, formatDuration, formatPct, isEmptySummary } from '../../lib/analytics'
@@ -185,6 +186,8 @@ export default function AnalyticsApp() {
               </table>
             )}
           </section>
+
+          <CtwaReport range={range} />
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <Placeholder title="Bot vs human resolution" after="chatbots" fields="resolvedBy: human | bot | unknown" />

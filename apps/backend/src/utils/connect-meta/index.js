@@ -142,7 +142,7 @@ function mapMessage(ev) {
   if (!body && mention) body = '[Story mention]';
   else if (!body && story) body = '[Story reply]';
   const interactive = story || (m.quick_reply?.payload ? { kind: 'quick_reply', payload: String(m.quick_reply.payload).slice(0, 200) } : null);
-  return { type: media && !m.text ? 'media' : 'text', body, media, interactive, providerMessageId: m.mid, sentAt: ev.timestamp ? new Date(Number(ev.timestamp)) : new Date() };
+  return { type: media && !m.text ? 'media' : 'text', body, media, interactive, providerMessageId: m.mid, sentAt: ev.timestamp ? new Date(Number(ev.timestamp)) : new Date(), referral: require('../connect-ctwa').fromMeta(ev) }; // C17: ad referral
 }
 
 async function findChannel(type, externalId) {

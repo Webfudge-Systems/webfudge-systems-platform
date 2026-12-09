@@ -163,11 +163,13 @@ function serializeConversation(c) {
     lastInboundAt: c.lastInboundAt || null,
     serviceWindow: providers.serviceWindow(c), // C5: { required, open, expiresAt }
     lastMessagePreview: c.lastMessagePreview || null,
+    subject: c.metadata?.email?.subject || null, // C12: e-mail thread subject
     unreadCount: c.unreadCount || 0,
     externalContactId: c.externalContactId || null,
     contact: c.contact ? { id: c.contact.id, firstName: c.contact.firstName, lastName: c.contact.lastName, phone: c.contact.phone, email: c.contact.email } : null,
     channel: c.channel ? { id: c.channel.id, name: c.channel.name, type: c.channel.type, provider: c.channel.provider } : null,
     assignee: userBrief(c.assignee),
+    ctwa: require('./connect-ctwa').publicView(c.metadata?.ctwa), // C17: ad that started the chat
     sentiment: c.metadata?.sentiment ? { label: c.metadata.sentiment.label, urgent: Boolean(c.metadata.sentiment.urgent) } : null, // C15
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
@@ -191,6 +193,7 @@ function serializeMessage(m) {
     sentBy: userBrief(m.sentBy),
     sender: m.sender || (m.direction === 'outbound' ? 'agent' : null),
     aiMeta: m.aiMeta || null,
+    email: m.email || null, // C12: { subject, messageId, from, to } for e-mail messages
     createdAt: m.createdAt,
   };
 }
@@ -225,14 +228,21 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
   });
 
   return withLock(`conv:${orgId}:${ch.id}:${contact.id}`, async () => {
-    let conv = await q(UID.conversation).findOne({
-      where: { organization: orgId, channel: ch.id, contact: contact.id, status: { $in: ['open', 'pending'] } },
-      orderBy: { id: 'desc' },
-    });
+    // C12 email threading: the adapter may name the thread (conversationId) or demand a new one (newConversation)
+    let conv = message.conversationId
+      ? await q(UID.conversation).findOne({ where: { id: message.conversationId, organization: orgId, channel: ch.id } })
+      : message.newConversation ? null : await q(UID.conversation).findOne({
+        where: { organization: orgId, channel: ch.id, contact: contact.id, status: { $in: ['open', 'pending'] } },
+        orderBy: { id: 'desc' },
+      });
+    if (conv && conv.status === 'resolved') {
+      await q(UID.conversation).update({ where: { id: conv.id }, data: { status: 'open', resolvedAt: null } }); // a reply on a resolved thread reopens it
+      conv = { ...conv, status: 'open' };
+    }
     let newConversation = false;
     if (!conv) {
       conv = await q(UID.conversation).create({
-        data: { organization: orgId, channel: ch.id, contact: contact.id, status: 'open', tags: [], unreadCount: 0, externalContactId: String(externalContactId) },
+        data: { organization: orgId, channel: ch.id, contact: contact.id, status: 'open', tags: [], unreadCount: 0, externalContactId: String(externalContactId), ...(message.conversationMetadata ? { metadata: message.conversationMetadata } : {}) },
       });
       newConversation = true;
       conv = (await ext.onNewConversation(orgId, conv)) || conv; // C6: SLA due dates + optional round-robin
@@ -250,7 +260,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
         data: {
           organization: orgId, conversation: conv.id, channel: ch.id, direction: 'inbound', type, body: message.body ?? null,
           media: message.media ?? null, template: message.template ?? null, interactive: message.interactive ?? null,
-          providerMessageId: message.providerMessageId ?? null, dedupeKey, status: 'delivered', sentAt,
+          providerMessageId: message.providerMessageId ?? null, dedupeKey, status: 'delivered', sentAt, ...(message.emailMeta ? { email: message.emailMeta } : {}),
         },
       });
     } catch (e) {
@@ -264,6 +274,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
       where: { id: conv.id },
       data: { lastMessageAt: sentAt, lastInboundAt: sentAt, lastMessagePreview: previewOf(msg), unreadCount: (conv.unreadCount || 0) + 1 }, // lastInboundAt: C5 24h service window
     });
+    if (message.referral) await require('./connect-ctwa').capture({ orgId, conversationId: conv.id, contactId: contact.id, referral: message.referral, sentAt }); // C17: CTWA ad referral, before the CRM sync reads it
     // C20: STOP / START keywords flip consent (no auto-reply; provider not wired yet)
     await require('./connect-consent').handleInboundKeyword({ orgId, contact, channelType: ch.type, message: msg }).catch((e) => strapi.log.warn(`[connect] keyword handling failed: ${e?.message || e}`));
     const full = await loadConversation(orgId, conv.id);

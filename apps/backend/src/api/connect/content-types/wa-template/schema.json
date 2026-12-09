@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_wa_templates",
+  "info": { "singularName": "wa-template", "pluralName": "wa-templates", "displayName": "Connect WhatsApp Template", "description": "WhatsApp message template, submitted through the channel provider and synced for approval status (C7)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "category": { "type": "enumeration", "enum": ["marketing", "utility", "authentication"], "required": true },
+    "language": { "type": "string", "required": true, "default": "en" },
+    "header": { "type": "json" },
+    "body": { "type": "text", "required": true },
+    "footer": { "type": "string" },
+    "buttons": { "type": "json" },
+    "variableMapping": { "type": "json" },
+    "examples": { "type": "json" },
+    "provider": { "type": "enumeration", "enum": ["gupshup", "meta_cloud"], "default": "gupshup" },
+    "providerTemplateId": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["draft", "pending", "approved", "rejected", "paused", "disabled"], "default": "draft" },
+    "rejectionReason": { "type": "text" },
+    "submittedAt": { "type": "datetime" },
+    "lastSyncedAt": { "type": "datetime" },
+    "channel": { "type": "relation", "relation": "manyToOne", "target": "api::connect.channel" },
+    "createdByUser": { "type": "integer" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

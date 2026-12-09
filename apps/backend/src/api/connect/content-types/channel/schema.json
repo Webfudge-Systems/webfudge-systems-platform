@@ -7,7 +7,7 @@
   "attributes": {
     "name": { "type": "string", "required": true },
     "type": { "type": "enumeration", "enum": ["whatsapp", "instagram", "messenger", "webchat", "email", "sms"], "required": true },
-    "provider": { "type": "enumeration", "enum": ["gupshup", "meta_cloud", "meta_graph", "none"], "default": "none" },
+    "provider": { "type": "enumeration", "enum": ["gupshup", "meta_cloud", "meta_graph", "google", "microsoft", "forwarding", "none"], "default": "none" },
     "externalId": { "type": "string" },
     "status": { "type": "enumeration", "enum": ["active", "disabled", "error"], "default": "active" },
     "credentialsEncrypted": { "type": "text", "private": true },
