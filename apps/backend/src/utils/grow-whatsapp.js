@@ -171,4 +171,4 @@ async function send({ orgId, userId, role, target, type = 'text', body, template
   return { message: I.serializeMessage({ ...msg, conversation: { id: conv.id } }), conversationId: conv.id, claimed: claim.claimed };
 }
 
-module.exports = { resolve, getThread, send, whatsappChannels };
+module.exports = { resolve, getThread, send, whatsappChannels, ensureConversation };

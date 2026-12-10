@@ -75,6 +75,7 @@ import EnrichmentCard from '../../../../components/EnrichmentCard'; // G25
 import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
 import DuplicateWarning from '../../../../components/DuplicateWarning';
 import LeadCadencePanel from '../../../../components/LeadCadencePanel';
+import LeadSdrPanel from '../../../../components/LeadSdrPanel'; // G12
 import LeadEmailPanel from '../../../../components/LeadEmailPanel'; // G9
 import CallPanel from '../../../../components/CallPanel'; // G17
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
@@ -1838,6 +1839,7 @@ export default function LeadCompanyDetailPage() {
                   }}
                 />
                 <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
+                <LeadSdrPanel leadId={lead?.id} canEdit={canEditLeadCompany} />
                 <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
                 <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
                 <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />

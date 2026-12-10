@@ -280,6 +280,7 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     const full = await loadConversation(orgId, conv.id);
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
+    require('./grow-sdr').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // G12 AI SDR (only acts when this chat has an active SDR run)
     require('./connect-ai/agent').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C14 AI agent (fire and forget, checks automation.handler)
     require('./connect-ai/features').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C15 sentiment + alerts (free heuristic, fire and forget)
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
