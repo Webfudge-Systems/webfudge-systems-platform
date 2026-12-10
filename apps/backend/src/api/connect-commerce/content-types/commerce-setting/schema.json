@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_commerce_settings",
+  "info": { "singularName": "commerce-setting", "pluralName": "commerce-settings", "displayName": "Connect Commerce Settings", "description": "One row per organization: Meta catalog id, payment options (C16)" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "catalogId": { "type": "string" },
+    "autoRequestPayment": { "type": "boolean", "default": true },
+    "paymentExpiryMinutes": { "type": "integer", "default": 1440 },
+    "paymentProvider": { "type": "string" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

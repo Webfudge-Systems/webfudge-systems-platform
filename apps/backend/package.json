@@ -63,6 +63,7 @@
     "test:connect-onboarding": "node --test --test-concurrency=1 \"tests/connect-onboarding/*.test.js\"",
     "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\"",
     "test:connect-ctwa": "node --test --test-concurrency=1 \"tests/connect-ctwa/*.test.js\"",
+    "test:connect-catalog": "node --test --test-concurrency=1 \"tests/connect-catalog/*.test.js\"",
     "test:connect-ai-features": "node --test --test-concurrency=1 \"tests/connect-ai-features/*.test.js\""
   },
   "dependencies": {
