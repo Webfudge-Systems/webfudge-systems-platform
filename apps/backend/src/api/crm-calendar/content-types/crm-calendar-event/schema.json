@@ -1,0 +1,23 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_calendar_events",
+  "info": {
+    "singularName": "crm-calendar-event",
+    "pluralName": "crm-calendar-events",
+    "displayName": "CRM Calendar Event",
+    "description": "Links a Grow meeting to the event in a connected calendar (G9). syncHash is the last content both sides agreed on."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "account": { "type": "relation", "relation": "manyToOne", "target": "api::crm-calendar.crm-calendar-account" },
+    "meeting": { "type": "relation", "relation": "manyToOne", "target": "api::meeting.meeting" },
+    "externalId": { "type": "string", "required": true },
+    "joinUrl": { "type": "string" },
+    "syncHash": { "type": "string" },
+    "origin": { "type": "string", "default": "crm" },
+    "lastSyncedAt": { "type": "datetime" },
+    "remoteGone": { "type": "boolean", "default": false }
+  }
+}

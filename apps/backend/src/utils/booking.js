@@ -92,4 +92,67 @@ function computeSlots(page, { now = new Date(), busy = [] } = {}) {
   return [...out].sort();
 }
 
-module.exports = { DAYS, computeSlots, normalizeAvailability, validTimezone, clampInt, localToUtc };
+// ---- shared by the public booking page (G14) and the AI SDR (G12): busy time, per-rep lock, meeting creation ----
+const MEETING_UID = 'api::meeting.meeting';
+const MEETING_TYPES = ['discovery', 'demo', 'follow_up', 'check_in', 'review', 'internal', 'other'];
+
+/** Busy intervals of the page's rep (assigned or organised meetings that are not cancelled). `page.organization` / `page.user` are populated. */
+async function busyFor(strapi, page, now) {
+  const horizon = new Date(now.getTime() + (clampInt(page.daysAhead, 1, 60, 14) + 1) * 24 * 3600 * 1000);
+  const rows = await strapi.entityService.findMany(MEETING_UID, {
+    filters: {
+      organization: { id: page.organization.id },
+      status: { $notIn: ['cancelled', 'no_show'] },
+      startTime: { $lt: horizon.toISOString() },
+      endTime: { $gt: now.toISOString() },
+      $or: [{ assignedTo: { id: page.user.id } }, { organizer: { id: page.user.id } }],
+    },
+    fields: ['startTime', 'endTime'],
+    limit: 1000,
+  });
+  const crm = rows.filter((m) => m.startTime && m.endTime).map((m) => ({ start: m.startTime, end: m.endTime }));
+  // G9: the rep's connected Google / Outlook calendars (never throws; a failing calendar is skipped).
+  const external = await require('./calendar-sync/service').busyIntervals(strapi, { orgId: page.organization.id, userId: page.user.id, from: now, to: horizon });
+  return [...crm, ...external];
+}
+
+// One booking at a time per rep on this instance; callers re-check the slot inside the lock.
+const repLocks = new Map();
+async function withRepLock(userId, fn) {
+  const prev = repLocks.get(userId) || Promise.resolve();
+  let release;
+  const mine = new Promise((r) => (release = r));
+  repLocks.set(userId, prev.then(() => mine));
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (repLocks.get(userId) === mine) repLocks.delete(userId);
+  }
+}
+
+/** Creates the meeting on the rep's calendar. Call inside withRepLock after re-checking the slot. */
+async function createMeeting(strapi, { page, start, end, name, email, notes, leadCompanyId, contactId, source = 'booking_page' }) {
+  return strapi.entityService.create(MEETING_UID, {
+    data: {
+      title: `${page.title || 'Meeting'} with ${name}`.slice(0, 250),
+      startTime: start,
+      endTime: end,
+      meetingType: MEETING_TYPES.includes(page.meetingType) ? page.meetingType : 'discovery',
+      status: 'scheduled',
+      location: page.location || null,
+      isVirtual: !page.location || /^https?:/i.test(page.location),
+      agenda: notes || null,
+      visibility: 'team',
+      attendeesMeta: [{ name, ...(email ? { email } : {}), source }],
+      organizer: page.user.id,
+      assignedTo: page.user.id,
+      leadCompany: leadCompanyId || null,
+      contact: contactId || null,
+      organization: page.organization.id,
+    },
+  });
+}
+
+module.exports = { DAYS, MEETING_TYPES, partsIn, computeSlots, normalizeAvailability, validTimezone, clampInt, localToUtc, busyFor, withRepLock, createMeeting };

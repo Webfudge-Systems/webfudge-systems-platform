@@ -17,12 +17,12 @@ const { ingestLead } = require('../../../utils/lead-ingest');
 const { sendMail, layout, escapeHtml } = require('../../../utils/mailer');
 const C = require('../../../utils/cadences');
 const B = require('../../../utils/booking');
+const Cal = require('../../../utils/calendar-sync/service'); // G9: real calendar busy time + calendar event on booking
+const { MEETING_TYPES } = B;
 
 const PAGE_UID = 'api::crm-cadence.crm-booking-page';
-const MEETING_UID = 'api::meeting.meeting';
 const ACTIVITY_UID = 'api::crm-activity.crm-activity';
 const LEAD_UID = 'api::lead-company.lead-company';
-const MEETING_TYPES = ['discovery', 'demo', 'follow_up', 'check_in', 'review', 'internal', 'other'];
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -139,37 +139,8 @@ async function loadPublicPage(slug) {
   return page;
 }
 
-async function busyFor(page, now) {
-  const horizon = new Date(now.getTime() + (B.clampInt(page.daysAhead, 1, 60, 14) + 1) * 24 * 3600 * 1000);
-  const rows = await strapi.entityService.findMany(MEETING_UID, {
-    filters: {
-      organization: { id: page.organization.id },
-      status: { $notIn: ['cancelled', 'no_show'] },
-      startTime: { $lt: horizon.toISOString() },
-      endTime: { $gt: now.toISOString() },
-      $or: [{ assignedTo: { id: page.user.id } }, { organizer: { id: page.user.id } }],
-    },
-    fields: ['startTime', 'endTime'],
-    limit: 1000,
-  });
-  return rows.filter((m) => m.startTime && m.endTime).map((m) => ({ start: m.startTime, end: m.endTime }));
-}
-
-// One booking at a time per rep on this instance; the slot is re-checked inside the lock.
-const repLocks = new Map();
-async function withRepLock(userId, fn) {
-  const prev = repLocks.get(userId) || Promise.resolve();
-  let release;
-  const mine = new Promise((r) => (release = r));
-  repLocks.set(userId, prev.then(() => mine));
-  await prev;
-  try {
-    return await fn();
-  } finally {
-    release();
-    if (repLocks.get(userId) === mine) repLocks.delete(userId);
-  }
-}
+const busyFor = (page, now) => B.busyFor(strapi, page, now);
+const withRepLock = B.withRepLock;
 
 module.exports = {
   // ── cadences ────────────────────────────────────────────────────────────────
@@ -306,6 +277,7 @@ module.exports = {
       availability: B.normalizeAvailability(input.availability ?? mine?.availability ?? { mon: [['10:00', '17:00']], tue: [['10:00', '17:00']], wed: [['10:00', '17:00']], thu: [['10:00', '17:00']], fri: [['10:00', '17:00']] }),
       meetingType: MEETING_TYPES.includes(input.meetingType) ? input.meetingType : mine?.meetingType || 'discovery',
       location: str(input.location, 300),
+      addVideoLink: input.addVideoLink === undefined ? Boolean(mine?.addVideoLink) : Boolean(input.addVideoLink),
     };
     const page = mine
       ? await strapi.entityService.update(PAGE_UID, mine.id, { data })
@@ -364,30 +336,14 @@ module.exports = {
         sourceDetails: { bookingPage: page.slug },
         lead: { fullName: name, email, phone: str(input.phone, 40), companyName: str(input.company, 160), message: str(input.notes, 1000) },
       });
-      const meeting = await strapi.entityService.create(MEETING_UID, {
-        data: {
-          title: `${page.title || 'Meeting'} with ${name}`.slice(0, 250),
-          startTime: start,
-          endTime: end,
-          meetingType: MEETING_TYPES.includes(page.meetingType) ? page.meetingType : 'discovery',
-          status: 'scheduled',
-          location: page.location || null,
-          isVirtual: !page.location || /^https?:/i.test(page.location),
-          agenda: str(input.notes, 2000) || null,
-          visibility: 'team',
-          attendeesMeta: [{ name, email, source: 'booking_page' }],
-          organizer: page.user.id,
-          assignedTo: page.user.id,
-          leadCompany: ingest.leadCompanyId || null,
-          contact: ingest.contactId || null,
-          organization: orgId,
-        },
-      });
+      const meeting = await B.createMeeting(strapi, { page, start, end, name, email, notes: str(input.notes, 2000), leadCompanyId: ingest.leadCompanyId, contactId: ingest.contactId });
       return { meeting, ingest };
     });
 
     if (result.conflict) return send(ctx, 409, { error: { code: 'SLOT_TAKEN', message: 'That time is no longer available. Please pick another.' } });
     const { meeting, ingest } = result;
+    // G9: put it on the rep's calendar (invites the booker). Never fails the booking.
+    const cal = await Cal.pushBookedMeeting(strapi, { meeting, orgId, userId: page.user.id, attendeeEmail: email, addVideoLink: Boolean(page.addVideoLink) });
     const leadId = ingest.leadCompanyId;
     if (leadId) {
       try {
@@ -412,6 +368,6 @@ module.exports = {
         html: layout({ heading: 'New booking', bodyHtml: `<p>${escapeHtml(name)} (${escapeHtml(email)}) booked “${escapeHtml(page.title || 'Meeting')}” for ${escapeHtml(when)}.</p>` }),
       }).catch(() => {});
     }
-    send(ctx, 201, { data: { meetingId: meeting.id, start, end, hostName: personName(page.user) } });
+    send(ctx, 201, { data: { meetingId: meeting.id, start, end, hostName: personName(page.user), joinUrl: cal.joinUrl || null, invited: Boolean(cal.pushed) } });
   },
 };

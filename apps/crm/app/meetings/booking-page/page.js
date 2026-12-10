@@ -109,6 +109,13 @@ export default function BookingPageSettings() {
             <input className={inputCls} value={form.timezone || ''} onChange={(e) => set({ timezone: e.target.value })} disabled={!canWrite} />
           </label>
         </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={Boolean(form.addVideoLink)} onChange={(e) => set({ addVideoLink: e.target.checked })} disabled={!canWrite} />
+          <span>
+            Add a Google Meet / Teams link to each booking
+            <span className="block text-xs text-gray-500">Needs a connected calendar. Leave the location above empty to use the generated link.</span>
+          </span>
+        </label>
         <div>
           <p className="text-xs font-semibold text-gray-700 mb-2">Weekly hours</p>
           <div className="space-y-2">
@@ -132,7 +139,7 @@ export default function BookingPageSettings() {
             })}
           </div>
         </div>
-        <p className="text-xs text-gray-500">Times that clash with your CRM meetings are hidden automatically.</p>
+        <p className="text-xs text-gray-500">Times that clash with your CRM meetings are hidden automatically. <a href="/settings/calendar" className="text-orange-600 hover:underline">Connect Google or Outlook</a> to hide your other busy times and put each booking on your calendar.</p>
         {canWrite && <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>}
         {msg && <p className="text-sm text-gray-600">{msg}</p>}
       </Card>

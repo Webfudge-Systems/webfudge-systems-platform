@@ -160,6 +160,19 @@ module.exports = {
     },
     options: { rule: process.env.CRM_CADENCE_CRON_RULE || '*/15 * * * *' },
   },
+  /** G12: AI SDR every minute: start runs whose working hours opened, end runs the lead never answered (SaaS only). */
+  growSdr: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/grow-sdr').sweep();
+        if (r.started || r.ended) strapi.log.info(`[cron] ai sdr: ${r.started} started, ${r.ended} ended`);
+      } catch (e) {
+        strapi.log.error(`[cron] ai sdr failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.GROW_SDR_CRON_RULE || '* * * * *' },
+  },
   /** P6: run due workflow jobs (retries, delays) every minute, and emit task.overdue every 15 minutes (SaaS only). */
   workflowJobs: {
     task: async ({ strapi }) => {
@@ -187,6 +200,19 @@ module.exports = {
       }
     },
     options: { rule: process.env.EMAIL_SYNC_CRON_RULE || '*/5 * * * *' },
+  },
+  /** G9: two-way calendar sync for every connected Google / Outlook calendar, every 10 minutes (SaaS only). */
+  calendarSync: {
+    task: async ({ strapi }) => {
+      if (!isSaas() || String(process.env.CALENDAR_SYNC_CRON || '').toLowerCase() === 'off') return;
+      try {
+        const r = await require('../src/utils/calendar-sync/service').syncAll(strapi);
+        if (r.pulled || r.pushed || r.failed) strapi.log.info(`[cron] calendar sync: ${r.pulled} pulled, ${r.pushed} pushed across ${r.accounts} calendar(s), ${r.failed} failed`);
+      } catch (e) {
+        strapi.log.error(`[cron] calendar sync failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.CALENDAR_SYNC_CRON_RULE || '*/10 * * * *' },
   },
   /** C12: pull new mail for every connected Connect mailbox channel and retry queued e-mail / SMS sends, every 2 minutes (SaaS only). */
   connectEmailSmsJobs: {
@@ -269,6 +295,19 @@ module.exports = {
       }
     },
     options: { rule: '* * * * *' },
+  },
+  /** C16: payment requests past their expiry become expired, every 10 minutes (SaaS only). */
+  connectCommerceExpire: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const n = await require('../src/utils/connect-commerce').expireDue();
+        if (n) strapi.log.info(`[cron] connect commerce: ${n} payment request(s) expired`);
+      } catch (e) {
+        strapi.log.error(`[cron] connect commerce expiry failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '*/10 * * * *' },
   },
   /** C8: start due scheduled broadcasts and send one throttled batch per sending broadcast, every minute (SaaS only). */
   connectBroadcastsTick: {

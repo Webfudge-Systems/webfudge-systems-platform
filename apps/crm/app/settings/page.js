@@ -70,6 +70,17 @@ const SECTIONS = [
         },
       ]
     : []),
+  // G12: AI SDR on WhatsApp (SaaS only; Business plan).
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/ai-sdr',
+          icon: Sparkles,
+          title: 'AI SDR on WhatsApp',
+          description: 'New leads get a WhatsApp reply within a minute, answer your qualifying questions, and book a meeting with your team. Hands off to a person when unsure.',
+        },
+      ]
+    : []),
   // G9: Gmail / Outlook sync, send, tracking, templates (SaaS only).
   ...(IS_SAAS_PLATFORM
     ? [
@@ -78,6 +89,17 @@ const SECTIONS = [
           icon: MessageSquare,
           title: 'Email (Gmail / Outlook)',
           description: 'Connect your mailbox to see emails on each lead, send from Grow with open and click tracking, and keep merge-field templates.',
+        },
+      ]
+    : []),
+  // G9: Google Calendar / Outlook calendar sync (SaaS only). Reuses the MessageSquare icon already imported.
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/calendar',
+          icon: MessageSquare,
+          title: 'Calendar (Google / Outlook)',
+          description: 'Two-way sync for meetings with your leads, and your real busy time on your booking page.',
         },
       ]
     : []),

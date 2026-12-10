@@ -1,0 +1,24 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_payment_requests",
+  "info": { "singularName": "payment-request", "pluralName": "payment-requests", "displayName": "Connect Payment Request", "description": "UPI / payment-link request sent in a chat for an order (C16). provider = razorpay | mock." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "provider": { "type": "string", "required": true },
+    "providerRef": { "type": "string", "unique": true },
+    "providerPaymentId": { "type": "string" },
+    "amountPaise": { "type": "integer", "required": true },
+    "currency": { "type": "string", "default": "INR" },
+    "status": { "type": "enumeration", "enum": ["created", "sent", "paid", "failed", "expired", "cancelled"], "default": "created" },
+    "paymentUrl": { "type": "string" },
+    "upiIntent": { "type": "string" },
+    "expiresAt": { "type": "datetime" },
+    "paidAt": { "type": "datetime" },
+    "errorMessage": { "type": "string" },
+    "lastEvent": { "type": "json" },
+    "order": { "type": "relation", "relation": "manyToOne", "target": "api::connect-commerce.order" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

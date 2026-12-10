@@ -36,6 +36,7 @@
     "test:connect-scaffold": "node --test tests/connect-scaffold.test.js",
     "test:workflows": "node --test --test-concurrency=1 \"tests/workflows/*.test.js\"",
     "test:cadences": "node --test --test-concurrency=1 tests/cadences.test.js",
+    "test:calendar": "node --test --test-concurrency=1 \"tests/calendar/*.test.js\"",
     "test:vertical-packs": "node --test --test-concurrency=1 tests/vertical-packs.test.js tests/vertical-packs-api.test.js",
     "test:connect": "node --test --test-concurrency=1 \"tests/connect/*.test.js\"",
     "test:connect-inbox": "node --test --test-concurrency=1 \"tests/connect-inbox/*.test.js\"",
@@ -63,6 +64,8 @@
     "test:connect-onboarding": "node --test --test-concurrency=1 \"tests/connect-onboarding/*.test.js\"",
     "test:connect-billing": "node --test --test-concurrency=1 \"tests/connect-billing/*.test.js\"",
     "test:connect-ctwa": "node --test --test-concurrency=1 \"tests/connect-ctwa/*.test.js\"",
+    "test:connect-catalog": "node --test --test-concurrency=1 \"tests/connect-catalog/*.test.js\"",
+    "test:grow-sdr": "node --test --test-concurrency=1 \"tests/grow-sdr/*.test.js\"",
     "test:connect-ai-features": "node --test --test-concurrency=1 \"tests/connect-ai-features/*.test.js\""
   },
   "dependencies": {
