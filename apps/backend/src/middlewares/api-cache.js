@@ -18,6 +18,7 @@ const SKIP_PREFIXES = [
   '/api/conversations',
   '/api/messages',
   '/api/inbox', // Connect inbox (C6): notes, canned replies, presence, counts
+  '/api/crm-calendar', // G9 calendar sync: live account status and timeline
   '/api/crm-email', // G9 email sync: live mailbox status, messages and tracking counters
   '/api/crm-calling', // G17 calls: live status, webhook callbacks
   '/api/crm-whatsapp', // G8 live WhatsApp thread on records

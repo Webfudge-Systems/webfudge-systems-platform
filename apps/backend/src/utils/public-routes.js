@@ -33,6 +33,7 @@ const PUBLIC_ROUTES = [
   { path: '/api/connect-sms/webhook/:channelId/:secret', anon: 'reject', reason: 'SMS provider inbound + delivery-report callbacks (C12): per-channel URL secret' },
   { path: '/api/crm-meta/webhook', anon: 'reject', reason: 'Meta Lead Ads webhook: verify token + signature' },
   { path: '/api/crm-email/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Gmail / Outlook OAuth redirect: signed state' },
+  { path: '/api/crm-calendar/oauth/callback/:provider', methods: ['GET'], anon: 'open', reason: 'Google Calendar / Outlook calendar OAuth redirect (G9): signed state' },
   { path: '/api/email-track/*', methods: ['GET'], anon: 'open', reason: 'email open pixel and click redirect: random tracking id; the click link is HMAC signed' },
   { path: '/api/crm-meta/oauth/callback', methods: ['GET'], anon: 'open', reason: 'Meta OAuth redirect: signed state' },
   { path: '/api/crm-calling/webhook/:provider/:token', anon: 'reject', reason: 'telephony provider callbacks (Exotel / Knowlarity): per-org secret in the URL + provider account check' },

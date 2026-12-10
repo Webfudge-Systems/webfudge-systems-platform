@@ -17,6 +17,7 @@ const { ingestLead } = require('../../../utils/lead-ingest');
 const { sendMail, layout, escapeHtml } = require('../../../utils/mailer');
 const C = require('../../../utils/cadences');
 const B = require('../../../utils/booking');
+const Cal = require('../../../utils/calendar-sync/service'); // G9: real calendar busy time + calendar event on booking
 
 const PAGE_UID = 'api::crm-cadence.crm-booking-page';
 const MEETING_UID = 'api::meeting.meeting';
@@ -152,7 +153,10 @@ async function busyFor(page, now) {
     fields: ['startTime', 'endTime'],
     limit: 1000,
   });
-  return rows.filter((m) => m.startTime && m.endTime).map((m) => ({ start: m.startTime, end: m.endTime }));
+  const crm = rows.filter((m) => m.startTime && m.endTime).map((m) => ({ start: m.startTime, end: m.endTime }));
+  // G9: the rep's connected Google / Outlook calendars (never throws; a failing calendar is skipped).
+  const external = await Cal.busyIntervals(strapi, { orgId: page.organization.id, userId: page.user.id, from: now, to: horizon });
+  return [...crm, ...external];
 }
 
 // One booking at a time per rep on this instance; the slot is re-checked inside the lock.
@@ -306,6 +310,7 @@ module.exports = {
       availability: B.normalizeAvailability(input.availability ?? mine?.availability ?? { mon: [['10:00', '17:00']], tue: [['10:00', '17:00']], wed: [['10:00', '17:00']], thu: [['10:00', '17:00']], fri: [['10:00', '17:00']] }),
       meetingType: MEETING_TYPES.includes(input.meetingType) ? input.meetingType : mine?.meetingType || 'discovery',
       location: str(input.location, 300),
+      addVideoLink: input.addVideoLink === undefined ? Boolean(mine?.addVideoLink) : Boolean(input.addVideoLink),
     };
     const page = mine
       ? await strapi.entityService.update(PAGE_UID, mine.id, { data })
@@ -388,6 +393,8 @@ module.exports = {
 
     if (result.conflict) return send(ctx, 409, { error: { code: 'SLOT_TAKEN', message: 'That time is no longer available. Please pick another.' } });
     const { meeting, ingest } = result;
+    // G9: put it on the rep's calendar (invites the booker). Never fails the booking.
+    const cal = await Cal.pushBookedMeeting(strapi, { meeting, orgId, userId: page.user.id, attendeeEmail: email, addVideoLink: Boolean(page.addVideoLink) });
     const leadId = ingest.leadCompanyId;
     if (leadId) {
       try {
@@ -412,6 +419,6 @@ module.exports = {
         html: layout({ heading: 'New booking', bodyHtml: `<p>${escapeHtml(name)} (${escapeHtml(email)}) booked “${escapeHtml(page.title || 'Meeting')}” for ${escapeHtml(when)}.</p>` }),
       }).catch(() => {});
     }
-    send(ctx, 201, { data: { meetingId: meeting.id, start, end, hostName: personName(page.user) } });
+    send(ctx, 201, { data: { meetingId: meeting.id, start, end, hostName: personName(page.user), joinUrl: cal.joinUrl || null, invited: Boolean(cal.pushed) } });
   },
 };

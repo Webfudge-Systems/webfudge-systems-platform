@@ -81,6 +81,17 @@ const SECTIONS = [
         },
       ]
     : []),
+  // G9: Google Calendar / Outlook calendar sync (SaaS only). Reuses the MessageSquare icon already imported.
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/calendar',
+          icon: MessageSquare,
+          title: 'Calendar (Google / Outlook)',
+          description: 'Two-way sync for meetings with your leads, and your real busy time on your booking page.',
+        },
+      ]
+    : []),
   // G17: built-in calling (SaaS only).
   ...(IS_SAAS_PLATFORM
     ? [

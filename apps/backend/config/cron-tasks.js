@@ -188,6 +188,19 @@ module.exports = {
     },
     options: { rule: process.env.EMAIL_SYNC_CRON_RULE || '*/5 * * * *' },
   },
+  /** G9: two-way calendar sync for every connected Google / Outlook calendar, every 10 minutes (SaaS only). */
+  calendarSync: {
+    task: async ({ strapi }) => {
+      if (!isSaas() || String(process.env.CALENDAR_SYNC_CRON || '').toLowerCase() === 'off') return;
+      try {
+        const r = await require('../src/utils/calendar-sync/service').syncAll(strapi);
+        if (r.pulled || r.pushed || r.failed) strapi.log.info(`[cron] calendar sync: ${r.pulled} pulled, ${r.pushed} pushed across ${r.accounts} calendar(s), ${r.failed} failed`);
+      } catch (e) {
+        strapi.log.error(`[cron] calendar sync failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.CALENDAR_SYNC_CRON_RULE || '*/10 * * * *' },
+  },
   /** C12: pull new mail for every connected Connect mailbox channel and retry queued e-mail / SMS sends, every 2 minutes (SaaS only). */
   connectEmailSmsJobs: {
     task: async ({ strapi }) => {

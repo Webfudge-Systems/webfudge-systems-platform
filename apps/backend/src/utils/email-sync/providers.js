@@ -231,4 +231,4 @@ function getAdapter(provider) {
   throw new Error(`Unknown email provider: ${provider}`);
 }
 
-module.exports = { ProviderError, gmailAdapter, outlookAdapter, getAdapter, setAdapter, parseAddresses };
+module.exports = { ProviderError, gmailAdapter, outlookAdapter, getAdapter, setAdapter, parseAddresses, call, form, bearer, expiresAtFrom }; // call/form/bearer/expiresAtFrom shared with calendar-sync (G9)

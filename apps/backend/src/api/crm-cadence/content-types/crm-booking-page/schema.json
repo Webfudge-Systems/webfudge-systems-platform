@@ -22,6 +22,7 @@
     "availability": { "type": "json" },
     "meetingType": { "type": "string", "default": "discovery" },
     "location": { "type": "string" },
+    "addVideoLink": { "type": "boolean", "default": false },
     "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
     "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
   }

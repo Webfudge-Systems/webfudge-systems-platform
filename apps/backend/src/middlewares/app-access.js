@@ -42,6 +42,7 @@ const RESOURCE_APPS = {
   'crm-meta': ['crm'],
   // Email sync, send and templates (G9). The OAuth callback and /email-track/* are public and check their own signature.
   'crm-email': ['crm'],
+  'crm-calendar': ['crm'], // G9 calendar sync; the OAuth callback is public and checks its signed state
   // Lead capture settings (G7); the public /lead-capture endpoints check access themselves.
   'crm-lead-capture': ['crm'],
   // Saved views are used by both apps (W3 tasks, G3 Grow lists)

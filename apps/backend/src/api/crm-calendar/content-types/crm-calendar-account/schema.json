@@ -1,0 +1,29 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_calendar_accounts",
+  "info": {
+    "singularName": "crm-calendar-account",
+    "pluralName": "crm-calendar-accounts",
+    "displayName": "CRM Calendar Account",
+    "description": "A user's connected Google or Outlook calendar (G9). OAuth tokens are AES-256-GCM encrypted and never leave the server."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "provider": { "type": "enumeration", "enum": ["google", "microsoft"], "required": true },
+    "email": { "type": "string" },
+    "credentialsEnc": { "type": "text", "private": true },
+    "tokenExpiresAt": { "type": "datetime" },
+    "status": { "type": "string", "default": "active" },
+    "pushMeetings": { "type": "boolean", "default": true },
+    "checkBusy": { "type": "boolean", "default": true },
+    "syncCursor": { "type": "string" },
+    "lastSyncAt": { "type": "datetime" },
+    "lastError": { "type": "text" },
+    "lastErrorAt": { "type": "datetime" },
+    "eventsPulled": { "type": "integer", "default": 0 },
+    "eventsPushed": { "type": "integer", "default": 0 }
+  }
+}

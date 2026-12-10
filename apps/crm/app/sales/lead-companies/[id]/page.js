@@ -76,6 +76,7 @@ import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
 import DuplicateWarning from '../../../../components/DuplicateWarning';
 import LeadCadencePanel from '../../../../components/LeadCadencePanel';
 import LeadEmailPanel from '../../../../components/LeadEmailPanel'; // G9
+import CalendarPanel from '../../../../components/CalendarPanel'; // G9
 import CallPanel from '../../../../components/CallPanel'; // G17
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
 import { useLeadSourceLabel } from '../../../../lib/leadSources';
@@ -1839,6 +1840,7 @@ export default function LeadCompanyDetailPage() {
                 />
                 <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
                 <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
+                <CalendarPanel leadId={lead?.id} />
                 <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
                 <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />
 
