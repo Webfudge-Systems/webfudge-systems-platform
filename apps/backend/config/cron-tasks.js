@@ -160,6 +160,19 @@ module.exports = {
     },
     options: { rule: process.env.CRM_CADENCE_CRON_RULE || '*/15 * * * *' },
   },
+  /** G12: AI SDR every minute: start runs whose working hours opened, end runs the lead never answered (SaaS only). */
+  growSdr: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const r = await require('../src/utils/grow-sdr').sweep();
+        if (r.started || r.ended) strapi.log.info(`[cron] ai sdr: ${r.started} started, ${r.ended} ended`);
+      } catch (e) {
+        strapi.log.error(`[cron] ai sdr failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: process.env.GROW_SDR_CRON_RULE || '* * * * *' },
+  },
   /** P6: run due workflow jobs (retries, delays) every minute, and emit task.overdue every 15 minutes (SaaS only). */
   workflowJobs: {
     task: async ({ strapi }) => {

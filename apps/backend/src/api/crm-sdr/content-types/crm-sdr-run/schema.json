@@ -1,0 +1,23 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_sdr_runs",
+  "info": {
+    "singularName": "crm-sdr-run",
+    "pluralName": "crm-sdr-runs",
+    "displayName": "CRM SDR Run",
+    "description": "One AI SDR conversation with one new lead on WhatsApp: state, answers, booking, handoff (G12)"
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "status": { "type": "enumeration", "enum": ["scheduled", "waiting_approval", "awaiting_reply", "qualifying", "booking", "handed_off", "booked", "stopped", "skipped", "failed"], "default": "scheduled" },
+    "reason": { "type": "string" },
+    "dueAt": { "type": "datetime" },
+    "startedAt": { "type": "datetime" },
+    "firstReplyMs": { "type": "integer" },
+    "state": { "type": "json" },
+    "leadCompany": { "type": "relation", "relation": "manyToOne", "target": "api::lead-company.lead-company" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

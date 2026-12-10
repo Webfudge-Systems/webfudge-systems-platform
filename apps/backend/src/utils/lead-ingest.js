@@ -270,6 +270,7 @@ async function ingestLead(strapi, input) {
         }).catch(() => {});
       }
       result = { status: 'created', leadCompanyId: entry.id, contactId: contact?.id || null, matchedOn: null };
+      require('./grow-sdr').onLeadCreated(strapi, { orgId, leadCompanyId: entry.id }); // G12 AI SDR (SaaS, fire and forget, never blocks capture)
     }
 
     await logCaptureEvent(strapi, {

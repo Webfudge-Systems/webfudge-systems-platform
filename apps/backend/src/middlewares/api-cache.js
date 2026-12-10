@@ -22,6 +22,7 @@ const SKIP_PREFIXES = [
   '/api/crm-email', // G9 email sync: live mailbox status, messages and tracking counters
   '/api/crm-calling', // G17 calls: live status, webhook callbacks
   '/api/crm-whatsapp', // G8 live WhatsApp thread on records
+  '/api/crm-sdr', // G12 AI SDR: runs change as the lead replies
   '/api/crm-call-coach', // G18 analysis status changes while the rep watches
   '/api/email-track', // G9 public open pixel / click redirect
   '/api/lead-capture', // G7 public lead capture (webhooks / website forms)

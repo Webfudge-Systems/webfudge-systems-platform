@@ -70,6 +70,17 @@ const SECTIONS = [
         },
       ]
     : []),
+  // G12: AI SDR on WhatsApp (SaaS only; Business plan).
+  ...(IS_SAAS_PLATFORM
+    ? [
+        {
+          href: '/settings/ai-sdr',
+          icon: Sparkles,
+          title: 'AI SDR on WhatsApp',
+          description: 'New leads get a WhatsApp reply within a minute, answer your qualifying questions, and book a meeting with your team. Hands off to a person when unsure.',
+        },
+      ]
+    : []),
   // G9: Gmail / Outlook sync, send, tracking, templates (SaaS only).
   ...(IS_SAAS_PLATFORM
     ? [

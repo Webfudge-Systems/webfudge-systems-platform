@@ -24,6 +24,8 @@ function mockRespond(req) {
   if (g10) return g10;
   const g19 = require('./mock-grow-deals').mockGrowDeals(req); // G19 deal health + forecast
   if (g19) return g19;
+  const g12 = require('./mock-grow-sdr').mockGrowSdr(req); // G12 Grow AI SDR
+  if (g12) return g12;
   const c14 = require('./mock-connect-agent').mockConnectAgent(req); // C14 Connect AI agent
   if (c14) return c14;
   const c15 = require('./mock-connect-features').mockConnectFeatures(req); // C15 Connect AI features
