@@ -1,0 +1,25 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_catalog_items",
+  "info": { "singularName": "catalog-item", "pluralName": "catalog-items", "displayName": "Connect Catalog Item", "description": "Product shown in WhatsApp chats; linked to a Grow product or created by hand (C16). Prices in paise." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "retailerId": { "type": "string", "required": true },
+    "name": { "type": "string", "required": true },
+    "description": { "type": "text" },
+    "sku": { "type": "string" },
+    "pricePaise": { "type": "integer", "default": 0, "required": true },
+    "gstRate": { "type": "decimal", "default": 18 },
+    "currency": { "type": "string", "default": "INR" },
+    "imageUrl": { "type": "string" },
+    "active": { "type": "boolean", "default": true },
+    "source": { "type": "enumeration", "enum": ["grow", "manual"], "default": "manual" },
+    "growProductId": { "type": "integer" },
+    "providerProductId": { "type": "string" },
+    "syncState": { "type": "enumeration", "enum": ["local", "pending", "synced", "error"], "default": "local" },
+    "syncError": { "type": "string" },
+    "lastSyncedAt": { "type": "datetime" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

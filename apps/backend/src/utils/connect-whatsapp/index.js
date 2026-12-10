@@ -195,6 +195,9 @@ async function handleWebhook({ channelId, urlSecret, rawBody, signature, body, u
       org, channel, externalContactId: ev.from,
       message: { ...ev.message, providerMessageId: ev.providerMessageId, sentAt: ev.sentAt, profileName: ev.profileName, phone: ev.from, referral: ev.referral }, // C17
     });
+    if (!r.duplicate && ev.message?.interactive?.kind === 'order') { // C16: customer's WhatsApp cart -> order record (never fails the webhook)
+      await require('../connect-commerce').onInboundOrder({ org, channel, conversation: r.conversation, message: r.message }).catch((e) => strapi.log.warn(`[connect-commerce] inbound order failed: ${e?.message || e}`));
+    }
     return { status: 200, body: { ok: true, duplicate: Boolean(r.duplicate) } };
   }
   if (ev.kind === 'status') {

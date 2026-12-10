@@ -83,6 +83,16 @@ function interactivePayload(i = {}, body) {
   if (i.kind === 'list' && Array.isArray(i.sections)) {
     return { type: 'list', title: String(i.header || title).slice(0, 60), body: title, globalButtons: [{ type: 'text', title: String(i.button || 'Options').slice(0, 20) }], items: i.sections };
   }
+  // C16 commerce. Payment requests and products without a Meta catalog id go out as plain text (the body already carries the link / list).
+  if (i.kind === 'payment_request' || ((i.kind === 'product' || i.kind === 'product_list') && !i.catalogId)) {
+    if (!String(body || '').trim()) throw fail(400, 'body is required', 'EMPTY_BODY');
+    return { type: 'text', text: String(body) };
+  }
+  // NOTE: product shapes written from Gupshup's public docs, mock-tested only; verify against a real account before launch.
+  if (i.kind === 'product' && i.catalogId) return { type: 'single_product', catalogId: String(i.catalogId), productRetailerId: String(i.retailerId), body: title, ...(i.footer ? { footer: String(i.footer).slice(0, 60) } : {}) };
+  if (i.kind === 'product_list' && i.catalogId && Array.isArray(i.sections)) {
+    return { type: 'product_list', catalogId: String(i.catalogId), header: String(i.header || 'Products').slice(0, 60), body: title, sections: i.sections.slice(0, 10).map((s) => ({ title: String(s.title || 'Products').slice(0, 24), productItems: (s.retailerIds || []).slice(0, 30).map((id) => ({ productRetailerId: String(id) })) })) };
+  }
   throw fail(400, 'Unsupported interactive message', 'BAD_INTERACTIVE');
 }
 

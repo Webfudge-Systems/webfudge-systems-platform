@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
-import { Home, Inbox, Users, FileText, Megaphone, Settings, Bot, Workflow, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3, Wallet, PenLine } from 'lucide-react'
+import { Home, Inbox, Users, FileText, Megaphone, Settings, Bot, Workflow, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid, BarChart3, Wallet, PenLine, ShoppingBag } from 'lucide-react'
 import { CONNECT_SITE } from '../lib/site'
 import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
@@ -18,6 +18,7 @@ const NAV = [
   { label: 'Analytics', href: '/analytics', icon: BarChart3, area: 'analytics' },
   { label: 'Contacts', icon: Users, area: 'contacts' },
   { label: 'Templates', href: '/templates', icon: FileText, area: 'templates' },
+  { label: 'Catalog & orders', href: '/catalog', icon: ShoppingBag, area: 'inbox' }, // C16
   { label: 'Chatbot flows', href: '/flows', icon: Workflow, area: 'templates' },
   { label: 'Broadcasts', href: '/campaigns', icon: Megaphone, area: 'campaigns' }, // C8
   { label: 'Campaign writer', href: '/campaigns/writer', icon: PenLine, area: 'campaigns' }, // C15

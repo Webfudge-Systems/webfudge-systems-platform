@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "connect_orders",
+  "info": { "singularName": "order", "pluralName": "orders", "displayName": "Connect Order", "description": "Cart / order built in a WhatsApp chat, by an agent or placed by the customer (C16). Amounts in paise." },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "status": { "type": "enumeration", "enum": ["cart", "placed", "payment_pending", "paid", "failed", "cancelled"], "default": "cart" },
+    "source": { "type": "enumeration", "enum": ["agent", "customer"], "default": "agent" },
+    "items": { "type": "json" },
+    "subtotalPaise": { "type": "integer", "default": 0 },
+    "taxPaise": { "type": "integer", "default": 0 },
+    "totalPaise": { "type": "integer", "default": 0 },
+    "currency": { "type": "string", "default": "INR" },
+    "note": { "type": "text" },
+    "providerOrderRef": { "type": "string" },
+    "dedupeKey": { "type": "string", "unique": true, "private": true },
+    "paidAt": { "type": "datetime" },
+    "growSyncedAt": { "type": "datetime" },
+    "invoiceId": { "type": "integer" },
+    "dealId": { "type": "integer" },
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::connect.conversation" },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact" },
+    "createdByUser": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" }
+  }
+}

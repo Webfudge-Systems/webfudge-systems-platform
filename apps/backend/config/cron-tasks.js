@@ -283,6 +283,19 @@ module.exports = {
     },
     options: { rule: '* * * * *' },
   },
+  /** C16: payment requests past their expiry become expired, every 10 minutes (SaaS only). */
+  connectCommerceExpire: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        const n = await require('../src/utils/connect-commerce').expireDue();
+        if (n) strapi.log.info(`[cron] connect commerce: ${n} payment request(s) expired`);
+      } catch (e) {
+        strapi.log.error(`[cron] connect commerce expiry failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '*/10 * * * *' },
+  },
   /** C8: start due scheduled broadcasts and send one throttled batch per sending broadcast, every minute (SaaS only). */
   connectBroadcastsTick: {
     task: async ({ strapi }) => {

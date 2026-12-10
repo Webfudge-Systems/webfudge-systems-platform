@@ -9,6 +9,7 @@ import AiBar from './AiBar'
 import AdSource from './AdSource'
 import { ChannelBadge, MetaWindowNotice } from './ChannelBadge'
 import TemplatePicker from '../templates/TemplatePicker'
+import CommerceBar from '../commerce/CommerceBar' // C16
 
 export default function Thread({ conv, messages, notes, agents, canned, me, role, presence, now, assignOpen, setAssignOpen, composerRef, onBack, onInfo, onSend, onSendTemplate, onNote, onAssign, onStatus, error, hasMore, onMore }) {
   const [mode, setMode] = useState('reply')
@@ -130,6 +131,7 @@ export default function Thread({ conv, messages, notes, agents, canned, me, role
         </div>
         <AiBar conv={conv} count={messages.length} onUse={(t) => { setMode('reply'); setText(t); composerRef.current?.focus() }} />
         <MetaWindowNotice conv={conv} refreshKey={messages.length} />
+        {!windowClosed ? <CommerceBar conv={conv} refreshKey={messages.length} /> : null}
         {error ? <p role="alert" className="mb-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p> : null}
         <div className="mb-1.5 flex gap-1" role="tablist" aria-label="Composer mode">
           {[['reply', 'Reply'], ['note', 'Internal note']].map(([k, l]) => (
