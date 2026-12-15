@@ -63,6 +63,11 @@ const PLAN_LIMITS = {
     professional: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
     enterprise: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
   },
+  // Invoice: free wedge app (P1); no seat or document caps yet.
+  invoice: {
+    free: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 0 },
+    trial: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 0 },
+  },
   // Connect: maxUsers = agents included in the flat plan price (C1).
   connect: {
     trial: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 100, maxChatbots: 10 },
@@ -71,7 +76,7 @@ const PLAN_LIMITS = {
   },
 };
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect' };
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice' };
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 

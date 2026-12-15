@@ -20,6 +20,7 @@ const APPS = [
   { slug: 'crm', name: 'CRM', tagline: 'Leads, contacts and deals in one pipeline', color: '#F5630F', order: 1, availability: 'available' },
   { slug: 'pm', name: 'Project Management', tagline: 'Tasks, timelines and team workload', color: '#1F4FFF', order: 2, availability: 'available' },
   { slug: 'connect', name: 'Connect', tagline: 'WhatsApp shared inbox, campaigns and chatbot', color: '#12B76A', order: 3, availability: 'available' },
+  { slug: 'invoice', name: 'Invoice', tagline: 'Free GST-ready invoices, customers and payments', color: '#0891B2', order: 4, availability: 'available' },
   { slug: 'books', name: 'Books', tagline: 'Invoices, payments and GST-ready accounts', color: '#0E9F6E', order: 3, availability: 'coming_soon' },
   { slug: 'hr', name: 'HR', tagline: 'People, leave and attendance', color: '#7A3FF2', order: 4, availability: 'coming_soon' },
 ];
@@ -38,6 +39,10 @@ const PLANS = {
     plan('pm', 'professional', { tier: 'business', name: 'Business', pricePerUserMonthly: 699, order: 2, description: 'For agencies that bill clients.', features: ['Everything in Pro', 'Client portal', 'Project profitability', 'AI teammates'] }),
   ],
   // Connect is priced per organization (flat), with an agent cap. maxUsers = agents included.
+  // Invoice is the free wedge app (P1): a Free plan only until paid tiers are decided.
+  invoice: [
+    plan('invoice', 'free', { tier: 'free', name: 'Free', pricePerUserMonthly: 0, order: 0, isPopular: true, description: 'Invoicing for your business, free.', features: ['GST-ready invoices', 'Customers and items', 'Payment tracking'] }),
+  ],
   connect: [
     plan('connect', 'standard', { tier: 'pro', name: 'Pro', flatPriceMonthly: 1999, pricePerUserMonthly: 0, order: 1, isPopular: true, description: 'For teams answering customers on WhatsApp.', features: ['3 agents', 'Shared WhatsApp inbox', 'Contacts and templates', 'Campaigns'] }),
     plan('connect', 'professional', { tier: 'business', name: 'Business', flatPriceMonthly: 4999, pricePerUserMonthly: 0, order: 2, description: 'For support and sales teams at scale.', features: ['10 agents', 'Everything in Pro', 'AI replies and chatbot'] }),
