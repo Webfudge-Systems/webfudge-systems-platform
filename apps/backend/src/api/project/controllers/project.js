@@ -94,6 +94,55 @@ async function assertClientAccountInOrg(strapi, clientAccountId, orgId) {
   return null;
 }
 
+/** `x` or `{ $eq: x }` -> x for a string/number, else undefined. */
+function scalarEq(v) {
+  if (typeof v === 'string' || typeof v === 'number') return v;
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const eq = v.$eq;
+    if (typeof eq === 'string' || typeof eq === 'number') return eq;
+  }
+  return undefined;
+}
+
+/**
+ * Whitelist of `query.filters` the project list honours beyond clientAccount/status/sourceDeal/workspace:
+ * slug, projectManager.id (ownerId), and an `$or` of name/description `$containsi` (search) or
+ * projectManager/teamMembers id `$eq` (userId). Anything else is rejected rather than silently dropped.
+ */
+function narrowingFilters(extra) {
+  const conditions = [];
+  if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return { conditions };
+
+  if (extra.slug !== undefined) {
+    const slug = scalarEq(extra.slug);
+    if (slug === undefined || slug === '') return { error: 'Invalid slug filter' };
+    conditions.push({ slug: { $eq: String(slug) } });
+  }
+
+  if (extra.projectManager !== undefined) {
+    const id = Number(scalarEq(extra.projectManager?.id));
+    if (!Number.isInteger(id)) return { error: 'Invalid projectManager filter' };
+    conditions.push({ projectManager: { id } });
+  }
+
+  if (extra.$or !== undefined) {
+    const entries = Array.isArray(extra.$or) ? extra.$or : Object.values(extra.$or || {});
+    const or = [];
+    for (const e of entries) {
+      const text = (field) => scalarEq(e?.[field]?.$containsi);
+      const userId = (field) => Number(scalarEq(e?.[field]?.id));
+      if (typeof text('name') === 'string') or.push({ name: { $containsi: text('name') } });
+      else if (typeof text('description') === 'string') or.push({ description: { $containsi: text('description') } });
+      else if (Number.isInteger(userId('projectManager'))) or.push({ projectManager: { id: userId('projectManager') } });
+      else if (Number.isInteger(userId('teamMembers'))) or.push({ teamMembers: { id: userId('teamMembers') } });
+      else return { error: 'Unsupported $or filter' };
+    }
+    if (or.length) conditions.push({ $or: or });
+  }
+
+  return { conditions };
+}
+
 module.exports = createCoreController(UID, ({ strapi }) => ({
   /** GET /projects/templates — built-in project templates (W4). */
   async templates(ctx) {
@@ -218,6 +267,13 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
       if (extra.status) filters.status = extra.status;
       if (extra.sourceDeal) filters.sourceDeal = extra.sourceDeal;
       if (extra.workspace) filters.workspace = extra.workspace;
+    }
+    // Extra restrictions the PM app sends (slug lookup, search, owner / member). Each is ANDed with
+    // the org + visibility filters above, so they can only narrow the result, never widen it.
+    const narrow = narrowingFilters(extra);
+    if (narrow.error) return ctx.badRequest(narrow.error);
+    if (narrow.conditions.length) {
+      filters.$and = [...(Array.isArray(filters.$and) ? filters.$and : []), ...narrow.conditions];
     }
 
     const results = await strapi.entityService.findMany(UID, {
