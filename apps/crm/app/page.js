@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useAuth } from '@webfudge/auth';
 import { ShieldX } from 'lucide-react';
 import CRMPageHeader from '../components/CRMPageHeader';
 import {
@@ -13,21 +12,13 @@ import {
 import { canReadCRM } from '../lib/rbac';
 import {
   DASHBOARD_VIEW_IDS,
-  DASHBOARD_VIEW_META,
   getAvailableDashboardViews,
   resolveDashboardView,
   readStoredDashboardView,
   storeDashboardView,
 } from '../lib/dashboardViews';
 
-const VIEW_SUBTITLES = {
-  [DASHBOARD_VIEW_IDS.PERSONAL]: 'Your tasks, meetings, and day-to-day work.',
-  [DASHBOARD_VIEW_IDS.SALES]: 'How is the business performing?',
-  [DASHBOARD_VIEW_IDS.MANAGER]: 'How is my team progressing?',
-};
-
 export default function DashboardPage() {
-  const { user } = useAuth();
   const [activeView, setActiveView] = useState(DASHBOARD_VIEW_IDS.PERSONAL);
 
   const canViewDashboard = canReadCRM('dashboard');
@@ -52,15 +43,10 @@ export default function DashboardPage() {
     setActiveView(resolveDashboardView(stored, availableViewIds));
   }, [availableViewIds]);
 
-  const email = user?.email || user?.attributes?.email || '';
-  const userName = email.split('@')[0] || 'User';
-
   const viewSwitcher =
     availableViews.length > 1 ? (
       <DashboardViewSwitcher views={availableViews} activeId={activeView} onChange={setView} />
     ) : null;
-
-  const heroSubtitle = VIEW_SUBTITLES[activeView] || DASHBOARD_VIEW_META[activeView]?.description;
 
   if (!canViewDashboard) {
     return (
@@ -79,8 +65,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-full space-y-4 p-4 md:p-6">
       <CRMPageHeader
-        title={`${getGreeting()}, ${userName}`}
-        subtitle={`${getDate()} · ${heroSubtitle}`}
+        title={getGreeting()}
         breadcrumb={[{ label: 'Dashboard', href: '/' }]}
         showSearch
         searchPlaceholder="Search anything..."
@@ -107,11 +92,3 @@ function getGreeting() {
   return 'Good Evening';
 }
 
-function getDate() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
