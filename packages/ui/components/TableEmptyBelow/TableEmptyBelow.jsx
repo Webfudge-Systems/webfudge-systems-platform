@@ -8,7 +8,7 @@ export function TableResultsCount({ count, className }) {
     <div
       className={clsx(
         'text-sm',
-        'text-gray-600',
+        'text-ink-2',
         className
       )}
     >
@@ -16,7 +16,7 @@ export function TableResultsCount({ count, className }) {
       <span
         className={clsx(
           'font-semibold',
-          'text-gray-900'
+          'text-ink'
         )}
       >
         {count}
@@ -42,12 +42,12 @@ export function TableEmptyBelow({
     <div
       className={clsx(
         'p-12 text-center',
-        bordered && 'border-t border-gray-200',
+        bordered && 'border-t border-line',
         className
       )}
     >
       {Icon ? (
-        <div className="mb-2 text-gray-400">
+        <div className="mb-2 text-ink-3">
           <Icon
             className="mx-auto mb-3 h-12 w-12 opacity-50"
             strokeWidth={1.25}
@@ -56,10 +56,10 @@ export function TableEmptyBelow({
         </div>
       ) : null}
       {title ? (
-        <h3 className="mb-2 text-lg font-semibold text-gray-700">{title}</h3>
+        <h3 className="mb-2 text-base font-semibold text-ink">{title}</h3>
       ) : null}
       {description ? (
-        <p className="mb-4 text-sm text-gray-500">{description}</p>
+        <p className="mb-4 text-sm text-ink-2">{description}</p>
       ) : null}
       {action ? <div>{action}</div> : null}
     </div>

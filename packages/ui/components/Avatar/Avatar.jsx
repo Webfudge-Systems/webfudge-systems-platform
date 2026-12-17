@@ -19,7 +19,7 @@ export function Avatar({
     xl: "w-12 h-12 text-base",
   };
 
-  const roundClass = shape === "rounded" ? "rounded-2xl" : "rounded-full";
+  const roundClass = shape === "rounded" ? "rounded-ctl" : "rounded-full";
 
   const initials = fallback || (alt ? alt.charAt(0).toUpperCase() : "?");
 
@@ -27,7 +27,7 @@ export function Avatar({
     <div
       className={twMerge(
         clsx(
-          "inline-flex items-center justify-center bg-gray-500 font-medium text-white flex-shrink-0",
+          "inline-flex items-center justify-center bg-accent-soft font-semibold text-accent flex-shrink-0",
           roundClass,
           sizes[size],
           className
