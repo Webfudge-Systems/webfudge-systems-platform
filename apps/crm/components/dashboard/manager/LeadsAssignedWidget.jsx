@@ -46,8 +46,8 @@ async function fetchAllLeads() {
   let pageCount = 1
   do {
     const res = await leadCompanyService.getAll({
-      'pagination[page]': page,
-      'pagination[pageSize]': PAGE_SIZE,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': PAGE_SIZE,
       populate: ['assignedTo'],
       sort: 'updatedAt:desc',
     })
@@ -72,29 +72,29 @@ function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-gray-100 bg-white">
+    <div className="w-full overflow-hidden rounded-xl border border-line bg-white">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
           <col style={{ width: '44%' }} />
           <col style={{ width: '30%' }} />
           <col style={{ width: '26%' }} />
         </colgroup>
-        <thead className="border-b border-gray-200 bg-gray-50">
+        <thead className="border-b border-line bg-canvas">
           <tr>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Company
             </th>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Status
             </th>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Updated
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 bg-white">
+        <tbody className="divide-y divide-line bg-white">
           {rows.map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-blue-50/50">
+            <tr key={row.id} className="transition-colors hover:bg-sky-soft/50">
               <td className={COMPACT_CELL}>
                 <Link
                   href={row.href}
@@ -104,9 +104,9 @@ function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
                   <Avatar
                     size="sm"
                     fallback={row.initials}
-                    className="shrink-0 bg-gradient-to-br from-orange-400 to-orange-600 text-white ring-2 ring-orange-100"
+                    className="shrink-0 bg-accent text-white ring-2 ring-accent-soft"
                   />
-                  <span className="truncate text-sm font-semibold text-gray-900 group-hover:text-orange-600">
+                  <span className="truncate text-sm font-semibold text-ink group-hover:text-accent">
                     {row.company}
                   </span>
                 </Link>
@@ -130,11 +130,11 @@ function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
         </tbody>
       </table>
       {hasMore ? (
-        <p className="border-t border-gray-100 bg-gray-50/80 px-4 py-2 text-center text-xs text-gray-500">
+        <p className="border-t border-line bg-canvas/80 px-4 py-2 text-center text-xs text-ink-2">
           Showing latest {TABLE_LIMIT} leads.{' '}
           <Link
             href="/sales/lead-companies"
-            className="font-semibold text-orange-600 hover:text-orange-700"
+            className="font-semibold text-accent hover:text-accent"
           >
             View all leads
           </Link>
@@ -201,7 +201,7 @@ export default function LeadsAssignedWidget({ className = '' }) {
       if (
         typeof window !== 'undefined' &&
         !window.confirm(
-          `Convert ${name} to a client account? You will continue on the Add Client page with lead details filled in.`
+ `Convert ${name} to a client account? You will continue on the Add Client page with lead details filled in.`
         )
       ) {
         return
@@ -261,19 +261,19 @@ export default function LeadsAssignedWidget({ className = '' }) {
   const selectedLabel = selectedUser ? displayName(selectedUser) : 'team member'
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold text-gray-900">Leads assigned</h2>
-          <p className="mt-0.5 text-sm text-gray-600">Lead companies by team member</p>
+          <h2 className="text-xl font-semibold text-ink">Leads assigned</h2>
+          <p className="mt-0.5 text-sm text-ink-2">Lead companies by team member</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <Building2 className="h-[22px] w-[22px] text-orange-600" aria-hidden />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
+            <Building2 className="h-[22px] w-[22px] text-accent" aria-hidden />
           </div>
           <Link
             href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             See all
             <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -284,7 +284,7 @@ export default function LeadsAssignedWidget({ className = '' }) {
       <div className="mb-4">
         <label
           htmlFor="leads-assigned-user"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-2"
         >
           Team member
         </label>
@@ -305,7 +305,7 @@ export default function LeadsAssignedWidget({ className = '' }) {
         {loading ? (
           <div className="space-y-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-gray-100" />
+              <div key={i} className="h-12 animate-pulse rounded-lg bg-canvas" />
             ))}
           </div>
         ) : !userOptions.length ? (
@@ -317,12 +317,12 @@ export default function LeadsAssignedWidget({ className = '' }) {
           />
         ) : (
           <>
-            <p className="mb-3 text-xs text-gray-500">
-              <span className="font-semibold text-gray-700">{memberLeadCount}</span>
+            <p className="mb-3 text-xs text-ink-2">
+              <span className="font-semibold text-ink-2">{memberLeadCount}</span>
               {memberLeadCount === 1 ? ' lead' : ' leads'} for{' '}
-              <span className="font-semibold text-gray-700">{selectedLabel}</span>
+              <span className="font-semibold text-ink-2">{selectedLabel}</span>
               {memberLeadCount > TABLE_LIMIT ? (
-                <span className="text-gray-400"> · showing latest {TABLE_LIMIT}</span>
+                <span className="text-ink-3"> · showing latest {TABLE_LIMIT}</span>
               ) : null}
             </p>
             <LeadsAssignedTable

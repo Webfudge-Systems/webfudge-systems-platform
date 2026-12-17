@@ -51,19 +51,19 @@ const MODAL_TABLE_COL_WIDTHS = {
 
 function ModalDataTable({ columns, data, colWidths, keyField = 'id' }) {
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
           {colWidths.map((width, index) => (
             <col key={columns[index]?.key ?? index} style={{ width }} />
           ))}
         </colgroup>
-        <thead className="border-b border-gray-200 bg-gray-50">
+        <thead className="border-b border-line bg-canvas">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${
+                className={`px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${
                   column.headerClassName || ''
                 }`}
               >
@@ -72,18 +72,18 @@ function ModalDataTable({ columns, data, colWidths, keyField = 'id' }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 bg-white">
+        <tbody className="divide-y divide-line bg-white">
           {data.map((row, rowIndex) => {
             const rowKey = row[keyField] ?? rowIndex
             return (
               <tr
                 key={rowKey}
-                className="group bg-white transition-colors hover:bg-blue-50/50"
+                className="group bg-white transition-colors hover:bg-sky-soft/50"
               >
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`min-w-0 px-3 py-3 text-sm text-gray-700 group-hover:text-gray-900 ${
+                    className={`min-w-0 px-3 py-3 text-sm text-ink-2 group-hover:text-ink ${
                       column.className || ''
                     }`}
                   >
@@ -105,7 +105,7 @@ function ReportBreakdown({ title, items, color = '#FF7A20' }) {
   const max = items.reduce((m, x) => Math.max(m, x.count), 0) || 1
   if (!items.length) {
     return (
-      <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 px-4 py-6 text-center text-sm text-gray-500">
+      <div className="rounded-xl border border-dashed border-line bg-canvas/60 px-4 py-6 text-center text-sm text-ink-2">
         No {title.toLowerCase()} in this period.
       </div>
     )
@@ -115,17 +115,17 @@ function ReportBreakdown({ title, items, color = '#FF7A20' }) {
       {items.map((item) => (
         <div
           key={item.key}
-          className="rounded-xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm"
+          className="rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-semibold capitalize text-gray-900">
+            <span className="truncate text-sm font-semibold capitalize text-ink">
               {item.key}
             </span>
-            <span className="shrink-0 text-xs font-bold tabular-nums text-gray-600">
+            <span className="shrink-0 text-xs font-bold tabular-nums text-ink-2">
               {item.count}
             </span>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
             <div
               className="h-full rounded-full transition-[width] duration-300"
               style={{ width: `${Math.round((item.count / max) * 100)}%`, backgroundColor: color }}
@@ -183,7 +183,7 @@ function TasksTab({ tasks, onTaskStatusChange, savingTaskIds }) {
       render: (_, row) => (
         <Link
           href={row.href}
-          className="block truncate font-semibold text-gray-900 hover:text-orange-600"
+          className="block truncate font-semibold text-ink hover:text-accent"
           title={row.title}
         >
           {row.title}
@@ -259,7 +259,7 @@ function LeadsTab({ leads, onLeadStatusChange, savingLeadIds }) {
       render: (_, row) => (
         <Link
           href={row.href}
-          className="block truncate font-semibold text-gray-900 hover:text-orange-600"
+          className="block truncate font-semibold text-ink hover:text-accent"
           title={row.company}
         >
           {row.company}
@@ -334,7 +334,7 @@ function DealsTab({ deals, onDealStageChange, savingDealIds }) {
       render: (_, row) => (
         <Link
           href={row.href}
-          className="block truncate font-semibold text-gray-900 hover:text-orange-600"
+          className="block truncate font-semibold text-ink hover:text-accent"
           title={row.name}
         >
           {row.name}
@@ -383,34 +383,34 @@ function DealsTab({ deals, onDealStageChange, savingDealIds }) {
 function ReportTab({ report, stats, rangeLabel }) {
   return (
     <div className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Performance breakdown for <span className="font-semibold text-gray-900">{rangeLabel}</span>.
+      <p className="text-sm text-ink-2">
+        Performance breakdown for <span className="font-semibold text-ink">{rangeLabel}</span>.
       </p>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="p-5 shadow-md">
-          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-700">
-            <CheckSquare className="h-4 w-4 text-orange-600" />
+        <Card className="p-5 shadow-card">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-ink-2">
+            <CheckSquare className="h-4 w-4 text-accent" />
             Tasks by status
           </h3>
           <ReportBreakdown title="Tasks" items={report.tasksByStatus} color="#ea580c" />
         </Card>
-        <Card className="p-5 shadow-md">
-          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-700">
-            <Building2 className="h-4 w-4 text-orange-600" />
+        <Card className="p-5 shadow-card">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-ink-2">
+            <Building2 className="h-4 w-4 text-accent" />
             Leads by status
           </h3>
           <ReportBreakdown title="Leads" items={report.leadsByStatus} color="#FF7A20" />
         </Card>
-        <Card className="p-5 shadow-md">
-          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-700">
-            <Briefcase className="h-4 w-4 text-orange-600" />
+        <Card className="p-5 shadow-card">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-ink-2">
+            <Briefcase className="h-4 w-4 text-accent" />
             Deals by stage
           </h3>
           <ReportBreakdown title="Deals" items={report.dealsByStage} color="#c2410c" />
         </Card>
       </div>
-      <Card className="p-5 shadow-md">
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-gray-700">Summary</h3>
+      <Card className="p-5 shadow-card">
+        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-2">Summary</h3>
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             ['Open tasks', stats.openTasks],
@@ -418,9 +418,9 @@ function ReportTab({ report, stats, rangeLabel }) {
             ['Leads', stats.totalLeads],
             ['Open deals', stats.openDeals],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-100">
-              <dt className="text-xs font-medium text-gray-500">{label}</dt>
-              <dd className="mt-1 text-2xl font-black tabular-nums text-gray-900">{value}</dd>
+            <div key={label} className="rounded-xl bg-canvas px-4 py-3 ring-1 ring-line">
+              <dt className="text-xs font-medium text-ink-2">{label}</dt>
+              <dd className="mt-1 text-2xl font-black tabular-nums text-ink">{value}</dd>
             </div>
           ))}
         </dl>
@@ -559,18 +559,18 @@ export default function TeamMemberPerformanceModal({ member, isOpen, onClose }) 
       className="min-w-0 w-full"
       contentClassName="!flex min-h-0 min-w-0 w-full flex-1 flex-col !overflow-hidden !px-4 !pb-4 !pt-4 sm:!px-6"
     >
-      <div className="shrink-0 space-y-4 border-b border-gray-200 pb-4">
+      <div className="shrink-0 space-y-4 border-b border-line pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <Avatar
               size="lg"
               fallback={member.initials}
-              className="!h-12 !w-12 bg-gradient-to-br from-orange-400 to-orange-600 text-white ring-4 ring-orange-100"
+              className="!h-12 !w-12 bg-accent text-white ring-4 ring-accent-soft"
             />
             <div>
-              <p className="text-lg font-bold text-gray-900">{member.name}</p>
-              <p className="text-sm text-gray-600">{member.role || 'Team member'}</p>
-              <p className="mt-1 text-sm font-semibold text-gray-700">
+              <p className="text-lg font-bold text-ink">{member.name}</p>
+              <p className="text-sm text-ink-2">{member.role || 'Team member'}</p>
+              <p className="mt-1 text-sm font-semibold text-ink-2">
                 {member.percent ?? 0}% team capacity
               </p>
             </div>

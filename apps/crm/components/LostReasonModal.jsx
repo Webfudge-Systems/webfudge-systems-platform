@@ -25,14 +25,14 @@ export default function LostReasonModal({ isOpen, dealName, busy = false, onSave
         }}
         className="space-y-4"
       >
-        <p className="text-sm text-gray-600">
-          {dealName ? <span className="font-medium text-gray-900">{dealName}</span> : 'This deal'} was marked lost. The reason feeds
+        <p className="text-sm text-ink-2">
+          {dealName ? <span className="font-medium text-ink">{dealName}</span> : 'This deal'} was marked lost. The reason feeds
           the lost-reason report in Analytics.
         </p>
         <fieldset className="space-y-2">
           <legend className="sr-only">Lost reason</legend>
           {reasons.map((r) => (
-            <label key={r} className="flex items-center gap-2 text-sm text-gray-800">
+            <label key={r} className="flex items-center gap-2 text-sm text-ink">
               <input type="radio" name="lost-reason" value={r} checked={reason === r} onChange={() => setReason(r)} />
               {r}
             </label>

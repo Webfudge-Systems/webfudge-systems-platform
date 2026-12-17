@@ -63,7 +63,7 @@ const FullCalendarView = dynamic(() => import('../../components/MeetingsCalendar
   ssr: false,
   loading: () => (
     <div className="flex h-96 items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500" />
+      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-accent" />
     </div>
   ),
 });
@@ -191,14 +191,14 @@ function isPast(iso) {
 /** CRM record this meeting is tied to (deal, account, lead, or primary contact). */
 function relatedEntityInfo(meeting) {
   if (meeting?.deal?.name) {
-    return { kind: 'Deal', icon: Briefcase, label: meeting.deal.name, color: 'text-emerald-600' };
+    return { kind: 'Deal', icon: Briefcase, label: meeting.deal.name, color: 'text-sage-ink' };
   }
   if (meeting?.clientAccount?.companyName) {
     return {
       kind: 'Client account',
       icon: Building2,
       label: meeting.clientAccount.companyName,
-      color: 'text-orange-600',
+      color: 'text-accent',
     };
   }
   if (meeting?.leadCompany?.companyName) {
@@ -206,14 +206,14 @@ function relatedEntityInfo(meeting) {
       kind: 'Lead company',
       icon: Building2,
       label: meeting.leadCompany.companyName,
-      color: 'text-violet-600',
+      color: 'text-sky-ink',
     };
   }
   if (meeting?.contact) {
     const name =
       [meeting.contact.firstName, meeting.contact.lastName].filter(Boolean).join(' ') ||
       meeting.contact.email ||
-      'Contact';
+ 'Contact';
     return { kind: 'Contact', icon: User, label: name, color: 'text-sky-600' };
   }
   return null;
@@ -348,7 +348,7 @@ function MeetingAttendeesStack({ meeting }) {
   }, [open]);
 
   if (list.length === 0) {
-    return <span className="text-sm text-gray-400">—</span>;
+    return <span className="text-sm text-ink-3">—</span>;
   }
 
   const maxShow = 4;
@@ -369,20 +369,20 @@ function MeetingAttendeesStack({ meeting }) {
       <div
         ref={menuRef}
         role="tooltip"
-        className="fixed z-[200] min-w-[14rem] max-w-[20rem] rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-3 text-left shadow-xl"
+        className="fixed z-[200] min-w-[14rem] max-w-[20rem] rounded-lg border border-line bg-white py-2 pl-3 pr-3 text-left shadow-card"
         style={{ top: menuTop, left: menuLeft, width: ATTENDEES_POPOVER_WIDTH_PX }}
         onMouseEnter={clearLeaveTimer}
         onMouseLeave={scheduleClose}
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-3">
           Attendees ({list.length})
         </p>
         <ul className="max-h-52 space-y-2 overflow-y-auto text-sm">
           {list.map((a) => (
             <li key={a.key} className="min-w-0">
-              <div className="truncate font-medium text-gray-900">{a.displayName}</div>
-              {a.email ? <div className="truncate text-xs text-gray-500">{a.email}</div> : null}
+              <div className="truncate font-medium text-ink">{a.displayName}</div>
+              {a.email ? <div className="truncate text-xs text-ink-2">{a.email}</div> : null}
             </li>
           ))}
         </ul>
@@ -414,7 +414,7 @@ function MeetingAttendeesStack({ meeting }) {
             ))}
             {overflow > 0 ? (
               <div
-                className="relative z-[10] flex h-6 min-w-[1.5rem] items-center justify-center rounded-full border-2 border-white bg-gray-200 px-1 text-[10px] font-bold text-gray-700 shadow-sm"
+                className="relative z-[10] flex h-6 min-w-[1.5rem] items-center justify-center rounded-full border-2 border-white bg-canvas-2 px-1 text-[10px] font-bold text-ink-2 shadow-sm"
                 title={`${overflow} more attendee${overflow !== 1 ? 's' : ''}`}
               >
                 +{overflow}
@@ -457,13 +457,13 @@ const STATUS_OPTIONS = [
 function FilterPanel({ filters, onChange, onClear, visible }) {
   if (!visible) return null;
   return (
-    <Card className="p-5 border border-orange-100 bg-gradient-to-br from-orange-50/60 to-white">
+    <Card className="p-5 border border-accent-soft bg-accent-soft">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <Filter className="w-4 h-4 text-orange-500" />
+        <h3 className="text-sm font-semibold text-ink-2 flex items-center gap-2">
+          <Filter className="w-4 h-4 text-accent" />
           Filter Meetings
         </h3>
-        <button type="button" onClick={onClear} className="text-xs text-gray-500 hover:text-orange-600 transition-colors">
+        <button type="button" onClick={onClear} className="text-xs text-ink-2 hover:text-accent transition-colors">
           Clear all
         </button>
       </div>
@@ -481,21 +481,21 @@ function FilterPanel({ filters, onChange, onClear, visible }) {
           options={STATUS_OPTIONS}
         />
         <div>
-          <label className="block mb-1.5 text-sm font-medium text-gray-700">From date</label>
+          <label className="block mb-1.5 text-sm font-medium text-ink-2">From date</label>
           <input
             type="date"
             value={filters.fromDate}
             onChange={(e) => onChange('fromDate', e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
         </div>
         <div>
-          <label className="block mb-1.5 text-sm font-medium text-gray-700">To date</label>
+          <label className="block mb-1.5 text-sm font-medium text-ink-2">To date</label>
           <input
             type="date"
             value={filters.toDate}
             onChange={(e) => onChange('toDate', e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           />
         </div>
       </div>
@@ -555,13 +555,13 @@ function AnalyticsPanel({ meetings }) {
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Total', value: total, color: 'bg-blue-500', text: 'text-blue-700', bg: 'bg-blue-50' },
-          { label: 'This week', value: thisWeek, color: 'bg-purple-500', text: 'text-purple-700', bg: 'bg-purple-50' },
-          { label: 'Completion rate', value: `${completionRate}%`, color: 'bg-green-500', text: 'text-green-700', bg: 'bg-green-50' },
-          { label: 'No-show rate', value: `${noShowRate}%`, color: 'bg-red-500', text: 'text-red-700', bg: 'bg-red-50' },
+          { label: 'Total', value: total, color: 'bg-blue-500', text: 'text-sky-ink', bg: 'bg-sky-soft' },
+          { label: 'This week', value: thisWeek, color: 'bg-purple-500', text: 'text-sky-ink', bg: 'bg-sky-soft' },
+          { label: 'Completion rate', value: `${completionRate}%`, color: 'bg-green-500', text: 'text-sage-ink', bg: 'bg-sage' },
+          { label: 'No-show rate', value: `${noShowRate}%`, color: 'bg-red-500', text: 'text-rose-ink', bg: 'bg-rose-soft' },
         ].map((s) => (
           <Card key={s.label} className={`p-5 ${s.bg}`}>
-            <p className="text-xs font-medium text-gray-500 mb-1">{s.label}</p>
+            <p className="text-xs font-medium text-ink-2 mb-1">{s.label}</p>
             <p className={`text-3xl font-black ${s.text}`}>{s.value}</p>
             <div className={`mt-2 h-1 w-full rounded-full bg-white/60`}>
               <div className={`h-1 rounded-full ${s.color}`} style={{ width: '60%' }} />
@@ -573,8 +573,8 @@ function AnalyticsPanel({ meetings }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Status breakdown */}
         <Card className="p-6">
-          <h3 className="mb-4 text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-orange-500" />
+          <h3 className="mb-4 text-sm font-semibold text-ink-2 flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-accent" />
             Status Breakdown
           </h3>
           <div className="space-y-3">
@@ -585,14 +585,14 @@ function AnalyticsPanel({ meetings }) {
               { label: 'No-show', value: noShow, color: 'bg-red-400' },
             ].map((s) => (
               <div key={s.label} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-xs text-gray-600">{s.label}</span>
-                <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+                <span className="w-20 shrink-0 text-xs text-ink-2">{s.label}</span>
+                <div className="flex-1 h-2 rounded-full bg-canvas overflow-hidden">
                   <div
                     className={`h-2 rounded-full ${s.color} transition-all duration-500`}
                     style={{ width: total > 0 ? `${(s.value / total) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="w-6 text-right text-xs font-semibold text-gray-700">{s.value}</span>
+                <span className="w-6 text-right text-xs font-semibold text-ink-2">{s.value}</span>
               </div>
             ))}
           </div>
@@ -600,24 +600,24 @@ function AnalyticsPanel({ meetings }) {
 
         {/* By type */}
         <Card className="p-6">
-          <h3 className="mb-4 text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <Target className="w-4 h-4 text-orange-500" />
+          <h3 className="mb-4 text-sm font-semibold text-ink-2 flex items-center gap-2">
+            <Target className="w-4 h-4 text-accent" />
             By Meeting Type
           </h3>
           {byType.length === 0 ? (
-            <p className="text-sm text-gray-400">No data yet</p>
+            <p className="text-sm text-ink-3">No data yet</p>
           ) : (
             <div className="space-y-3">
               {byType.map((t) => (
                 <div key={t.key} className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 text-xs text-gray-600">{t.label}</span>
-                  <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
+                  <span className="w-20 shrink-0 text-xs text-ink-2">{t.label}</span>
+                  <div className="flex-1 h-2 rounded-full bg-canvas overflow-hidden">
                     <div
                       className="h-2 rounded-full bg-orange-400 transition-all duration-500"
                       style={{ width: `${(t.count / maxType) * 100}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right text-xs font-semibold text-gray-700">{t.count}</span>
+                  <span className="w-6 text-right text-xs font-semibold text-ink-2">{t.count}</span>
                 </div>
               ))}
             </div>
@@ -626,8 +626,8 @@ function AnalyticsPanel({ meetings }) {
 
         {/* By day of week */}
         <Card className="p-6">
-          <h3 className="mb-4 text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-orange-500" />
+          <h3 className="mb-4 text-sm font-semibold text-ink-2 flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-accent" />
             Meetings by Day of Week
           </h3>
           <div className="flex items-end gap-2 h-24">
@@ -635,12 +635,12 @@ function AnalyticsPanel({ meetings }) {
               <div key={day} className="flex flex-1 flex-col items-center gap-1">
                 <div className="w-full flex flex-col items-center justify-end h-16">
                   <div
-                    className="w-full rounded-t-md bg-gradient-to-t from-orange-500 to-orange-300 transition-all duration-500 min-h-[4px]"
+                    className="w-full rounded-t-md bg-accent transition-all duration-500 min-h-[4px]"
                     style={{ height: `${(count / maxDay) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-gray-500 font-medium">{day}</span>
-                <span className="text-[10px] font-bold text-gray-700">{count}</span>
+                <span className="text-[10px] text-ink-2 font-medium">{day}</span>
+                <span className="text-[10px] font-bold text-ink-2">{count}</span>
               </div>
             ))}
           </div>
@@ -648,22 +648,22 @@ function AnalyticsPanel({ meetings }) {
 
         {/* Top owners */}
         <Card className="p-6">
-          <h3 className="mb-4 text-sm font-semibold text-gray-700 flex items-center gap-2">
-            <Award className="w-4 h-4 text-orange-500" />
+          <h3 className="mb-4 text-sm font-semibold text-ink-2 flex items-center gap-2">
+            <Award className="w-4 h-4 text-accent" />
             Top Meeting Owners
           </h3>
           {byOwner.length === 0 ? (
-            <p className="text-sm text-gray-400">No data yet</p>
+            <p className="text-sm text-ink-3">No data yet</p>
           ) : (
             <div className="space-y-3">
               {byOwner.map(([name, count], i) => (
                 <div key={name} className="flex items-center gap-3">
-                  <span className="w-5 shrink-0 text-xs font-bold text-orange-500">#{i + 1}</span>
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-[10px] font-bold text-white">
+                  <span className="w-5 shrink-0 text-xs font-bold text-accent">#{i + 1}</span>
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
                     {name.slice(0, 2).toUpperCase()}
                   </div>
-                  <span className="flex-1 truncate text-sm text-gray-700">{name}</span>
-                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-700">
+                  <span className="flex-1 truncate text-sm text-ink-2">{name}</span>
+                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-accent">
                     {count}
                   </span>
                 </div>
@@ -834,15 +834,15 @@ export default function MeetingsPage() {
 
   const handleExportMeetings = useCallback(() => {
     const headers = [
-      'Title',
-      'Start',
-      'End',
-      'Type',
-      'Status',
-      'Linked record',
-      'Attendees',
-      'Location',
-      'Virtual',
+ 'Title',
+ 'Start',
+ 'End',
+ 'Type',
+ 'Status',
+ 'Linked record',
+ 'Attendees',
+ 'Location',
+ 'Virtual',
     ];
     const rows = filteredMeetings.map((m) => {
       const info = relatedEntityInfo(m);
@@ -959,12 +959,12 @@ export default function MeetingsPage() {
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/meetings/${row.id}`}
-                  className="block truncate font-medium text-gray-900 transition-colors hover:text-orange-600"
+                  className="block truncate font-medium text-ink transition-colors hover:text-accent"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {title}
                 </Link>
-                <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-sm text-gray-500">
+                <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-sm text-ink-2">
                   {row.isVirtual ? (
                     <>
                       <Video className="h-3.5 w-3.5 shrink-0 text-sky-500" aria-hidden />
@@ -972,7 +972,7 @@ export default function MeetingsPage() {
                     </>
                   ) : row.location ? (
                     <>
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                       <span title={row.location}>{locShort}</span>
                     </>
                   ) : (
@@ -996,9 +996,9 @@ export default function MeetingsPage() {
               : '';
           return (
             <div className="min-w-[220px]">
-              <div className="whitespace-nowrap text-sm font-semibold text-gray-900">{dateLine}</div>
+              <div className="whitespace-nowrap text-sm font-semibold text-ink">{dateLine}</div>
               {timeLine ? (
-                <div className="whitespace-nowrap text-sm text-gray-500">{timeLine}</div>
+                <div className="whitespace-nowrap text-sm text-ink-2">{timeLine}</div>
               ) : null}
             </div>
           );
@@ -1009,7 +1009,7 @@ export default function MeetingsPage() {
         label: 'DURATION',
         render: (_, row) => (
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+            <Clock className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
             <TableCellText value={computeDuration(row.startTime, row.endTime)} nowrap emphasized />
           </div>
         ),
@@ -1040,7 +1040,7 @@ export default function MeetingsPage() {
           const { kind, icon: Icon, label, color } = info;
           return (
             <div className="flex min-w-0 max-w-[220px] flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400" title="Deal, client account, lead company, or contact">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-3" title="Deal, client account, lead company, or contact">
                 {kind}
               </span>
               <div className="flex min-w-0 items-center gap-2">
@@ -1070,7 +1070,7 @@ export default function MeetingsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More options"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1088,7 +1088,7 @@ export default function MeetingsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1100,7 +1100,7 @@ export default function MeetingsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!(row.contact?.email || row.attendees?.[0]?.email)}
               onClick={(e) => {
@@ -1114,7 +1114,7 @@ export default function MeetingsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1276,16 +1276,16 @@ export default function MeetingsPage() {
           <TableResultsCount count={totalFiltered} />
 
           {error && (
-            <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+            <div className="flex items-center gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
               <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
-              <p className="text-sm text-red-700">{error}</p>
+              <p className="text-sm text-rose-ink">{error}</p>
               <Button type="button" size="sm" variant="outline" onClick={loadMeetings} className="ml-auto">
                 Retry
               </Button>
             </div>
           )}
 
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             {loading ? (
               <div className="flex flex-col items-center justify-center p-12">
                 <LoadingSpinner size="lg" message="Loading meetings…" />
@@ -1320,7 +1320,7 @@ export default function MeetingsPage() {
                   />
                 )}
                 {totalPages > 1 && (
-                  <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+                  <div className="border-t border-line bg-canvas px-6 py-4">
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
@@ -1352,55 +1352,55 @@ export default function MeetingsPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMeetingActionMenu(null);
                   router.push(`/meetings/${row.id}`);
                 }}
               >
-                <Eye className="h-4 w-4 shrink-0 text-teal-600" />
+                <Eye className="h-4 w-4 shrink-0 text-sage-ink" />
                 View meeting
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMeetingActionMenu(null);
                   router.push(`/meetings/${row.id}?edit=true`);
                 }}
               >
-                <Pencil className="h-4 w-4 shrink-0 text-teal-600" />
+                <Pencil className="h-4 w-4 shrink-0 text-sage-ink" />
                 Edit meeting
               </button>
               {row.status === 'scheduled' ? (
                 <>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setMeetingActionMenu(null);
                       handleMarkComplete(row);
                     }}
                   >
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sage-ink" />
                     Mark complete
                   </button>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setMeetingActionMenu(null);
                       handleCancel(row);
                     }}
                   >
-                    <Ban className="h-4 w-4 shrink-0 text-teal-600" />
+                    <Ban className="h-4 w-4 shrink-0 text-sage-ink" />
                     Cancel meeting
                   </button>
                 </>
               ) : null}
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!(row.contact?.email || row.attendees?.[0]?.email)}
                 onClick={() => {
                   setMeetingActionMenu(null);
@@ -1408,18 +1408,18 @@ export default function MeetingsPage() {
                   if (em) window.location.href = `mailto:${em}`;
                 }}
               >
-                <Mail className="h-4 w-4 shrink-0 text-teal-600" />
+                <Mail className="h-4 w-4 shrink-0 text-sage-ink" />
                 Email attendee
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMeetingActionMenu(null);
                   navigator.clipboard.writeText(`${window.location.origin}/meetings/${row.id}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy URL
               </button>
             </TableRowActionMenuPortal>
@@ -1435,20 +1435,20 @@ export default function MeetingsPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100">
-              <Trash2 className="h-6 w-6 text-red-600" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-soft">
+              <Trash2 className="h-6 w-6 text-rose-ink" />
             </div>
             <div>
-              <p className="text-gray-700">
+              <p className="text-ink-2">
                 Are you sure you want to delete{' '}
-                <strong className="text-gray-900">
+                <strong className="text-ink">
                   &quot;{deleteModal.meeting?.title || 'this meeting'}&quot;
                 </strong>
                 ? This action cannot be undone.
               </p>
             </div>
           </div>
-          <div className="flex justify-end gap-3 border-t border-gray-200 pt-4">
+          <div className="flex justify-end gap-3 border-t border-line pt-4">
             <Button variant="outline" onClick={() => setDeleteModal({ open: false, meeting: null })}>
               Cancel
             </Button>

@@ -23,21 +23,21 @@ const MONTHS_BACK = 6
 
 /** Tiled SVG noise (feTurbulence) for mesh / film-grain overlay on KPI cards */
 const GRAIN_BG = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>'
+ '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>'
 )}")`
 
 function GrainyKpiCard({ children }) {
   return (
-    <div className="relative isolate overflow-hidden rounded-lg border border-orange-400/35 shadow-md">
+    <div className="relative isolate overflow-hidden rounded-lg border border-accent/35 shadow-card">
       {/* White / airy wash on the right */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/45 to-white"
+        className="pointer-events-none absolute inset-0 bg-white"
       />
       {/* Soft ambient tint */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-orange-100/50 via-orange-50/25 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-accent-soft"
       />
       {/* Strong primary glow — bottom-left */}
       <div
@@ -116,9 +116,9 @@ function WonRevenueTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
   const v = payload[0]?.value ?? 0
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-md text-sm">
-      <p className="font-medium text-gray-900">{label}</p>
-      <p className="text-gray-600">{formatCurrency(v)}</p>
+    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-card text-sm">
+      <p className="font-medium text-ink">{label}</p>
+      <p className="text-ink-2">{formatCurrency(v)}</p>
     </div>
   )
 }
@@ -127,9 +127,9 @@ function StageTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const row = payload[0]?.payload
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-md text-sm">
-      <p className="font-medium text-gray-900">{row?.name}</p>
-      <p className="text-gray-600">{row?.count} deals</p>
+    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-card text-sm">
+      <p className="font-medium text-ink">{row?.name}</p>
+      <p className="text-ink-2">{row?.count} deals</p>
     </div>
   )
 }
@@ -223,20 +223,20 @@ export default function SalesAnalyticsWidget({ className = '' }) {
 
   if (loading) {
     return (
-      <Card className={`p-6 shadow-lg ${className}`}>
+      <Card className={`p-6 shadow-card ${className}`}>
         <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-gray-200 rounded w-1/3" />
+          <div className="h-6 bg-canvas-2 rounded w-1/3" />
           <div className="grid grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-24 rounded-lg bg-gradient-to-br from-orange-100 via-orange-50 to-white opacity-90"
+                className="h-24 rounded-lg bg-accent-soft opacity-90"
               />
             ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-            <div className="h-56 bg-gray-100 rounded-lg" />
-            <div className="h-56 bg-gray-100 rounded-lg" />
+            <div className="h-56 bg-canvas rounded-lg" />
+            <div className="h-56 bg-canvas rounded-lg" />
           </div>
         </div>
       </Card>
@@ -247,13 +247,13 @@ export default function SalesAnalyticsWidget({ className = '' }) {
   const hasStageData = computed.totalDeals > 0
 
   return (
-    <Card className={`p-6 shadow-lg ${className}`}>
+    <Card className={`p-6 shadow-card ${className}`}>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Sales Analytics</h2>
-          <p className="text-sm text-gray-600">Performance insights and trends</p>
+          <h2 className="text-xl font-semibold text-ink">Sales Analytics</h2>
+          <p className="text-sm text-ink-2">Performance insights and trends</p>
         </div>
-        <BarChart3 className="w-6 h-6 text-gray-400" />
+        <BarChart3 className="w-6 h-6 text-ink-3" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -276,7 +276,7 @@ export default function SalesAnalyticsWidget({ className = '' }) {
                 </span>
               </div>
             </div>
-            <DollarSign className="h-9 w-9 shrink-0 text-brand-primary drop-shadow-sm" aria-hidden />
+            <DollarSign className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
           </div>
         </GrainyKpiCard>
 
@@ -292,7 +292,7 @@ export default function SalesAnalyticsWidget({ className = '' }) {
                 <span>{computed.winRate.toFixed(1)}% win rate</span>
               </div>
             </div>
-            <Target className="h-9 w-9 shrink-0 text-brand-primary drop-shadow-sm" aria-hidden />
+            <Target className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
           </div>
         </GrainyKpiCard>
 
@@ -308,23 +308,23 @@ export default function SalesAnalyticsWidget({ className = '' }) {
                 <span>Per day (last 30 days, won)</span>
               </div>
             </div>
-            <TrendingUp className="h-9 w-9 shrink-0 text-brand-primary drop-shadow-sm" aria-hidden />
+            <TrendingUp className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
           </div>
         </GrainyKpiCard>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <div className="rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50/60 shadow-md p-5">
+        <div className="rounded-card border border-line bg-white shadow-card p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Revenue Trend</h3>
-              <p className="text-sm text-gray-600 mt-0.5">Won deal value by calendar month (by last update)</p>
+              <h3 className="text-lg font-semibold text-ink">Revenue Trend</h3>
+              <p className="text-sm text-ink-2 mt-0.5">Won deal value by calendar month (by last update)</p>
             </div>
-            <div className="h-10 w-10 shrink-0 rounded-lg border border-orange-200 bg-orange-50 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-orange-600" aria-hidden />
+            <div className="h-10 w-10 shrink-0 rounded-lg border border-accent-soft bg-accent-soft flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-accent" aria-hidden />
             </div>
           </div>
-          <div className="h-60 w-full min-w-0 rounded-xl border border-gray-100 bg-white p-3">
+          <div className="h-60 w-full min-w-0 rounded-card border border-line bg-white p-3">
             {hasRevenueTrend ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={computed.revenueTrend} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
@@ -356,24 +356,24 @@ export default function SalesAnalyticsWidget({ className = '' }) {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/80 text-sm text-gray-500 px-4 text-center">
+              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-line bg-canvas/80 text-sm text-ink-2 px-4 text-center">
                 No won revenue in the last six months. Chart updates when deals are marked won.
               </div>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50/60 shadow-md p-5">
+        <div className="rounded-card border border-line bg-white shadow-card p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Deals by Stage</h3>
-              <p className="text-sm text-gray-600 mt-0.5">Current pipeline distribution</p>
+              <h3 className="text-lg font-semibold text-ink">Deals by Stage</h3>
+              <p className="text-sm text-ink-2 mt-0.5">Current pipeline distribution</p>
             </div>
-            <div className="h-10 w-10 shrink-0 rounded-lg border border-orange-200 bg-orange-50 flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-orange-600" aria-hidden />
+            <div className="h-10 w-10 shrink-0 rounded-lg border border-accent-soft bg-accent-soft flex items-center justify-center">
+              <BarChart3 className="w-5 h-5 text-accent" aria-hidden />
             </div>
           </div>
-          <div className="h-60 w-full min-w-0 rounded-xl border border-gray-100 bg-white py-2.5 pr-2 pb-2.5 pl-1">
+          <div className="h-60 w-full min-w-0 rounded-xl border border-line bg-white py-2.5 pr-2 pb-2.5 pl-1">
             {hasStageData ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart layout="vertical" data={computed.stageBars} margin={{ left: 0, right: 8, top: 2, bottom: 2 }}>
@@ -393,7 +393,7 @@ export default function SalesAnalyticsWidget({ className = '' }) {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/80 text-sm text-gray-500 px-4 text-center">
+              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-line bg-canvas/80 text-sm text-ink-2 px-4 text-center">
                 No deals yet. Create deals to see stage distribution.
               </div>
             )}

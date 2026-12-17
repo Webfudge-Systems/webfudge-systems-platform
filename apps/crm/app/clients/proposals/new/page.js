@@ -74,7 +74,7 @@ const formatCurrency = (value, currency = 'INR') => {
 const numberToWords = (num) => {
   if (!num || isNaN(num)) return '';
   const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+ 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
   const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
   const convert = (n) => {
     if (n < 20) return ones[n];
@@ -490,7 +490,7 @@ function DynamicList({ items, onChange, placeholder = 'Enter item...' }) {
             type="button"
             onClick={() => remove(i)}
             disabled={items.length === 1}
-            className="p-2 text-red-400 hover:text-red-600 disabled:opacity-30 transition-colors"
+            className="p-2 text-red-400 hover:text-rose-ink disabled:opacity-30 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -584,16 +584,16 @@ export default function NewProposalPage() {
         const [lcRes, caRes, cRes] = await Promise.allSettled([
           leadCompanyService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['convertedAccount'],
           }),
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           }),
           contactService.getAll({
             sort: 'createdAt:desc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['leadCompany', 'clientAccount'],
           }),
         ]);
@@ -709,9 +709,9 @@ export default function NewProposalPage() {
   const [outOfScope, setOutOfScope] = useState(['']);
   const [handoverDeliverables, setHandoverDeliverables] = useState(['Production-deployed platform', 'Admin and user accounts', 'User and admin documentation', 'Deployment runbook']);
   const [securityItems, setSecurityItems] = useState([
-    'HTTPS/TLS for all production endpoints',
-    'Role-based access control',
-    'Full audit trail for all actions',
+ 'HTTPS/TLS for all production endpoints',
+ 'Role-based access control',
+ 'Full audit trail for all actions',
   ]);
 
   // ── Computed ──────────────────────────────────────────────────────────────────
@@ -953,13 +953,13 @@ export default function NewProposalPage() {
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Proposal Saved!</h2>
-          <p className="text-gray-600 mb-4">Your proposal has been created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto" />
-          <p className="text-sm text-gray-500 mt-2">Redirecting to proposals...</p>
+          <h2 className="text-2xl font-bold text-ink mb-2">Proposal Saved!</h2>
+          <p className="text-ink-2 mb-4">Your proposal has been created successfully</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <p className="text-sm text-ink-2 mt-2">Redirecting to proposals...</p>
         </div>
       </div>
     );
@@ -968,7 +968,7 @@ export default function NewProposalPage() {
   const previewData = { proposalData, modules, milestones, assumptions, outOfScope, handoverDeliverables, securityItems, totalValue };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* ── Preview Modal ── */}
       <Modal
         isOpen={showPreview}
@@ -979,13 +979,13 @@ export default function NewProposalPage() {
         contentClassName="flex flex-col flex-1 overflow-hidden !p-0"
       >
         {/* sticky action bar */}
-        <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b border-gray-200 bg-white">
-          <p className="text-sm text-gray-500">This is how your proposal will look when downloaded as PDF.</p>
+        <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b border-line bg-white">
+          <p className="text-sm text-ink-2">This is how your proposal will look when downloaded as PDF.</p>
           <Button
             type="button"
             onClick={handleDownloadPDF}
             disabled={isDownloading}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2"
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
           >
             {isDownloading ? (
               <>
@@ -1001,8 +1001,8 @@ export default function NewProposalPage() {
           </Button>
         </div>
         {/* scrollable preview area */}
-        <div className="flex-1 overflow-y-auto overflow-x-auto bg-gray-100 p-6">
-          <div className="shadow-2xl mx-auto" style={{ width: '794px', minWidth: '794px' }}>
+        <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
+          <div className="shadow-card mx-auto" style={{ width: '794px', minWidth: '794px' }}>
             <div ref={previewRef}>
               <ProposalPreviewDocument data={previewData} />
             </div>
@@ -1030,16 +1030,16 @@ export default function NewProposalPage() {
         />
 
         {/* Builder vs upload toggle */}
-        <div className="rounded-2xl border border-gray-200/80 bg-gradient-to-br from-gray-50 to-white p-4 shadow-sm">
-          <p className="text-sm font-medium text-gray-700 mb-3">How would you like to add this proposal?</p>
-          <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+        <div className="rounded-2xl border border-line/80 bg-white p-4 shadow-sm">
+          <p className="text-sm font-medium text-ink-2 mb-3">How would you like to add this proposal?</p>
+          <div className="inline-flex rounded-xl border border-line bg-white p-1 shadow-sm">
             <button
               type="button"
               onClick={() => switchCreationMode('builder')}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
                 creationMode === 'builder'
-                  ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md'
-                  : 'text-gray-600 hover:bg-gray-50'
+                  ? 'bg-accent text-white shadow-card'
+                  : 'text-ink-2 hover:bg-canvas'
               }`}
             >
               <Hammer className="w-4 h-4" />
@@ -1050,8 +1050,8 @@ export default function NewProposalPage() {
               onClick={() => switchCreationMode('upload')}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
                 creationMode === 'upload'
-                  ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md'
-                  : 'text-gray-600 hover:bg-gray-50'
+                  ? 'bg-accent text-white shadow-card'
+                  : 'text-ink-2 hover:bg-canvas'
               }`}
             >
               <Upload className="w-4 h-4" />
@@ -1062,12 +1062,12 @@ export default function NewProposalPage() {
 
         {/* Validation error banner */}
         {Object.keys(errors).length > 0 && (
-          <div className="rounded-xl bg-red-50 border-2 border-red-300 p-5">
+          <div className="rounded-xl bg-rose-soft border-2 border-rose-soft p-5">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-6 h-6 text-rose-ink flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-red-900 font-semibold text-base mb-1">Please fix the following errors:</h4>
-                <ul className="list-disc list-inside space-y-1 text-red-700 text-sm">
+                <h4 className="text-rose-ink font-semibold text-base mb-1">Please fix the following errors:</h4>
+                <ul className="list-disc list-inside space-y-1 text-rose-ink text-sm">
                   {errors.submit && <li>{errors.submit}</li>}
                   {errors.proposalTitle && <li>{errors.proposalTitle}</li>}
                   {errors.clientCompanyName && <li>{errors.clientCompanyName}</li>}
@@ -1088,7 +1088,7 @@ export default function NewProposalPage() {
             icon={FileText}
             title="Proposal Information"
             description="Document type, reference number and dates"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
@@ -1153,7 +1153,7 @@ export default function NewProposalPage() {
             icon={Building2}
             title="Client Details (Prepared For)"
             description="Company and contact details of the client"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
@@ -1166,7 +1166,7 @@ export default function NewProposalPage() {
                   icon={Building2}
                   disabled={loadingRefs || Boolean(clientAccountId)}
                 />
-                <p className="mt-1.5 text-xs text-gray-500">
+                <p className="mt-1.5 text-xs text-ink-2">
                   Converted leads are hidden — use Client Account for existing clients.
                 </p>
               </div>
@@ -1238,28 +1238,28 @@ export default function NewProposalPage() {
               icon={Upload}
               title="Upload Proposal PDF"
               description="Attach your existing proposal document (PDF only, max 25 MB)"
-              cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+              cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
             >
               <div className="max-w-xl">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-ink-2 mb-2">
                   Proposal file *
                 </label>
                 <div
                   className={`relative rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
                     errors.pdfFile
-                      ? 'border-red-300 bg-red-50/50'
+                      ? 'border-rose-soft bg-rose-soft/50'
                       : pdfFile
-                        ? 'border-orange-300 bg-orange-50/30'
-                        : 'border-gray-200 bg-gray-50/50 hover:border-orange-200 hover:bg-orange-50/20'
+                        ? 'border-accent-soft bg-accent-soft/30'
+                        : 'border-line bg-canvas/50 hover:border-accent-soft hover:bg-accent-soft/20'
                   }`}
                 >
-                  <Upload className="w-10 h-10 text-orange-400 mx-auto mb-3" />
+                  <Upload className="w-10 h-10 text-accent mx-auto mb-3" />
                   {pdfFile ? (
-                    <p className="text-sm font-semibold text-gray-900">{pdfFile.name}</p>
+                    <p className="text-sm font-semibold text-ink">{pdfFile.name}</p>
                   ) : (
-                    <p className="text-sm text-gray-600 mb-1">Drag and drop or click to choose a PDF</p>
+                    <p className="text-sm text-ink-2 mb-1">Drag and drop or click to choose a PDF</p>
                   )}
-                  <p className="text-xs text-gray-500 mt-1">PDF only</p>
+                  <p className="text-xs text-ink-2 mt-1">PDF only</p>
                   <input
                     type="file"
                     accept="application/pdf,.pdf"
@@ -1268,7 +1268,7 @@ export default function NewProposalPage() {
                   />
                 </div>
                 {errors.pdfFile && (
-                  <p className="mt-2 text-sm text-red-600">{errors.pdfFile}</p>
+                  <p className="mt-2 text-sm text-rose-ink">{errors.pdfFile}</p>
                 )}
               </div>
             </FormSectionCard>
@@ -1281,16 +1281,16 @@ export default function NewProposalPage() {
             icon={User}
             title="Prepared By (Your Organization)"
             description={currentOrg ? `Pre-filled from: ${currentOrg.name}` : 'Your company details that appear on the proposal'}
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             {currentOrg && (
-              <div className="mb-5 flex items-center gap-3 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Building2 className="w-4 h-4 text-blue-600" />
+              <div className="mb-5 flex items-center gap-3 rounded-xl bg-sky-soft border border-sky-soft px-4 py-3">
+                <div className="w-8 h-8 rounded-full bg-sky-soft flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-4 h-4 text-sky-ink" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-blue-900">{currentOrg.name}</p>
-                  <p className="text-xs text-blue-600">Active organization — you can edit the details below if needed</p>
+                  <p className="text-sm font-semibold text-sky-ink">{currentOrg.name}</p>
+                  <p className="text-xs text-sky-ink">Active organization — you can edit the details below if needed</p>
                 </div>
               </div>
             )}
@@ -1337,7 +1337,7 @@ export default function NewProposalPage() {
             icon={Target}
             title="Project Information"
             description="Project name and high-level overview"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 gap-6">
               <div>
@@ -1366,38 +1366,38 @@ export default function NewProposalPage() {
             icon={Layers}
             title="Scope of Work — Modules & Deliverables"
             description="Add each deliverable module with its price, features, and acceptance criteria"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             {errors.modules && (
-              <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2 flex items-center gap-2">
+              <div className="mb-4 text-sm text-rose-ink bg-rose-soft border border-rose-soft rounded-lg px-4 py-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" /> {errors.modules}
               </div>
             )}
 
             {/* Total value bar */}
             {totalValue > 0 && (
-              <div className="mb-5 flex items-center justify-between rounded-xl bg-gradient-to-r from-orange-50 to-pink-50 border border-orange-200 px-5 py-3">
-                <span className="text-sm font-medium text-gray-700">Total Module Value</span>
-                <span className="text-xl font-bold text-orange-600">{formatCurrency(totalValue, proposalData.currency)}</span>
+              <div className="mb-5 flex items-center justify-between rounded-xl bg-accent-soft border border-accent-soft px-5 py-3">
+                <span className="text-sm font-medium text-ink-2">Total Module Value</span>
+                <span className="text-xl font-bold text-accent">{formatCurrency(totalValue, proposalData.currency)}</span>
               </div>
             )}
 
             <div className="space-y-5">
               {modules.map((mod, index) => (
-                <div key={mod.id} className="relative rounded-xl bg-white border border-gray-200 shadow-sm p-5">
+                <div key={mod.id} className="relative rounded-card bg-white border border-line shadow-sm p-5">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center">
-                        <span className="text-xs font-bold text-orange-600">{index + 1}</span>
+                      <div className="w-7 h-7 rounded-full bg-accent-soft flex items-center justify-center">
+                        <span className="text-xs font-bold text-accent">{index + 1}</span>
                       </div>
-                      <span className="font-semibold text-gray-900 text-sm">Module {index + 1}</span>
-                      {mod.name && <span className="text-gray-500 text-sm">— {mod.name}</span>}
+                      <span className="font-semibold text-ink text-sm">Module {index + 1}</span>
+                      {mod.name && <span className="text-ink-2 text-sm">— {mod.name}</span>}
                     </div>
                     {modules.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeModule(mod.id)}
-                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-1.5 text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1450,7 +1450,7 @@ export default function NewProposalPage() {
                 type="button"
                 onClick={addModule}
                 size="sm"
-                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                className="bg-ink hover:bg-ink/90 text-white"
               >
                 <Plus className="w-4 h-4 mr-1" /> Add Module
               </Button>
@@ -1462,7 +1462,7 @@ export default function NewProposalPage() {
             icon={Flag}
             title="Timeline & Milestones"
             description="Project timeline and payment milestone schedule"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="mb-5">
               <Input
@@ -1475,7 +1475,7 @@ export default function NewProposalPage() {
             </div>
 
             {milestoneTotal !== 0 && milestoneTotal !== 100 && (
-              <div className="mb-4 flex items-center gap-2 text-sm rounded-lg px-4 py-2 border bg-amber-50 border-amber-200 text-amber-700">
+              <div className="mb-4 flex items-center gap-2 text-sm rounded-lg px-4 py-2 border bg-sand-soft border-sand-soft text-sand-ink">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 Milestone payments total {milestoneTotal}% (should sum to 100%)
               </div>
@@ -1483,14 +1483,14 @@ export default function NewProposalPage() {
 
             <div className="space-y-4">
               {milestones.map((ms, index) => (
-                <div key={ms.id} className="rounded-xl bg-white border border-gray-200 shadow-sm p-4">
+                <div key={ms.id} className="rounded-card bg-white border border-line shadow-sm p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="font-semibold text-gray-900 text-sm">Milestone {index + 1}</span>
+                    <span className="font-semibold text-ink text-sm">Milestone {index + 1}</span>
                     {milestones.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeMilestone(ms.id)}
-                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-1.5 text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1526,7 +1526,7 @@ export default function NewProposalPage() {
                     </div>
                   </div>
                   {ms.paymentPercent && totalValue > 0 && (
-                    <div className="mt-2 text-right text-sm text-orange-600 font-semibold">
+                    <div className="mt-2 text-right text-sm text-accent font-semibold">
                       = {formatCurrency((totalValue * parseFloat(ms.paymentPercent)) / 100, proposalData.currency)}
                     </div>
                   )}
@@ -1538,7 +1538,7 @@ export default function NewProposalPage() {
                 type="button"
                 onClick={addMilestone}
                 size="sm"
-                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                className="bg-ink hover:bg-ink/90 text-white"
               >
                 <Plus className="w-4 h-4 mr-1" /> Add Milestone
               </Button>
@@ -1550,7 +1550,7 @@ export default function NewProposalPage() {
             icon={DollarSign}
             title="Billing & Change Control"
             description="Out-of-scope rates, payment terms, and tax details"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
@@ -1605,7 +1605,7 @@ export default function NewProposalPage() {
             icon={Info}
             title="Assumptions"
             description="List the assumptions made while scoping this proposal"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <DynamicList
               items={assumptions}
@@ -1619,7 +1619,7 @@ export default function NewProposalPage() {
             icon={Shield}
             title="Security & Compliance"
             description="Security standards and compliance items included in the engagement"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <DynamicList
               items={securityItems}
@@ -1633,7 +1633,7 @@ export default function NewProposalPage() {
             icon={Package}
             title="Deliverables at Handover"
             description="What gets handed over to the client at project completion"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <DynamicList
               items={handoverDeliverables}
@@ -1647,7 +1647,7 @@ export default function NewProposalPage() {
             icon={ListChecks}
             title="Out of Scope"
             description="Explicitly list what is NOT included in this engagement"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <DynamicList
               items={outOfScope}
@@ -1661,7 +1661,7 @@ export default function NewProposalPage() {
             icon={BookOpen}
             title="Acceptance & Next Steps"
             description="Custom acceptance notes (leave blank to use default)"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <Textarea
               label="Acceptance Notes (optional)"
@@ -1691,7 +1691,7 @@ export default function NewProposalPage() {
                   type="button"
                   onClick={handlePreview}
                   variant="outline"
-                  className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                  className="flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
                 >
                   <Eye className="w-4 h-4" />
                   Preview Proposal
@@ -1700,7 +1700,7 @@ export default function NewProposalPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 min-w-[160px]"
+                className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 min-w-[160px]"
               >
                 {isSubmitting ? (
                   <>

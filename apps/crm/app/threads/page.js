@@ -38,9 +38,9 @@ const ENTITY_CONFIG = {
   lead_company: {
     label: 'Lead',
     icon: Building2,
-    color: 'text-violet-600',
-    bg: 'bg-violet-50',
-    ring: 'ring-violet-200',
+    color: 'text-sky-ink',
+    bg: 'bg-sky-soft',
+    ring: 'ring-sky-soft',
     badgeVariant: 'purple',
     href: (id) => `/sales/lead-companies/${id}`,
     fetchComments: ({ entityId, limit }) => fetchLeadCompanyComments({ leadCompanyId: entityId, limit }),
@@ -49,9 +49,9 @@ const ENTITY_CONFIG = {
   deal: {
     label: 'Deal',
     icon: Briefcase,
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-    ring: 'ring-emerald-200',
+    color: 'text-sage-ink',
+    bg: 'bg-sage',
+    ring: 'ring-sage',
     badgeVariant: 'success',
     href: (id) => `/sales/deals/${id}`,
     fetchComments: ({ entityId, limit }) => fetchDealComments({ dealId: entityId, limit }),
@@ -71,9 +71,9 @@ const ENTITY_CONFIG = {
   client_account: {
     label: 'Client',
     icon: Users,
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
-    ring: 'ring-orange-200',
+    color: 'text-accent',
+    bg: 'bg-accent-soft',
+    ring: 'ring-accent-soft',
     badgeVariant: 'orange',
     href: (id) => `/clients/accounts/${id}`,
     fetchComments: ({ entityId, limit }) => fetchClientAccountComments({ clientAccountId: entityId, limit }),
@@ -117,7 +117,7 @@ function actorLabel(actor) {
   return (
     actor.username?.trim() ||
     actor.email?.split('@')[0]?.trim() ||
-    `User ${actor.id}`
+ `User ${actor.id}`
   );
 }
 
@@ -131,14 +131,14 @@ function actorInitials(actor) {
 }
 
 const ACTOR_GRADIENTS = [
-  'from-orange-400 to-pink-500',
-  'from-violet-500 to-purple-600',
-  'from-sky-400 to-blue-500',
-  'from-emerald-400 to-teal-500',
-  'from-amber-400 to-orange-500',
-  'from-rose-400 to-pink-600',
-  'from-indigo-400 to-violet-500',
-  'from-cyan-400 to-sky-500',
+ 'from-orange-400 to-pink-500',
+ 'from-violet-500 to-purple-600',
+ 'from-sky-400 to-blue-500',
+ 'from-emerald-400 to-teal-500',
+ 'from-amber-400 to-orange-500',
+ 'from-rose-400 to-pink-600',
+ 'from-indigo-400 to-violet-500',
+ 'from-cyan-400 to-sky-500',
 ];
 
 function actorGradient(actor) {
@@ -227,11 +227,11 @@ function groupMessagesByDate(messages) {
 function DateDivider({ label }) {
   return (
     <div className="flex items-center gap-2 py-3 px-1 select-none" aria-hidden>
-      <div className="flex-1 h-px bg-gray-100" />
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-1">
+      <div className="flex-1 h-px bg-canvas" />
+      <span className="text-[10px] font-semibold uppercase tracking-widest text-ink-3 px-1">
         {label}
       </span>
-      <div className="flex-1 h-px bg-gray-100" />
+      <div className="flex-1 h-px bg-canvas" />
     </div>
   );
 }
@@ -253,7 +253,7 @@ function ChatMessage({ msg, highlighted, onPin }) {
 
   return (
     <div
-      className={`group relative flex gap-3 rounded-xl px-3 py-2 transition-colors duration-100 ${highlighted ? 'bg-orange-50/80 ring-1 ring-orange-200/60' : 'hover:bg-gray-50/60'
+      className={`group relative flex gap-3 rounded-xl px-3 py-2 transition-colors duration-100 ${highlighted ? 'bg-accent-soft/80 ring-1 ring-accent-soft/60' : 'hover:bg-canvas/60'
         }`}
       onMouseEnter={() => setShowActions(true)}
       onMouseLeave={() => { setShowActions(false); setShowEmojiPicker(false); }}
@@ -267,14 +267,14 @@ function ChatMessage({ msg, highlighted, onPin }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-xs font-semibold text-gray-800 truncate max-w-[160px]">
+          <span className="text-xs font-semibold text-ink truncate max-w-[160px]">
             {actorLabel(actor)}
           </span>
-          <span className="text-[10px] text-gray-400 tabular-nums whitespace-nowrap">
+          <span className="text-[10px] text-ink-3 tabular-nums whitespace-nowrap">
             {formatRelTime(msg.createdAt)}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-gray-700 leading-relaxed break-words whitespace-pre-wrap">
+        <p className="mt-0.5 text-sm text-ink-2 leading-relaxed break-words whitespace-pre-wrap">
           <ChatMessageText text={text} />
         </p>
         {reactionEntries.length > 0 && (
@@ -284,7 +284,7 @@ function ChatMessage({ msg, highlighted, onPin }) {
                 key={emoji}
                 type="button"
                 onClick={() => handleReact(emoji)}
-                className="inline-flex items-center gap-0.5 rounded-full border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-xs font-medium text-orange-800 hover:bg-orange-100 transition-colors"
+                className="inline-flex items-center gap-0.5 rounded-full border border-accent-soft bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-orange-800 hover:bg-accent-soft transition-colors"
               >
                 {emoji} <span className="ml-0.5 text-[10px] tabular-nums">1</span>
               </button>
@@ -293,24 +293,24 @@ function ChatMessage({ msg, highlighted, onPin }) {
         )}
       </div>
       {showActions && (
-        <div className="absolute right-2 top-1.5 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white shadow-md p-0.5 z-10">
+        <div className="absolute right-2 top-1.5 flex items-center gap-0.5 rounded-lg border border-line bg-white shadow-card p-0.5 z-10">
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowEmojiPicker((v) => !v)}
-              className="p-1.5 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+              className="p-1.5 rounded text-ink-3 hover:text-ink-2 hover:bg-canvas transition-colors"
               title="React"
             >
               <Smile className="w-3.5 h-3.5" />
             </button>
             {showEmojiPicker && (
-              <div className="absolute right-0 bottom-8 z-20 flex flex-wrap gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-xl w-44">
+              <div className="absolute right-0 bottom-8 z-20 flex flex-wrap gap-1 rounded-xl border border-line bg-white p-2 shadow-card w-44">
                 {EMOJI_PALETTE.map((e) => (
                   <button
                     key={e}
                     type="button"
                     onClick={() => handleReact(e)}
-                    className="text-base rounded-lg hover:bg-gray-100 w-8 h-8 flex items-center justify-center transition-colors"
+                    className="text-base rounded-lg hover:bg-canvas w-8 h-8 flex items-center justify-center transition-colors"
                   >
                     {e}
                   </button>
@@ -321,7 +321,7 @@ function ChatMessage({ msg, highlighted, onPin }) {
           <button
             type="button"
             onClick={() => onPin?.(msg)}
-            className="p-1.5 rounded text-gray-400 hover:text-amber-500 hover:bg-amber-50 transition-colors"
+            className="p-1.5 rounded text-ink-3 hover:text-amber-500 hover:bg-sand-soft transition-colors"
             title="Pin message"
           >
             <Pin className="w-3.5 h-3.5" />
@@ -351,9 +351,9 @@ function ThreadListItem({ thread, active, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left rounded-xl border border-l-4 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 ${accentBorder} ${active
-        ? 'bg-orange-50 border-orange-200 shadow-sm'
-        : 'bg-white border-gray-100 hover:bg-gray-50 hover:border-gray-200 hover:shadow-sm'
+      className={`w-full text-left rounded-xl border border-l-4 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 ${accentBorder} ${active
+        ? 'bg-accent-soft border-accent-soft shadow-sm'
+        : 'bg-white border-line hover:bg-canvas hover:border-line hover:shadow-sm'
         }`}
     >
       <div className="px-3.5 py-3 flex flex-col gap-2">
@@ -362,12 +362,12 @@ function ThreadListItem({ thread, active, onClick }) {
           <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${config.bg}`} aria-hidden>
             <Icon className={`h-3.5 w-3.5 ${config.color}`} />
           </div>
-          <span className="flex-1 min-w-0 text-sm font-semibold text-gray-900 truncate">
+          <span className="flex-1 min-w-0 text-sm font-semibold text-ink truncate">
             {thread.entityName || `${config.label} #${thread.subjectId}`}
           </span>
           <time
             dateTime={thread.latestActivity?.createdAt}
-            className="shrink-0 text-[11px] tabular-nums text-gray-400 font-medium"
+            className="shrink-0 text-[11px] tabular-nums text-ink-3 font-medium"
           >
             {formatRelTime(thread.latestActivity?.createdAt)}
           </time>
@@ -379,7 +379,7 @@ function ThreadListItem({ thread, active, onClick }) {
             {config.label}
           </Badge>
           {preview ? (
-            <p className="text-xs text-gray-500 leading-relaxed line-clamp-1 min-w-0 flex-1 italic">
+            <p className="text-xs text-ink-2 leading-relaxed line-clamp-1 min-w-0 flex-1 italic">
               &ldquo;{preview}&rdquo;
             </p>
           ) : (
@@ -397,11 +397,11 @@ function ThreadListItem({ thread, active, onClick }) {
                 alt={actorLabel(actor)}
                 fallback={actorInitials(actor)}
                 title={actorLabel(actor)}
-                className="ring-2 ring-white bg-orange-500 text-[10px] font-semibold"
+                className="ring-2 ring-white bg-accent text-[10px] font-semibold"
               />
             ))}
           </div>
-          <div className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${active ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'
+          <div className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${active ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-2'
             }`}>
             <MessageSquare className="w-3 h-3" />
             {thread.count}
@@ -619,7 +619,7 @@ export default function ThreadsPage() {
             type="button"
             onClick={() => loadThreadList(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-2 shadow-sm hover:bg-canvas disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
@@ -629,12 +629,12 @@ export default function ThreadsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4" style={{ minHeight: '78vh' }}>
         {/* ── Thread List ─────────────────────────────────────────────────── */}
-        <Card className="flex flex-col border border-gray-200 overflow-hidden !p-3" style={{ maxHeight: '80vh' }}>
+        <Card className="flex flex-col border border-line overflow-hidden !p-3" style={{ maxHeight: '80vh' }}>
           {/* List header */}
-          <div className="shrink-0 px-4 pt-4 pb-3 border-b border-gray-100">
+          <div className="shrink-0 px-4 pt-4 pb-3 border-b border-line">
             <div className="mb-3 flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 shrink-0 text-orange-500" aria-hidden />
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+              <MessageSquare className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                 Conversations
               </h2>
               {!listLoading ? (
@@ -645,17 +645,17 @@ export default function ThreadsPage() {
             </div>
 
             {/* Search */}
-            <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 focus-within:border-orange-300 focus-within:bg-white focus-within:ring-1 focus-within:ring-orange-100 transition-all">
-              <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <div className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 py-1.5 focus-within:border-accent-soft focus-within:bg-white focus-within:ring-1 focus-within:ring-accent-soft transition-all">
+              <Search className="w-3.5 h-3.5 text-ink-3 shrink-0" />
               <input
                 type="text"
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
                 placeholder="Search threads…"
-                className="flex-1 text-sm text-gray-700 placeholder-gray-400 bg-transparent outline-none"
+                className="flex-1 text-sm text-ink-2 placeholder-gray-400 bg-transparent outline-none"
               />
               {listSearch && (
-                <button type="button" onClick={() => setListSearch('')} className="text-gray-400 hover:text-gray-600">
+                <button type="button" onClick={() => setListSearch('')} className="text-ink-3 hover:text-ink-2">
                   <X className="w-3 h-3" />
                 </button>
               )}
@@ -669,8 +669,8 @@ export default function ThreadsPage() {
                   type="button"
                   onClick={() => setFilterType(value)}
                   className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${filterType === value
-                    ? 'bg-orange-500 text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    ? 'bg-accent text-white shadow-sm'
+                    : 'bg-canvas text-ink-2 hover:bg-canvas-2'
                     }`}
                 >
                   <Ic className="w-3 h-3" />
@@ -687,12 +687,12 @@ export default function ThreadsPage() {
                 <LoadingSpinner message="Loading threads…" />
               </div>
             ) : listError ? (
-              <div className="mx-2 my-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                <p className="text-sm text-red-700">{listError}</p>
+              <div className="mx-2 my-4 rounded-xl border border-rose-soft bg-rose-soft px-4 py-3">
+                <p className="text-sm text-rose-ink">{listError}</p>
                 <button
                   type="button"
                   onClick={() => loadThreadList()}
-                  className="mt-2 text-xs text-red-600 underline hover:no-underline"
+                  className="mt-2 text-xs text-rose-ink underline hover:no-underline"
                 >
                   Try again
                 </button>
@@ -724,17 +724,17 @@ export default function ThreadsPage() {
 
         {/* ── Chat Panel ──────────────────────────────────────────────────── */}
         <Card
-          className="flex flex-col border border-gray-200 overflow-hidden !p-3"
+          className="flex flex-col border border-line overflow-hidden !p-3"
           style={{ maxHeight: '78vh' }}
         >
           {!selectedThread ? (
             <div className="flex-1 flex flex-col items-center justify-center py-20 px-8 text-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-pink-100 flex items-center justify-center shadow-inner">
-                <MessageSquare className="w-7 h-7 text-orange-400" />
+              <div className="w-16 h-16 rounded-2xl bg-accent-soft flex items-center justify-center shadow-inner">
+                <MessageSquare className="w-7 h-7 text-accent" />
               </div>
               <div>
-                <p className="text-base font-semibold text-gray-700">Select a thread</p>
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-base font-semibold text-ink-2">Select a thread</p>
+                <p className="text-sm text-ink-3 mt-1">
                   Choose a conversation from the list to view and reply.
                 </p>
               </div>
@@ -742,7 +742,7 @@ export default function ThreadsPage() {
           ) : (
             <>
               {/* Chat header */}
-              <div className="shrink-0 flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-4 pb-3 pt-3.5">
+              <div className="shrink-0 flex items-center justify-between border-b border-line bg-canvas/80 px-4 pb-3 pt-3.5">
                 <div className="flex min-w-0 items-center gap-3">
                   {selectedConfig && (
                     <div
@@ -755,7 +755,7 @@ export default function ThreadsPage() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-base font-semibold leading-snug text-gray-900">
+                    <p className="truncate text-base font-semibold leading-snug text-ink">
                       {selectedThread.entityName || `${selectedConfig?.label} #${selectedThread.subjectId}`}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -764,7 +764,7 @@ export default function ThreadsPage() {
                           {selectedConfig.label}
                         </Badge>
                       ) : null}
-                      <span className="text-sm font-medium text-gray-500">
+                      <span className="text-sm font-medium text-ink-2">
                         {chatMessages.length} message{chatMessages.length !== 1 ? 's' : ''}
                       </span>
                     </div>
@@ -778,8 +778,8 @@ export default function ThreadsPage() {
                       if (!showChatSearch) setTimeout(() => document.getElementById('thread-chat-search')?.focus(), 80);
                     }}
                     className={`p-1.5 rounded-lg transition-colors ${showChatSearch
-                      ? 'bg-orange-100 text-orange-600'
-                      : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-ink-3 hover:text-ink-2 hover:bg-canvas'
                       }`}
                     title="Search messages"
                   >
@@ -788,7 +788,7 @@ export default function ThreadsPage() {
                   {entityHref && (
                     <Link
                       href={entityHref}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-brand-primary hover:bg-orange-50 transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-accent hover:bg-accent-soft transition-colors"
                     >
                       Open record
                       <ChevronRight className="w-3 h-3" />
@@ -799,25 +799,25 @@ export default function ThreadsPage() {
 
               {/* Chat search bar */}
               {showChatSearch && (
-                <div className="shrink-0 px-3 py-2 border-b border-gray-100 bg-gray-50/50">
-                  <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 focus-within:border-orange-300 focus-within:ring-1 focus-within:ring-orange-100/80">
-                    <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                <div className="shrink-0 px-3 py-2 border-b border-line bg-canvas/50">
+                  <div className="flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 focus-within:border-accent-soft focus-within:ring-1 focus-within:ring-accent-soft/80">
+                    <Search className="w-3.5 h-3.5 text-ink-3 shrink-0" />
                     <input
                       id="thread-chat-search"
                       type="text"
                       value={chatSearch}
                       onChange={(e) => setChatSearch(e.target.value)}
                       placeholder="Search messages…"
-                      className="flex-1 text-sm text-gray-700 placeholder-gray-400 bg-transparent outline-none"
+                      className="flex-1 text-sm text-ink-2 placeholder-gray-400 bg-transparent outline-none"
                     />
                     {chatSearch && (
-                      <button type="button" onClick={() => setChatSearch('')} className="text-gray-400 hover:text-gray-600">
+                      <button type="button" onClick={() => setChatSearch('')} className="text-ink-3 hover:text-ink-2">
                         <X className="w-3 h-3" />
                       </button>
                     )}
                   </div>
                   {chatSearch && (
-                    <p className="mt-1 text-[10px] text-gray-400 text-center">
+                    <p className="mt-1 text-[10px] text-ink-3 text-center">
                       {filteredChatMessages.length} result{filteredChatMessages.length !== 1 ? 's' : ''}
                     </p>
                   )}
@@ -826,15 +826,15 @@ export default function ThreadsPage() {
 
               {/* Pinned message banner */}
               {pinnedMessage && (
-                <div className="shrink-0 flex items-start gap-2 px-3 py-2 bg-amber-50 border-b border-amber-100">
+                <div className="shrink-0 flex items-start gap-2 px-3 py-2 bg-sand-soft border-b border-sand-soft">
                   <Pin className="w-3 h-3 text-amber-500 mt-0.5 shrink-0" />
-                  <p className="flex-1 text-xs text-amber-800 line-clamp-1">
+                  <p className="flex-1 text-xs text-sand-ink line-clamp-1">
                     <ChatMessageText
                       text={extractComment(pinnedMessage)}
-                      linkClassName="text-amber-900 underline underline-offset-2 hover:text-amber-950 break-all"
+                      linkClassName="text-sand-ink underline underline-offset-2 hover:text-amber-950 break-all"
                     />
                   </p>
-                  <button type="button" onClick={() => setPinnedMessage(null)} className="text-amber-400 hover:text-amber-600 transition-colors shrink-0">
+                  <button type="button" onClick={() => setPinnedMessage(null)} className="text-amber-400 hover:text-sand-ink transition-colors shrink-0">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -847,26 +847,26 @@ export default function ThreadsPage() {
                     <LoadingSpinner message="Loading messages…" />
                   </div>
                 ) : chatError ? (
-                  <div className="mx-2 my-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                    <p className="text-sm text-red-700">{chatError}</p>
+                  <div className="mx-2 my-4 rounded-xl border border-rose-soft bg-rose-soft px-4 py-3">
+                    <p className="text-sm text-rose-ink">{chatError}</p>
                     <button
                       type="button"
                       onClick={() => loadChat(selectedThread)}
-                      className="mt-2 text-xs text-red-600 underline hover:no-underline"
+                      className="mt-2 text-xs text-rose-ink underline hover:no-underline"
                     >
                       Try again
                     </button>
                   </div>
                 ) : filteredChatMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16 gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-pink-100 flex items-center justify-center shadow-inner">
-                      <Hash className="w-6 h-6 text-orange-400" />
+                    <div className="w-14 h-14 rounded-2xl bg-accent-soft flex items-center justify-center shadow-inner">
+                      <Hash className="w-6 h-6 text-accent" />
                     </div>
                     <div className="text-center">
-                      <p className="text-sm font-semibold text-gray-700">
+                      <p className="text-sm font-semibold text-ink-2">
                         {chatSearch ? 'No results found' : 'No messages yet'}
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-ink-3 mt-1">
                         {chatSearch
                           ? 'Try a different search term'
                           : 'Be the first to comment on this record'}
@@ -892,18 +892,18 @@ export default function ThreadsPage() {
               </div>
 
               {/* Composer */}
-              <div className="shrink-0 border-t border-gray-100 bg-white px-4 pt-3 pb-4">
+              <div className="shrink-0 border-t border-line bg-white px-4 pt-3 pb-4">
                 {sendError && (
-                  <div className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-1.5">
-                    <span className="text-xs text-red-700 flex-1">{sendError}</span>
-                    <button type="button" onClick={() => setSendError('')} className="text-red-400 hover:text-red-600">
+                  <div className="mb-2 flex items-center gap-2 rounded-lg bg-rose-soft border border-rose-soft px-3 py-1.5">
+                    <span className="text-xs text-rose-ink flex-1">{sendError}</span>
+                    <button type="button" onClick={() => setSendError('')} className="text-red-400 hover:text-rose-ink">
                       <X className="w-3 h-3" />
                     </button>
                   </div>
                 )}
-                <div className="flex items-end gap-2.5 rounded-xl border border-gray-200 bg-gray-50/80 px-3 py-2.5 transition-all duration-150 focus-within:border-orange-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-100/80 focus-within:shadow-sm">
+                <div className="flex items-end gap-2.5 rounded-xl border border-line bg-canvas/80 px-3 py-2.5 transition-all duration-150 focus-within:border-accent-soft focus-within:bg-white focus-within:ring-2 focus-within:ring-accent-soft/80 focus-within:shadow-sm">
                   <div className="shrink-0 mb-0.5">
-                    <div className="w-7 h-7 rounded-full bg-orange-500 flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
+                    <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
                       Y
                     </div>
                   </div>
@@ -915,13 +915,13 @@ export default function ThreadsPage() {
                     mentionUsers={mentionUsers}
                     disabled={sending}
                     placeholder={`Reply in ${selectedThread.entityName || selectedConfig?.label || 'thread'}… (@ to mention, Ctrl+Enter to send)`}
-                    textareaClassName="w-full resize-none bg-transparent text-sm text-gray-800 placeholder-gray-400 outline-none leading-relaxed"
+                    textareaClassName="w-full resize-none bg-transparent text-sm text-ink placeholder-gray-400 outline-none leading-relaxed"
                   />
                   <button
                     type="button"
                     onClick={handleSend}
                     disabled={!draft.trim() || sending}
-                    className="shrink-0 mb-0.5 flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm transition-all hover:bg-orange-600 hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="shrink-0 mb-0.5 flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-white shadow-sm transition-all hover:bg-accent hover:shadow-card disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Send (Ctrl+Enter)"
                   >
                     {sending ? (
@@ -932,12 +932,12 @@ export default function ThreadsPage() {
                   </button>
                 </div>
                 <div className="mt-1.5 flex items-center justify-between">
-                  <p className="text-[10px] text-gray-400">
-                    <kbd className="rounded bg-gray-100 px-1 font-mono text-[9px] text-gray-500">Ctrl+Enter</kbd>{' '}
-                    to send · type <span className="font-medium text-gray-500">@</span> to mention
+                  <p className="text-[10px] text-ink-3">
+                    <kbd className="rounded bg-canvas px-1 font-mono text-[9px] text-ink-2">Ctrl+Enter</kbd>{' '}
+                    to send · type <span className="font-medium text-ink-2">@</span> to mention
                   </p>
                   {draft.length > 0 && (
-                    <p className={`text-[10px] tabular-nums ${draft.length > 4500 ? 'text-red-500' : 'text-gray-400'}`}>
+                    <p className={`text-[10px] tabular-nums ${draft.length > 4500 ? 'text-red-500' : 'text-ink-3'}`}>
                       {draft.length}/5000
                     </p>
                   )}

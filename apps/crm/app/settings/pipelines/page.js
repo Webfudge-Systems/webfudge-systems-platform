@@ -11,7 +11,7 @@ import { canManageCRM } from '../../../lib/rbac';
 const SYSTEM_LEAD_STATUSES = ['NEW', 'QUALIFIED', 'LOST', 'CONVERTED'];
 
 function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -135,11 +135,11 @@ export default function PipelineSettingsPage() {
         </div>
       ) : (
         <>
-          <Card className="space-y-5 border border-gray-200 p-5">
+          <Card className="space-y-5 border border-line p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Deal pipelines</h2>
-                <p className="mt-0.5 text-sm text-gray-600">
+                <h2 className="text-lg font-semibold text-ink">Deal pipelines</h2>
+                <p className="mt-0.5 text-sm text-ink-2">
                   Deals without a pipeline belong to the default one. Each stage sets the win probability shown on deals.
                 </p>
               </div>
@@ -150,7 +150,7 @@ export default function PipelineSettingsPage() {
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="New pipeline name, e.g. Renewals"
                     aria-label="New pipeline name"
-                    className="w-60 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                    className="w-60 rounded-lg border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                   />
                   <Button type="submit" variant="primary" disabled={saving || !newName.trim()}>
                     <Plus className="mr-1 h-4 w-4" aria-hidden />
@@ -170,8 +170,8 @@ export default function PipelineSettingsPage() {
                   onClick={() => selectPipeline(p)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
                     p.id === selectedId
-                      ? 'border-orange-500 bg-orange-500 text-white'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-orange-300'
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-line bg-white text-ink-2 hover:border-accent-soft'
                   }`}
                 >
                   {p.isDefault ? <Star className="h-3.5 w-3.5" aria-label="Default" /> : null}
@@ -183,7 +183,7 @@ export default function PipelineSettingsPage() {
             {selected && draft ? (
               <div className="space-y-4">
                 <div className="max-w-sm">
-                  <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="pipeline-name">
+                  <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="pipeline-name">
                     Pipeline name
                   </label>
                   <input
@@ -191,7 +191,7 @@ export default function PipelineSettingsPage() {
                     value={draft.name}
                     onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                     disabled={!canEdit}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50"
+                    className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas"
                   />
                 </div>
                 <StagesEditor
@@ -203,7 +203,7 @@ export default function PipelineSettingsPage() {
                   disabled={!canEdit}
                 />
                 {canEdit ? (
-                  <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
                     <Button variant="primary" onClick={savePipeline} disabled={saving}>
                       {saving ? 'Saving…' : 'Save pipeline'}
                     </Button>
@@ -217,7 +217,7 @@ export default function PipelineSettingsPage() {
                         </Button>
                       </>
                     ) : (
-                      <span className="text-xs text-gray-500">Default pipeline: new deals start here.</span>
+                      <span className="text-xs text-ink-2">Default pipeline: new deals start here.</span>
                     )}
                   </div>
                 ) : null}
@@ -226,10 +226,10 @@ export default function PipelineSettingsPage() {
           </Card>
 
           {leadList && leadDraft ? (
-            <Card className="space-y-4 border border-gray-200 p-5">
+            <Card className="space-y-4 border border-line p-5">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Lead statuses</h2>
-                <p className="mt-0.5 text-sm text-gray-600">
+                <h2 className="text-lg font-semibold text-ink">Lead statuses</h2>
+                <p className="mt-0.5 text-sm text-ink-2">
                   The order here is the order of tabs, kanban columns and status menus on Leads. New, Qualified, Lost and
                   Converted are system statuses: rename or reorder them, but they can&apos;t be removed.
                 </p>
@@ -243,7 +243,7 @@ export default function PipelineSettingsPage() {
                 disabled={!canEdit}
               />
               {canEdit ? (
-                <div className="border-t border-gray-100 pt-4">
+                <div className="border-t border-line pt-4">
                   <Button variant="primary" onClick={saveLeadStatuses} disabled={saving}>
                     {saving ? 'Saving…' : 'Save lead statuses'}
                   </Button>

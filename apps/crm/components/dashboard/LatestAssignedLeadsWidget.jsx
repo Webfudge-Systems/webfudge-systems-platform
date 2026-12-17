@@ -62,7 +62,7 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto overflow-y-hidden rounded-xl border border-gray-100 bg-white">
+    <div className="w-full overflow-x-auto overflow-y-hidden rounded-xl border border-line bg-white">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
           <col />
@@ -73,40 +73,40 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
           <col style={{ width: '132px' }} />
         </colgroup>
         <thead>
-          <tr className="border-b border-gray-200 bg-gray-50">
+          <tr className="border-b border-line bg-canvas">
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Company
             </th>
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Contact
             </th>
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Status
             </th>
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Next connect
             </th>
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Updated
             </th>
             <th
-              className={`bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}
+              className={`bg-canvas text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}
             >
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 bg-white">
+        <tbody className="divide-y divide-line bg-white">
           {rows.map((company) => {
             const id = company?.id ?? company?.documentId
             const canEdit = canEditCRMRecord('leads', company)
@@ -117,7 +117,7 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
             return (
               <tr
                 key={id ?? leadCompanyLabel(company)}
-                className="cursor-pointer transition-colors hover:bg-orange-50/40"
+                className="cursor-pointer transition-colors hover:bg-accent-soft/40"
                 onClick={() => {
                   if (id != null) router.push(`/sales/lead-companies/${id}`)
                 }}
@@ -127,24 +127,24 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
                     <Avatar
                       size="sm"
                       fallback={leadInitials(company)}
-                      className="shrink-0 bg-gradient-to-br from-orange-400 to-orange-600 text-white ring-2 ring-orange-100"
+                      className="shrink-0 bg-accent text-white ring-2 ring-accent-soft"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-gray-900">
+                      <p className="truncate text-sm font-semibold text-ink">
                         {leadCompanyLabel(company)}
                       </p>
-                      <p className="truncate text-xs text-gray-500">{primaryContactName(company)}</p>
+                      <p className="truncate text-xs text-ink-2">{primaryContactName(company)}</p>
                     </div>
                   </div>
                 </td>
                 <td className={COMPACT_CELL}>
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5 text-xs text-gray-700">
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                    <div className="flex items-center gap-1.5 text-xs text-ink-2">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                       <span className="truncate">{email || 'No email'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                    <div className="flex items-center gap-1.5 text-xs text-ink-2">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                       <span className="truncate">{phone || 'No phone'}</span>
                     </div>
                   </div>
@@ -173,7 +173,7 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="p-2 text-slate-700 hover:bg-slate-100"
+                      className="p-2 text-ink-2 hover:bg-canvas"
                       title="View"
                       onClick={() => {
                         if (id != null) router.push(`/sales/lead-companies/${id}`)
@@ -185,7 +185,7 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="p-2 text-emerald-600 hover:bg-emerald-50"
+                        className="p-2 text-sage-ink hover:bg-sage"
                         title="Edit"
                         onClick={() => {
                           if (id != null) router.push(`/sales/lead-companies/${id}/edit`)
@@ -197,7 +197,7 @@ function AssignedLeadsTable({ rows, onStatusChange, savingByLeadId, router }) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+                      className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
                       title="Send mail"
                       disabled={!email}
                       onClick={() => {
@@ -235,8 +235,8 @@ export default function LatestAssignedLeadsWidget({ className = '' }) {
       setLoading(true)
       const res = await leadCompanyService.getAll({
         sort: 'updatedAt:desc',
-        'pagination[pageSize]': LEADS_LIMIT,
-        'filters[assignedTo][id][$eq]': userId,
+ 'pagination[pageSize]': LEADS_LIMIT,
+ 'filters[assignedTo][id][$eq]': userId,
         populate: ['assignedTo'],
       })
       const raw = Array.isArray(res?.data) ? res.data : []
@@ -284,19 +284,19 @@ export default function LatestAssignedLeadsWidget({ className = '' }) {
   )
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold text-gray-900">Latest Assigned Leads</h2>
-          <p className="mt-0.5 text-sm text-gray-600">Lead companies assigned to you</p>
+          <h2 className="text-xl font-semibold text-ink">Latest Assigned Leads</h2>
+          <p className="mt-0.5 text-sm text-ink-2">Lead companies assigned to you</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <Building2 className="h-[22px] w-[22px] text-orange-600" aria-hidden />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
+            <Building2 className="h-[22px] w-[22px] text-accent" aria-hidden />
           </div>
           <Link
             href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             See all
             <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -311,9 +311,9 @@ export default function LatestAssignedLeadsWidget({ className = '' }) {
           </div>
         ) : (
           <>
-            <p className="mb-3 text-xs text-gray-500">
+            <p className="mb-3 text-xs text-ink-2">
               Showing{' '}
-              <span className="font-semibold text-gray-700">{leads.length}</span>
+              <span className="font-semibold text-ink-2">{leads.length}</span>
               {leads.length === 1 ? ' lead' : ' leads'}
             </p>
             <AssignedLeadsTable

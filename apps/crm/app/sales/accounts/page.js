@@ -13,10 +13,10 @@ export default function SalesAccountsPage() {
         subtitle="Account overview (sales context)"
         breadcrumb={[{ label: 'Sales', href: '/sales' }, { label: 'Accounts', href: '/sales/accounts' }]}
       />
-      <Card className="p-6 border border-gray-200">
-        <p className="text-gray-600">
+      <Card className="p-6 border border-line">
+        <p className="text-ink-2">
           Sales accounts are listed under Clients → Client Accounts. Use the sidebar to go to{' '}
-          <Link href="/clients/accounts" className="text-brand-primary hover:underline">
+          <Link href="/clients/accounts" className="text-accent hover:underline">
             Client Accounts
           </Link>
           .

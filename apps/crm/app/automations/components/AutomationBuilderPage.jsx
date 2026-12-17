@@ -20,9 +20,9 @@ function Toast({ message, type = 'success', onDismiss }) {
   }, [onDismiss]);
 
   const styles = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800',
+    success: 'bg-sage border-sage text-sage-ink',
+    error: 'bg-rose-soft border-rose-soft text-rose-ink',
+    info: 'bg-sky-soft border-sky-soft text-sky-ink',
   };
 
   const icons = {
@@ -32,7 +32,7 @@ function Toast({ message, type = 'success', onDismiss }) {
   };
 
   return (
-    <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium animate-in slide-in-from-top-2 duration-200 ${styles[type]}`}>
+    <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border shadow-card text-sm font-medium animate-in slide-in-from-top-2 duration-200 ${styles[type]}`}>
       {icons[type]}
       {message}
     </div>
@@ -47,35 +47,35 @@ function TestRunModal({ isOpen, onClose, result, isRunning }) {
       {isRunning ? (
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <LoadingSpinner />
-          <p className="text-sm text-gray-500">Running test workflow…</p>
+          <p className="text-sm text-ink-2">Running test workflow…</p>
         </div>
       ) : result ? (
         <div className="space-y-4">
-          <div className={`flex items-center gap-2 p-3 rounded-xl border ${result.status === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          <div className={`flex items-center gap-2 p-3 rounded-xl border ${result.status === 'success' ? 'bg-sage border-sage' : 'bg-rose-soft border-rose-soft'}`}>
             {result.status === 'success'
-              ? <CheckCircle2 className="w-5 h-5 text-green-600" />
-              : <AlertTriangle className="w-5 h-5 text-red-600" />
+              ? <CheckCircle2 className="w-5 h-5 text-sage-ink" />
+              : <AlertTriangle className="w-5 h-5 text-rose-ink" />
             }
-            <span className={`text-sm font-semibold ${result.status === 'success' ? 'text-green-800' : 'text-red-800'}`}>
+            <span className={`text-sm font-semibold ${result.status === 'success' ? 'text-sage-ink' : 'text-rose-ink'}`}>
               {result.status === 'success' ? 'Test passed — all nodes executed successfully' : 'Test failed'}
             </span>
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Node Results</p>
+            <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider">Node Results</p>
             {(result.nodes || []).map((n) => (
-              <div key={n.nodeId} className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg border border-gray-100">
+              <div key={n.nodeId} className="flex items-center justify-between p-2.5 bg-canvas rounded-lg border border-line">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
-                  <span className="text-sm text-gray-700">{n.nodeLabel}</span>
+                  <span className="text-sm text-ink-2">{n.nodeLabel}</span>
                 </div>
-                <span className="text-xs text-gray-400">{n.durationMs}ms</span>
+                <span className="text-xs text-ink-3">{n.durationMs}ms</span>
               </div>
             ))}
           </div>
 
-          <div className="bg-gray-900 rounded-xl p-4">
-            <p className="text-xs font-semibold text-gray-400 mb-2">Logs</p>
+          <div className="bg-ink rounded-xl p-4">
+            <p className="text-xs font-semibold text-ink-3 mb-2">Logs</p>
             <div className="space-y-1 font-mono text-xs text-green-400">
               {(result.logs || []).map((log, i) => (
                 <p key={i}>{log}</p>
@@ -211,7 +211,7 @@ export default function AutomationBuilderPage({ workflowId }) {
   }
 
   return (
-    <div className="flex flex-col bg-gray-50" style={{ minHeight: 'calc(100vh - 0px)' }}>
+    <div className="flex flex-col bg-canvas" style={{ minHeight: 'calc(100vh - 0px)' }}>
       {/* Toast */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
@@ -220,7 +220,7 @@ export default function AutomationBuilderPage({ workflowId }) {
       )}
 
       {/* Header */}
-      <div className="flex-shrink-0 border-b border-gray-200 bg-white shadow-sm" id="automation-builder-header">
+      <div className="flex-shrink-0 border-b border-line bg-white shadow-sm" id="automation-builder-header">
         <CRMPageHeader
           breadcrumb={breadcrumb}
           showProfile
@@ -229,19 +229,19 @@ export default function AutomationBuilderPage({ workflowId }) {
             {/* Back */}
             <button
               onClick={() => router.push('/automations')}
-              className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 transition-colors flex-shrink-0"
+              className="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors flex-shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
 
-            <div className="w-px h-5 bg-gray-200" />
+            <div className="w-px h-5 bg-canvas-2" />
 
             {/* Editable workflow name */}
             <input
               value={workflow.name}
               onChange={(e) => setWorkflowMeta({ name: e.target.value })}
-              className="flex-1 min-w-0 text-sm font-semibold text-gray-900 bg-transparent border-0 border-b border-transparent hover:border-gray-300 focus:border-orange-500 focus:outline-none px-1 py-0.5 transition-colors"
+              className="flex-1 min-w-0 text-sm font-semibold text-ink bg-transparent border-0 border-b border-transparent hover:border-line focus:border-accent focus:outline-none px-1 py-0.5 transition-colors"
               placeholder="Workflow name…"
             />
 
@@ -250,7 +250,7 @@ export default function AutomationBuilderPage({ workflowId }) {
 
             {/* Dirty indicator */}
             {isDirty && !saving && (
-              <span className="text-[11px] text-gray-400 flex-shrink-0">Unsaved changes</span>
+              <span className="text-[11px] text-ink-3 flex-shrink-0">Unsaved changes</span>
             )}
 
             <div className="flex items-center gap-2 flex-shrink-0 ml-auto">

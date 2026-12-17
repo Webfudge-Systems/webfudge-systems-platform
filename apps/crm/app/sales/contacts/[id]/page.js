@@ -111,12 +111,12 @@ function isPresent(value) {
 }
 
 function InfoSection({ title, icon: Icon, children, isFirst = false, className = '' }) {
-  const base = isFirst ? 'pt-0' : 'border-t border-gray-100 pt-4';
+  const base = isFirst ? 'pt-0' : 'border-t border-line pt-4';
   return (
     <section className={`${base} ${className}`.trim()}>
       <div className="mb-2 flex items-center gap-2">
-        {Icon ? <Icon className="h-5 w-5 shrink-0 text-orange-500" aria-hidden /> : null}
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">{title}</h3>
+        {Icon ? <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden /> : null}
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">{title}</h3>
       </div>
       {children}
     </section>
@@ -124,7 +124,7 @@ function InfoSection({ title, icon: Icon, children, isFirst = false, className =
 }
 
 const infoLabelClass =
-  'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500 sm:text-sm';
+ 'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-2 sm:text-sm';
 
 function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = false, children }) {
   const hasCustom = children != null;
@@ -133,7 +133,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
     return (
       <div className={`min-w-0 ${className}`} role="group" aria-label={label}>
         <div className={infoLabelClass}>
-          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
           <span>{label}</span>
         </div>
         <div className="mt-2.5 text-base leading-snug">{children}</div>
@@ -152,17 +152,17 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
       aria-label={`${label}: ${empty ? 'empty' : display}`}
     >
       <div className={infoLabelClass}>
-        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
         <span>{label}</span>
       </div>
       <div className="mt-2.5">
         {!empty && emphasize ? (
-          <span className="inline-flex rounded-lg bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80">
+          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80">
             {display}
           </span>
         ) : (
           <p
-            className={`text-base leading-snug ${empty ? 'font-normal text-gray-400' : 'font-semibold text-gray-900'}`}
+            className={`text-base leading-snug ${empty ? 'font-normal text-ink-3' : 'font-semibold text-ink'}`}
           >
             {display}
           </p>
@@ -203,7 +203,7 @@ function assigneeRole(user) {
 }
 
 const headerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg text-brand-text-light';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 export default function ContactDetailPage() {
   const params = useParams();
@@ -290,7 +290,7 @@ export default function ContactDetailPage() {
       contact.title ||
       contact.roleLabel ||
       contact.department ||
-      '';
+ '';
     const status = (contact.status || 'ACTIVE').toString().replace(/_/g, ' ');
     const statusBit = `${status} Contact`;
     if (title) return `${title} • ${statusBit}`;
@@ -319,8 +319,8 @@ export default function ContactDetailPage() {
     if (p >= 80)
       return {
         barClass: 'bg-emerald-500',
-        accentClass: 'text-emerald-600',
-        chipClass: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+        accentClass: 'text-sage-ink',
+        chipClass: 'bg-sage text-sage-ink ring-sage',
         summary: 'Strong engagement',
       };
     if (p >= 60)
@@ -333,14 +333,14 @@ export default function ContactDetailPage() {
     if (p >= 40)
       return {
         barClass: 'bg-amber-500',
-        accentClass: 'text-amber-700',
-        chipClass: 'bg-amber-50 text-amber-900 ring-amber-200',
+        accentClass: 'text-sand-ink',
+        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
         summary: 'Needs attention',
       };
     return {
       barClass: 'bg-red-500',
-      accentClass: 'text-red-600',
-      chipClass: 'bg-red-50 text-red-800 ring-red-200',
+      accentClass: 'text-rose-ink',
+      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
       summary: 'At risk',
     };
   }, [healthPercent]);
@@ -581,7 +581,7 @@ export default function ContactDetailPage() {
   const companyDisplayName =
     (isLinkedClientAccount ? clientAccountName : '') ||
     leadCompanyName.trim() ||
-    '—';
+ '—';
 
   const detailTabs = [
     { key: 'overview', label: 'Overview' },
@@ -631,7 +631,7 @@ export default function ContactDetailPage() {
         </Card>
       ) : !contact ? (
         <Card variant="elevated" className="p-12 text-center">
-          <p className="text-gray-600">Contact not found.</p>
+          <p className="text-ink-2">Contact not found.</p>
           <Link href="/sales/contacts" className="mt-4 inline-block">
             <Button variant="primary">Back to contacts</Button>
           </Link>
@@ -671,8 +671,8 @@ export default function ContactDetailPage() {
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900">Contact information</h2>
-                      <p className="mt-1.5 text-base text-gray-500">
+                      <h2 className="text-xl font-semibold text-ink">Contact information</h2>
+                      <p className="mt-1.5 text-base text-ink-2">
                         How to reach this person and where they sit in the organization.
                       </p>
                     </div>
@@ -681,10 +681,10 @@ export default function ContactDetailPage() {
                       title={`Status: ${(contact.status || 'ACTIVE').toString().replace(/_/g, ' ')}`}
                     >
                       <span
-                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-emerald-900 shadow-md ring-2 ring-emerald-200/70"
+                        className="inline-flex items-center gap-2 rounded-xl border border-sage/90 bg-sage px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-sage-ink shadow-card ring-2 ring-sage/70"
                         role="status"
                       >
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" strokeWidth={2.25} aria-hidden />
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-sage-ink" strokeWidth={2.25} aria-hidden />
                         {(contact.status || 'ACTIVE').toString().replace(/_/g, ' ')}
                       </span>
                     </div>
@@ -767,10 +767,10 @@ export default function ContactDetailPage() {
                       </InfoSection>
 
                       {contactInfoSaveError ? (
-                        <p className="mb-3 text-center text-sm text-red-600">{contactInfoSaveError}</p>
+                        <p className="mb-3 text-center text-sm text-rose-ink">{contactInfoSaveError}</p>
                       ) : null}
 
-                      <div className="mb-4 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+                      <div className="mb-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
                         <Button
                           type="button"
                           variant="primary"
@@ -812,22 +812,22 @@ export default function ContactDetailPage() {
 
                       <InfoSection title="About" icon={AlignLeft} isFirst={false} className="pb-2 mb-4">
                         {isPresent(contact.about || contact.bio || contact.description || contact.notes) ? (
-                          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+                          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
                             {contact.notes || contact.about || contact.bio || contact.description}
                           </p>
                         ) : (
-                          <p className="mt-2.5 text-base font-normal text-gray-400">—</p>
+                          <p className="mt-2.5 text-base font-normal text-ink-3">—</p>
                         )}
                       </InfoSection>
                     </>
                   )}
 
                   {!editingContactInfo && canEditContact ? (
-                    <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                    <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                       <button
                         type="button"
                         onClick={openContactInfoEdit}
-                        className="font-medium text-orange-600 hover:underline"
+                        className="font-medium text-accent hover:underline"
                       >
                         Edit contact details
                       </button>
@@ -836,7 +836,7 @@ export default function ContactDetailPage() {
                       </span>
                       <Link
                         href={`/sales/contacts/${id}/edit`}
-                        className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+                        className="font-medium text-ink-2 hover:text-accent hover:underline"
                       >
                         Full edit page
                       </Link>
@@ -855,15 +855,15 @@ export default function ContactDetailPage() {
 
                 <Card
                   variant="outlined"
-                  className="rounded-xl border border-gray-200 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
+                  className="rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
                 >
-                  <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                  <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
                     Company Information
                   </h2>
 
                   <div className="mt-5 flex gap-3.5 sm:gap-4">
                     <div
-                      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-sky-500 to-violet-600 p-0 shadow-sm ring-1 ring-black/5"
+                      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-0 shadow-sm ring-1 ring-black/5"
                       aria-hidden
                     >
                       <Building2 className="h-12 w-12 text-white" strokeWidth={1.25} />
@@ -871,22 +871,22 @@ export default function ContactDetailPage() {
                     <div className="min-w-0 flex-1 space-y-4">
                       <div>
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <p className="text-lg font-bold leading-tight text-slate-900 sm:text-xl">
+                          <p className="text-lg font-bold leading-tight text-ink sm:text-xl">
                             {companyDisplayName}
                           </p>
                           {companyStatusLabel ? (
-                            <span className="text-sm font-normal text-gray-400">{companyStatusLabel}</span>
+                            <span className="text-sm font-normal text-ink-3">{companyStatusLabel}</span>
                           ) : null}
                         </div>
                         <div className="mt-3">
-                          <p className="text-xs font-medium text-gray-500">Industry</p>
-                          <p className="mt-1 text-base font-normal text-slate-900">{companyIndustry}</p>
+                          <p className="text-xs font-medium text-ink-2">Industry</p>
+                          <p className="mt-1 text-base font-normal text-ink">{companyIndustry}</p>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 border-t border-gray-100 pt-4">
+                  <div className="mt-5 border-t border-line pt-4">
                     {isLinkedClientAccount ? (
                       <Link href={`/clients/accounts/${clientAccountId}`} className="inline-flex">
                         <Button
@@ -928,8 +928,8 @@ export default function ContactDetailPage() {
                 </Card>
 
                 <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-2 text-xl font-semibold text-gray-900">Address information</h2>
-                  <p className="mb-4 text-base text-gray-500">Primary location on file.</p>
+                  <h2 className="mb-2 text-xl font-semibold text-ink">Address information</h2>
+                  <p className="mb-4 text-base text-ink-2">Primary location on file.</p>
                   {editingAddressInfo && addressDraft ? (
                     <>
                       <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -963,9 +963,9 @@ export default function ContactDetailPage() {
                         />
                       </div>
                       {addressSaveError ? (
-                        <p className="mt-3 text-sm text-red-600">{addressSaveError}</p>
+                        <p className="mt-3 text-sm text-rose-ink">{addressSaveError}</p>
                       ) : null}
-                      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
                         <Button
                           type="button"
                           variant="primary"
@@ -988,11 +988,11 @@ export default function ContactDetailPage() {
                     <InfoRow label="Location" icon={MapPin} value={locationLine} />
                   )}
                   {!editingAddressInfo && canEditContact ? (
-                    <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                    <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                       <button
                         type="button"
                         onClick={openAddressEdit}
-                        className="font-medium text-orange-600 hover:underline"
+                        className="font-medium text-accent hover:underline"
                       >
                         Edit address details
                       </button>
@@ -1001,7 +1001,7 @@ export default function ContactDetailPage() {
                       </span>
                       <Link
                         href={`/sales/contacts/${id}/edit`}
-                        className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+                        className="font-medium text-ink-2 hover:text-accent hover:underline"
                       >
                         Full edit page
                       </Link>
@@ -1012,21 +1012,21 @@ export default function ContactDetailPage() {
 
               <div className="space-y-4">
                 <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-3 text-xl font-semibold text-gray-900">Contact owner</h2>
+                  <h2 className="mb-3 text-xl font-semibold text-ink">Contact owner</h2>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar
                         fallback={assigneeInitials(contact.assignedTo)}
                         alt={assigneeName(contact.assignedTo)}
                         size="lg"
-                        className="!bg-brand-primary font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
+                        className="!bg-accent font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-gray-900">
+                        <p className="truncate text-base font-semibold text-ink">
                           {assigneeName(contact.assignedTo)}
                         </p>
-                        <p className="text-sm text-gray-500">{assigneeRole(contact.assignedTo)}</p>
-                        <div className="mt-0.5 flex items-center gap-1 text-sm text-gray-600">
+                        <p className="text-sm text-ink-2">{assigneeRole(contact.assignedTo)}</p>
+                        <div className="mt-0.5 flex items-center gap-1 text-sm text-ink-2">
                           <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
                           <span className="font-medium">4.9 rating</span>
                         </div>
@@ -1036,10 +1036,10 @@ export default function ContactDetailPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="w-full shrink-0 gap-2 !border-gray-300 bg-white !text-gray-700 shadow-sm hover:bg-gray-50 hover:!text-gray-900 sm:w-auto"
+                        className="w-full shrink-0 gap-2 !border-line bg-white !text-ink-2 shadow-sm hover:bg-canvas hover:!text-ink sm:w-auto"
                         onClick={() => router.push(`/sales/contacts/${id}/edit`)}
                       >
-                        <User className="h-4 w-4 shrink-0 text-gray-600" strokeWidth={1.75} />
+                        <User className="h-4 w-4 shrink-0 text-ink-2" strokeWidth={1.75} />
                         Change assignee
                       </Button>
                     ) : null}
@@ -1048,7 +1048,7 @@ export default function ContactDetailPage() {
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-gray-900">Contact health</h2>
+                    <h2 className="text-xl font-semibold text-ink">Contact health</h2>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${healthVisual.chipClass}`}
                     >
@@ -1056,32 +1056,32 @@ export default function ContactDetailPage() {
                     </span>
                   </div>
 
-                  <div className="rounded-xl bg-gradient-to-br from-slate-50 to-gray-50/90 p-4 ring-1 ring-gray-100">
+                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                       <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-gray-500 sm:hidden">
+                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
                           Health score
                         </p>
                         <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-100/80 ${healthVisual.accentClass}`}
+                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${healthVisual.accentClass}`}
                         >
                           <span className="text-3xl font-bold tabular-nums leading-none">
                             {healthPercent}%
                           </span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
                             Score
                           </span>
                         </div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-gray-500 sm:block">
+                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
                           Health score
                         </p>
-                        <p className="mt-0 text-sm text-gray-600 sm:mt-1">
+                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
                           Derived from the health score stored on this contact.
                         </p>
                         <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-gray-100/80"
+                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
                           role="progressbar"
                           aria-valuenow={healthPercent}
                           aria-valuemin={0}
@@ -1099,50 +1099,50 @@ export default function ContactDetailPage() {
 
                   <div className="mt-5 space-y-5">
                     <div>
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Activity className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Engagement
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Last activity</p>
-                          <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Last activity</p>
+                          <p className="mt-1 text-sm font-semibold leading-snug text-ink">
                             {lastActivityDisplay}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Total activities</p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Total activities</p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ink">
                             {activitiesCount}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-100 pt-5">
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Calendar className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                    <div className="border-t border-line pt-5">
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Record & segment
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Created</p>
-                          <p className="mt-1 text-sm font-semibold text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Created</p>
+                          <p className="mt-1 text-sm font-semibold text-ink">
                             {formatDate(contact.createdAt)}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Segment</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Segment</p>
                           <div className="mt-1.5">
                             {contact.segment ? (
                               <Badge
                                 variant="primary"
-                                className="border border-orange-200 bg-orange-50 text-orange-800"
+                                className="border border-accent-soft bg-accent-soft text-orange-800"
                               >
                                 {(contact.segment || '').toString()}
                               </Badge>
                             ) : (
-                              <span className="text-sm font-semibold text-gray-400">—</span>
+                              <span className="text-sm font-semibold text-ink-3">—</span>
                             )}
                           </div>
                         </div>
@@ -1153,8 +1153,8 @@ export default function ContactDetailPage() {
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-4">
-                    <h2 className="text-xl font-semibold text-gray-900">Quick links</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-gray-500">
+                    <h2 className="text-xl font-semibold text-ink">Quick links</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-2">
                       Email, social profiles, and other one-tap shortcuts.
                     </p>
                   </div>
@@ -1163,20 +1163,20 @@ export default function ContactDetailPage() {
                       <li>
                         <a
                           href={`mailto:${contact.email}`}
-                          className="group flex items-center gap-3 rounded-xl border border-gray-200/90 bg-white p-3 shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                          className="group flex items-center gap-3 rounded-card border border-line/90 bg-white p-3 shadow-sm transition-colors hover:border-accent-soft hover:bg-accent-soft/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
                         >
                           <span
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600 ring-1 ring-orange-100/80"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent ring-1 ring-accent-soft/80"
                             aria-hidden
                           >
                             <Mail className="h-5 w-5" strokeWidth={2} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-gray-900">Send email</span>
-                            <span className="mt-0.5 block truncate text-xs text-gray-500">{contact.email}</span>
+                            <span className="block text-sm font-semibold text-ink">Send email</span>
+                            <span className="mt-0.5 block truncate text-xs text-ink-2">{contact.email}</span>
                           </span>
                           <ExternalLink
-                            className="h-4 w-4 shrink-0 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100"
+                            className="h-4 w-4 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100"
                             aria-hidden
                           />
                         </a>
@@ -1184,8 +1184,8 @@ export default function ContactDetailPage() {
                     ) : null}
                   </ul>
 
-                  <div className="mt-5 border-t border-gray-100 pt-5">
-                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <div className="mt-5 border-t border-line pt-5">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-2">
                       Social profiles
                     </h3>
                     <div className="flex flex-wrap gap-3" role="list">
@@ -1206,7 +1206,7 @@ export default function ContactDetailPage() {
                           role="listitem"
                           title="LinkedIn not added"
                           aria-label="LinkedIn not added"
-                          className="flex h-12 w-12 cursor-default items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-300 select-none"
+                          className="flex h-12 w-12 cursor-default items-center justify-center rounded-xl border border-line bg-canvas text-gray-300 select-none"
                         >
                           <Linkedin className="h-6 w-6" strokeWidth={2} aria-hidden />
                         </span>
@@ -1228,7 +1228,7 @@ export default function ContactDetailPage() {
                           role="listitem"
                           title="X (Twitter) not added"
                           aria-label="X or Twitter not added"
-                          className="flex h-12 w-12 cursor-default items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-300 select-none"
+                          className="flex h-12 w-12 cursor-default items-center justify-center rounded-xl border border-line bg-canvas text-gray-300 select-none"
                         >
                           <Twitter className="h-6 w-6" strokeWidth={2} aria-hidden />
                         </span>
@@ -1237,11 +1237,11 @@ export default function ContactDetailPage() {
                   </div>
 
                   {!contact.email && !linkedinHref && !twitterHref && canEditContact ? (
-                    <p className="mt-4 rounded-lg border border-dashed border-gray-200 bg-gray-50/80 px-3 py-3 text-center text-sm text-gray-500">
+                    <p className="mt-4 rounded-lg border border-dashed border-line bg-canvas/80 px-3 py-3 text-center text-sm text-ink-2">
                       Add email or social URLs on the{' '}
                       <Link
                         href={`/sales/contacts/${id}/edit`}
-                        className="font-medium text-orange-600 underline-offset-2 hover:underline"
+                        className="font-medium text-accent underline-offset-2 hover:underline"
                       >
                         full edit page
                       </Link>{' '}
@@ -1258,34 +1258,34 @@ export default function ContactDetailPage() {
               {/* Left: Quick summary */}
               <div className="lg:col-span-2 space-y-4">
                 <Card variant="elevated" className="rounded-xl p-5">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-orange-500" />
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-2 mb-4 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-accent" />
                     Activity Summary
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between rounded-xl bg-orange-50/70 border border-orange-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-orange-700">Total events</span>
+                    <div className="flex items-center justify-between rounded-xl bg-accent-soft/70 border border-accent-soft px-3 py-2.5">
+                      <span className="text-xs font-medium text-accent">Total events</span>
                       <span className="text-lg font-bold text-orange-900 tabular-nums">{activitiesCount}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Last activity</span>
-                      <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Last activity</span>
+                      <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Status</span>
-                      <span className="text-xs font-semibold text-gray-800">
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Status</span>
+                      <span className="text-xs font-semibold text-ink">
                         {(contact.status || 'ACTIVE').replace(/_/g, ' ')}
                       </span>
                     </div>
                     {contact.email && (
-                      <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                        <span className="text-xs font-medium text-gray-600">Email</span>
-                        <span className="text-xs font-semibold text-gray-800 truncate max-w-[180px]">{contact.email}</span>
+                      <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                        <span className="text-xs font-medium text-ink-2">Email</span>
+                        <span className="text-xs font-semibold text-ink truncate max-w-[180px]">{contact.email}</span>
                       </div>
                     )}
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Created</span>
-                      <span className="text-xs font-semibold text-gray-800">{formatDate(contact.createdAt)}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Created</span>
+                      <span className="text-xs font-semibold text-ink">{formatDate(contact.createdAt)}</span>
                     </div>
                   </div>
                 </Card>
@@ -1317,8 +1317,8 @@ export default function ContactDetailPage() {
           {detailTab === 'details' && (
             <Card variant="elevated" className="rounded-xl">
               <div className="mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Record details</h2>
-                <p className="mt-1.5 text-base text-gray-500">Internal identifiers and extended fields.</p>
+                <h2 className="text-xl font-semibold text-ink">Record details</h2>
+                <p className="mt-1.5 text-base text-ink-2">Internal identifiers and extended fields.</p>
               </div>
               <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                 <InfoRow label="First name" value={contact.firstName || ''} />
@@ -1329,8 +1329,8 @@ export default function ContactDetailPage() {
                 <InfoRow label="Timezone" value={contact.timezone || ''} />
               </div>
               {canEditContact ? (
-                <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
-                  <Link href={`/sales/contacts/${id}/edit`} className="font-medium text-orange-600 hover:underline">
+                <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
+                  <Link href={`/sales/contacts/${id}/edit`} className="font-medium text-accent hover:underline">
                     Edit all fields
                   </Link>
                 </p>

@@ -15,7 +15,7 @@ const money = (v) => inr.format(Number(v) || 0);
 const pct = (v) => (v == null ? '—' : `${v}%`);
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const selectClass =
-  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 function presetRange(key) {
   const now = new Date();
@@ -79,11 +79,11 @@ const LEADERBOARD_COLUMNS = [
 
 function Section({ title, subtitle, onExport, children }) {
   return (
-    <Card className="space-y-4 border border-gray-200 p-5">
+    <Card className="space-y-4 border border-line p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-          {subtitle ? <p className="mt-0.5 text-sm text-gray-600">{subtitle}</p> : null}
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
+          {subtitle ? <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p> : null}
         </div>
         {onExport ? (
           <Button variant="outline" size="sm" onClick={onExport}>
@@ -98,12 +98,12 @@ function Section({ title, subtitle, onExport, children }) {
 }
 
 function Table({ columns, rows, empty = 'No data for this period.' }) {
-  if (!rows.length) return <p className="py-4 text-sm text-gray-500">{empty}</p>;
+  if (!rows.length) return <p className="py-4 text-sm text-ink-2">{empty}</p>;
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+          <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
             {columns.map((c) => (
               <th key={c.key} className={`px-2 py-2 font-medium ${c.align === 'right' ? 'text-right' : ''}`}>
                 {c.label}
@@ -113,9 +113,9 @@ function Table({ columns, rows, empty = 'No data for this period.' }) {
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-b border-gray-100 last:border-0">
+            <tr key={i} className="border-b border-line last:border-0">
               {columns.map((c) => (
-                <td key={c.key} className={`px-2 py-2 text-gray-800 ${c.align === 'right' ? 'text-right tabular-nums' : ''}`}>
+                <td key={c.key} className={`px-2 py-2 text-ink ${c.align === 'right' ? 'text-right tabular-nums' : ''}`}>
                   {c.render ? c.render(r[c.key], r, i) : r[c.key]}
                 </td>
               ))}
@@ -204,7 +204,7 @@ export default function AnalyticsPage() {
   if (!canView) {
     return (
       <div className="p-6">
-        <p className="text-sm text-gray-600">You don&apos;t have access to Analytics. Ask an admin to grant Analytics access.</p>
+        <p className="text-sm text-ink-2">You don&apos;t have access to Analytics. Ask an admin to grant Analytics access.</p>
       </div>
     );
   }
@@ -234,9 +234,9 @@ export default function AnalyticsPage() {
         breadcrumb={[{ label: 'Analytics', href: '/analytics' }]}
       />
 
-      <Card className="flex flex-wrap items-end gap-3 border border-gray-200 p-4">
+      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Period</span>
+          <span className="mb-1 block font-medium text-ink-2">Period</span>
           <select className={selectClass} value={preset} onChange={(e) => choosePreset(e.target.value)}>
             {PRESETS.map(([k, l]) => (
               <option key={k} value={k}>
@@ -246,7 +246,7 @@ export default function AnalyticsPage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">From</span>
+          <span className="mb-1 block font-medium text-ink-2">From</span>
           <input
             type="date"
             className={selectClass}
@@ -259,7 +259,7 @@ export default function AnalyticsPage() {
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">To</span>
+          <span className="mb-1 block font-medium text-ink-2">To</span>
           <input
             type="date"
             className={selectClass}
@@ -274,7 +274,7 @@ export default function AnalyticsPage() {
         {meta.teamView ? (
           <>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Team</span>
+              <span className="mb-1 block font-medium text-ink-2">Team</span>
               <select
                 className={selectClass}
                 value={departmentId}
@@ -292,7 +292,7 @@ export default function AnalyticsPage() {
               </select>
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Rep</span>
+              <span className="mb-1 block font-medium text-ink-2">Rep</span>
               <select
                 className={selectClass}
                 value={ownerId}
@@ -320,7 +320,7 @@ export default function AnalyticsPage() {
       </Card>
 
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -334,7 +334,7 @@ export default function AnalyticsPage() {
           <DashboardKpiRow stats={kpis} />
 
           {s?.topSource ? (
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900" data-testid="top-source">
+            <p className="rounded-lg border border-sage bg-sage px-4 py-2.5 text-sm text-sage-ink" data-testid="top-source">
               Top source by revenue: <span className="font-semibold">{sourceLabel(s.topSource)}</span> ({money(sources[0]?.revenue)} from{' '}
               {sources[0]?.won} won deal{sources[0]?.won === 1 ? '' : 's'})
             </p>
@@ -360,22 +360,22 @@ export default function AnalyticsPage() {
                   return (
                     <li key={f.key}>
                       <div className="mb-1 flex justify-between gap-2 text-sm">
-                        <span className="text-gray-800">{f.label}</span>
-                        <span className="tabular-nums text-gray-900">
+                        <span className="text-ink">{f.label}</span>
+                        <span className="tabular-nums text-ink">
                           {f.count}
-                          {f.value != null ? <span className="ml-2 text-gray-500">{money(f.value)}</span> : null}
-                          {prev ? <span className="ml-2 text-xs text-gray-500">({Math.round((f.count / prev) * 100)}% of previous)</span> : null}
+                          {f.value != null ? <span className="ml-2 text-ink-2">{money(f.value)}</span> : null}
+                          {prev ? <span className="ml-2 text-xs text-ink-2">({Math.round((f.count / prev) * 100)}% of previous)</span> : null}
                         </span>
                       </div>
-                      <div className="h-3 rounded-full bg-gray-100">
-                        <div className="h-3 rounded-full bg-orange-500" style={{ width: `${Math.min(100, w)}%` }} />
+                      <div className="h-3 rounded-full bg-canvas">
+                        <div className="h-3 rounded-full bg-accent" style={{ width: `${Math.min(100, w)}%` }} />
                       </div>
                     </li>
                   );
                 })}
               </ol>
               {report.openByStage.length ? (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-2">
                   Open deals now: {report.openByStage.map((r) => `${STAGE_LABEL[r.stage] || r.stage} ${r.count} (${money(r.value)})`).join(' · ')}
                 </p>
               ) : null}
@@ -482,7 +482,7 @@ export default function AnalyticsPage() {
                   ['Missed, not contacted', report.sla.openBreached],
                   ['On-time rate', pct(report.sla.onTimeRate)],
                   [
-                    'Avg. first contact',
+ 'Avg. first contact',
                     report.sla.avgFirstContactMinutes == null
                       ? '—'
                       : report.sla.avgFirstContactMinutes < 120
@@ -490,14 +490,14 @@ export default function AnalyticsPage() {
                         : `${Math.round(report.sla.avgFirstContactMinutes / 60)} h`,
                   ],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-lg border border-gray-200 p-3">
-                    <p className="text-xl font-semibold text-gray-900">{value}</p>
-                    <p className="text-xs text-gray-600">{label}</p>
+                  <div key={label} className="rounded-lg border border-line p-3">
+                    <p className="text-xl font-semibold text-ink">{value}</p>
+                    <p className="text-xs text-ink-2">{label}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No SLA-tracked leads in this period. Turn on the first-contact SLA in Settings to start tracking.</p>
+              <p className="text-sm text-ink-2">No SLA-tracked leads in this period. Turn on the first-contact SLA in Settings to start tracking.</p>
             )}
           </Section>
         </div>

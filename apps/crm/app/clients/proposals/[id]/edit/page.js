@@ -109,16 +109,16 @@ export default function EditProposalPage() {
         const [lcRes, caRes, cRes] = await Promise.allSettled([
           leadCompanyService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['convertedAccount'],
           }),
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           }),
           contactService.getAll({
             sort: 'createdAt:desc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['leadCompany', 'clientAccount'],
           }),
         ]);
@@ -329,7 +329,7 @@ export default function EditProposalPage() {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
         <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Proposal not found</h2>
+        <h2 className="text-xl font-bold text-ink mb-2">Proposal not found</h2>
         <Button onClick={() => router.push('/clients/proposals')} variant="outline"><ArrowLeft className="w-4 h-4 mr-2" />Back</Button>
       </div>
     </div>
@@ -350,15 +350,15 @@ export default function EditProposalPage() {
       />
 
       {showSuccess && (
-        <div className="rounded-xl bg-green-50 border border-green-200 p-4 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Save className="w-4 h-4 text-green-600" /></div>
-          <p className="text-green-700 font-medium">Proposal saved! Redirecting…</p>
+        <div className="rounded-xl bg-sage border border-sage p-4 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-sage flex items-center justify-center"><Save className="w-4 h-4 text-sage-ink" /></div>
+          <p className="text-sage-ink font-medium">Proposal saved! Redirecting…</p>
         </div>
       )}
       {errors.submit && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+        <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700 text-sm">{errors.submit}</p>
+          <p className="text-rose-ink text-sm">{errors.submit}</p>
         </div>
       )}
 
@@ -388,7 +388,7 @@ export default function EditProposalPage() {
                 placeholder="— Select lead company —"
                 disabled={loadingRefs || Boolean(clientAccountId)}
               />
-              <p className="mt-1.5 text-xs text-gray-500">Converted leads are hidden — use Client Account.</p>
+              <p className="mt-1.5 text-xs text-ink-2">Converted leads are hidden — use Client Account.</p>
             </div>
             <div>
               <Select
@@ -417,9 +417,9 @@ export default function EditProposalPage() {
         {/* ── Prepared By ────────────────────────────────────────────────────── */}
         <FormSectionCard title="Prepared By" description="Your organization information" icon={User}>
           {currentOrg && (
-            <div className="mb-4 rounded-xl bg-blue-50 border border-blue-200 p-3 flex items-center gap-3">
+            <div className="mb-4 rounded-xl bg-sky-soft border border-sky-soft p-3 flex items-center gap-3">
               <Building2 className="w-4 h-4 text-blue-500 flex-shrink-0" />
-              <p className="text-sm text-blue-700">Sending as <strong>{currentOrg.name}</strong></p>
+              <p className="text-sm text-sky-ink">Sending as <strong>{currentOrg.name}</strong></p>
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -442,10 +442,10 @@ export default function EditProposalPage() {
         <FormSectionCard title="Scope of Work" description="Define modules, deliverables and pricing" icon={Layers}>
           <div className="space-y-5">
             {modules.map((mod, idx) => (
-              <div key={mod.id} className="border border-gray-200 rounded-xl p-5 bg-gray-50 relative">
+              <div key={mod.id} className="border border-line rounded-xl p-5 bg-canvas relative">
                 <div className="absolute top-3 right-3 flex items-center gap-2">
-                  <span className="text-xs text-orange-600 font-semibold bg-orange-100 px-2 py-0.5 rounded-full">Module {idx+1}</span>
-                  {modules.length > 1 && <button type="button" onClick={() => setModules(p => p.filter((_,i)=>i!==idx))} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}
+                  <span className="text-xs text-accent font-semibold bg-accent-soft px-2 py-0.5 rounded-full">Module {idx+1}</span>
+                  {modules.length > 1 && <button type="button" onClick={() => setModules(p => p.filter((_,i)=>i!==idx))} className="text-ink-3 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pr-28">
                   <Input label="Module Name" value={mod.name} onChange={e => updateModule(idx,'name',e.target.value)} placeholder="e.g. Admin Dashboard" />
@@ -461,7 +461,7 @@ export default function EditProposalPage() {
               <Plus className="w-4 h-4" /> Add Module
             </Button>
             {totalValue > 0 && (
-              <div className="text-right font-bold text-orange-600 text-lg">Total: {formatCurrency(totalValue, proposalData.currency)}</div>
+              <div className="text-right font-bold text-accent text-lg">Total: {formatCurrency(totalValue, proposalData.currency)}</div>
             )}
           </div>
         </FormSectionCard>
@@ -471,15 +471,15 @@ export default function EditProposalPage() {
           <div className="space-y-4">
             <Input label="Estimated Timeline" value={proposalData.estimatedTimeline} onChange={set('estimatedTimeline')} placeholder="e.g. 12 weeks from kickoff" />
             {milestones.map((ms, idx) => (
-              <div key={ms.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end border border-gray-200 rounded-xl p-4 bg-gray-50">
+              <div key={ms.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end border border-line rounded-xl p-4 bg-canvas">
                 <Input label="Milestone" value={ms.name} onChange={e => updateMilestone(idx,'name',e.target.value)} placeholder={`Milestone ${idx+1}`} />
                 <Input label="Payment %" type="number" value={ms.paymentPercent} onChange={e => updateMilestone(idx,'paymentPercent',e.target.value)} placeholder="e.g. 30" />
                 <Input label="Description" value={ms.description} onChange={e => updateMilestone(idx,'description',e.target.value)} />
                 <div className="flex items-center justify-end gap-2">
                   {ms.paymentPercent && totalValue > 0 && (
-                    <span className="text-sm font-semibold text-orange-600">{formatCurrency(totalValue * parseFloat(ms.paymentPercent)/100, proposalData.currency)}</span>
+                    <span className="text-sm font-semibold text-accent">{formatCurrency(totalValue * parseFloat(ms.paymentPercent)/100, proposalData.currency)}</span>
                   )}
-                  {milestones.length > 1 && <button type="button" onClick={() => setMilestones(p => p.filter((_,i)=>i!==idx))} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}
+                  {milestones.length > 1 && <button type="button" onClick={() => setMilestones(p => p.filter((_,i)=>i!==idx))} className="text-ink-3 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}
                 </div>
               </div>
             ))}
@@ -505,21 +505,21 @@ export default function EditProposalPage() {
         <FormSectionCard title="Assumptions & Out of Scope" description="Constraints and exclusions" icon={Shield}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Assumptions</label>
+              <label className="block text-sm font-semibold text-ink-2 mb-3">Assumptions</label>
               {assumptions.map((a, idx) => (
                 <div key={idx} className="flex gap-2 mb-2">
                   <Input value={a} onChange={e => updateList(setAssumptions)(idx, e.target.value)} placeholder={`Assumption ${idx+1}`} />
-                  {assumptions.length > 1 && <button type="button" onClick={() => removeList(setAssumptions)(idx)} className="text-gray-400 hover:text-red-500 flex-shrink-0 mt-1"><Trash2 className="w-4 h-4" /></button>}
+                  {assumptions.length > 1 && <button type="button" onClick={() => removeList(setAssumptions)(idx)} className="text-ink-3 hover:text-red-500 flex-shrink-0 mt-1"><Trash2 className="w-4 h-4" /></button>}
                 </div>
               ))}
               <Button type="button" size="sm" variant="outline" onClick={addList(setAssumptions,'')} className="mt-1 flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Add</Button>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Out of Scope</label>
+              <label className="block text-sm font-semibold text-ink-2 mb-3">Out of Scope</label>
               {outOfScope.map((o, idx) => (
                 <div key={idx} className="flex gap-2 mb-2">
                   <Input value={o} onChange={e => updateList(setOutOfScope)(idx, e.target.value)} placeholder={`Item ${idx+1}`} />
-                  {outOfScope.length > 1 && <button type="button" onClick={() => removeList(setOutOfScope)(idx)} className="text-gray-400 hover:text-red-500 flex-shrink-0 mt-1"><Trash2 className="w-4 h-4" /></button>}
+                  {outOfScope.length > 1 && <button type="button" onClick={() => removeList(setOutOfScope)(idx)} className="text-ink-3 hover:text-red-500 flex-shrink-0 mt-1"><Trash2 className="w-4 h-4" /></button>}
                 </div>
               ))}
               <Button type="button" size="sm" variant="outline" onClick={addList(setOutOfScope,'')} className="mt-1 flex items-center gap-1.5"><Plus className="w-3.5 h-3.5" /> Add</Button>
@@ -539,7 +539,7 @@ export default function EditProposalPage() {
         <div className="flex items-center justify-between pt-4 pb-8">
           <Button type="button" variant="outline" onClick={() => router.back()} className="flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Cancel</Button>
           <Button type="submit" disabled={saving}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 px-8">
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 px-8">
             {saving ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> Saving...</> : <><Save className="w-4 h-4" /> Save Changes</>}
           </Button>
         </div>

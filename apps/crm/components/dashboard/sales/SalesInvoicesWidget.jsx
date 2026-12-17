@@ -46,8 +46,8 @@ async function fetchAllInvoices() {
   let pageCount = 1
   do {
     const res = await invoiceService.getAll({
-      'pagination[page]': page,
-      'pagination[pageSize]': PAGE_SIZE,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': PAGE_SIZE,
       sort: 'updatedAt:desc',
       populate: ['clientAccount', 'leadCompany'],
     })
@@ -62,14 +62,14 @@ async function fetchAllInvoices() {
 function InvoicesStatusChart({ data }) {
   if (!data.length || data.every((d) => d.count === 0)) {
     return (
-      <div className="flex h-[21rem] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/80 text-sm text-gray-500">
+      <div className="flex h-[21rem] items-center justify-center rounded-xl border border-dashed border-line bg-canvas/80 text-sm text-ink-2">
         No invoices yet. Create an invoice to see status distribution.
       </div>
     )
   }
 
   return (
-    <div className="h-[21rem] w-full min-w-0 rounded-xl border border-gray-100 bg-white p-3">
+    <div className="h-[21rem] w-full min-w-0 rounded-card border border-line bg-white p-3">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
@@ -103,7 +103,7 @@ function InvoicesTable({ rows, onStatusChange, savingById }) {
   }
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-gray-100 bg-white">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
           <col style={{ width: '26%' }} />
@@ -112,39 +112,39 @@ function InvoicesTable({ rows, onStatusChange, savingById }) {
           <col style={{ width: '22%' }} />
           <col style={{ width: '16%' }} />
         </colgroup>
-        <thead className="border-b border-gray-200 bg-gray-50">
+        <thead className="border-b border-line bg-canvas">
           <tr>
-            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Invoice
             </th>
-            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Bill to
             </th>
-            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Total
             </th>
-            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-left text-[10px] font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Status
             </th>
-            <th className={`text-right text-[10px] font-bold uppercase tracking-wide text-gray-700 ${COMPACT_HEADER}`}>
+            <th className={`text-right text-[10px] font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-orange-50/30">
+            <tr key={row.id} className="transition-colors hover:bg-accent-soft/30">
               <td className={COMPACT_CELL}>
                 <Link
                   href={row.href}
-                  className="block truncate text-sm font-semibold text-gray-900 hover:text-orange-600"
+                  className="block truncate text-sm font-semibold text-ink hover:text-accent"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {row.number}
                 </Link>
               </td>
               <td className={COMPACT_CELL}>
-                <span className="block truncate text-xs text-gray-700" title={row.client}>
+                <span className="block truncate text-xs text-ink-2" title={row.client}>
                   {row.client}
                 </span>
               </td>
@@ -171,9 +171,9 @@ function InvoicesTable({ rows, onStatusChange, savingById }) {
         </tbody>
       </table>
       {rows.length >= TABLE_LIMIT ? (
-        <p className="border-t border-gray-100 bg-gray-50/80 px-3 py-2 text-center text-xs text-gray-500">
+        <p className="border-t border-line bg-canvas/80 px-3 py-2 text-center text-xs text-ink-2">
           Showing first {TABLE_LIMIT} invoices.{' '}
-          <Link href="/clients/invoices" className="font-semibold text-orange-600 hover:text-orange-700">
+          <Link href="/clients/invoices" className="font-semibold text-accent hover:text-accent">
             View all
           </Link>
         </p>
@@ -273,19 +273,19 @@ export default function SalesInvoicesWidget({ className = '' }) {
   ]
 
   return (
-    <Card className={`flex min-w-0 flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex min-w-0 flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold text-gray-900">Invoices</h2>
-          <p className="mt-0.5 text-sm text-gray-600">Status distribution and recent invoices</p>
+          <h2 className="text-xl font-semibold text-ink">Invoices</h2>
+          <p className="mt-0.5 text-sm text-ink-2">Status distribution and recent invoices</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 shadow-sm">
-            <Receipt className="h-5 w-5 text-orange-600" aria-hidden />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft shadow-sm">
+            <Receipt className="h-5 w-5 text-accent" aria-hidden />
           </div>
           <Link
             href="/clients/invoices"
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-600"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink-2 shadow-sm transition-colors hover:border-accent-soft hover:text-accent"
           >
             View all
             <ChevronRight className="h-4 w-4" />
@@ -305,7 +305,7 @@ export default function SalesInvoicesWidget({ className = '' }) {
 
       {activeTab === 'graph' ? (
         loading ? (
-          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-gray-100 bg-gray-50/50">
+          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-line bg-canvas/50">
             <LoadingSpinner size="md" />
           </div>
         ) : (

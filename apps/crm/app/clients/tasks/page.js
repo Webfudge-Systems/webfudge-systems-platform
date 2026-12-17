@@ -61,13 +61,13 @@ const COLUMN_ORDER_STORAGE_KEY = 'crm.clientsTasks.tableColumnOrder';
 const COLUMN_WIDTHS_STORAGE_KEY = 'crm.clientsTasks.tableColumnWidths';
 
 const TASK_STATUSES = [
-  'SCHEDULED',
-  'IN_PROGRESS',
-  'INTERNAL_REVIEW',
-  'ON_HOLD',
-  'OVERDUE',
-  'COMPLETED',
-  'CANCELLED',
+ 'SCHEDULED',
+ 'IN_PROGRESS',
+ 'INTERNAL_REVIEW',
+ 'ON_HOLD',
+ 'OVERDUE',
+ 'COMPLETED',
+ 'CANCELLED',
 ];
 
 const TOGGLEABLE_COLUMNS = [
@@ -271,7 +271,7 @@ export default function ClientsTasksPage() {
       setLoading(true);
       const { data } = await taskService.fetchAll({
         sort: 'scheduledDate:desc',
-        'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
         populate: ['assignee', 'deal', 'clientAccount', 'projects', 'leadCompany', 'meeting'],
       });
       setTasks(data || []);
@@ -296,8 +296,8 @@ export default function ClientsTasksPage() {
         let hasMore = true;
         while (hasMore && !cancelled) {
           const response = await strapiClient.getOrganizationUsers({
-            'pagination[page]': page,
-            'pagination[pageSize]': 100,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': 100,
           });
           const usersData = response?.data ?? response ?? [];
           const arr = Array.isArray(usersData) ? usersData : [];
@@ -330,11 +330,11 @@ export default function ClientsTasksPage() {
         const [lcRes, caRes] = await Promise.all([
           leadCompanyService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           }),
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           }),
         ]);
         if (!cancelled) {
@@ -377,7 +377,7 @@ export default function ClientsTasksPage() {
         const { data } = await dealService.getAll({
           filters,
           sort: 'updatedAt:desc',
-          'pagination[pageSize]': 200,
+ 'pagination[pageSize]': 200,
           populate: ['leadCompany', 'clientAccount'],
         });
         if (cancelled) return;
@@ -516,7 +516,7 @@ export default function ClientsTasksPage() {
         u.username ||
         [u.firstName, u.lastName].filter(Boolean).join(' ').trim() ||
         u.email ||
-        `User ${id}`;
+ `User ${id}`;
       map.set(String(id), name);
     }
     return [...map.entries()]
@@ -754,7 +754,7 @@ export default function ClientsTasksPage() {
       if (!Number.isNaN(d.getTime())) {
         const pad = (n) => String(n).padStart(2, '0');
         setEditScheduled(
-          `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+ `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
         );
       } else setEditScheduled('');
     } else setEditScheduled('');
@@ -821,8 +821,8 @@ export default function ClientsTasksPage() {
           <div className="flex min-w-[220px] items-start gap-3">
             <Avatar fallback={(task.name || 'T')[0]} alt={task.name} size="sm" className="flex-shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium text-gray-900">{task.name || 'Untitled'}</div>
-              <div className="truncate text-sm text-gray-500">
+              <div className="truncate font-medium text-ink">{task.name || 'Untitled'}</div>
+              <div className="truncate text-sm text-ink-2">
                 {task.description ? String(task.description).slice(0, 80) : 'No description'}
                 {task.description && String(task.description).length > 80 ? '…' : ''}
               </div>
@@ -880,7 +880,7 @@ export default function ClientsTasksPage() {
             return (
               <Link
                 href={`/clients/accounts/${id}`}
-                className="text-sm font-medium text-orange-600 hover:underline"
+                className="text-sm font-medium text-accent hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {label}
@@ -902,7 +902,7 @@ export default function ClientsTasksPage() {
             return (
               <Link
                 href={`/meetings/${id}`}
-                className="max-w-[180px] truncate text-sm font-medium text-orange-600 hover:underline"
+                className="max-w-[180px] truncate text-sm font-medium text-accent hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {label}
@@ -923,7 +923,7 @@ export default function ClientsTasksPage() {
             return (
               <Link
                 href={`/sales/deals/${id}`}
-                className="max-w-[180px] truncate text-sm font-medium text-orange-600 hover:underline"
+                className="max-w-[180px] truncate text-sm font-medium text-accent hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {label}
@@ -977,7 +977,7 @@ export default function ClientsTasksPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-teal-600 hover:bg-teal-50"
+                  className="p-2 text-sage-ink hover:bg-sage"
                   title="More options"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -995,7 +995,7 @@ export default function ClientsTasksPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit task"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1007,7 +1007,7 @@ export default function ClientsTasksPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+                className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
                 title="Open deal"
                 disabled={!did}
                 onClick={(e) => {
@@ -1020,7 +1020,7 @@ export default function ClientsTasksPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-red-600 hover:bg-red-50"
+                className="p-2 text-rose-ink hover:bg-rose-soft"
                 title="Delete task"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1146,7 +1146,7 @@ export default function ClientsTasksPage() {
 
       <TableResultsCount count={filteredTasks.length} />
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading tasks..." />
@@ -1181,7 +1181,7 @@ export default function ClientsTasksPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+              <div className="border-t border-line bg-canvas px-6 py-4">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -1208,14 +1208,14 @@ export default function ClientsTasksPage() {
       >
         {taskToDelete ? (
           <div className="space-y-5">
-            <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-              <p className="text-sm text-red-900">
+            <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+              <p className="text-sm text-rose-ink">
                 <span className="font-semibold">This action cannot be undone</span>
               </p>
             </div>
-            <p className="text-sm text-gray-700">Are you sure you want to delete this task?</p>
-            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-2">Are you sure you want to delete this task?</p>
+            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               <Button
                 type="button"
                 variant="muted"
@@ -1245,32 +1245,32 @@ export default function ClientsTasksPage() {
       <Modal isOpen={createOpen} onClose={() => !createSaving && setCreateOpen(false)} title="New task" size="lg">
         <div className="space-y-4">
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Name</span>
+            <span className="text-sm font-medium text-ink-2">Name</span>
             <input
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               placeholder="Task title"
               autoFocus
             />
           </label>
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Description (optional)</span>
+            <span className="text-sm font-medium text-ink-2">Description (optional)</span>
             <textarea
               value={createDescription}
               onChange={(e) => setCreateDescription(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               placeholder="Notes or acceptance criteria"
             />
           </label>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={createStatus}
                 onChange={(e) => setCreateStatus(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 {TASK_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -1280,11 +1280,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Priority</span>
+              <span className="text-sm font-medium text-ink-2">Priority</span>
               <select
                 value={createPriority}
                 onChange={(e) => setCreatePriority(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -1293,11 +1293,11 @@ export default function ClientsTasksPage() {
             </label>
           </div>
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Assignee (optional)</span>
+            <span className="text-sm font-medium text-ink-2">Assignee (optional)</span>
             <select
               value={createAssigneeId}
               onChange={(e) => setCreateAssigneeId(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Default — assign to me</option>
               {assigneeOptionsUsers.map((u) => {
@@ -1310,17 +1310,17 @@ export default function ClientsTasksPage() {
                 );
               })}
             </select>
-            <span className="text-xs text-gray-500">Leave as default unless someone else should own this task.</span>
+            <span className="text-xs text-ink-2">Leave as default unless someone else should own this task.</span>
           </label>
 
-          <div className="rounded-lg border border-gray-200 bg-gray-50/80 p-4 space-y-4">
-            <p className="text-sm font-medium text-gray-800">CRM links (optional)</p>
-            <p className="text-xs text-gray-500">
-              Choose a lead company <span className="font-medium text-gray-600">or</span> a client account, then pick a deal for that record. Selecting one clears the other.
+          <div className="rounded-lg border border-line bg-canvas/80 p-4 space-y-4">
+            <p className="text-sm font-medium text-ink">CRM links (optional)</p>
+            <p className="text-xs text-ink-2">
+              Choose a lead company <span className="font-medium text-ink-2">or</span> a client account, then pick a deal for that record. Selecting one clears the other.
             </p>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Lead company</span>
+                <span className="text-sm font-medium text-ink-2">Lead company</span>
                 <select
                   value={createLeadCompanyId}
                   onChange={(e) => {
@@ -1329,7 +1329,7 @@ export default function ClientsTasksPage() {
                     if (v) setCreateClientAccountId('');
                     setCreateDealId('');
                   }}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="">— None —</option>
                   {leadCompanyOptions.map((lc) => {
@@ -1345,7 +1345,7 @@ export default function ClientsTasksPage() {
                 </select>
               </label>
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Client account</span>
+                <span className="text-sm font-medium text-ink-2">Client account</span>
                 <select
                   value={createClientAccountId}
                   onChange={(e) => {
@@ -1354,7 +1354,7 @@ export default function ClientsTasksPage() {
                     if (v) setCreateLeadCompanyId('');
                     setCreateDealId('');
                   }}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="">— None —</option>
                   {clientAccountOptions.map((acc) => {
@@ -1371,14 +1371,14 @@ export default function ClientsTasksPage() {
               </label>
             </div>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Deal (optional)</span>
+              <span className="text-sm font-medium text-ink-2">Deal (optional)</span>
               <select
                 value={createDealId}
                 onChange={(e) => setCreateDealId(e.target.value)}
                 disabled={
                   (!createLeadCompanyId && !createClientAccountId) || createDealsLoading || createDealsForPicker.length === 0
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2"
               >
                 <option value="">
                   {!createLeadCompanyId && !createClientAccountId
@@ -1403,15 +1403,15 @@ export default function ClientsTasksPage() {
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Scheduled (optional)</span>
+            <span className="text-sm font-medium text-ink-2">Scheduled (optional)</span>
             <input
               type="datetime-local"
               value={createScheduled}
               onChange={(e) => setCreateScheduled(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-line pt-4">
             <Button variant="muted" type="button" onClick={() => setCreateOpen(false)} disabled={createSaving}>
               Cancel
             </Button>
@@ -1426,29 +1426,29 @@ export default function ClientsTasksPage() {
         {editTask ? (
           <div className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Name</span>
+              <span className="text-sm font-medium text-ink-2">Name</span>
               <input
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Description</span>
+              <span className="text-sm font-medium text-ink-2">Description</span>
               <textarea
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Status</span>
+                <span className="text-sm font-medium text-ink-2">Status</span>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   {TASK_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -1458,11 +1458,11 @@ export default function ClientsTasksPage() {
                 </select>
               </label>
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Priority</span>
+                <span className="text-sm font-medium text-ink-2">Priority</span>
                 <select
                   value={editPriority}
                   onChange={(e) => setEditPriority(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -1471,15 +1471,15 @@ export default function ClientsTasksPage() {
               </label>
             </div>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Scheduled</span>
+              <span className="text-sm font-medium text-ink-2">Scheduled</span>
               <input
                 type="datetime-local"
                 value={editScheduled}
                 onChange={(e) => setEditScheduled(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
-            <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
               <Button variant="muted" type="button" onClick={() => setEditOpen(false)} disabled={editSaving}>
                 Cancel
               </Button>
@@ -1493,14 +1493,14 @@ export default function ClientsTasksPage() {
 
       <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter tasks" size="xl">
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine tasks by status, assignee, linked records, and schedule</p>
+          <p className="text-sm text-ink-2">Refine tasks by status, assignee, linked records, and schedule</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={draftFilters.status}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any status</option>
                 {TASK_STATUSES.map((s) => (
@@ -1511,11 +1511,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Priority</span>
+              <span className="text-sm font-medium text-ink-2">Priority</span>
               <select
                 value={draftFilters.priority}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, priority: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any priority</option>
                 <option value="low">Low</option>
@@ -1524,11 +1524,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Assignee</span>
+              <span className="text-sm font-medium text-ink-2">Assignee</span>
               <select
                 value={draftFilters.assigneeId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, assigneeId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Anyone</option>
                 {assigneeFilterOptions.map((opt) => (
@@ -1539,11 +1539,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Scheduled</span>
+              <span className="text-sm font-medium text-ink-2">Scheduled</span>
               <select
                 value={draftFilters.scheduledRange}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, scheduledRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any time</option>
                 <option value="overdue">Overdue (before today)</option>
@@ -1553,11 +1553,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Lead company</span>
+              <span className="text-sm font-medium text-ink-2">Lead company</span>
               <select
                 value={draftFilters.leadCompanyId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, leadCompanyId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any lead</option>
                 {leadCompanyFilterOptions.map((opt) => (
@@ -1568,11 +1568,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Client account</span>
+              <span className="text-sm font-medium text-ink-2">Client account</span>
               <select
                 value={draftFilters.clientAccountId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, clientAccountId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any client</option>
                 {clientAccountFilterOptions.map((opt) => (
@@ -1583,11 +1583,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Deal</span>
+              <span className="text-sm font-medium text-ink-2">Deal</span>
               <select
                 value={draftFilters.dealId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, dealId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any deal</option>
                 {dealFilterOptions.map((opt) => (
@@ -1598,11 +1598,11 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Project</span>
+              <span className="text-sm font-medium text-ink-2">Project</span>
               <select
                 value={draftFilters.projectId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, projectId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any project</option>
                 {projectFilterOptions.map((opt) => (
@@ -1613,16 +1613,16 @@ export default function ClientsTasksPage() {
               </select>
             </label>
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Task name contains</span>
+              <span className="text-sm font-medium text-ink-2">Task name contains</span>
               <input
                 value={draftFilters.nameQuery}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, nameQuery: e.target.value }))}
                 placeholder="Filter by title..."
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear all
             </Button>
@@ -1635,7 +1635,7 @@ export default function ClientsTasksPage() {
               </Button>
             </div>
           </div>
-          {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+          {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
         </div>
       </Modal>
 
@@ -1655,36 +1655,36 @@ export default function ClientsTasksPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   console.log('Create meet for task', row.id);
                 }}
               >
-                <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create meet
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   const did = dealIdForRow(row);
                   if (did) router.push(`/sales/deals/${did}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Open linked deal
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   void navigator.clipboard.writeText(`${window.location.origin}/clients/tasks`);
                 }}
               >
-                <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy tasks page link
               </button>
             </TableRowActionMenuPortal>

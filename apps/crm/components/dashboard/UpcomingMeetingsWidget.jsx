@@ -20,7 +20,7 @@ export default function UpcomingMeetingsWidget({ className = '' }) {
         const nowIso = new Date().toISOString()
         const paramsUpcoming = {
           sort: 'startTime:asc',
-          'pagination[pageSize]': 40,
+ 'pagination[pageSize]': 40,
           populate: ['deal', 'clientAccount', 'leadCompany', 'contact'],
           filters: {
             status: { $eq: 'scheduled' },
@@ -33,7 +33,7 @@ export default function UpcomingMeetingsWidget({ className = '' }) {
         } catch {
           meetingsRes = await meetingService.getAll({
             sort: 'startTime:asc',
-            'pagination[pageSize]': 60,
+ 'pagination[pageSize]': 60,
             populate: ['deal', 'clientAccount', 'leadCompany', 'contact'],
           })
         }

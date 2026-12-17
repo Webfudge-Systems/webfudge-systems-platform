@@ -202,7 +202,7 @@ export default function ClientsProjectsPage() {
       setLoading(true);
       const { data } = await projectService.getAll({
         sort: 'updatedAt:desc',
-        'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
         populate: ['projectManager', 'clientAccount', 'tasks', 'sourceDeal', 'organization'],
       });
       setProjects(data || []);
@@ -270,7 +270,7 @@ export default function ClientsProjectsPage() {
         u.username ||
         [u.firstName, u.lastName].filter(Boolean).join(' ').trim() ||
         u.email ||
-        `User ${id}`;
+ `User ${id}`;
       map.set(String(id), name);
     }
     return [...map.entries()]
@@ -512,8 +512,8 @@ export default function ClientsProjectsPage() {
           <div className="flex min-w-[220px] items-start gap-3">
             <Avatar fallback={(project.name || 'P')[0]} alt={project.name} size="sm" className="flex-shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium text-gray-900">{project.name || 'Untitled'}</div>
-              <div className="truncate text-sm text-gray-500">{project.slug || '—'}</div>
+              <div className="truncate font-medium text-ink">{project.name || 'Untitled'}</div>
+              <div className="truncate text-sm text-ink-2">{project.slug || '—'}</div>
             </div>
           </div>
         ),
@@ -541,7 +541,7 @@ export default function ClientsProjectsPage() {
             return (
               <Link
                 href={`/clients/accounts/${id}`}
-                className="text-sm font-medium text-orange-600 hover:underline"
+                className="text-sm font-medium text-accent hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {label}
@@ -574,7 +574,7 @@ export default function ClientsProjectsPage() {
         visibilityKey: 'tasks',
         label: 'TASKS',
         render: (_, project) => (
-          <span className="whitespace-nowrap text-sm tabular-nums text-gray-700">{taskCount(project)}</span>
+          <span className="whitespace-nowrap text-sm tabular-nums text-ink-2">{taskCount(project)}</span>
         ),
       },
       {
@@ -588,7 +588,7 @@ export default function ClientsProjectsPage() {
             return (
               <Link
                 href={`/sales/deals/${id}`}
-                className="max-w-[180px] truncate text-sm font-medium text-orange-600 hover:underline"
+                className="max-w-[180px] truncate text-sm font-medium text-accent hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 {label}
@@ -636,7 +636,7 @@ export default function ClientsProjectsPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-teal-600 hover:bg-teal-50"
+                  className="p-2 text-sage-ink hover:bg-sage"
                   title="More options"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -654,7 +654,7 @@ export default function ClientsProjectsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit project"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -666,7 +666,7 @@ export default function ClientsProjectsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-indigo-600 hover:bg-indigo-50"
+                className="p-2 text-sky-ink hover:bg-sky-soft"
                 title="Board view"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -678,7 +678,7 @@ export default function ClientsProjectsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+                className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
                 title="Open source deal"
                 disabled={!did}
                 onClick={(e) => {
@@ -691,7 +691,7 @@ export default function ClientsProjectsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-red-600 hover:bg-red-50"
+                className="p-2 text-rose-ink hover:bg-rose-soft"
                 title="Delete project"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -816,7 +816,7 @@ export default function ClientsProjectsPage() {
 
       <TableResultsCount count={filteredProjects.length} />
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading projects..." />
@@ -855,7 +855,7 @@ export default function ClientsProjectsPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+              <div className="border-t border-line bg-canvas px-6 py-4">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -882,14 +882,14 @@ export default function ClientsProjectsPage() {
       >
         {projectToDelete ? (
           <div className="space-y-5">
-            <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-              <p className="text-sm text-red-900">
+            <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+              <p className="text-sm text-rose-ink">
                 <span className="font-semibold">This action cannot be undone</span>
               </p>
             </div>
-            <p className="text-sm text-gray-700">Are you sure you want to delete this project?</p>
-            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-2">Are you sure you want to delete this project?</p>
+            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               <Button
                 type="button"
                 variant="muted"
@@ -919,25 +919,25 @@ export default function ClientsProjectsPage() {
       <Modal isOpen={createOpen} onClose={() => !createSaving && setCreateOpen(false)} title="New project" size="md">
         <div className="space-y-4">
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Name</span>
+            <span className="text-sm font-medium text-ink-2">Name</span>
             <input
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               placeholder="Project name"
               autoFocus
             />
           </label>
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Description (optional)</span>
+            <span className="text-sm font-medium text-ink-2">Description (optional)</span>
             <textarea
               value={createDescription}
               onChange={(e) => setCreateDescription(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </label>
-          <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-line pt-4">
             <Button variant="muted" type="button" onClick={() => setCreateOpen(false)} disabled={createSaving}>
               Cancel
             </Button>
@@ -952,63 +952,63 @@ export default function ClientsProjectsPage() {
         {editProject ? (
           <div className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Name</span>
+              <span className="text-sm font-medium text-ink-2">Name</span>
               <input
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Description</span>
+              <span className="text-sm font-medium text-ink-2">Description</span>
               <textarea
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <input
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 placeholder="e.g. PLANNING, ACTIVE"
               />
             </label>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Budget (INR)</span>
+                <span className="text-sm font-medium text-ink-2">Budget (INR)</span>
                 <input
                   value={editBudget}
                   onChange={(e) => setEditBudget(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                   placeholder="Optional"
                 />
               </label>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">Start date</span>
+                <span className="text-sm font-medium text-ink-2">Start date</span>
                 <input
                   type="date"
                   value={editStart}
                   onChange={(e) => setEditStart(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
               </label>
               <label className="space-y-1.5">
-                <span className="text-sm font-medium text-gray-700">End date</span>
+                <span className="text-sm font-medium text-ink-2">End date</span>
                 <input
                   type="date"
                   value={editEnd}
                   onChange={(e) => setEditEnd(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
               </label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
               <Button variant="muted" type="button" onClick={() => setEditOpen(false)} disabled={editSaving}>
                 Cancel
               </Button>
@@ -1022,14 +1022,14 @@ export default function ClientsProjectsPage() {
 
       <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter projects" size="xl">
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine projects by status, manager, client, dates, and budget</p>
+          <p className="text-sm text-ink-2">Refine projects by status, manager, client, dates, and budget</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={draftFilters.status}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any status</option>
                 {statusFilterOptions.map((opt) => (
@@ -1040,11 +1040,11 @@ export default function ClientsProjectsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Project manager</span>
+              <span className="text-sm font-medium text-ink-2">Project manager</span>
               <select
                 value={draftFilters.managerId}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, managerId: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Anyone</option>
                 {managerFilterOptions.map((opt) => (
@@ -1055,20 +1055,20 @@ export default function ClientsProjectsPage() {
               </select>
             </label>
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Client name contains</span>
+              <span className="text-sm font-medium text-ink-2">Client name contains</span>
               <input
                 value={draftFilters.clientQuery}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, clientQuery: e.target.value }))}
                 placeholder="Filter by client account…"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Created</span>
+              <span className="text-sm font-medium text-ink-2">Created</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any time</option>
                 <option value="last7">Last 7 days</option>
@@ -1078,11 +1078,11 @@ export default function ClientsProjectsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Budget</span>
+              <span className="text-sm font-medium text-ink-2">Budget</span>
               <select
                 value={draftFilters.budgetRange}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, budgetRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any</option>
                 <option value="unset">Not set / zero</option>
@@ -1092,7 +1092,7 @@ export default function ClientsProjectsPage() {
               </select>
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear all
             </Button>
@@ -1105,7 +1105,7 @@ export default function ClientsProjectsPage() {
               </Button>
             </div>
           </div>
-          {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+          {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
         </div>
       </Modal>
 
@@ -1126,47 +1126,47 @@ export default function ClientsProjectsPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   console.log('Create meet for project', row.id);
                 }}
               >
-                <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create meet
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   router.push('/clients/projects/board');
                 }}
               >
-                <LayoutGrid className="h-4 w-4 shrink-0 text-teal-600" />
+                <LayoutGrid className="h-4 w-4 shrink-0 text-sage-ink" />
                 Open board
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:opacity-40"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink disabled:opacity-40"
                 disabled={!did}
                 onClick={() => {
                   setMoreActionMenu(null);
                   if (did) router.push(`/sales/deals/${did}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Open source deal
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   void navigator.clipboard.writeText(`${window.location.origin}/clients/projects`);
                 }}
               >
-                <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy projects page link
               </button>
             </TableRowActionMenuPortal>

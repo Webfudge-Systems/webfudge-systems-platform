@@ -93,10 +93,10 @@ function AutomationNode({
       {/* Node card */}
       <div
         className={[
-          'w-52 rounded-xl border-2 transition-all duration-150 cursor-grab active:cursor-grabbing shadow-md',
+ 'w-52 rounded-xl border-2 transition-all duration-150 cursor-grab active:cursor-grabbing shadow-card',
           colors.bg,
-          isSelected ? `border-orange-500 shadow-lg ring-2 ${colors.ring} ring-offset-2` : colors.border,
-          connectingFromHandle ? 'hover:border-orange-400' : '',
+          isSelected ? `border-accent shadow-card ring-2 ${colors.ring} ring-offset-2` : colors.border,
+          connectingFromHandle ? 'hover:border-accent' : '',
         ].join(' ')}
       >
         {/* Header */}
@@ -113,7 +113,7 @@ function AutomationNode({
           {!isStart && (
             <div className="relative">
               <button
-                className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-black/10 transition-colors text-gray-500"
+                className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-black/10 transition-colors text-ink-2"
                 onClick={handleMenuClick}
                 onMouseDown={(e) => e.stopPropagation()}
               >
@@ -122,26 +122,26 @@ function AutomationNode({
 
               {menuOpen && (
                 <div
-                  className="absolute right-0 top-7 z-50 w-36 bg-white rounded-xl border border-gray-200 shadow-xl py-1 text-sm"
+                  className="absolute right-0 top-7 z-50 w-36 bg-white rounded-xl border border-line shadow-card py-1 text-sm"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <button
-                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-gray-50 text-gray-700"
+                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-canvas text-ink-2"
                     onClick={handleDuplicate}
                   >
                     <Copy className="w-3.5 h-3.5" />
                     Duplicate
                   </button>
                   <button
-                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-gray-50 text-gray-700"
+                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-canvas text-ink-2"
                     onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onSelect(node.id); }}
                   >
                     <Settings className="w-3.5 h-3.5" />
                     Configure
                   </button>
-                  <div className="my-1 border-t border-gray-100" />
+                  <div className="my-1 border-t border-line" />
                   <button
-                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-red-50 text-red-600"
+                    className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-rose-soft text-rose-ink"
                     onClick={handleDelete}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -160,11 +160,11 @@ function AutomationNode({
               <NodeIcon name={node.iconName} className={`w-4 h-4 ${colors.icon}`} />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-900 leading-tight truncate">
+              <p className="text-sm font-semibold text-ink leading-tight truncate">
                 {node.label}
               </p>
               {node.description && (
-                <p className="text-[11px] text-gray-500 leading-tight truncate mt-0.5">
+                <p className="text-[11px] text-ink-2 leading-tight truncate mt-0.5">
                   {node.description}
                 </p>
               )}
@@ -178,8 +178,8 @@ function AutomationNode({
                 .filter(([, v]) => v !== '' && v != null)
                 .slice(0, 2)
                 .map(([k, v]) => (
-                  <p key={k} className="text-[10px] text-gray-500 truncate">
-                    <span className="font-medium text-gray-600">{k}:</span> {String(v)}
+                  <p key={k} className="text-[10px] text-ink-2 truncate">
+                    <span className="font-medium text-ink-2">{k}:</span> {String(v)}
                   </p>
                 ))}
             </div>

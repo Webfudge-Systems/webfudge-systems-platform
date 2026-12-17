@@ -15,7 +15,7 @@ export const LEADS_LIMIT = 8
 export const MEETINGS_LIMIT = 10
 
 export const scrollbarClass =
-  'max-h-[min(22rem,calc(100vh-14rem))] overflow-y-auto overscroll-contain [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-200 hover:[&::-webkit-scrollbar-thumb]:bg-gray-300'
+ 'max-h-[min(22rem,calc(100vh-14rem))] overflow-y-auto overscroll-contain [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-canvas-2 hover:[&::-webkit-scrollbar-thumb]:bg-gray-300'
 
 export function formatRelativePast(iso) {
   if (!iso) return '—'
@@ -58,30 +58,30 @@ function inferPlatform(location, isVirtual) {
 function PlatformBadge({ meeting }) {
   const p = inferPlatform(meeting?.location, meeting?.isVirtual)
   const wrapper =
-    'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm '
+ 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm '
   switch (p) {
     case 'googleMeet':
       return (
-        <div className={wrapper + 'border-emerald-200/80 bg-emerald-600'} title="Google Meet">
+        <div className={wrapper + 'border-sage/80 bg-emerald-600'} title="Google Meet">
           <Video className="h-5 w-5 text-white" aria-hidden />
         </div>
       )
     case 'zoom':
       return (
-        <div className={wrapper + 'border-blue-300/70 bg-blue-600'} title="Zoom">
+        <div className={wrapper + 'border-sky-soft/70 bg-blue-600'} title="Zoom">
           <Video className="h-5 w-5 text-white" aria-hidden />
         </div>
       )
     case 'teams':
       return (
-        <div className={wrapper + 'border-indigo-300/70 bg-indigo-700'} title="Teams">
+        <div className={wrapper + 'border-sky-soft/70 bg-indigo-700'} title="Teams">
           <Video className="h-5 w-5 text-white" aria-hidden />
         </div>
       )
     default:
       return (
-        <div className={wrapper + 'border-gray-200 bg-gray-50'} title="Meeting">
-          <CalendarDays className="h-5 w-5 text-gray-600" aria-hidden />
+        <div className={wrapper + 'border-line bg-canvas'} title="Meeting">
+          <CalendarDays className="h-5 w-5 text-ink-2" aria-hidden />
         </div>
       )
   }
@@ -133,25 +133,25 @@ export function groupUpcomingMeetings(meetings) {
 
 export function MeetingsCard({ loading, meetingGroups, className = '' }) {
   return (
-    <Card className={`flex h-full min-h-[22rem] flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex h-full min-h-[22rem] flex-col p-6 shadow-card ${className}`}>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-gray-900">Upcoming Meetings</h2>
+            <h2 className="text-xl font-semibold text-ink">Upcoming Meetings</h2>
             <span
               className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 ring-2 ring-emerald-400/35"
               title="Scheduled meetings"
             />
           </div>
-          <p className="mt-0.5 text-sm text-gray-600">What&apos;s next on your calendar</p>
+          <p className="mt-0.5 text-sm text-ink-2">What&apos;s next on your calendar</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <CalendarDays className="h-[22px] w-[22px] text-orange-600" aria-hidden />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
+            <CalendarDays className="h-[22px] w-[22px] text-accent" aria-hidden />
           </div>
           <Link
             href="/meetings"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             View all
             <ChevronRight className="h-4 w-4" aria-hidden />
@@ -162,16 +162,16 @@ export function MeetingsCard({ loading, meetingGroups, className = '' }) {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-[4.75rem] animate-pulse rounded-xl bg-gray-100" />
+              <div key={i} className="h-[4.75rem] animate-pulse rounded-xl bg-canvas" />
             ))}
           </div>
         ) : meetingGroups.every((g) => !g.meetings.length) ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/70 px-4 py-12 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-canvas/70 px-4 py-12 text-center">
             <CalendarDays className="mb-2 h-10 w-10 text-gray-300" aria-hidden />
-            <p className="text-sm text-gray-500">No upcoming meetings scheduled.</p>
+            <p className="text-sm text-ink-2">No upcoming meetings scheduled.</p>
             <Link
               href="/meetings/new"
-              className="mt-3 text-sm font-semibold text-orange-600 hover:text-orange-700"
+              className="mt-3 text-sm font-semibold text-accent hover:text-accent"
             >
               Schedule a meeting
             </Link>
@@ -182,7 +182,7 @@ export function MeetingsCard({ loading, meetingGroups, className = '' }) {
               group.length ? (
                 <section key={label} aria-label={label}>
                   <div className="mb-2 flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-2">
                       {label}
                     </span>
                   </div>
@@ -193,20 +193,20 @@ export function MeetingsCard({ loading, meetingGroups, className = '' }) {
                         <li key={id}>
                           <Link
                             href={id != null ? `/meetings/${id}` : '/meetings'}
-                            className="group flex items-center gap-3 rounded-xl border border-gray-200/90 bg-gradient-to-br from-white to-gray-50/80 px-3.5 py-3 shadow-sm transition-all hover:border-gray-300 hover:shadow-md"
+                            className="group flex items-center gap-3 rounded-xl border border-line/90 bg-white px-3.5 py-3 shadow-sm transition-all hover:border-line hover:shadow-card"
                           >
                             <PlatformBadge meeting={m} />
                             <div className="min-w-0 flex-1">
-                              <p className="line-clamp-2 text-sm font-medium leading-snug text-gray-900">
+                              <p className="line-clamp-2 text-sm font-medium leading-snug text-ink">
                                 {m.title?.trim() || 'Untitled meeting'}
                               </p>
                               {m.startTime ? (
-                                <p className="mt-1 text-xs text-gray-500">
+                                <p className="mt-1 text-xs text-ink-2">
                                   {formatMeetingStart(m.startTime)}
                                 </p>
                               ) : null}
                             </div>
-                            <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 group-hover:text-orange-500" />
+                            <ChevronRight className="h-4 w-4 shrink-0 text-ink-3 group-hover:text-accent" />
                           </Link>
                         </li>
                       )
@@ -230,19 +230,19 @@ export function LatestLeadsCard({
   className = '',
 }) {
   return (
-    <Card className={`flex h-full min-h-[22rem] flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex h-full min-h-[22rem] flex-col p-6 shadow-card ${className}`}>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-          <p className="mt-0.5 text-sm text-gray-600">{subtitle}</p>
+          <h2 className="text-xl font-semibold text-ink">{title}</h2>
+          <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <Building2 className="h-[22px] w-[22px] text-orange-600" aria-hidden />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
+            <Building2 className="h-[22px] w-[22px] text-accent" aria-hidden />
           </div>
           <Link
             href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             See all
             <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -253,16 +253,16 @@ export function LatestLeadsCard({
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-gray-100" />
+              <div key={i} className="h-14 animate-pulse rounded-xl bg-canvas" />
             ))}
           </div>
         ) : leads.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/70 px-4 py-12 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-canvas/70 px-4 py-12 text-center">
             <Building2 className="mb-2 h-10 w-10 text-gray-300" aria-hidden />
-            <p className="text-sm text-gray-500">No leads to show.</p>
+            <p className="text-sm text-ink-2">No leads to show.</p>
             <Link
               href="/sales/lead-companies/new"
-              className="mt-3 text-sm font-semibold text-orange-600 hover:text-orange-700"
+              className="mt-3 text-sm font-semibold text-accent hover:text-accent"
             >
               Add a lead
             </Link>
@@ -276,20 +276,20 @@ export function LatestLeadsCard({
                 <li key={id ?? label}>
                   <Link
                     href={id != null ? `/sales/lead-companies/${id}` : '/sales/lead-companies'}
-                    className="group flex items-center gap-3 rounded-xl border border-gray-200/90 bg-gradient-to-br from-white to-gray-50/80 px-3.5 py-3 shadow-sm transition-all hover:border-gray-300 hover:shadow-md"
+                    className="group flex items-center gap-3 rounded-xl border border-line/90 bg-white px-3.5 py-3 shadow-sm transition-all hover:border-line hover:shadow-card"
                   >
                     <Avatar
                       size="sm"
                       fallback={leadInitials(lead)}
-                      className="bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-sm ring-2 ring-orange-100"
+                      className="bg-accent text-white shadow-sm ring-2 ring-accent-soft"
                     />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
                       {label}
                     </span>
-                    <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-500">
+                    <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-ink-2">
                       {formatRelativePast(lead.createdAt)}
                     </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 group-hover:text-orange-500" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-3 group-hover:text-accent" />
                   </Link>
                 </li>
               )

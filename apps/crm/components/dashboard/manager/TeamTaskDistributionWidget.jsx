@@ -98,7 +98,7 @@ function TaskDistributionTable({ rows }) {
       render: (_, row) => (
         <Link
           href={row.href}
-          className="line-clamp-2 text-sm font-semibold text-gray-900 hover:text-orange-600"
+          className="line-clamp-2 text-sm font-semibold text-ink hover:text-accent"
           onClick={(e) => e.stopPropagation()}
         >
           {row.name}
@@ -137,7 +137,7 @@ function TaskDistributionTable({ rows }) {
   ]
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-100">
+    <div className="overflow-hidden rounded-xl border border-line">
       <Table
         columns={columns}
         data={rows}
@@ -146,9 +146,9 @@ function TaskDistributionTable({ rows }) {
         keyField="id"
       />
       {rows.length >= TABLE_LIMIT ? (
-        <p className="border-t border-gray-100 bg-gray-50/80 px-4 py-2 text-center text-xs text-gray-500">
+        <p className="border-t border-line bg-canvas/80 px-4 py-2 text-center text-xs text-ink-2">
           Showing first {TABLE_LIMIT} tasks.{' '}
-          <Link href="/clients/tasks" className="font-semibold text-orange-600 hover:text-orange-700">
+          <Link href="/clients/tasks" className="font-semibold text-accent hover:text-accent">
             View all tasks
           </Link>
         </p>
@@ -230,26 +230,26 @@ export default function TeamTaskDistributionWidget({ className = '' }) {
   ]
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-gray-900">Team task distribution</h2>
+            <h2 className="text-xl font-semibold text-ink">Team task distribution</h2>
             <span title="Overdue, pending, and completed by assignee">
-              <Info className="h-4 w-4 text-gray-400" aria-hidden />
+              <Info className="h-4 w-4 text-ink-3" aria-hidden />
             </span>
           </div>
-          <p className="mt-0.5 text-sm text-gray-600">
+          <p className="mt-0.5 text-sm text-ink-2">
             Overdue, pending, and completed by assignee
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 shadow-sm">
-            <BarChart3 className="h-5 w-5 text-orange-600" aria-hidden />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft shadow-sm">
+            <BarChart3 className="h-5 w-5 text-accent" aria-hidden />
           </div>
           <Link
             href="/clients/tasks"
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:border-orange-200 hover:text-orange-600"
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink-2 shadow-sm transition-colors hover:border-accent-soft hover:text-accent"
           >
             View all
             <ChevronRight className="h-4 w-4" />
@@ -269,7 +269,7 @@ export default function TeamTaskDistributionWidget({ className = '' }) {
 
       {activeTab === 'graph' ? (
         loading ? (
-          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-gray-100 bg-gray-50/50">
+          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-line bg-canvas/50">
             <LoadingSpinner size="md" />
           </div>
         ) : (

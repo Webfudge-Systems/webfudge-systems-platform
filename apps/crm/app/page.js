@@ -64,20 +64,20 @@ export default function DashboardPage() {
 
   if (!canViewDashboard) {
     return (
-      <div className="flex min-h-full items-center justify-center bg-white p-8">
+      <div className="flex min-h-full items-center justify-center p-8">
         <div className="max-w-md text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-            <ShieldX className="h-8 w-8 text-red-600" />
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-rose-soft">
+            <ShieldX className="h-8 w-8 text-rose-ink" />
           </div>
-          <h1 className="mb-2 text-2xl font-bold text-gray-900">CRM dashboard unavailable</h1>
-          <p className="text-gray-600">Your current role does not have read access to the CRM dashboard.</p>
+          <h1 className="mb-2 text-2xl font-bold text-ink">CRM dashboard unavailable</h1>
+          <p className="text-ink-2">Your current role does not have read access to the CRM dashboard.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-full space-y-4 bg-white p-4">
+    <div className="min-h-full space-y-4 p-4 md:p-6">
       <CRMPageHeader
         title={`${getGreeting()}, ${userName}`}
         subtitle={`${getDate()} · ${heroSubtitle}`}

@@ -90,7 +90,7 @@ export default function SalesDashboardView({ canViewAnalytics, canViewLeads }) {
           </div>
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50/50 p-8 text-center text-sm text-gray-500">
+        <p className="rounded-xl border border-dashed border-line bg-canvas/50 p-8 text-center text-sm text-ink-2">
           Analytics modules are not enabled for your role.
         </p>
       )}

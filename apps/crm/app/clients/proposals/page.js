@@ -46,8 +46,8 @@ const PROPOSAL_FILTER_INITIAL = {
 
 const PROPOSAL_VALUE_RANGES = {
   lt50k: { max: 50000 },
-  '50k_5l': { min: 50000, max: 500000 },
-  '5l_50l': { min: 500000, max: 5000000 },
+ '50k_5l': { min: 50000, max: 500000 },
+ '5l_50l': { min: 500000, max: 5000000 },
   gt50l: { min: 5000000 },
 };
 
@@ -107,7 +107,7 @@ function openClientEmailAboutProposal(p) {
   const num = (p.proposalNumber || '').trim();
   const subject = encodeURIComponent(num ? `Proposal ${num}` : 'Proposal');
   const body = encodeURIComponent(
-    `Hi,\n\nSharing${num ? ` proposal ${num}` : ' our proposal'} for your review.\n\nBest regards`
+ `Hi,\n\nSharing${num ? ` proposal ${num}` : ' our proposal'} for your review.\n\nBest regards`
   );
   window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
 }
@@ -182,8 +182,8 @@ export default function ProposalsPage() {
     setError('');
     try {
       const params = {
-        'pagination[page]': currentPage,
-        'pagination[pageSize]': itemsPerPage,
+ 'pagination[page]': currentPage,
+ 'pagination[pageSize]': itemsPerPage,
         sort: 'createdAt:desc',
         populate: ['assignedTo', 'leadCompany', 'clientAccount'],
       };
@@ -287,8 +287,8 @@ export default function ProposalsPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium text-gray-900">{title}</div>
-              <div className="truncate text-sm text-gray-500">
+              <div className="truncate font-medium text-ink">{title}</div>
+              <div className="truncate text-sm text-ink-2">
                 {`${p.proposalNumber || '—'} · ${p.documentType || 'PROPOSAL'}`}
               </div>
             </div>
@@ -311,8 +311,8 @@ export default function ProposalsPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <div className="truncate font-medium text-gray-900">{name}</div>
-              <div className="truncate text-sm text-gray-500">{sub}</div>
+              <div className="truncate font-medium text-ink">{name}</div>
+              <div className="truncate text-sm text-ink-2">{sub}</div>
             </div>
           </div>
         );
@@ -356,7 +356,7 @@ export default function ProposalsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-teal-600 hover:bg-teal-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="View details"
               onClick={(e) => {
                 e.stopPropagation();
@@ -368,7 +368,7 @@ export default function ProposalsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50"
+              className="p-2 text-accent hover:bg-accent-soft"
               title="Edit proposal"
               onClick={(e) => {
                 e.stopPropagation();
@@ -381,7 +381,7 @@ export default function ProposalsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50"
+                className="p-2 text-accent hover:bg-accent-soft"
                 title="Email client (opens mail with proposal subject)"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -394,7 +394,7 @@ export default function ProposalsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50"
+                className="p-2 text-accent hover:bg-accent-soft"
                 title="Copy link to this proposal"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -407,7 +407,7 @@ export default function ProposalsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete proposal"
               onClick={(e) => {
                 e.stopPropagation();
@@ -501,7 +501,7 @@ export default function ProposalsPage() {
             <button
               type="button"
               onClick={() => router.push('/clients/proposals/quote/new')}
-              className="inline-flex h-10 items-center rounded-xl border border-orange-200 bg-orange-50 px-3 text-sm font-medium text-orange-700 hover:bg-orange-100"
+              className="inline-flex h-10 items-center rounded-xl border border-accent-soft bg-accent-soft px-3 text-sm font-medium text-accent hover:bg-accent-soft"
             >
               New quote from catalogue
             </button>
@@ -533,20 +533,20 @@ export default function ProposalsPage() {
         />
       </div>
 
-      <div className="text-sm text-gray-600">
-        Showing <span className="font-semibold text-gray-900">{filtered.length}</span> result{filtered.length !== 1 ? 's' : ''}
+      <div className="text-sm text-ink-2">
+        Showing <span className="font-semibold text-ink">{filtered.length}</span> result{filtered.length !== 1 ? 's' : ''}
         {searchQuery && ` for "${searchQuery}"`}
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+        <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700 text-sm">{error}</p>
+          <p className="text-rose-ink text-sm">{error}</p>
           <Button size="sm" variant="outline" onClick={fetchProposals} className="ml-auto">Retry</Button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center">
             <LoadingSpinner size="lg" message="Loading proposals..." />
@@ -580,7 +580,7 @@ export default function ProposalsPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination currentPage={currentPage} totalPages={totalPages}
                   totalItems={totalItems} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} />
               </div>
@@ -592,14 +592,14 @@ export default function ProposalsPage() {
 
     <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter Proposals" size="xl">
       <div className="space-y-5">
-        <p className="text-sm text-gray-600">Refine proposals by status, client, value, and dates</p>
+        <p className="text-sm text-ink-2">Refine proposals by status, client, value, and dates</p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Status</span>
+            <span className="text-sm font-medium text-ink-2">Status</span>
             <select
               value={draftFilters.status}
               onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any status</option>
               {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
@@ -610,11 +610,11 @@ export default function ProposalsPage() {
             </select>
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Value</span>
+            <span className="text-sm font-medium text-ink-2">Value</span>
             <select
               value={draftFilters.valueRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, valueRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any value</option>
               <option value="lt50k">Under ₹50,000</option>
@@ -624,20 +624,20 @@ export default function ProposalsPage() {
             </select>
           </label>
           <label className="space-y-1.5 md:col-span-2">
-            <span className="text-sm font-medium text-gray-700">Client contains</span>
+            <span className="text-sm font-medium text-ink-2">Client contains</span>
             <input
               value={draftFilters.clientQuery}
               onChange={(e) => setDraftFilters((p) => ({ ...p, clientQuery: e.target.value }))}
               placeholder="Filter by client company…"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Created</span>
+            <span className="text-sm font-medium text-ink-2">Created</span>
             <select
               value={draftFilters.dateRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, dateRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any time</option>
               <option value="last7">Last 7 days</option>
@@ -647,11 +647,11 @@ export default function ProposalsPage() {
             </select>
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Valid until</span>
+            <span className="text-sm font-medium text-ink-2">Valid until</span>
             <select
               value={draftFilters.validUntilRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, validUntilRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any time</option>
               <option value="overdue">Expired / past due</option>
@@ -662,16 +662,16 @@ export default function ProposalsPage() {
             </select>
           </label>
           <label className="space-y-1.5 md:col-span-2">
-            <span className="text-sm font-medium text-gray-700">Title contains</span>
+            <span className="text-sm font-medium text-ink-2">Title contains</span>
             <input
               value={draftFilters.nameQuery}
               onChange={(e) => setDraftFilters((p) => ({ ...p, nameQuery: e.target.value }))}
               placeholder="Filter by proposal title…"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </label>
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+        <div className="flex items-center justify-between border-t border-line pt-4">
           <Button type="button" variant="outline" onClick={clearAllFilters}>
             Clear all
           </Button>
@@ -684,7 +684,7 @@ export default function ProposalsPage() {
             </Button>
           </div>
         </div>
-        {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+        {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
       </div>
     </Modal>
 
@@ -699,14 +699,14 @@ export default function ProposalsPage() {
       closeOnBackdrop={!deletingId}
     >
       <div className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-          <p className="text-sm text-red-900">
+        <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+          <p className="text-sm text-rose-ink">
             <span className="font-semibold">This action cannot be undone</span>
           </p>
         </div>
-        <p className="text-sm text-gray-700">Are you sure you want to delete this proposal?</p>
-        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-2">Are you sure you want to delete this proposal?</p>
+        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="muted"

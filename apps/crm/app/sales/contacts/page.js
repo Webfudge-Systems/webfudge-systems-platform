@@ -81,7 +81,7 @@ function tableTextCell(value) {
   const display = value != null && value !== '' ? String(value) : null;
   return (
     <span
-      className="inline-block max-w-[200px] truncate whitespace-nowrap text-sm text-gray-600"
+      className="inline-block max-w-[200px] truncate whitespace-nowrap text-sm text-ink-2"
       title={display || ''}
     >
       {display || '—'}
@@ -125,11 +125,11 @@ const TOGGLEABLE_COLUMNS = [
 const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key);
 
 const DEFAULT_ON_KEYS = new Set([
-  'contactInfo',
-  'role',
-  'owner',
-  'createdAt',
-  'status',
+ 'contactInfo',
+ 'role',
+ 'owner',
+ 'createdAt',
+ 'status',
 ]);
 
 const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
@@ -373,7 +373,7 @@ export default function ContactsPage() {
           user.username ||
           [user.firstName, user.lastName].filter(Boolean).join(' ').trim() ||
           user.email ||
-          `User ${id}`;
+ `User ${id}`;
         return { value: String(id), label: name };
       })
       .filter(Boolean)
@@ -476,8 +476,8 @@ export default function ContactsPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0">
-              <div className="truncate font-semibold text-gray-900">{contactDisplayName(contact)}</div>
-              <div className="truncate text-sm text-gray-500">
+              <div className="truncate font-semibold text-ink">{contactDisplayName(contact)}</div>
+              <div className="truncate text-sm text-ink-2">
                 {contact.jobTitle || contact.contactRole || '—'}
               </div>
             </div>
@@ -493,8 +493,8 @@ export default function ContactsPage() {
           const isLead = !!contact.leadCompany;
           return (
             <div className="min-w-[160px]">
-              <div className="truncate font-semibold text-gray-900">{name || '—'}</div>
-              <div className="text-sm text-gray-500">{isLead ? 'Lead' : name ? 'Company' : '—'}</div>
+              <div className="truncate font-semibold text-ink">{name || '—'}</div>
+              <div className="text-sm text-ink-2">{isLead ? 'Lead' : name ? 'Company' : '—'}</div>
             </div>
           );
         },
@@ -505,12 +505,12 @@ export default function ContactsPage() {
         label: 'CONTACT INFO',
         render: (_, contact) => (
           <div className="min-w-[220px] space-y-1">
-            <div className="flex items-center gap-2 text-sm text-gray-900">
-              <Mail className="h-4 w-4 flex-shrink-0 text-gray-400" />
+            <div className="flex items-center gap-2 text-sm text-ink">
+              <Mail className="h-4 w-4 flex-shrink-0 text-ink-3" />
               <span className="truncate">{contact.email || 'No email'}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Phone className="h-4 w-4 flex-shrink-0 text-gray-400" />
+            <div className="flex items-center gap-2 text-sm text-ink-2">
+              <Phone className="h-4 w-4 flex-shrink-0 text-ink-3" />
               <span className="truncate">{contact.phone || 'No phone'}</span>
             </div>
           </div>
@@ -568,7 +568,7 @@ export default function ContactsPage() {
         visibilityKey: 'source',
         label: 'SOURCE',
         render: (_, contact) => (
-          <span className="whitespace-nowrap text-sm capitalize text-gray-600">
+          <span className="whitespace-nowrap text-sm capitalize text-ink-2">
             {humanizeField(contact.source) || '—'}
           </span>
         ),
@@ -578,7 +578,7 @@ export default function ContactsPage() {
         visibilityKey: 'preferredContactMethod',
         label: 'PREFERRED METHOD',
         render: (_, contact) => (
-          <span className="whitespace-nowrap text-sm text-gray-600">
+          <span className="whitespace-nowrap text-sm text-ink-2">
             {humanizeField(contact.preferredContactMethod || contact.preferredChannel) || '—'}
           </span>
         ),
@@ -624,7 +624,7 @@ export default function ContactsPage() {
               href={url.startsWith('http') ? url : `https://${url}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block max-w-[140px] truncate text-sm text-orange-600 hover:underline"
+              className="inline-block max-w-[140px] truncate text-sm text-accent hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               Link
@@ -646,7 +646,7 @@ export default function ContactsPage() {
         label: 'NOTES',
         render: (_, contact) => (
           <span
-            className="inline-block max-w-[200px] line-clamp-2 text-sm text-gray-600"
+            className="inline-block max-w-[200px] line-clamp-2 text-sm text-ink-2"
             title={contact.notes || ''}
           >
             {truncateText(contact.notes, 80)}
@@ -667,7 +667,7 @@ export default function ContactsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More options"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -686,7 +686,7 @@ export default function ContactsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -699,7 +699,7 @@ export default function ContactsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!contact.email}
               onClick={(e) => {
@@ -713,7 +713,7 @@ export default function ContactsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="p-2 text-rose-ink hover:bg-rose-soft disabled:opacity-50"
                 title="Delete"
                 disabled={deletingId === contact.id}
                 onClick={(e) => handleDeleteContact(e, contact.id)}
@@ -852,7 +852,7 @@ export default function ContactsPage() {
       <TableResultsCount count={totalItems} />
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center">
             <LoadingSpinner size="lg" message="Loading contacts..." />
@@ -885,7 +885,7 @@ export default function ContactsPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -910,14 +910,14 @@ export default function ContactsPage() {
         closeOnBackdrop={!deletingId}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">Are you sure you want to delete this contact?</p>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">Are you sure you want to delete this contact?</p>
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
@@ -947,14 +947,14 @@ export default function ContactsPage() {
         size="xl"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine your contact search</p>
+          <p className="text-sm text-ink-2">Refine your contact search</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={draftFilters.status}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select status</option>
                 {statusFilterOptions.map((opt) => (
@@ -965,11 +965,11 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Source</span>
+              <span className="text-sm font-medium text-ink-2">Source</span>
               <select
                 value={draftFilters.source}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, source: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select source</option>
                 {sourceFilterOptions.map((opt) => (
@@ -980,7 +980,7 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Preferred Method</span>
+              <span className="text-sm font-medium text-ink-2">Preferred Method</span>
               <select
                 value={draftFilters.preferredContactMethod}
                 onChange={(e) =>
@@ -989,7 +989,7 @@ export default function ContactsPage() {
                     preferredContactMethod: e.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select method</option>
                 {preferredContactOptions.map((opt) => (
@@ -1000,13 +1000,13 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Assigned To</span>
+              <span className="text-sm font-medium text-ink-2">Assigned To</span>
               <select
                 value={draftFilters.assignedToId}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, assignedToId: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select assignee</option>
                 {assigneeFilterOptions.map((opt) => (
@@ -1017,22 +1017,22 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Company</span>
+              <span className="text-sm font-medium text-ink-2">Company</span>
               <input
                 value={draftFilters.companyQuery}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, companyQuery: e.target.value }))
                 }
                 placeholder="Filter by company..."
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Email Availability</span>
+              <span className="text-sm font-medium text-ink-2">Email Availability</span>
               <select
                 value={draftFilters.hasEmail}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, hasEmail: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All</option>
                 <option value="yes">Has email</option>
@@ -1040,11 +1040,11 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Phone Availability</span>
+              <span className="text-sm font-medium text-ink-2">Phone Availability</span>
               <select
                 value={draftFilters.hasPhone}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, hasPhone: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">All</option>
                 <option value="yes">Has phone</option>
@@ -1052,11 +1052,11 @@ export default function ContactsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Date Range</span>
+              <span className="text-sm font-medium text-ink-2">Date Range</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select date range</option>
                 <option value="last7">Last 7 days</option>
@@ -1066,7 +1066,7 @@ export default function ContactsPage() {
               </select>
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear All
             </Button>
@@ -1098,35 +1098,35 @@ export default function ContactsPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   console.log('Create meet for contact', row.id);
                 }}
               >
-                <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Meet
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   console.log('Create task for contact', row.id);
                 }}
               >
-                <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Task
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   navigator.clipboard.writeText(`${window.location.origin}/sales/contacts/${row.id}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy URL
               </button>
             </TableRowActionMenuPortal>
