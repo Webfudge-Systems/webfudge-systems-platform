@@ -3,7 +3,7 @@
 // Shared Tailwind configuration with brand colors
 // ============================================
 
-const { brandColors, brandGradients, brandShadows } = require('./src/brand/colors');
+const { brandColors, brandGradients, brandShadows, minimalTokens: m } = require('./src/brand/colors');
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -23,6 +23,23 @@ module.exports = {
         yellow: brandColors.yellow,
         dark: brandColors.dark,
         light: brandColors.light,
+
+        // Fudge Minimal UI tokens
+        canvas: { DEFAULT: m.canvas, 2: m.canvas2 },
+        ink: { DEFAULT: m.ink, 2: m.ink2, 3: m.ink3 },
+        line: m.line,
+        accent: { DEFAULT: m.accent, soft: m.accentSoft },
+        sage: { DEFAULT: m.sage, soft: m.sage, ink: m.sageInk },
+        sand: { soft: m.sandSoft, ink: m.sandInk },
+        // sky and rose keep Tailwind's numeric shades; only soft/ink are added
+        sky: { soft: m.skySoft, ink: m.skyInk },
+        rose: { soft: m.roseSoft, ink: m.roseInk },
+      },
+
+      borderRadius: {
+        card: m.radiusCard,
+        ctl: m.radiusCtl,
+        pill: m.radiusPill,
       },
 
       // Brand Gradients
@@ -36,6 +53,7 @@ module.exports = {
         'gradient-vibrant': brandGradients.vibrant,
         'gradient-glass': brandGradients.glass,
         'gradient-glass-orange': brandGradients.glassOrange,
+        hatch: m.hatch,
       },
 
       // Brand Shadows
@@ -46,6 +64,7 @@ module.exports = {
         'dark': brandShadows.dark,
         'dark-lg': brandShadows.darkLg,
         'soft': brandShadows.soft,
+        'card': m.shadowCard,
       },
 
       // Font Families — Host Grotesk for apps; Jura for landing (landing overrides in its tailwind)
