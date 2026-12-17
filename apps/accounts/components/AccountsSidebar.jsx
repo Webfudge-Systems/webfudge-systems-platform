@@ -39,7 +39,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
     <div
       className={`${
         collapsed ? 'w-16' : 'w-64'
-      } h-full min-h-0 bg-white border border-gray-200/90 flex flex-col shadow-[0_8px_24px_rgba(15,23,42,0.08)] overflow-hidden transition-[width] duration-300`}
+      } h-full min-h-0 bg-white border-r border-line flex flex-col overflow-hidden transition-[width] duration-300`}
     >
       <div className="shrink-0 px-4 pt-4 pb-3">
         <div
@@ -81,7 +81,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
           <button
             type="button"
             onClick={onToggle}
-            className="shrink-0 rounded-lg p-2 transition-colors hover:bg-gray-50"
+            className="shrink-0 rounded-lg p-2 transition-colors hover:bg-canvas"
             aria-label="Hide sidebar"
           >
             <PanelLeftClose className="w-5 h-5 text-brand-foreground" strokeWidth={1.75} />
@@ -89,7 +89,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
         </div>
         {!collapsed ? (
           <div
-            className="mt-3 h-px w-full bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
+            className="mt-3 h-px w-full bg-line"
             aria-hidden
           />
         ) : null}
@@ -105,10 +105,10 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
               href={item.href}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 border transition-colors ${
                 active
-                  ? 'bg-brand-primary text-white border-brand-primary/30'
+                  ? 'bg-accent text-white border-brand-primary/30'
                   : item.comingSoon
-                    ? 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                    ? 'bg-white text-ink-2 border-line hover:bg-canvas'
+                    : 'bg-white text-ink-2 border-line hover:bg-canvas'
               }`}
               title={collapsed ? (item.comingSoon ? `${item.label} (coming soon)` : item.label) : undefined}
             >
@@ -119,7 +119,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
                   {item.comingSoon ? (
                     <span
                       className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'
+                        active ? 'bg-white/20 text-white' : 'bg-canvas text-ink-2'
                       }`}
                     >
                       Soon

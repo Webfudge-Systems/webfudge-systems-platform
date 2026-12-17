@@ -233,7 +233,7 @@ export default function EditProjectPage() {
       <div className="p-4 md:p-6 space-y-6">
         <PMPageHeader title="Project not found" breadcrumb={[{ label: 'PM', href: '/' }, { label: 'Projects', href: '/projects' }]} showProfile />
         <Card variant="elevated" className="p-12 text-center">
-          <p className="text-gray-600">This project may have been deleted or moved.</p>
+          <p className="text-ink-2">This project may have been deleted or moved.</p>
           <Link href="/projects" className="mt-4 inline-block">
             <Button variant="primary">Back to projects</Button>
           </Link>
@@ -258,13 +258,13 @@ export default function EditProjectPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {errors.submit ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{errors.submit}</div>
+          <div className="rounded-xl border border-rose-soft bg-rose-soft p-4 text-sm text-rose-ink">{errors.submit}</div>
         ) : null}
 
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-500">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent">
                 <FolderOpen className="h-4 w-4 text-white" />
               </span>
               <span>Project information</span>
@@ -359,7 +359,7 @@ export default function EditProjectPage() {
               error={errors.clientId}
             />
             {!clientsLoading && clientOptions.length === 0 ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-2">
                 No client accounts found for your organization. Add accounts in CRM (Clients → Accounts), then link them here.
               </p>
             ) : null}
@@ -370,10 +370,10 @@ export default function EditProjectPage() {
               onChange={(val) => setForm((p) => ({ ...p, projectManagerId: val }))}
               placeholder="Choose one project manager"
             />
-            <p className="text-xs text-gray-500 -mt-2">Only one project manager. Same member list as assignees.</p>
+            <p className="text-xs text-ink-2 -mt-2">Only one project manager. Same member list as assignees.</p>
             <div>
-              <p className="mb-2 text-sm font-medium text-gray-800">Project assignees</p>
-              <p className="mb-2 text-xs text-gray-500">Multiple people from your organization (optional).</p>
+              <p className="mb-2 text-sm font-medium text-ink">Project assignees</p>
+              <p className="mb-2 text-xs text-ink-2">Multiple people from your organization (optional).</p>
               {directoryUsers.length > 0 ? (
                 <TaskAssigneesPicker
                   userIds={assigneeUserIds}
@@ -391,7 +391,7 @@ export default function EditProjectPage() {
                   popoverTitle="Project assignees"
                 />
               ) : (
-                <p className="text-sm text-gray-500">Loading organization members…</p>
+                <p className="text-sm text-ink-2">Loading organization members…</p>
               )}
             </div>
             {canToggleProjectPrivacy() && (
@@ -400,9 +400,9 @@ export default function EditProjectPage() {
                   checked={form.isPrivate}
                   onChange={(e) => setForm((p) => ({ ...p, isPrivate: e.target.checked }))}
                 />
-                <span className="text-sm font-medium text-gray-800">
+                <span className="text-sm font-medium text-ink">
                   Private project
-                  <span className="ml-1 text-xs font-normal text-gray-500">
+                  <span className="ml-1 text-xs font-normal text-ink-2">
                     — hidden from managers not on the team; admins can always see it
                   </span>
                 </span>
@@ -416,7 +416,7 @@ export default function EditProjectPage() {
             type="button"
             variant="outline"
             rounded="default"
-            className="!border-gray-300 !text-gray-700 hover:!bg-gray-50 px-5"
+            className="!border-line !text-ink-2 hover:!bg-canvas px-5"
             onClick={() => router.push(detailHref)}
             disabled={saving}
           >
@@ -428,7 +428,7 @@ export default function EditProjectPage() {
             type="submit"
             variant="primary"
             rounded="pill"
-            className="bg-gradient-to-r from-orange-500 to-pink-500 px-6 shadow-lg hover:from-orange-600 hover:to-pink-600"
+            className="bg-accent px-6 shadow-card hover:from-orange-600 hover:to-pink-600"
             disabled={saving}
           >
             {saving ? (

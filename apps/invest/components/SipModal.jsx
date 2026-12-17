@@ -114,10 +114,10 @@ export default function SipModal({ isOpen, onClose, sip, defaults = {} }) {
           <Input label="Platform / account" value={form.account} onChange={set('account')} placeholder="e.g. Coin, Kuvera, AMC direct" />
         </div>
         <Textarea label="Notes" rows={2} value={form.notes} onChange={set('notes')} />
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-2">
           After saving, use <strong>Record due instalments</strong> on the SIP to fill in past instalments at each date&apos;s published NAV.
         </p>
-        <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>

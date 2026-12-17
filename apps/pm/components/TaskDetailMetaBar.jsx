@@ -16,7 +16,7 @@ const PRIORITY_FLAG_CLASS = {
 };
 
 function MetaDivider() {
-  return <span className="hidden h-5 w-px shrink-0 bg-gray-200 sm:block" aria-hidden />;
+  return <span className="hidden h-5 w-px shrink-0 bg-canvas-2 sm:block" aria-hidden />;
 }
 
 function MetaSegment({ children, className = '' }) {
@@ -32,7 +32,7 @@ function MetaSegment({ children, className = '' }) {
 function AssigneeStack({ assignees = [] }) {
   if (!assignees.length) {
     return (
-      <span className="text-sm text-gray-400">Unassigned</span>
+      <span className="text-sm text-ink-3">Unassigned</span>
     );
   }
 
@@ -55,7 +55,7 @@ function AssigneeStack({ assignees = [] }) {
         ))}
         {extra > 0 ? (
           <span
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 ${AVATAR_RING}`}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-xs font-semibold text-ink-2 ${AVATAR_RING}`}
             title={`${extra} more assignee${extra !== 1 ? 's' : ''}`}
           >
             +{extra}
@@ -71,7 +71,7 @@ export default function TaskDetailMetaBar({ task, className = '' }) {
 
   const priorityKey = (task.priority || task.strapiPriority || 'medium').toLowerCase();
   const priorityMeta = getPriorityMeta(priorityKey);
-  const flagClass = PRIORITY_FLAG_CLASS[priorityKey] || 'fill-gray-400 text-gray-400';
+  const flagClass = PRIORITY_FLAG_CLASS[priorityKey] || 'fill-gray-400 text-ink-3';
   const priorityLabel = `${priorityMeta.label} Priority`;
 
   const updatedRaw = task.updatedAt || task.createdAt;
@@ -84,15 +84,15 @@ export default function TaskDetailMetaBar({ task, className = '' }) {
 
   return (
     <div
-      className={`flex flex-wrap items-center rounded-xl border border-gray-200/90 bg-white shadow-sm ${className}`}
+      className={`flex flex-wrap items-center rounded-xl border border-line/90 bg-white shadow-sm ${className}`}
       role="group"
       aria-label="Task summary"
     >
       {isDevelopmentTask(task) ? (
         <>
           <MetaSegment>
-            <Code2 className="h-4 w-4 shrink-0 text-violet-600" strokeWidth={2} aria-hidden />
-            <span className="rounded-md bg-violet-50 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-violet-700">
+            <Code2 className="h-4 w-4 shrink-0 text-sky-ink" strokeWidth={2} aria-hidden />
+            <span className="rounded-md bg-sky-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-sky-ink">
               Development
             </span>
           </MetaSegment>
@@ -100,22 +100,22 @@ export default function TaskDetailMetaBar({ task, className = '' }) {
         </>
       ) : null}
       <MetaSegment>
-        <FolderOpen className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-        <span className="text-sm text-gray-500">Project:</span>
+        <FolderOpen className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+        <span className="text-sm text-ink-2">Project:</span>
         {projectName && projectSlug ? (
           <Link
             href={`/projects/${projectSlug}`}
-            className="truncate text-sm font-semibold text-orange-600 hover:text-orange-700 hover:underline"
+            className="truncate text-sm font-semibold text-accent hover:text-accent hover:underline"
             title={projectName}
           >
             {projectName}
           </Link>
         ) : projectName ? (
-          <span className="truncate text-sm font-semibold text-orange-600" title={projectName}>
+          <span className="truncate text-sm font-semibold text-accent" title={projectName}>
             {projectName}
           </span>
         ) : (
-          <span className="text-sm text-gray-400">No project</span>
+          <span className="text-sm text-ink-3">No project</span>
         )}
       </MetaSegment>
 
@@ -123,15 +123,15 @@ export default function TaskDetailMetaBar({ task, className = '' }) {
 
       <MetaSegment>
         <Flag className={`h-4 w-4 shrink-0 ${flagClass}`} strokeWidth={2} aria-hidden />
-        <span className="text-sm font-medium text-gray-900">{priorityLabel}</span>
+        <span className="text-sm font-medium text-ink">{priorityLabel}</span>
       </MetaSegment>
 
       {updatedLabel ? (
         <>
           <MetaDivider />
           <MetaSegment>
-            <Clock className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-            <span className="whitespace-nowrap text-sm text-gray-600">{updatedLabel}</span>
+            <Clock className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+            <span className="whitespace-nowrap text-sm text-ink-2">{updatedLabel}</span>
           </MetaSegment>
         </>
       ) : null}

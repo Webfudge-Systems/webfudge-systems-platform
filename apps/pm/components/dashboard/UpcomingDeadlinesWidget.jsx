@@ -11,9 +11,9 @@ const DEADLINE_LIMIT = 3
 const DEADLINE_ROW_MIN_H = '3.25rem'
 
 const DEADLINE_DOT_COLORS = [
-  'bg-red-500',
-  'bg-blue-500',
-  'bg-violet-500',
+ 'bg-red-500',
+ 'bg-blue-500',
+ 'bg-violet-500',
 ]
 
 function daysUntil(dueDate) {
@@ -106,8 +106,8 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
     <Card glass className={`flex h-full min-h-0 flex-col ${className}`}>
       <div className="mb-3 flex shrink-0 items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Upcoming Deadlines</h2>
-          <p className="mt-0.5 text-xs text-gray-500">Next {DEADLINE_LIMIT} open due dates</p>
+          <h2 className="text-lg font-semibold text-ink">Upcoming Deadlines</h2>
+          <p className="mt-0.5 text-xs text-ink-2">Next {DEADLINE_LIMIT} open due dates</p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => router.push('/calendar')} className="shrink-0 text-xs">
           View Calendar
@@ -119,9 +119,9 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
           <LoadingSpinner size="md" message="Loading deadlines…" />
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-white shadow-card">
           {/* Deadlines — grows to ~45% of panel */}
-          <div className="flex min-h-0 flex-[1] flex-col divide-y divide-gray-100">
+          <div className="flex min-h-0 flex-[1] flex-col divide-y divide-line">
             {upcoming.length === 0 ? (
               <div className="flex flex-1 items-center justify-center p-4">
                 <EmptyState
@@ -137,7 +137,7 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
                   return (
                     <div
                       key={`deadline-empty-${index}`}
-                      className="flex flex-1 items-center justify-center bg-gray-50/40 px-3"
+                      className="flex flex-1 items-center justify-center bg-canvas/40 px-3"
                       style={{ minHeight: DEADLINE_ROW_MIN_H }}
                       aria-hidden
                     />
@@ -155,26 +155,26 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
                     key={task.id}
                     type="button"
                     onClick={() => router.push(`/tasks/${task.id}`)}
-                    className="flex flex-1 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-orange-50/40"
+                    className="flex flex-1 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent-soft/40"
                     style={{ minHeight: DEADLINE_ROW_MIN_H }}
                   >
-                    <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50">
-                      <span className="text-[9px] font-bold uppercase tracking-wide text-red-600">
+                    <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-line bg-canvas">
+                      <span className="text-[9px] font-bold uppercase tracking-wide text-rose-ink">
                         {month}
                       </span>
-                      <span className="text-sm font-bold leading-none text-gray-900">{day}</span>
+                      <span className="text-sm font-bold leading-none text-ink">{day}</span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-semibold leading-snug text-gray-900">
+                      <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
                         {task.name}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-gray-500">
+                      <p className="mt-0.5 truncate text-xs text-ink-2">
                         {task.project || 'No project'}
                       </p>
                     </div>
                     <span
                       className={`shrink-0 text-xs font-semibold tabular-nums ${
-                        urgent ? 'text-red-600' : 'text-gray-500'
+                        urgent ? 'text-rose-ink' : 'text-ink-2'
                       }`}
                     >
                       {formatDaysLeft(task.daysLeft)}
@@ -186,25 +186,25 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
           </div>
 
           {/* Mini calendar — fills remaining height */}
-          <div className="flex min-h-0 flex-[1.15] flex-col border-t border-gray-100 bg-gradient-to-b from-orange-50/50 to-white px-3 pb-3 pt-2.5">
+          <div className="flex min-h-0 flex-[1.15] flex-col border-t border-line bg-accent-soft px-3 pb-3 pt-2.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => router.push('/calendar')}
                 className="group flex min-w-0 items-center gap-1.5 text-left"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100 text-orange-600 ring-1 ring-orange-200/80">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft text-accent ring-1 ring-accent-soft/80">
                   <Calendar className="h-3.5 w-3.5" aria-hidden />
                 </span>
-                <span className="truncate text-sm font-semibold text-gray-900 group-hover:text-orange-700">
+                <span className="truncate text-sm font-semibold text-ink group-hover:text-accent">
                   {monthLabel}
                 </span>
               </button>
-              <div className="flex shrink-0 items-center rounded-lg border border-gray-200/80 bg-white p-0.5 shadow-sm">
+              <div className="flex shrink-0 items-center rounded-lg border border-line/80 bg-white p-0.5 shadow-sm">
                 <button
                   type="button"
                   onClick={() => shiftMonth(-1)}
-                  className="rounded-md p-1 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
+                  className="rounded-md p-1 text-ink-2 transition hover:bg-canvas hover:text-ink"
                   aria-label="Previous month"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -212,7 +212,7 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
                 <button
                   type="button"
                   onClick={() => shiftMonth(1)}
-                  className="rounded-md p-1 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
+                  className="rounded-md p-1 text-ink-2 transition hover:bg-canvas hover:text-ink"
                   aria-label="Next month"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -220,7 +220,7 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
               </div>
             </div>
 
-            <div className="mb-1 shrink-0 grid grid-cols-7 gap-px text-center text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+            <div className="mb-1 shrink-0 grid grid-cols-7 gap-px text-center text-[10px] font-semibold uppercase tracking-wide text-ink-3">
               {WEEKDAYS.map((w, i) => (
                 <div key={`${w}-${i}`} className="py-0.5">
                   {w}
@@ -229,7 +229,7 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
             </div>
 
             <div
-              className="grid min-h-0 flex-1 grid-cols-7 gap-1 rounded-lg bg-gray-100/80 p-1"
+              className="grid min-h-0 flex-1 grid-cols-7 gap-1 rounded-lg bg-canvas/80 p-1"
               style={{ gridTemplateRows: `repeat(${calendarRowCount}, minmax(1.75rem, 1fr))` }}
             >
               {cells.map((cell, idx) => {
@@ -248,10 +248,10 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
                     onClick={() => router.push('/calendar')}
                     className={`relative flex min-h-[1.75rem] items-center justify-center rounded-md text-xs font-medium transition ${
                       isToday
-                        ? 'bg-orange-500 text-white shadow-sm ring-2 ring-orange-200'
+                        ? 'bg-accent text-white shadow-sm ring-2 ring-accent-soft'
                         : hasDeadline
-                          ? 'bg-white text-gray-900 hover:bg-orange-50'
-                          : 'bg-white text-gray-600 hover:bg-gray-50'
+                          ? 'bg-white text-ink hover:bg-accent-soft'
+                          : 'bg-white text-ink-2 hover:bg-canvas'
                     }`}
                     title={
                       hasDeadline

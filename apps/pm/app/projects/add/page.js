@@ -226,7 +226,7 @@ export default function AddProjectPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {errors.submit && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+          <div className="p-4 bg-rose-soft border border-rose-soft rounded-xl text-rose-ink text-sm">
             {errors.submit}
           </div>
         )}
@@ -251,7 +251,7 @@ export default function AddProjectPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center flex-shrink-0">
+              <span className="w-8 h-8 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
                 <FolderOpen className="w-4 h-4 text-white" />
               </span>
               <span>Project Information</span>
@@ -353,7 +353,7 @@ export default function AddProjectPage() {
               error={errors.clientId}
             />
             {!clientsLoading && clientOptions.length === 0 ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-2">
                 No client accounts found for your organization. Add accounts in CRM (Clients → Accounts), then link them here.
               </p>
             ) : null}
@@ -364,12 +364,12 @@ export default function AddProjectPage() {
               onChange={(val) => setForm((p) => ({ ...p, projectManagerId: val }))}
               placeholder="Choose one project manager"
             />
-            <p className="text-xs text-gray-500 -mt-2">
+            <p className="text-xs text-ink-2 -mt-2">
               Defaults to you as creator. Only one person can be project manager.
             </p>
             <div>
-              <p className="mb-2 text-sm font-medium text-gray-800">Project assignees</p>
-              <p className="mb-2 text-xs text-gray-500">
+              <p className="mb-2 text-sm font-medium text-ink">Project assignees</p>
+              <p className="mb-2 text-xs text-ink-2">
                 Select everyone working on this project (multiple). Same directory as above.
               </p>
               {directoryUsers.length > 0 ? (
@@ -389,7 +389,7 @@ export default function AddProjectPage() {
                   popoverTitle="Project assignees"
                 />
               ) : (
-                <p className="text-sm text-gray-500">Loading organization members…</p>
+                <p className="text-sm text-ink-2">Loading organization members…</p>
               )}
             </div>
             {canToggleProjectPrivacy() && (
@@ -398,9 +398,9 @@ export default function AddProjectPage() {
                   checked={form.isPrivate}
                   onChange={(e) => setForm((p) => ({ ...p, isPrivate: e.target.checked }))}
                 />
-                <span className="text-sm font-medium text-gray-800">
+                <span className="text-sm font-medium text-ink">
                   Private project
-                  <span className="ml-1 text-xs font-normal text-gray-500">
+                  <span className="ml-1 text-xs font-normal text-ink-2">
                     — hidden from managers not on the team; admins can always see it
                   </span>
                 </span>
@@ -415,7 +415,7 @@ export default function AddProjectPage() {
             type="button"
             variant="outline"
             rounded="default"
-            className="!border-gray-300 !text-gray-700 hover:!bg-gray-50 px-5"
+            className="!border-line !text-ink-2 hover:!bg-canvas px-5"
             onClick={() => router.push('/projects')}
             disabled={loading}
           >
@@ -427,7 +427,7 @@ export default function AddProjectPage() {
             type="submit"
             variant="primary"
             rounded="pill"
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 shadow-lg px-6"
+            className="bg-accent hover:bg-accent/90 shadow-card px-6"
             disabled={loading}
           >
             {loading ? (

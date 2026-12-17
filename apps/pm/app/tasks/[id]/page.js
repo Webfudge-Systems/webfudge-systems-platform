@@ -104,10 +104,10 @@ const DETAIL_TABS = [
 ];
 
 const headerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg text-brand-text-light';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 const headerDangerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-red-500/20 hover:border-red-400/45 transition-all duration-300 shadow-lg text-brand-text-light hover:text-red-50';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-red-500/20 hover:border-red-400/45 transition-all duration-300 shadow-card text-brand-text-light hover:text-red-50';
 
 function userLabel(user) {
   return (
@@ -115,7 +115,7 @@ function userLabel(user) {
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
     user?.username ||
     user?.email ||
-    `User ${user?.id}`
+ `User ${user?.id}`
   );
 }
 
@@ -125,7 +125,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'COMPLETED') {
     return {
       pillClass:
-        'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70',
+ 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70',
       Icon: CheckCircle2,
       label: meta.label,
     };
@@ -133,7 +133,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'CANCELLED') {
     return {
       pillClass:
-        'border border-red-300/90 bg-gradient-to-br from-red-50 via-red-50 to-red-100/90 text-red-950 ring-red-200/70',
+ 'border border-rose-soft/90 bg-rose-soft text-red-950 ring-rose-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -141,7 +141,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'INTERNAL_REVIEW') {
     return {
       pillClass:
-        'border border-violet-300/90 bg-gradient-to-br from-violet-50 via-violet-50 to-violet-100/90 text-violet-950 ring-violet-200/70',
+ 'border border-sky-soft/90 bg-sky-soft text-violet-950 ring-sky-soft/70',
       Icon: ListTodo,
       label: meta.label,
     };
@@ -149,7 +149,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'ON_HOLD') {
     return {
       pillClass:
-        'border border-sky-300/90 bg-gradient-to-br from-sky-50 via-sky-50 to-sky-100/90 text-sky-950 ring-sky-200/70',
+ 'border border-sky-300/90 bg-white text-sky-950 ring-sky-200/70',
       Icon: ListTodo,
       label: meta.label,
     };
@@ -157,7 +157,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'ACTIVE') {
     return {
       pillClass:
-        'border border-cyan-300/90 bg-gradient-to-br from-cyan-50 via-cyan-50 to-cyan-100/90 text-cyan-950 ring-cyan-200/70',
+ 'border border-cyan-300/90 bg-white text-cyan-950 ring-cyan-200/70',
       Icon: PlayCircle,
       label: meta.label,
     };
@@ -165,14 +165,14 @@ function taskStatusHeaderVisual(status) {
   if (s === 'IN_PROGRESS') {
     return {
       pillClass:
-        'border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 text-orange-950 ring-orange-200/70',
+ 'border border-accent-soft/90 bg-accent-soft text-orange-950 ring-accent-soft/70',
       Icon: PlayCircle,
       label: meta.label,
     };
   }
   return {
     pillClass:
-      'border border-blue-300/90 bg-gradient-to-br from-blue-50 via-blue-50 to-blue-100/90 text-blue-950 ring-blue-200/70',
+ 'border border-sky-soft/90 bg-sky-soft text-blue-950 ring-sky-soft/70',
     Icon: ListTodo,
     label: meta.label,
   };
@@ -830,14 +830,14 @@ export default function TaskDetailPage() {
         render: (_, row) => (
           <button
             type="button"
-            className="min-w-0 max-w-full text-left hover:text-orange-600"
+            className="min-w-0 max-w-full text-left hover:text-accent"
             onClick={(e) => {
               e.stopPropagation();
               router.push(`/tasks/${row.id}`);
             }}
           >
-            <div className="truncate font-medium text-gray-900">{row.name || 'Untitled subtask'}</div>
-            <div className="truncate text-sm text-gray-500">{row.description || 'No description'}</div>
+            <div className="truncate font-medium text-ink">{row.name || 'Untitled subtask'}</div>
+            <div className="truncate text-sm text-ink-2">{row.description || 'No description'}</div>
           </button>
         ),
       },
@@ -882,9 +882,9 @@ export default function TaskDetailPage() {
               src={row.assigner?.avatar || undefined}
               fallback={(row.assignerName || row.assigner?.name || '?').charAt(0).toUpperCase()}
               alt={row.assignerName || row.assigner?.name || 'Unassigned'}
-              className={row.assignerName || row.assigner?.name ? 'bg-gray-600 text-white' : 'bg-gray-300 text-gray-700'}
+              className={row.assignerName || row.assigner?.name ? 'bg-gray-600 text-white' : 'bg-gray-300 text-ink-2'}
             />
-            <span className={`truncate text-sm font-medium ${row.assignerName || row.assigner?.name ? 'text-gray-900' : 'text-gray-500'}`}>
+            <span className={`truncate text-sm font-medium ${row.assignerName || row.assigner?.name ? 'text-ink' : 'text-ink-2'}`}>
               {row.assignerName || row.assigner?.name || '—'}
             </span>
           </div>
@@ -903,9 +903,9 @@ export default function TaskDetailPage() {
                 src={pm?.avatar || undefined}
                 fallback={(label || '?').charAt(0).toUpperCase()}
                 alt={label || 'No PM'}
-                className={label ? 'bg-teal-600 text-white' : 'bg-gray-300 text-gray-700'}
+                className={label ? 'bg-teal-600 text-white' : 'bg-gray-300 text-ink-2'}
               />
-              <span className={`truncate text-sm font-medium ${label ? 'text-gray-900' : 'text-gray-500'}`}>
+              <span className={`truncate text-sm font-medium ${label ? 'text-ink' : 'text-ink-2'}`}>
                 {label || '—'}
               </span>
             </div>
@@ -943,7 +943,7 @@ export default function TaskDetailPage() {
         key: 'dueDate',
         label: 'DUE DATE',
         render: (_, row) => (
-          <div className={row.dueDate ? '' : 'text-gray-400'}>
+          <div className={row.dueDate ? '' : 'text-ink-3'}>
             <TableCellCreated dateString={row.dueDate} showRelative={false} />
           </div>
         ),
@@ -956,7 +956,7 @@ export default function TaskDetailPage() {
           <div className="flex min-w-[180px] items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
             <PMRowActions
               wrapperClassName="flex shrink-0 items-center"
-              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-teal-600 transition hover:bg-teal-50"
+              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-sage-ink transition hover:bg-sage"
               items={[
                 { label: 'View', icon: Eye, onClick: () => router.push(`/tasks/${row.id}`) },
                 ...(canEditTaskInPm(row, currentUserId)
@@ -981,7 +981,7 @@ export default function TaskDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit subtask"
               onClick={(e) => {
                 e.stopPropagation();
@@ -994,7 +994,7 @@ export default function TaskDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50"
+              className="p-2 text-accent hover:bg-accent-soft"
               title="Copy link"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1133,39 +1133,39 @@ export default function TaskDetailPage() {
                 icon={ListTree}
               />
               {!task.subtasks?.length ? (
-                <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-center">
-                  <p className="text-sm text-gray-600">No subtasks yet for this task.</p>
+                <div className="rounded-xl border border-dashed border-line bg-canvas px-3 py-4 text-center">
+                  <p className="text-sm text-ink-2">No subtasks yet for this task.</p>
                   {canCreateSubtasks ? (
                   <button
                     type="button"
                     onClick={() => setSubtaskModalOpen(true)}
-                    className="mt-2 text-xs font-semibold text-orange-700 hover:underline"
+                    className="mt-2 text-xs font-semibold text-accent hover:underline"
                   >
                     Add first subtask
                   </button>
                   ) : null}
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                <div className="overflow-hidden rounded-xl border border-line bg-white">
                   <div className="overflow-x-auto">
                     <table className="min-w-full table-fixed">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-canvas">
                         <tr className="text-left">
-                          <th className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                          <th className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-ink-2">
                             Name
                           </th>
-                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-ink-2">
                             Status
                           </th>
-                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-ink-2">
                             Priority
                           </th>
-                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                          <th className="px-2 py-2 text-[10px] font-semibold uppercase tracking-wide text-ink-2">
                             Due
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100">
+                      <tbody className="divide-y divide-line">
                         {task.subtasks.slice(0, 5).map((subtask) => {
                           const subtaskStatusMeta = getTaskStatusMeta(subtask.strapiStatus || 'SCHEDULED');
                           const subtaskPriorityLabel =
@@ -1173,28 +1173,28 @@ export default function TaskDetailPage() {
                           return (
                             <tr
                               key={subtask.id}
-                              className="cursor-pointer transition-colors hover:bg-orange-50/30"
+                              className="cursor-pointer transition-colors hover:bg-accent-soft/30"
                               onClick={() => router.push(`/tasks/${subtask.id}`)}
                             >
                               <td className="px-3 py-2.5 align-top">
-                                <p className="truncate text-sm font-semibold text-gray-900">
+                                <p className="truncate text-sm font-semibold text-ink">
                                   {subtask.name || 'Untitled subtask'}
                                 </p>
-                                <p className="truncate text-[11px] text-gray-500">
+                                <p className="truncate text-[11px] text-ink-2">
                                   {(subtask.assignees || []).length > 0
                                     ? subtask.assignees.map((a) => a.name).join(', ')
                                     : 'No assignees'}
                                 </p>
                               </td>
                               <td className="px-2 py-2.5 align-top">
-                                <span className="inline-flex rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700">
+                                <span className="inline-flex rounded-md border border-line bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">
                                   {subtaskStatusMeta.label}
                                 </span>
                               </td>
-                              <td className="px-2 py-2.5 align-top text-[11px] text-gray-700">
+                              <td className="px-2 py-2.5 align-top text-[11px] text-ink-2">
                                 {subtaskPriorityLabel}
                               </td>
-                              <td className="px-2 py-2.5 align-top text-[11px] text-gray-700">
+                              <td className="px-2 py-2.5 align-top text-[11px] text-ink-2">
                                 {formatDate(subtask.dueDate, 'short') || '—'}
                               </td>
                             </tr>
@@ -1207,7 +1207,7 @@ export default function TaskDetailPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('subtasks')}
-                      className="w-full border-t border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                      className="w-full border-t border-dashed border-line bg-canvas px-3 py-2 text-xs font-medium text-ink-2 transition-colors hover:bg-canvas"
                     >
                       View all subtasks ({task.subtasks.length})
                     </button>
@@ -1221,14 +1221,14 @@ export default function TaskDetailPage() {
         <section className="min-w-0" aria-label="Task discussion">
           <div className="mb-3">
             <div className="flex flex-wrap items-center gap-2">
-              <MessageSquare className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-              <h2 className="text-lg font-semibold text-gray-900">Discussion</h2>
+              <MessageSquare className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+              <h2 className="text-lg font-semibold text-ink">Discussion</h2>
             </div>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-2">
               Team chat for this task — same thread as the{' '}
               <button
                 type="button"
-                className="font-medium text-orange-600 hover:underline"
+                className="font-medium text-accent hover:underline"
                 onClick={() => setActiveTab('comments')}
               >
                 Comments
@@ -1266,8 +1266,8 @@ export default function TaskDetailPage() {
           <Card variant="elevated" className="rounded-xl">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Subtasks</h2>
-                <p className="mt-1 text-sm text-gray-500">Break this task into smaller items.</p>
+                <h2 className="text-xl font-semibold text-ink">Subtasks</h2>
+                <p className="mt-1 text-sm text-ink-2">Break this task into smaller items.</p>
               </div>
               {canCreateSubtasks ? (
               <Button type="button" variant="primary" className="gap-2 shrink-0" onClick={() => setSubtaskModalOpen(true)}>
@@ -1283,7 +1283,7 @@ export default function TaskDetailPage() {
                 description="Add subtasks to split work across your team or milestones."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+              <div className="overflow-hidden rounded-xl border border-line bg-white">
                 <Table
                   columns={subtasksTableSort.bindSortableColumns(subtasksTableColumns)}
                   data={subtasksTableSort.sortedData}
@@ -1328,25 +1328,25 @@ export default function TaskDetailPage() {
           <Card variant="elevated" className="rounded-xl lg:col-span-2">
             <SidebarCardTitle title="Activity summary" icon={Activity} />
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/70 px-3 py-2.5">
-                <span className="text-xs font-medium text-orange-700">Total events</span>
+              <div className="flex items-center justify-between rounded-xl border border-accent-soft bg-accent-soft/70 px-3 py-2.5">
+                <span className="text-xs font-medium text-accent">Total events</span>
                 <span className="text-lg font-bold tabular-nums text-orange-900">{activityCount}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Last activity</span>
-                <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Last activity</span>
+                <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Reporter</span>
-                <span className="truncate pl-2 text-right text-xs font-semibold text-gray-800">{task.assignerName || '—'}</span>
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Reporter</span>
+                <span className="truncate pl-2 text-right text-xs font-semibold text-ink">{task.assignerName || '—'}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Project Manager</span>
-                <span className="truncate pl-2 text-right text-xs font-semibold text-gray-800">{displayTask?.projectManagerName || '—'}</span>
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Project Manager</span>
+                <span className="truncate pl-2 text-right text-xs font-semibold text-ink">{displayTask?.projectManagerName || '—'}</span>
               </div>
-              <div className="flex items-start justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="shrink-0 text-xs font-medium text-gray-600">Assignees</span>
-                <span className="line-clamp-3 text-right text-xs font-semibold text-gray-800" title={(task.assignees || []).map((a) => a.name).join(', ') || ''}>
+              <div className="flex items-start justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="shrink-0 text-xs font-medium text-ink-2">Assignees</span>
+                <span className="line-clamp-3 text-right text-xs font-semibold text-ink" title={(task.assignees || []).map((a) => a.name).join(', ') || ''}>
                   {(task.assignees || []).length > 0
                     ? (task.assignees || []).map((a) => a.name).join(', ')
                     : 'None'}
@@ -1473,8 +1473,8 @@ export default function TaskDetailPage() {
       {canDeleteCurrentTask ? (
       <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} title="Delete Task" size="sm">
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{task.name}</span>? This action cannot be undone.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{task.name}</span>? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteModalOpen(false)} disabled={saving}>
@@ -1496,9 +1496,9 @@ export default function TaskDetailPage() {
         size="sm"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-2">
             Convert{' '}
-            <span className="font-semibold text-gray-900">{promoteModal.task?.name || 'this subtask'}</span>{' '}
+            <span className="font-semibold text-ink">{promoteModal.task?.name || 'this subtask'}</span>{' '}
             into a standalone major task? It will no longer appear under its parent.
           </p>
           <div className="flex justify-end gap-3">
@@ -1521,8 +1521,8 @@ export default function TaskDetailPage() {
         size="sm"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{subtaskDeleteModal.task?.name}</span>? This action cannot be undone.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{subtaskDeleteModal.task?.name}</span>? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <Button

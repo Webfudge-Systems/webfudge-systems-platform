@@ -11,7 +11,7 @@ export const viewport = {
 
 const siteUrl = (process.env.NEXT_PUBLIC_PM_APP_URL || 'http://localhost:3006').replace(/\/$/, '');
 const shareDescription =
-  'A modern workspace for projects, tasks, team collaboration, and delivery.';
+ 'A modern workspace for projects, tasks, team collaboration, and delivery.';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -30,12 +30,12 @@ export const metadata = {
     telephone: false,
   },
   keywords: [
-    'project management',
-    'tasks',
-    'team collaboration',
-    'delivery',
-    'productivity',
-    'Webfudge',
+ 'project management',
+ 'tasks',
+ 'team collaboration',
+ 'delivery',
+ 'productivity',
+ 'Webfudge',
   ],
   alternates: {
     canonical: '/',

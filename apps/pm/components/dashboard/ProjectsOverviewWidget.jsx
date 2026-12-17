@@ -6,11 +6,11 @@ import { FolderOpen } from 'lucide-react';
 import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow, progressBarColorForValue } from '@webfudge/ui';
 
 const PROJECT_AVATAR_COLORS = [
-  'bg-blue-500 text-white',
-  'bg-purple-500 text-white',
-  'bg-green-500 text-white',
-  'bg-orange-500 text-white',
-  'bg-pink-500 text-white',
+ 'bg-blue-500 text-white',
+ 'bg-purple-500 text-white',
+ 'bg-green-500 text-white',
+ 'bg-accent text-white',
+ 'bg-pink-500 text-white',
 ];
 
 export default function ProjectsOverviewWidget({
@@ -41,13 +41,13 @@ export default function ProjectsOverviewWidget({
             variant="ghost"
             size="sm"
             onClick={() => router.push('/projects')}
-            className="!h-7 !px-2 text-[11px] font-semibold text-orange-600 hover:text-orange-700"
+            className="!h-7 !px-2 text-[11px] font-semibold text-accent hover:text-accent"
           >
             View all
           </Button>
         ) : null
       }
-      panelClassName="divide-y divide-gray-100/90"
+      panelClassName="divide-y divide-line/90"
     >
       {items.length === 0 ? (
         <EmptyState

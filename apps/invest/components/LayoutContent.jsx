@@ -48,8 +48,8 @@ export default function LayoutContent({ children }) {
 
   const deniedContent =
     access === null ? (
-      <div className="flex h-full min-h-[60vh] items-center justify-center gap-3 text-gray-600">
-        <Loader2 className="h-5 w-5 animate-spin text-brand-primary" />
+      <div className="flex h-full min-h-[60vh] items-center justify-center gap-3 text-ink-2">
+        <Loader2 className="h-5 w-5 animate-spin text-accent" />
         Checking access…
       </div>
     ) : (

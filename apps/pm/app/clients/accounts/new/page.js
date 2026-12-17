@@ -167,8 +167,8 @@ export default function NewClientAccountPage() {
 
       while (hasMore) {
         const queryParams = {
-          'pagination[page]': page,
-          'pagination[pageSize]': pageSize,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': pageSize,
           populate: 'primaryRole,userRoles',
         };
         const response = await strapiClient.getOrganizationUsers(queryParams);
@@ -410,13 +410,13 @@ export default function NewClientAccountPage() {
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Success!</h2>
-          <p className="text-gray-600 mb-4">Client account created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto" />
-          <p className="text-sm text-gray-500 mt-2">Redirecting...</p>
+          <h2 className="text-2xl font-bold text-ink mb-2">Success!</h2>
+          <p className="text-ink-2 mb-4">Client account created successfully</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <p className="text-sm text-ink-2 mt-2">Redirecting...</p>
         </div>
       </div>
     );
@@ -424,7 +424,7 @@ export default function NewClientAccountPage() {
 
   if (!canCreateClientAccounts) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen">
         <div className="p-4 space-y-6">
           <PMPageHeader
             title="View-only access"
@@ -438,10 +438,10 @@ export default function NewClientAccountPage() {
             showActions={false}
           />
           <Card variant="elevated" className="rounded-xl p-8 text-center">
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-ink">
               You cannot create client accounts with your current role.
             </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
               Client account creation, editing, and deletion require write or manage access.
             </p>
             <Button type="button" variant="primary" className="mt-6" onClick={() => router.push('/clients/accounts')}>
@@ -455,7 +455,7 @@ export default function NewClientAccountPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Modal
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
@@ -464,36 +464,36 @@ export default function NewClientAccountPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-              <AlertCircle className="w-6 h-6 text-red-600" />
+            <div className="w-12 h-12 rounded-full bg-rose-soft flex items-center justify-center flex-shrink-0">
+              <AlertCircle className="w-6 h-6 text-rose-ink" />
             </div>
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">
+              <h4 className="text-lg font-semibold text-ink mb-2">
                 Please fill in all required fields
               </h4>
-              <p className="text-gray-600 mb-4">
+              <p className="text-ink-2 mb-4">
                 The following information is required to create a client account:
               </p>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
+              <ul className="list-disc list-inside space-y-2 text-ink-2">
                 {errors.companyName && (
-                  <li className="font-medium text-red-700">Company name</li>
+                  <li className="font-medium text-rose-ink">Company name</li>
                 )}
-                {errors.industry && <li className="font-medium text-red-700">Industry</li>}
+                {errors.industry && <li className="font-medium text-rose-ink">Industry</li>}
                 {errors.email && (
-                  <li className="font-medium text-red-700">Company email (valid format)</li>
+                  <li className="font-medium text-rose-ink">Company email (valid format)</li>
                 )}
                 {Object.keys(errors).filter((k) => k.includes('contact_')).length > 0 && (
-                  <li className="font-medium text-red-700">
+                  <li className="font-medium text-rose-ink">
                     Contact information (first name, last name, and valid email for each contact)
                   </li>
                 )}
               </ul>
             </div>
           </div>
-          <div className="flex justify-end pt-4 border-t border-gray-200">
+          <div className="flex justify-end pt-4 border-t border-line">
             <Button
               onClick={() => setShowValidationModal(false)}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white"
+              className="bg-accent hover:bg-accent/90 text-white"
             >
               Got it, I&apos;ll fix these
             </Button>
@@ -518,14 +518,14 @@ export default function NewClientAccountPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {Object.keys(errors).length > 0 && !errors.submit && (
-            <div className="rounded-xl bg-red-50 border-2 border-red-300 p-5 shadow-lg">
+            <div className="rounded-xl bg-rose-soft border-2 border-rose-soft p-5 shadow-card">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-6 h-6 text-rose-ink flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="text-red-900 font-semibold text-lg mb-2">
+                  <h4 className="text-rose-ink font-semibold text-lg mb-2">
                     Validation error — please check required fields
                   </h4>
-                  <ul className="list-disc list-inside space-y-1 text-red-700">
+                  <ul className="list-disc list-inside space-y-1 text-rose-ink">
                     {errors.companyName && (
                       <li className="font-medium">Company name is required</li>
                     )}
@@ -547,7 +547,7 @@ export default function NewClientAccountPage() {
             icon={Building2}
             title="Company Information"
             description="Basic information about the client company"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -647,7 +647,7 @@ export default function NewClientAccountPage() {
             icon={MapPinned}
             title="Address Information"
             description="Location and contact address details"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -700,7 +700,7 @@ export default function NewClientAccountPage() {
             icon={Briefcase}
             title="Account Details"
             description="Account type, status, and business metrics"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -775,7 +775,7 @@ export default function NewClientAccountPage() {
                     ...users.map((u) => ({
                       value: String(u.id),
                       label:
-                        `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email,
+ `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email,
                     })),
                   ]}
                   disabled={loadingUsers}
@@ -789,13 +789,13 @@ export default function NewClientAccountPage() {
             icon={Users}
             title="Contact persons"
             description="Add people linked to this client account"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
             headerAction={
               <Button
                 type="button"
                 onClick={addContact}
                 size="sm"
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600"
+                className="bg-ink text-white hover:from-blue-600 hover:to-purple-600"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Add contact
@@ -806,12 +806,12 @@ export default function NewClientAccountPage() {
               {contacts.map((contact, index) => (
                 <div
                   key={contact.id}
-                  className="relative rounded-xl border border-white/30 bg-gradient-to-br from-white/60 to-white/40 p-4 backdrop-blur-sm"
+                  className="relative rounded-card border border-white/30 bg-white p-4 backdrop-blur-sm"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-gray-500" />
-                      <span className="font-medium text-gray-900">Contact {index + 1}</span>
+                      <User className="h-4 w-4 text-ink-2" />
+                      <span className="font-medium text-ink">Contact {index + 1}</span>
                       {contact.isPrimary && (
                         <Badge variant="success" size="sm">
                           Primary
@@ -835,7 +835,7 @@ export default function NewClientAccountPage() {
                           onClick={() => removeContact(contact.id)}
                           size="sm"
                           variant="outline"
-                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                          className="text-rose-ink hover:bg-rose-soft hover:text-rose-ink"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -914,7 +914,7 @@ export default function NewClientAccountPage() {
             icon={Calendar}
             title="Contract &amp; Billing"
             description="Contract dates and billing preferences"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -969,7 +969,7 @@ export default function NewClientAccountPage() {
             icon={FileText}
             title="Social &amp; Additional Information"
             description="Social media profiles and additional notes"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1005,13 +1005,13 @@ export default function NewClientAccountPage() {
           </FormSectionCard>
 
           {errors.submit && (
-            <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+            <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-              <p className="text-red-700">{errors.submit}</p>
+              <p className="text-rose-ink">{errors.submit}</p>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 border-t border-gray-100">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 border-t border-line">
             <Button
               type="button"
               onClick={() => router.back()}
@@ -1022,13 +1022,13 @@ export default function NewClientAccountPage() {
               Cancel
             </Button>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
-              <span className="text-xs text-gray-500 text-center sm:text-right order-2 sm:order-1">
+              <span className="text-xs text-ink-2 text-center sm:text-right order-2 sm:order-1">
                 * Required fields
               </span>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="order-1 sm:order-2 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 min-w-[200px] justify-center"
+                className="order-1 sm:order-2 bg-accent hover:bg-accent/90 text-white flex items-center gap-2 min-w-[200px] justify-center"
               >
                 {isSubmitting ? (
                   <>

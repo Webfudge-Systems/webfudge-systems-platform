@@ -176,16 +176,16 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
   }, [projects, showAllProjects, loadingProjects])
 
   const PROJECT_AVATAR_PALETTE = [
-    'bg-orange-500',
-    'bg-sky-500',
-    'bg-violet-500',
-    'bg-emerald-500',
-    'bg-rose-500',
-    'bg-amber-500',
-    'bg-cyan-600',
-    'bg-indigo-500',
-    'bg-fuchsia-600',
-    'bg-slate-700',
+ 'bg-accent',
+ 'bg-sky-500',
+ 'bg-violet-500',
+ 'bg-emerald-500',
+ 'bg-rose-500',
+ 'bg-amber-500',
+ 'bg-cyan-600',
+ 'bg-indigo-500',
+ 'bg-fuchsia-600',
+ 'bg-slate-700',
   ]
 
   const getProjectAvatarClass = (project) => {
@@ -201,25 +201,25 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
 
   const getProjectHealthStyles = (project) => {
     const s = project?.strapiStatus
-    if (s === 'COMPLETED') return { icon: 'text-emerald-600', label: 'Completed' }
-    if (s === 'CANCELLED') return { icon: 'text-gray-500', label: 'Cancelled' }
+    if (s === 'COMPLETED') return { icon: 'text-sage-ink', label: 'Completed' }
+    if (s === 'CANCELLED') return { icon: 'text-ink-2', label: 'Cancelled' }
     if (s === 'ON_HOLD') return { icon: 'text-sky-600', label: 'On hold' }
     const total = project?.totalTasks ?? 0
     const p = project?.progress ?? 0
-    if (total === 0) return { icon: 'text-slate-500', label: 'No tasks yet' }
-    if (p >= 72) return { icon: 'text-emerald-600', label: 'On track' }
+    if (total === 0) return { icon: 'text-ink-2', label: 'No tasks yet' }
+    if (p >= 72) return { icon: 'text-sage-ink', label: 'On track' }
     if (p >= 38) return { icon: 'text-amber-500', label: 'In progress' }
-    return { icon: 'text-rose-600', label: 'Needs attention' }
+    return { icon: 'text-rose-ink', label: 'Needs attention' }
   }
 
   const sectionRule = (id) =>
     !collapsed && (
       <div className="flex items-center gap-2 px-1 mb-2">
-        <div className="flex-1 h-px bg-white/25" />
+        <div className="flex-1 h-px bg-line" />
         <span className="text-[10px] uppercase tracking-wider text-brand-text-light font-semibold">
           {id}
         </span>
-        <div className="flex-1 h-px bg-white/25" />
+        <div className="flex-1 h-px bg-line" />
       </div>
     )
 
@@ -227,7 +227,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     <div
       className={`${
         collapsed ? 'w-16' : 'w-64'
-      } h-full min-h-0 bg-white backdrop-blur-xl border-r border-white/30 flex flex-col shadow-xl overflow-hidden transition-[width] duration-300 flex-shrink-0`}
+      } h-full min-h-0 bg-white border-r border-line flex flex-col overflow-hidden transition-[width] duration-300 flex-shrink-0`}
     >
       <div className="shrink-0 px-4 pt-4 pb-3">
         <div
@@ -269,7 +269,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
           <button
             type="button"
             onClick={onToggle}
-            className="shrink-0 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+            className="shrink-0 p-2 rounded-lg hover:bg-canvas transition-colors"
             aria-label="Hide sidebar"
           >
             <PanelLeftClose className="w-5 h-5 text-brand-foreground" strokeWidth={1.75} />
@@ -277,7 +277,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
         </div>
         {!collapsed ? (
           <div
-            className="mt-3 h-px w-full bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
+            className="mt-3 h-px w-full bg-line"
             aria-hidden
           />
         ) : null}
@@ -307,10 +307,10 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                 <Link
                   key={item.id}
                   href={item.href || '/'}
-                  className={`relative rounded-xl px-2 py-3.5 flex flex-col items-center justify-center gap-1.5 min-h-[4.5rem] transition-all border shadow-md ${
+                  className={`relative rounded-xl px-2 py-3.5 flex flex-col items-center justify-center gap-1.5 min-h-[4.5rem] transition-all border shadow-card ${
                     active
-                      ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                      : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
+                      ? 'bg-accent text-white border-transparent '
+                      : 'bg-canvas border-transparent text-ink hover:bg-canvas-2'
                   }`}
                   title={collapsed ? item.label : undefined}
                 >
@@ -320,7 +320,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                       <span
                         className={`absolute -top-1.5 -right-2 min-w-[1rem] h-4 px-0.5 flex items-center justify-center rounded-full text-[9px] font-bold leading-none ${
                           active
-                            ? 'bg-white text-orange-600 ring-1 ring-orange-200'
+                            ? 'bg-white text-accent ring-1 ring-accent-soft'
                             : 'bg-red-500 text-white ring-2 ring-white'
                         }`}
                       >
@@ -343,11 +343,11 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
         {!collapsed && canReadProjects && (
           <div className="px-3 py-2 relative z-0">
             {sectionRule('Projects')}
-            <div className="rounded-xl border border-orange-200/80 bg-gradient-to-b from-orange-50/50 via-white to-white shadow-md overflow-hidden ring-1 ring-orange-100/60">
-              <div className="flex items-center justify-between border-b border-orange-200/50 bg-gradient-to-r from-orange-500/12 via-orange-50/90 to-transparent px-3 py-2.5">
+            <div className="rounded-xl border border-accent-soft/80 bg-accent-soft shadow-card overflow-hidden ring-1 ring-accent-soft/60">
+              <div className="flex items-center justify-between border-b border-accent-soft/50 bg-accent px-3 py-2.5">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 ring-1 ring-orange-300/40">
-                    <FolderOpen className="h-4 w-4 text-orange-600" strokeWidth={2.25} />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 ring-1 ring-accent-soft/40">
+                    <FolderOpen className="h-4 w-4 text-accent" strokeWidth={2.25} />
                   </span>
                   <span className="truncate text-xs font-bold tracking-wide text-orange-900">
                     Projects
@@ -357,7 +357,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                   <button
                     type="button"
                     onClick={() => router.push('/projects/add')}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500 text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-orange-600"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white shadow-sm  transition-colors hover:bg-accent"
                     title="New project"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -372,8 +372,8 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                   </div>
                 ) : projects.length === 0 ? (
                   <div className="px-3 py-6 text-center">
-                    <p className="text-[11px] font-medium text-gray-700">No projects yet</p>
-                    <p className="mt-1 text-[11px] leading-snug text-gray-500">
+                    <p className="text-[11px] font-medium text-ink-2">No projects yet</p>
+                    <p className="mt-1 text-[11px] leading-snug text-ink-2">
                       Projects you have access to will appear here.
                     </p>
                   </div>
@@ -389,8 +389,8 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                           <div
                             className={`flex items-center gap-1 rounded-lg border-l-[3px] transition-colors ${
                               routeActive
-                                ? 'border-l-orange-500 bg-orange-100/70 shadow-sm shadow-orange-500/10'
-                                : 'border-l-transparent hover:border-l-orange-300/80 hover:bg-orange-50/80'
+                                ? 'border-l-accent bg-accent-soft/70 shadow-sm '
+                                : 'border-l-transparent hover:border-l-accent/40 hover:bg-accent-soft/80'
                             }`}
                           >
                             <button
@@ -405,7 +405,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                               </span>
                               <span
                                 className={`truncate text-sm font-medium ${
-                                  routeActive ? 'text-orange-950' : 'text-gray-800'
+                                  routeActive ? 'text-orange-950' : 'text-ink'
                                 }`}
                               >
                                 {project.name}
@@ -414,13 +414,13 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                             <span
                               className={`inline-flex shrink-0 rounded-md border p-1 shadow-sm ${
                                 routeActive
-                                  ? 'border-orange-200/90 bg-white'
-                                  : 'border-orange-100/80 bg-white/90'
+                                  ? 'border-accent-soft/90 bg-white'
+                                  : 'border-accent-soft/80 bg-white/90'
                               }`}
                               title={`${health.label} · ${project.progress ?? 0}% complete`}
                             >
                               <BarChart3
-                                className={`h-3.5 w-3.5 ${routeActive ? 'text-orange-600' : health.icon}`}
+                                className={`h-3.5 w-3.5 ${routeActive ? 'text-accent' : health.icon}`}
                                 strokeWidth={2.5}
                               />
                             </span>
@@ -432,7 +432,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                                   id === project.id ? null : project.id
                                 )
                               }}
-                              className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-orange-400/90 transition-colors hover:bg-orange-100/80 hover:text-orange-700"
+                              className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-accent/90 transition-colors hover:bg-accent-soft/80 hover:text-accent"
                               aria-expanded={isOpen}
                               aria-label={
                                 isOpen ? 'Collapse project details' : 'Expand project details'
@@ -446,8 +446,8 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                             </button>
                           </div>
                           {isOpen && (
-                            <div className="border-t border-orange-100/80 bg-orange-50/60 px-3 py-2 pl-[3.25rem] text-[11px] leading-relaxed text-gray-600">
-                              <span className="font-medium text-orange-800">{project.status}</span>
+                            <div className="border-t border-accent-soft/80 bg-accent-soft/60 px-3 py-2 pl-[3.25rem] text-[11px] leading-relaxed text-ink-2">
+                              <span className="font-medium text-accent">{project.status}</span>
                               <span className="mx-1.5 text-gray-300">·</span>
                               <span>{project.progress ?? 0}% done</span>
                               {(project.totalTasks ?? 0) > 0 && (
@@ -468,13 +468,13 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                         <button
                           type="button"
                           onClick={() => setShowAllProjects(!showAllProjects)}
-                          className="flex w-full items-center justify-between rounded-lg border border-dashed border-gray-200 bg-gray-50/80 px-3 py-2 text-[11px] font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-800"
+                          className="flex w-full items-center justify-between rounded-lg border border-dashed border-line bg-canvas/80 px-3 py-2 text-[11px] font-medium text-ink-2 transition-colors hover:bg-canvas hover:text-ink"
                         >
                           <span>{showAllProjects ? 'Show less' : 'Load more'}</span>
                           {showAllProjects ? (
-                            <ChevronUp className="h-3.5 w-3.5 text-gray-500" />
+                            <ChevronUp className="h-3.5 w-3.5 text-ink-2" />
                           ) : (
-                            <ChevronDown className="h-3.5 w-3.5 text-gray-500" />
+                            <ChevronDown className="h-3.5 w-3.5 text-ink-2" />
                           )}
                         </button>
                       </div>
@@ -482,11 +482,11 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                     <div className="px-1 pb-1 pt-1">
                       <Link
                         href="/projects"
-                        className="flex w-full items-center gap-2 rounded-lg border border-orange-200/70 bg-white px-3 py-2 text-[11px] font-semibold text-orange-800 transition-colors hover:border-orange-300 hover:bg-orange-50"
+                        className="flex w-full items-center gap-2 rounded-lg border border-accent-soft/70 bg-white px-3 py-2 text-[11px] font-semibold text-accent transition-colors hover:border-accent-soft hover:bg-accent-soft"
                       >
-                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-accent" />
                         <span>All projects</span>
-                        <ChevronRight className="ml-auto h-3.5 w-3.5 text-orange-500" />
+                        <ChevronRight className="ml-auto h-3.5 w-3.5 text-accent" />
                       </Link>
                     </div>
                   </div>
@@ -500,9 +500,9 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
         {!collapsed && (
           <div className="px-3 pt-2 pb-2">
             {sectionRule('Tools')}
-            <div className="rounded-xl border border-gray-300 bg-white shadow-md overflow-hidden ring-1 ring-black/[0.04]">
-              <div className="flex items-center gap-1.5 px-3 py-2.5 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-900">
-                <Target className="w-3.5 h-3.5 shrink-0 text-gray-600" />
+            <div className="rounded-xl border border-line bg-white shadow-card overflow-hidden ">
+              <div className="flex items-center gap-1.5 px-3 py-2.5 border-b border-line bg-canvas text-xs font-semibold text-ink">
+                <Target className="w-3.5 h-3.5 shrink-0 text-ink-2" />
                 <span>Workspace tools</span>
               </div>
               <div className="p-2 space-y-0.5">
@@ -515,15 +515,15 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                       href={item.href}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors group/item ${
                         active
-                          ? 'bg-gray-50 text-gray-900 font-semibold'
-                          : 'text-gray-800 font-medium hover:bg-gray-50'
+                          ? 'bg-canvas text-ink font-semibold'
+                          : 'text-ink font-medium hover:bg-canvas'
                       }`}
                     >
                       <Icon
-                        className={`w-4 h-4 shrink-0 ${active ? 'text-gray-700' : 'text-gray-500'}`}
+                        className={`w-4 h-4 shrink-0 ${active ? 'text-ink-2' : 'text-ink-2'}`}
                       />
                       <span className="flex-1">{item.label}</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400 opacity-0 group-hover/item:opacity-100" />
+                      <ChevronRight className="w-4 h-4 text-ink-3 opacity-0 group-hover/item:opacity-100" />
                     </Link>
                   )
                 })}

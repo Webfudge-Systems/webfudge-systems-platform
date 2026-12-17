@@ -73,11 +73,11 @@ export default function DevTicketModal({
       size="lg"
       contentClassName="space-y-5"
     >
-      <p className="rounded-lg border border-violet-100 bg-violet-50/80 px-3 py-2 text-sm text-violet-950">
+      <p className="rounded-lg border border-sky-soft bg-sky-soft/80 px-3 py-2 text-sm text-violet-950">
         Ticket under{' '}
         <span className="font-semibold">{parentTask?.name || 'development task'}</span>
         {parentTask?.id ? (
-          <span className="ml-1 font-mono text-xs text-violet-700">
+          <span className="ml-1 font-mono text-xs text-sky-ink">
             ({buildDevTicketKey(parentTask.id, ticketIndex)})
           </span>
         ) : null}
@@ -132,7 +132,7 @@ export default function DevTicketModal({
         />
       </div>
 
-      <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
+      <div className="flex justify-end gap-3 border-t border-line pt-5">
         <Button variant="outline" onClick={onClose} disabled={saving}>
           Cancel
         </Button>

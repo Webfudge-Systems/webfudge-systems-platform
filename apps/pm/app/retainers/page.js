@@ -7,7 +7,7 @@ import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const monthNow = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -17,9 +17,9 @@ const monthLabel = (k) => {
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 };
 const STATE = {
-  ok: { bar: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700', label: 'On track' },
-  warning: { bar: 'bg-amber-500', chip: 'bg-amber-50 text-amber-800', label: '80%+ used' },
-  over: { bar: 'bg-red-500', chip: 'bg-red-50 text-red-700', label: 'Used up' },
+  ok: { bar: 'bg-emerald-500', chip: 'bg-sage text-sage-ink', label: 'On track' },
+  warning: { bar: 'bg-amber-500', chip: 'bg-sand-soft text-sand-ink', label: '80%+ used' },
+  over: { bar: 'bg-red-500', chip: 'bg-rose-soft text-rose-ink', label: 'Used up' },
 };
 const EMPTY = { name: '', clientAccount: '', project: '', unit: 'hours', monthlyAllowance: '', rollover: 'none', rolloverCap: '', startMonth: monthNow(), endMonth: '', accountManager: '', active: true };
 const userName = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.username || u?.email;
@@ -62,11 +62,11 @@ function RetainerForm({ initial, clients, projects, users, busy, onSave, onCance
       }}
     >
       <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-gray-700">Name</span>
+        <span className="mb-1 block font-medium text-ink-2">Name</span>
         <input className={inputClass} value={d.name} onChange={(e) => set('name', e.target.value)} required placeholder="Acme social media retainer" />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Client</span>
+        <span className="mb-1 block font-medium text-ink-2">Client</span>
         <select className={inputClass} value={d.clientAccount} onChange={(e) => setD((x) => ({ ...x, clientAccount: e.target.value, project: '' }))}>
           <option value="">Pick a client</option>
           {clients.map((c) => (
@@ -77,7 +77,7 @@ function RetainerForm({ initial, clients, projects, users, busy, onSave, onCance
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Project (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">Project (optional)</span>
         <select className={inputClass} value={d.project} onChange={(e) => set('project', e.target.value)}>
           <option value="">All the client&apos;s projects</option>
           {clientProjects.map((p) => (
@@ -88,37 +88,37 @@ function RetainerForm({ initial, clients, projects, users, busy, onSave, onCance
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Measured in</span>
+        <span className="mb-1 block font-medium text-ink-2">Measured in</span>
         <select className={inputClass} value={d.unit} onChange={(e) => set('unit', e.target.value)}>
           <option value="hours">Hours (from timesheets)</option>
           <option value="deliverables">Deliverables (completed tasks of type Deliverable)</option>
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Per month</span>
+        <span className="mb-1 block font-medium text-ink-2">Per month</span>
         <input className={inputClass} value={d.monthlyAllowance} onChange={(e) => set('monthlyAllowance', e.target.value)} inputMode="decimal" required placeholder={d.unit === 'hours' ? '40' : '12'} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Unused balance</span>
+        <span className="mb-1 block font-medium text-ink-2">Unused balance</span>
         <select className={inputClass} value={d.rollover} onChange={(e) => set('rollover', e.target.value)}>
           <option value="none">Expires each month</option>
           <option value="carry_forward">Rolls over to next month</option>
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Max rollover</span>
+        <span className="mb-1 block font-medium text-ink-2">Max rollover</span>
         <input className={inputClass} value={d.rolloverCap} onChange={(e) => set('rolloverCap', e.target.value)} inputMode="decimal" placeholder="One month" disabled={d.rollover !== 'carry_forward'} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Starts</span>
+        <span className="mb-1 block font-medium text-ink-2">Starts</span>
         <input type="month" className={inputClass} value={d.startMonth} onChange={(e) => set('startMonth', e.target.value)} required />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Ends (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">Ends (optional)</span>
         <input type="month" className={inputClass} value={d.endMonth} onChange={(e) => set('endMonth', e.target.value)} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Account manager (gets alerts)</span>
+        <span className="mb-1 block font-medium text-ink-2">Account manager (gets alerts)</span>
         <select className={inputClass} value={d.accountManager} onChange={(e) => set('accountManager', e.target.value)}>
           <option value="">Nobody</option>
           {users.map((u) => (
@@ -128,7 +128,7 @@ function RetainerForm({ initial, clients, projects, users, busy, onSave, onCance
           ))}
         </select>
       </label>
-      <label className="flex items-end gap-2 pb-2 text-sm text-gray-700">
+      <label className="flex items-end gap-2 pb-2 text-sm text-ink-2">
         <input type="checkbox" checked={d.active} onChange={(e) => set('active', e.target.checked)} />
         Active
       </label>
@@ -221,7 +221,7 @@ export default function RetainersPage() {
       />
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Month</span>
+          <span className="mb-1 block font-medium text-ink-2">Month</span>
           <input type="month" className={inputClass} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
         </label>
         {manager && !adding ? (
@@ -233,14 +233,14 @@ export default function RetainersPage() {
       </div>
       {message ? (
         <p
-          className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}
+          className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink'}`}
           role={message.tone === 'error' ? 'alert' : 'status'}
         >
           {message.text}
         </p>
       ) : null}
       {adding ? (
-        <Card className="border border-orange-200 bg-orange-50/40 p-4">
+        <Card className="border border-accent-soft bg-accent-soft/40 p-4">
           <RetainerForm
             clients={clients}
             projects={projects}
@@ -259,7 +259,7 @@ export default function RetainersPage() {
           <LoadingSpinner />
         </div>
       ) : !rows.length ? (
-        <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+        <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-ink-2">
           {manager ? 'No retainers yet. Add one to track a client’s monthly hours or deliverables.' : 'No retainers are assigned to you.'}
         </p>
       ) : (
@@ -269,7 +269,7 @@ export default function RetainersPage() {
             const st = s ? STATE[s.state] : null;
             const unit = r.unit === 'hours' ? 'h' : r.unit === 'deliverables' ? ' deliverables' : '';
             return (
-              <Card key={r.id} className={`space-y-3 border p-5 ${r.active ? 'border-gray-200' : 'border-dashed border-gray-300 opacity-70'}`}>
+              <Card key={r.id} className={`space-y-3 border p-5 ${r.active ? 'border-line' : 'border-dashed border-line opacity-70'}`}>
                 {editing === r.id ? (
                   <RetainerForm
                     initial={r}
@@ -286,30 +286,30 @@ export default function RetainersPage() {
                   <>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="truncate text-base font-semibold text-gray-900">{r.name}</h2>
-                        <p className="text-xs text-gray-500">
+                        <h2 className="truncate text-base font-semibold text-ink">{r.name}</h2>
+                        <p className="text-xs text-ink-2">
                           {[r.client?.name, r.project?.name].filter(Boolean).join(' · ')} · {r.monthlyAllowance}
                           {unit}/month{r.rollover === 'carry_forward' ? ' · rolls over' : ''}
                           {r.accountManager ? ` · AM: ${r.accountManager.name}` : ''}
                         </p>
                       </div>
-                      {st ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${st.chip}`}>{st.label}</span> : <span className="text-xs text-gray-400">Not active this month</span>}
+                      {st ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${st.chip}`}>{st.label}</span> : <span className="text-xs text-ink-3">Not active this month</span>}
                     </div>
                     {s ? (
                       <>
                         <div className="flex items-baseline justify-between text-sm">
-                          <span className="font-semibold tabular-nums text-gray-900">
+                          <span className="font-semibold tabular-nums text-ink">
                             {s.used}
                             {unit} of {s.available}
                             {unit}
                           </span>
-                          <span className="text-gray-500">{s.pct}%</span>
+                          <span className="text-ink-2">{s.pct}%</span>
                         </div>
-                        <div className="relative h-2.5 rounded-full bg-gray-100">
+                        <div className="relative h-2.5 rounded-full bg-canvas">
                           <div className={`h-2.5 rounded-full ${st.bar}`} style={{ width: `${Math.min(100, s.pct)}%` }} />
                           <div className="absolute -top-0.5 h-3.5 w-0.5 bg-gray-400" style={{ left: '80%' }} title="80% alert" />
                         </div>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-ink-2">
                           {s.remaining >= 0 ? `${s.remaining}${unit} left` : `${Math.abs(s.remaining)}${unit} over`}
                           {s.carried ? ` · includes ${s.carried}${unit} rolled over` : ''}
                           {r.unit === 'hours' ? ` · ${s.approved}h approved in timesheets` : ''}
@@ -317,17 +317,17 @@ export default function RetainersPage() {
                       </>
                     ) : null}
                     <div className="flex flex-wrap items-center gap-2">
-                      <button type="button" className="text-sm font-medium text-orange-600 hover:text-orange-700" onClick={() => toggleHistory(r.id)}>
+                      <button type="button" className="text-sm font-medium text-accent hover:text-accent" onClick={() => toggleHistory(r.id)}>
                         {history[r.id] ? 'Hide history' : 'Last 6 months'}
                       </button>
                       {manager ? (
                         <div className="ml-auto flex gap-1">
-                          <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100" onClick={() => setEditing(r.id)} aria-label={`Edit ${r.name}`}>
+                          <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas" onClick={() => setEditing(r.id)} aria-label={`Edit ${r.name}`}>
                             <Pencil className="h-4 w-4" />
                           </button>
                           <button
                             type="button"
-                            className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                            className="rounded p-1.5 text-red-500 hover:bg-rose-soft"
                             onClick={() => window.confirm(`Delete the retainer "${r.name}"?`) && run(() => strapiClient.delete(`/retainers/${r.id}`), 'Retainer deleted.')}
                             aria-label={`Delete ${r.name}`}
                           >
@@ -337,17 +337,17 @@ export default function RetainersPage() {
                       ) : null}
                     </div>
                     {history[r.id] ? (
-                      <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 text-sm">
+                      <ul className="divide-y divide-line rounded-lg border border-line text-sm">
                         {history[r.id].map((m) => (
                           <li key={m.month} className="flex items-center justify-between px-3 py-1.5">
-                            <span className="text-gray-700">{monthLabel(m.month)}</span>
-                            <span className={`tabular-nums ${m.state === 'over' ? 'text-red-600' : m.state === 'warning' ? 'text-amber-700' : 'text-gray-700'}`}>
+                            <span className="text-ink-2">{monthLabel(m.month)}</span>
+                            <span className={`tabular-nums ${m.state === 'over' ? 'text-rose-ink' : m.state === 'warning' ? 'text-sand-ink' : 'text-ink-2'}`}>
                               {m.used}/{m.available}
                               {unit} ({m.pct}%)
                             </span>
                           </li>
                         ))}
-                        {!history[r.id].length ? <li className="px-3 py-2 text-gray-500">No months yet.</li> : null}
+                        {!history[r.id].length ? <li className="px-3 py-2 text-ink-2">No months yet.</li> : null}
                       </ul>
                     ) : null}
                   </>

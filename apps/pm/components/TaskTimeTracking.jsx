@@ -61,17 +61,17 @@ export default function TaskTimeTracking({ task, canEdit = false, onChanged }) {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2.5">
-        <Timer className={`h-5 w-5 shrink-0 ${running ? 'text-orange-500' : 'text-gray-400'}`} aria-hidden />
+        <Timer className={`h-5 w-5 shrink-0 ${running ? 'text-accent' : 'text-ink-3'}`} aria-hidden />
         <div className="min-w-0">
-          <p className="text-base font-semibold leading-snug text-gray-900">
+          <p className="text-base font-semibold leading-snug text-ink">
             {logged > 0 ? formatHours(logged) : '—'}
             {running ? (
-              <span className="ml-2 font-mono text-sm font-medium text-orange-600">
+              <span className="ml-2 font-mono text-sm font-medium text-accent">
                 +{formatElapsed(task.timerStartedAt, now)}
               </span>
             ) : null}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-2">
             {running ? 'Timer running' : logged > 0 ? 'Logged' : 'Not logged yet'}
             {task?.billable ? ' · Billable' : ''}
           </p>
@@ -87,7 +87,7 @@ export default function TaskTimeTracking({ task, canEdit = false, onChanged }) {
               run(() => (running ? timeTrackingService.stopTimer(task.id) : timeTrackingService.startTimer(task.id)))
             }
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60 ${
-              running ? 'bg-gray-800 hover:bg-gray-900' : 'bg-orange-500 hover:bg-orange-600'
+              running ? 'bg-ink hover:bg-ink' : 'bg-accent hover:bg-accent'
             }`}
           >
             {running ? <Square className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
@@ -97,12 +97,12 @@ export default function TaskTimeTracking({ task, canEdit = false, onChanged }) {
             type="button"
             disabled={busy}
             onClick={() => setManualOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-canvas disabled:opacity-60"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             Add time
           </button>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-gray-700">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-2">
             <input
               type="checkbox"
               className="h-3.5 w-3.5 accent-orange-500"
@@ -127,13 +127,13 @@ export default function TaskTimeTracking({ task, canEdit = false, onChanged }) {
             onChange={(e) => setManualHours(e.target.value)}
             placeholder="Hours, e.g. 1.5"
             aria-label="Hours to add"
-            className="w-32 rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="w-32 rounded-lg border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             autoFocus
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-orange-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+            className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-accent disabled:opacity-60"
           >
             Add
           </button>
@@ -141,7 +141,7 @@ export default function TaskTimeTracking({ task, canEdit = false, onChanged }) {
       ) : null}
 
       {error ? (
-        <p className="text-xs text-red-600" role="alert">
+        <p className="text-xs text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}

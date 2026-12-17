@@ -13,8 +13,8 @@ function ComingSoonContent() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light">
       <div className="text-center max-w-md mx-auto px-6">
-        <div className="w-20 h-20 bg-brand-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-          <Clock className="w-10 h-10 text-brand-primary" />
+        <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Clock className="w-10 h-10 text-accent" />
         </div>
         <h1 className="text-3xl font-bold text-brand-foreground mb-3">Coming Soon</h1>
         <p className="text-brand-text-light mb-2">
@@ -25,7 +25,7 @@ function ComingSoonContent() {
         </p>
         <button
           onClick={() => router.push('/')}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-primary text-white rounded-lg hover:bg-brand-primary/90 transition-colors font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Dashboard

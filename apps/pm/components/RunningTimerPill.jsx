@@ -47,8 +47,8 @@ export default function RunningTimerPill() {
   }
 
   return (
-    <div className="flex max-w-[16rem] items-center gap-2 rounded-full border border-orange-200 bg-orange-50 py-1 pl-3 pr-1 text-sm shadow-sm">
-      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-orange-500" aria-hidden />
+    <div className="flex max-w-[16rem] items-center gap-2 rounded-full border border-accent-soft bg-accent-soft py-1 pl-3 pr-1 text-sm shadow-sm">
+      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden />
       <Link
         href={`/tasks/${active.id}`}
         className="min-w-0 truncate font-medium text-orange-800 hover:underline"
@@ -56,14 +56,14 @@ export default function RunningTimerPill() {
       >
         {active.name || 'Task'}
       </Link>
-      <span className="shrink-0 font-mono text-xs text-orange-700">{formatElapsed(active.timerStartedAt, now)}</span>
+      <span className="shrink-0 font-mono text-xs text-accent">{formatElapsed(active.timerStartedAt, now)}</span>
       <button
         type="button"
         onClick={stop}
         disabled={stopping}
         title="Stop timer"
         aria-label="Stop timer"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-60"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-white hover:bg-accent disabled:opacity-60"
       >
         <Square className="h-3 w-3" aria-hidden />
       </button>

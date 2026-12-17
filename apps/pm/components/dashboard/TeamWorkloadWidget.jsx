@@ -60,7 +60,7 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
         ) : null
       }
       subtitle="Relative load by assignee"
-      panelClassName="divide-y divide-gray-100/90"
+      panelClassName="divide-y divide-line/90"
     >
       {workload.length === 0 ? (
         <EmptyState

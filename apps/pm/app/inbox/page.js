@@ -66,7 +66,7 @@ function saveArchivedIds(set) {
 
 function getNotificationIcon(type, isUrgent) {
   if (isUrgent || (type || '').toLowerCase() === 'mention') {
-    return <AlertTriangle className="h-4 w-4 text-amber-600" />
+    return <AlertTriangle className="h-4 w-4 text-sand-ink" />
   }
   const map = {
     info: <Info className="h-4 w-4 text-blue-500" />,
@@ -74,11 +74,11 @@ function getNotificationIcon(type, isUrgent) {
     error: <AlertCircle className="h-4 w-4 text-red-500" />,
     message: <MessageSquare className="h-4 w-4 text-purple-500" />,
     success: <Check className="h-4 w-4 text-green-500" />,
-    mention: <AlertTriangle className="h-4 w-4 text-amber-600" />,
+    mention: <AlertTriangle className="h-4 w-4 text-sand-ink" />,
     task_comment: <MessageSquare className="h-4 w-4 text-purple-500" />,
     project_comment: <MessageSquare className="h-4 w-4 text-purple-500" />,
   }
-  return map[(type || '').toLowerCase()] || <Bell className="h-4 w-4 text-gray-400" />
+  return map[(type || '').toLowerCase()] || <Bell className="h-4 w-4 text-ink-3" />
 }
 
 function timeAgo(dateStr) {
@@ -348,15 +348,15 @@ export default function InboxPage() {
       ) : null}
 
       {mainTab === 'activity' ? (
-        <Card className="overflow-hidden rounded-xl border border-gray-200 shadow-md">
-          <div className="flex flex-col gap-1 border-b border-gray-200 bg-gray-50/90 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <Activity className="h-5 w-5 text-orange-500" aria-hidden />
+        <Card className="overflow-hidden rounded-xl border border-line shadow-card">
+          <div className="flex flex-col gap-1 border-b border-line bg-canvas/90 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Activity className="h-5 w-5 text-accent" aria-hidden />
               Projects & tasks — all activity
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {!actLoading && actTotal > 0 && (
-                <span className="tabular-nums text-xs text-gray-600">
+                <span className="tabular-nums text-xs text-ink-2">
                   {from}–{to} of {actTotal}
                 </span>
               )}
@@ -375,7 +375,7 @@ export default function InboxPage() {
             />
           </div>
           {totalPages > 1 && !actLoading && !actError && (
-            <div className="border-t border-gray-200 bg-gray-50 px-4 py-4 md:px-6">
+            <div className="border-t border-line bg-canvas px-4 py-4 md:px-6">
               <Pagination
                 currentPage={actPage}
                 totalPages={totalPages}
@@ -391,9 +391,9 @@ export default function InboxPage() {
       {mainTab === 'notifications' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <Card padding={false} variant="elevated" className="overflow-hidden rounded-xl border border-gray-100 shadow-md">
+            <Card padding={false} variant="elevated" className="overflow-hidden rounded-xl border border-line shadow-card">
               {notifications.length > 0 && (
-                <div className="border-b border-gray-100 p-3">
+                <div className="border-b border-line p-3">
                   <Input
                     icon={Search}
                     type="text"
@@ -445,27 +445,27 @@ export default function InboxPage() {
                         }}
                         className={`w-full p-4 text-left transition-colors ${
                           isSelected
-                            ? 'border-r-2 border-orange-500 bg-orange-50'
+                            ? 'border-r-2 border-accent bg-accent-soft'
                             : isUrgent && !isRead
-                              ? 'bg-amber-50/60 hover:bg-amber-50'
-                              : 'hover:bg-gray-50'
+                              ? 'bg-sand-soft/60 hover:bg-sand-soft'
+                              : 'hover:bg-canvas'
                         }`}
                       >
                         <div className="flex items-start gap-3">
                           <div
                             className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
                               isUrgent && !isRead
-                                ? 'bg-amber-100'
+                                ? 'bg-sand-soft'
                                 : isRead
-                                  ? 'bg-gray-100'
-                                  : 'bg-orange-100'
+                                  ? 'bg-canvas'
+                                  : 'bg-accent-soft'
                             }`}
                           >
                             {getNotificationIcon(attrs.type, isUrgent)}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <p className={`truncate text-sm font-medium ${isRead ? 'text-gray-600' : 'text-gray-900'}`}>
+                              <p className={`truncate text-sm font-medium ${isRead ? 'text-ink-2' : 'text-ink'}`}>
                                 {attrs.title || 'Notification'}
                               </p>
                               {isUrgent && !isRead ? (
@@ -474,11 +474,11 @@ export default function InboxPage() {
                                 </Badge>
                               ) : null}
                               {!isRead && notifySub !== 'archived' && (
-                                <span className="h-2 w-2 flex-shrink-0 rounded-full bg-orange-500" />
+                                <span className="h-2 w-2 flex-shrink-0 rounded-full bg-accent" />
                               )}
                             </div>
-                            <p className="mt-0.5 truncate text-xs text-gray-500">{attrs.message || attrs.body || ''}</p>
-                            <p className="mt-1 text-xs text-gray-400">{timeAgo(attrs.createdAt)}</p>
+                            <p className="mt-0.5 truncate text-xs text-ink-2">{attrs.message || attrs.body || ''}</p>
+                            <p className="mt-1 text-xs text-ink-3">{timeAgo(attrs.createdAt)}</p>
                           </div>
                         </div>
                       </button>
@@ -491,7 +491,7 @@ export default function InboxPage() {
 
           <div id="inbox-notification-detail" className="lg:col-span-3 scroll-mt-4">
             {selectedNotification ? (
-              <Card variant="elevated" className="rounded-xl border border-gray-100 shadow-md">
+              <Card variant="elevated" className="rounded-xl border border-line shadow-card">
                 {(() => {
                   const attrs = selectedNotification.attributes || selectedNotification
                   const isRead = attrs.read || attrs.isRead
@@ -504,14 +504,14 @@ export default function InboxPage() {
                         <div className="flex items-center gap-3">
                           <div
                             className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                              isUrgent ? 'bg-amber-100' : 'bg-orange-100'
+                              isUrgent ? 'bg-sand-soft' : 'bg-accent-soft'
                             }`}
                           >
                             {getNotificationIcon(attrs.type, isUrgent)}
                           </div>
                           <div>
-                            <h2 className="text-lg font-semibold text-gray-900">{attrs.title || 'Notification'}</h2>
-                            <p className="text-sm text-gray-500">{timeAgo(attrs.createdAt)}</p>
+                            <h2 className="text-lg font-semibold text-ink">{attrs.title || 'Notification'}</h2>
+                            <p className="text-sm text-ink-2">{timeAgo(attrs.createdAt)}</p>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
@@ -523,21 +523,21 @@ export default function InboxPage() {
                           ) : null}
                         </div>
                       </div>
-                      <p className="leading-relaxed text-gray-700">{attrs.message || attrs.body || 'No content.'}</p>
+                      <p className="leading-relaxed text-ink-2">{attrs.message || attrs.body || 'No content.'}</p>
                       {deepLink && (
                         <Link
                           href={deepLink}
-                          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-orange-600 hover:underline"
+                          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
                         >
                           Open related item →
                         </Link>
                       )}
                       {attrs.link && (
-                        <a href={attrs.link} className="mt-4 inline-flex items-center gap-2 text-sm text-orange-600 hover:underline">
+                        <a href={attrs.link} className="mt-4 inline-flex items-center gap-2 text-sm text-accent hover:underline">
                           Open link →
                         </a>
                       )}
-                      <div className="mt-6 flex flex-wrap gap-2 border-t border-gray-100 pt-4">
+                      <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
                         {!isRead && (
                           <Button
                             variant="outline"
@@ -553,7 +553,7 @@ export default function InboxPage() {
                           <Archive className="mr-2 h-4 w-4" />
                           {isArchived ? 'Unarchive' : 'Archive'}
                         </Button>
-                        <a href="/message" className="inline-flex items-center text-sm text-gray-500 hover:text-orange-600">
+                        <a href="/message" className="inline-flex items-center text-sm text-ink-2 hover:text-accent">
                           <MessageSquare className="mr-1 h-4 w-4" />
                           Direct messages
                         </a>
@@ -563,7 +563,7 @@ export default function InboxPage() {
                 })()}
               </Card>
             ) : (
-              <Card variant="elevated" className="flex min-h-[300px] h-full items-center justify-center rounded-xl border border-gray-100 shadow-md">
+              <Card variant="elevated" className="flex min-h-[300px] h-full items-center justify-center rounded-xl border border-line shadow-card">
                 <EmptyState
                   icon={Bell}
                   title="Nothing selected"

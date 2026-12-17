@@ -50,9 +50,9 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
   const sectionRule = (label) =>
     !collapsed && (
       <div className="flex items-center gap-2 px-1 mb-2">
-        <div className="flex-1 h-px bg-white/25" />
+        <div className="flex-1 h-px bg-line" />
         <span className="text-[10px] uppercase tracking-wider text-brand-text-light font-semibold">{label}</span>
-        <div className="flex-1 h-px bg-white/25" />
+        <div className="flex-1 h-px bg-line" />
       </div>
     )
 
@@ -63,7 +63,7 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
 
   return (
     <div
-      className={`${collapsed ? 'w-16' : 'w-64'} h-full min-h-0 bg-white backdrop-blur-xl border-r border-white/30 flex flex-col shadow-xl overflow-hidden transition-[width] duration-300 flex-shrink-0`}
+      className={`${collapsed ? 'w-16' : 'w-64'} h-full min-h-0 bg-white border-r border-line flex flex-col overflow-hidden transition-[width] duration-300 flex-shrink-0`}
     >
       <div className="shrink-0 px-4 pt-4 pb-3">
         <div className={`flex gap-2 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}>
@@ -78,11 +78,11 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
             />
             {!collapsed ? <SidebarProductBranding productName={INVEST_SITE.name} companyName={INVEST_SITE.brandName} /> : null}
           </Link>
-          <button type="button" onClick={onToggle} className="shrink-0 p-2 rounded-lg hover:bg-gray-50 transition-colors" aria-label="Hide sidebar">
+          <button type="button" onClick={onToggle} className="shrink-0 p-2 rounded-lg hover:bg-canvas transition-colors" aria-label="Hide sidebar">
             <PanelLeftClose className="w-5 h-5 text-brand-foreground" strokeWidth={1.75} />
           </button>
         </div>
-        {!collapsed ? <div className="mt-3 h-px w-full bg-gradient-to-r from-transparent via-orange-400/50 to-transparent" aria-hidden /> : null}
+        {!collapsed ? <div className="mt-3 h-px w-full bg-line" aria-hidden /> : null}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
@@ -98,10 +98,10 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   title={collapsed ? item.label : undefined}
-                  className={`relative rounded-xl px-2 py-3.5 flex flex-col items-center justify-center gap-1.5 min-h-[4.5rem] transition-all border shadow-md ${
+                  className={`relative rounded-xl px-2 py-3.5 flex flex-col items-center justify-center gap-1.5 min-h-[4.5rem] transition-all border shadow-card ${
                     active
-                      ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                      : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
+                      ? 'bg-accent text-white border-transparent '
+                      : 'bg-canvas border-transparent text-ink hover:bg-canvas-2'
                   }`}
                 >
                   <Icon className="w-6 h-6 shrink-0" strokeWidth={2} />
@@ -115,18 +115,18 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
         {!collapsed && (
           <div className="px-3 py-2 relative z-0">
             {sectionRule('Holdings')}
-            <div className="rounded-xl border border-orange-200/80 bg-gradient-to-b from-orange-50/50 via-white to-white shadow-md overflow-hidden ring-1 ring-orange-100/60">
-              <div className="flex items-center justify-between border-b border-orange-200/50 bg-gradient-to-r from-orange-500/12 via-orange-50/90 to-transparent px-3 py-2.5">
+            <div className="rounded-xl border border-accent-soft/80 bg-accent-soft shadow-card overflow-hidden ring-1 ring-accent-soft/60">
+              <div className="flex items-center justify-between border-b border-accent-soft/50 bg-accent px-3 py-2.5">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 ring-1 ring-orange-300/40">
-                    <Briefcase className="h-4 w-4 text-orange-600" strokeWidth={2.25} />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 ring-1 ring-accent-soft/40">
+                    <Briefcase className="h-4 w-4 text-accent" strokeWidth={2.25} />
                   </span>
                   <span className="truncate text-xs font-bold tracking-wide text-orange-900">Open holdings</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setModal('tx')}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500 text-white shadow-sm shadow-orange-500/30 transition-colors hover:bg-orange-600"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white shadow-sm  transition-colors hover:bg-accent"
                   title="Add transaction"
                   aria-label="Add transaction"
                 >
@@ -140,8 +140,8 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                   </div>
                 ) : holdings.length === 0 ? (
                   <div className="px-3 py-6 text-center">
-                    <p className="text-[11px] font-medium text-gray-700">No holdings yet</p>
-                    <p className="mt-1 text-[11px] leading-snug text-gray-500">Add a transaction to start tracking.</p>
+                    <p className="text-[11px] font-medium text-ink-2">No holdings yet</p>
+                    <p className="mt-1 text-[11px] leading-snug text-ink-2">Add a transaction to start tracking.</p>
                   </div>
                 ) : (
                   <div className="space-y-0.5">
@@ -153,7 +153,7 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                           key={h.id}
                           href={`/holdings/${h.id}`}
                           className={`flex items-center gap-2.5 rounded-lg border-l-[3px] py-2 pl-2 pr-2 transition-colors ${
-                            active ? 'border-l-orange-500 bg-orange-100/70 shadow-sm shadow-orange-500/10' : 'border-l-transparent hover:border-l-orange-300/80 hover:bg-orange-50/80'
+                            active ? 'border-l-accent bg-accent-soft/70 shadow-sm ' : 'border-l-transparent hover:border-l-accent/40 hover:bg-accent-soft/80'
                           }`}
                         >
                           <span
@@ -164,10 +164,10 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                             {(h.instrument.symbol || h.instrument.name || '?').charAt(0).toUpperCase()}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className={`block truncate text-sm font-medium ${active ? 'text-orange-950' : 'text-gray-800'}`}>
+                            <span className={`block truncate text-sm font-medium ${active ? 'text-orange-950' : 'text-ink'}`}>
                               {h.instrument.symbol || h.instrument.name}
                             </span>
-                            <span className={`block text-[11px] tabular-nums ${pct > 0 ? 'text-emerald-700' : pct < 0 ? 'text-red-600' : 'text-gray-500'}`}>
+                            <span className={`block text-[11px] tabular-nums ${pct > 0 ? 'text-sage-ink' : pct < 0 ? 'text-rose-ink' : 'text-ink-2'}`}>
                               {pct == null ? 'No price yet' : `${pct > 0 ? '▲' : pct < 0 ? '▼' : '•'} ${formatPct(pct)}`}
                             </span>
                           </span>
@@ -180,7 +180,7 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                   <button
                     type="button"
                     onClick={() => setShowAll((v) => !v)}
-                    className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-orange-700 hover:bg-orange-50"
+                    className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-accent hover:bg-accent-soft"
                   >
                     {showAll ? (
                       <>
@@ -196,11 +196,11 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                 <div className="px-1 pb-1 pt-1">
                   <Link
                     href="/holdings"
-                    className="flex w-full items-center gap-2 rounded-lg border border-orange-200/70 bg-white px-3 py-2 text-[11px] font-semibold text-orange-800 transition-colors hover:border-orange-300 hover:bg-orange-50"
+                    className="flex w-full items-center gap-2 rounded-lg border border-accent-soft/70 bg-white px-3 py-2 text-[11px] font-semibold text-accent transition-colors hover:border-accent-soft hover:bg-accent-soft"
                   >
-                    <Briefcase className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                    <Briefcase className="h-3.5 w-3.5 shrink-0 text-accent" />
                     <span>All holdings</span>
-                    <ChevronRight className="ml-auto h-3.5 w-3.5 text-orange-500" />
+                    <ChevronRight className="ml-auto h-3.5 w-3.5 text-accent" />
                   </Link>
                 </div>
               </div>
@@ -211,19 +211,19 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
         {!collapsed && (
           <div className="px-3 pt-2 pb-2">
             {sectionRule('Tools')}
-            <div className="rounded-xl border border-gray-300 bg-white shadow-md overflow-hidden ring-1 ring-black/[0.04]">
-              <div className="flex items-center gap-1.5 px-3 py-2.5 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-900">
-                <Target className="w-3.5 h-3.5 shrink-0 text-gray-600" />
+            <div className="rounded-xl border border-line bg-white shadow-card overflow-hidden ">
+              <div className="flex items-center gap-1.5 px-3 py-2.5 border-b border-line bg-canvas text-xs font-semibold text-ink">
+                <Target className="w-3.5 h-3.5 shrink-0 text-ink-2" />
                 <span>Portfolio tools</span>
               </div>
               <div className="p-2 space-y-0.5">
                 {tools.map((item) => {
                   const Icon = item.icon
                   return (
-                    <button type="button" key={item.label} onClick={item.onClick} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors group/item">
-                      <Icon className="w-4 h-4 shrink-0 text-gray-500" />
+                    <button type="button" key={item.label} onClick={item.onClick} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink font-medium hover:bg-canvas transition-colors group/item">
+                      <Icon className="w-4 h-4 shrink-0 text-ink-2" />
                       <span className="flex-1">{item.label}</span>
-                      <ChevronRight className="w-4 h-4 text-gray-400 opacity-0 group-hover/item:opacity-100" />
+                      <ChevronRight className="w-4 h-4 text-ink-3 opacity-0 group-hover/item:opacity-100" />
                     </button>
                   )
                 })}
@@ -231,15 +231,15 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                   type="button"
                   onClick={() => refreshPrices(true)}
                   disabled={refreshing}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-gray-800 font-medium hover:bg-gray-50 transition-colors disabled:opacity-60"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink font-medium hover:bg-canvas transition-colors disabled:opacity-60"
                 >
-                  <RefreshCw className={`w-4 h-4 shrink-0 text-gray-500 ${refreshing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 shrink-0 text-ink-2 ${refreshing ? 'animate-spin' : ''}`} />
                   <span className="flex-1">{refreshing ? 'Refreshing prices…' : 'Refresh prices'}</span>
                 </button>
               </div>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-gray-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-orange-600" /> Internal only · finance access list
+            <p className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-ink-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-accent" /> Internal only · finance access list
             </p>
           </div>
         )}

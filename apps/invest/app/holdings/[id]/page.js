@@ -92,8 +92,8 @@ export default function HoldingDetailPage() {
     return (
       <Page>
         <InvestPageHeader title="Holding not found" breadcrumb={breadcrumb} />
-        <p className="text-sm text-gray-600">
-          This instrument was not found. <Link href="/holdings" className="font-medium text-orange-600">Back to holdings</Link>
+        <p className="text-sm text-ink-2">
+          This instrument was not found. <Link href="/holdings" className="font-medium text-accent">Back to holdings</Link>
         </p>
       </Page>
     )
@@ -119,19 +119,19 @@ export default function HoldingDetailPage() {
         breadcrumb={breadcrumb}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-5 py-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <KindBadge kind={instrument.kind} />
-          <span className="text-3xl font-bold tabular-nums text-gray-900">{h.hasPrice ? formatPrice(h.price) : '—'}</span>
+          <span className="text-3xl font-bold tabular-nums text-ink">{h.hasPrice ? formatPrice(h.price) : '—'}</span>
           {h.dayChangePct != null ? (
             <span className="text-sm">
-              <PctText value={h.dayChangePct} /> <span className="text-gray-500">vs previous {isFund ? 'NAV' : 'close'}</span>
+              <PctText value={h.dayChangePct} /> <span className="text-ink-2">vs previous {isFund ? 'NAV' : 'close'}</span>
             </span>
           ) : null}
-          <span className="text-sm text-gray-500" title={formatDateTime(instrument.lastPriceAt)}>
+          <span className="text-sm text-ink-2" title={formatDateTime(instrument.lastPriceAt)}>
             {isFund ? 'NAV' : 'Price'} from {instrument.priceSource || '—'}, {relativeAge(instrument.lastPriceAt)}
           </span>
-          {instrument.priceError ? <span className="text-sm text-amber-700">Last refresh failed: {instrument.priceError}</span> : null}
+          {instrument.priceError ? <span className="text-sm text-sand-ink">Last refresh failed: {instrument.priceError}</span> : null}
         </div>
           <div className="flex items-center gap-2">
             {instrument.kind === 'other' ? (
@@ -173,13 +173,13 @@ export default function HoldingDetailPage() {
             />
           </div>
           {historyLoading ? <LoadingBlock message="Loading price history..." /> : <PriceHistoryChart history={history} avgCost={h.isOpen ? h.avgCost : null} purchases={purchases} />}
-          {historyError ? <p className="mt-2 text-xs text-amber-700">{historyError}</p> : null}
+          {historyError ? <p className="mt-2 text-xs text-sand-ink">{historyError}</p> : null}
         </Panel>
       ) : null}
 
       {instSips.length ? (
-        <Panel title="SIPs" icon={CalendarClock} action={<Link href="/sips" className="text-sm font-medium text-orange-600 hover:text-orange-700">Manage SIPs</Link>}>
-          <ul className="divide-y divide-gray-100 text-sm">
+        <Panel title="SIPs" icon={CalendarClock} action={<Link href="/sips" className="text-sm font-medium text-accent hover:text-accent">Manage SIPs</Link>}>
+          <ul className="divide-y divide-line text-sm">
             {instSips.map((s) => (
               <li key={s.id} className="flex items-center justify-between px-2 py-2.5">
                 <span>
@@ -289,7 +289,7 @@ function ManualPriceModal({ isOpen, instrument, onClose, onSaved }) {
       <form onSubmit={save} className="space-y-5">
         <ErrorBanner message={error} />
         <Input label="Price per unit (₹)" type="number" step="any" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} />
-        <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button type="button" variant="muted" onClick={onClose} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>

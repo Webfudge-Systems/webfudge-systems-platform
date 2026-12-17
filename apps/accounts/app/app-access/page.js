@@ -179,7 +179,7 @@ export default function AppAccessPage() {
           ) : (
             <Badge
               size="sm"
-              className="rounded-full border-teal-200 bg-teal-50 font-medium normal-case tracking-normal text-teal-800"
+              className="rounded-full border-sage bg-sage font-medium normal-case tracking-normal text-sage-ink"
             >
               Custom
             </Badge>
@@ -209,7 +209,7 @@ export default function AppAccessPage() {
       />
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="rounded-xl border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">{error}</div>
       ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -232,10 +232,10 @@ export default function AppAccessPage() {
       <div className="space-y-3">
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" ref={toolbarRef}>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Role launcher visibility</h2>
-            <p className="text-sm text-gray-600 mt-1 max-w-3xl">
+            <h2 className="text-lg font-semibold text-ink">Role launcher visibility</h2>
+            <p className="text-sm text-ink-2 mt-1 max-w-3xl">
               A role appears in an app when any module has read, write, or manage access. Edit exact module access from{' '}
-              <Link href="/roles" className="font-medium text-orange-600 hover:text-orange-700 underline-offset-2 hover:underline">
+              <Link href="/roles" className="font-medium text-accent hover:text-accent underline-offset-2 hover:underline">
                 Roles &amp; Permissions
               </Link>
               .
@@ -244,7 +244,7 @@ export default function AppAccessPage() {
           <button
             type="button"
             onClick={() => setColumnPickerOpen((open) => !open)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border border-gray-300 bg-white text-gray-700 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-gray-50 sm:self-start"
+            className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-gray-400 hover:bg-canvas sm:self-start"
             title="Show, hide, or reorder columns"
           >
             <Eye className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -266,7 +266,7 @@ export default function AppAccessPage() {
           />
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-card shadow-card overflow-hidden">
           {loading ? (
             <div className="p-12 flex items-center justify-center">
               <LoadingSpinner size="lg" message="Loading app access..." />

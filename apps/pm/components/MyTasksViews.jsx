@@ -30,53 +30,53 @@ const KANBAN_STAGES = [
 
 const STAGE_STYLES = {
   SCHEDULED: {
-    header: 'bg-blue-50 border-blue-200',
-    text: 'text-blue-700',
-    badge: 'bg-blue-100 text-blue-700',
-    dropActive: 'border-blue-400 bg-blue-50/80 shadow-lg shadow-blue-100',
+    header: 'bg-sky-soft border-sky-soft',
+    text: 'text-sky-ink',
+    badge: 'bg-sky-soft text-sky-ink',
+    dropActive: 'border-blue-400 bg-sky-soft/80 shadow-card shadow-blue-100',
   },
   ACTIVE: {
     header: 'bg-cyan-50 border-cyan-200',
     text: 'text-cyan-700',
     badge: 'bg-cyan-100 text-cyan-700',
-    dropActive: 'border-cyan-400 bg-cyan-50/80 shadow-lg shadow-cyan-100',
+    dropActive: 'border-cyan-400 bg-cyan-50/80 shadow-card shadow-cyan-100',
   },
   IN_PROGRESS: {
-    header: 'bg-amber-50 border-amber-200',
-    text: 'text-amber-700',
-    badge: 'bg-amber-100 text-amber-700',
-    dropActive: 'border-amber-400 bg-amber-50/80 shadow-lg shadow-amber-100',
+    header: 'bg-sand-soft border-sand-soft',
+    text: 'text-sand-ink',
+    badge: 'bg-sand-soft text-sand-ink',
+    dropActive: 'border-amber-400 bg-sand-soft/80 shadow-card shadow-amber-100',
   },
   INTERNAL_REVIEW: {
-    header: 'bg-violet-50 border-violet-200',
-    text: 'text-violet-700',
-    badge: 'bg-violet-100 text-violet-700',
-    dropActive: 'border-violet-400 bg-violet-50/80 shadow-lg shadow-violet-100',
+    header: 'bg-sky-soft border-sky-soft',
+    text: 'text-sky-ink',
+    badge: 'bg-sky-soft text-sky-ink',
+    dropActive: 'border-violet-400 bg-sky-soft/80 shadow-card shadow-violet-100',
   },
   ON_HOLD: {
     header: 'bg-sky-50 border-sky-200',
     text: 'text-sky-700',
     badge: 'bg-sky-100 text-sky-700',
-    dropActive: 'border-sky-400 bg-sky-50/80 shadow-lg shadow-sky-100',
+    dropActive: 'border-sky-400 bg-sky-50/80 shadow-card shadow-sky-100',
   },
   COMPLETED: {
-    header: 'bg-emerald-50 border-emerald-200',
-    text: 'text-emerald-700',
-    badge: 'bg-emerald-100 text-emerald-700',
-    dropActive: 'border-emerald-400 bg-emerald-50/80 shadow-lg shadow-emerald-100',
+    header: 'bg-sage border-sage',
+    text: 'text-sage-ink',
+    badge: 'bg-sage text-sage-ink',
+    dropActive: 'border-emerald-400 bg-sage/80 shadow-card shadow-emerald-100',
   },
   CANCELLED: {
-    header: 'bg-red-50 border-red-200',
-    text: 'text-red-700',
-    badge: 'bg-red-100 text-red-700',
-    dropActive: 'border-red-400 bg-red-50/80 shadow-lg shadow-red-100',
+    header: 'bg-rose-soft border-rose-soft',
+    text: 'text-rose-ink',
+    badge: 'bg-rose-soft text-rose-ink',
+    dropActive: 'border-red-400 bg-rose-soft/80 shadow-card shadow-red-100',
   },
 }
 
 const PRIORITY_PILL = {
-  high: 'bg-red-100 text-red-700',
-  medium: 'bg-amber-100 text-amber-700',
-  low: 'bg-gray-100 text-gray-500',
+  high: 'bg-rose-soft text-rose-ink',
+  medium: 'bg-sand-soft text-sand-ink',
+  low: 'bg-canvas text-ink-2',
 }
 
 export function isTaskOverdue(task) {
@@ -99,7 +99,7 @@ function TaskKanbanCardInner({ task, router }) {
         <button
           type="button"
           onClick={() => router.push(`/tasks/${task.id}`)}
-          className="line-clamp-2 flex-1 text-left text-sm font-semibold leading-snug text-gray-900 hover:text-orange-600"
+          className="line-clamp-2 flex-1 text-left text-sm font-semibold leading-snug text-ink hover:text-accent"
         >
           {task.name || 'Untitled'}
         </button>
@@ -113,9 +113,9 @@ function TaskKanbanCardInner({ task, router }) {
             const slugOrId = task.projectSlug || task.projectId
             if (slugOrId != null && slugOrId !== '') router.push(`/projects/${slugOrId}`)
           }}
-          className="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-md border border-orange-100 bg-orange-50/80 px-2 py-0.5 text-left text-[11px] font-semibold text-orange-900 hover:border-orange-200"
+          className="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-md border border-accent-soft bg-accent-soft/80 px-2 py-0.5 text-left text-[11px] font-semibold text-orange-900 hover:border-accent-soft"
         >
-          <FolderKanban className="h-3 w-3 shrink-0 text-orange-600" />
+          <FolderKanban className="h-3 w-3 shrink-0 text-accent" />
           <span className="truncate">{task.project}</span>
         </button>
       ) : null}
@@ -123,7 +123,7 @@ function TaskKanbanCardInner({ task, router }) {
         {task.priority ? (
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-              PRIORITY_PILL[pri] || 'bg-gray-100 text-gray-500'
+              PRIORITY_PILL[pri] || 'bg-canvas text-ink-2'
             }`}
           >
             {task.priority}
@@ -132,7 +132,7 @@ function TaskKanbanCardInner({ task, router }) {
         {task.dueDate ? (
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-              overdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'
+              overdue ? 'bg-rose-soft text-rose-ink' : 'bg-canvas text-ink-2'
             }`}
           >
             Due {formatShortDate(task.dueDate)}
@@ -154,12 +154,12 @@ function TaskKanbanCard({ task, router, overlay = false }) {
       {...attributes}
       {...listeners}
       className={[
-        'group relative cursor-grab rounded-xl border bg-white p-3.5 transition-all active:cursor-grabbing',
+ 'group relative cursor-grab rounded-xl border bg-white p-3.5 transition-all active:cursor-grabbing',
         isDragging
           ? 'opacity-25 shadow-none'
-          : 'border-gray-200 shadow-sm hover:border-orange-200 hover:shadow-md',
+          : 'border-line shadow-sm hover:border-accent-soft hover:shadow-card',
         overlay
-          ? 'rotate-1 border-orange-300 shadow-2xl ring-2 ring-orange-400/30 !opacity-100'
+          ? 'rotate-1 border-accent-soft shadow-card ring-2 ring-accent/30 !opacity-100'
           : '',
       ]
         .filter(Boolean)
@@ -178,8 +178,8 @@ function KanbanColumn({ stageKey, label, tasks, isOver, router }) {
     <div
       ref={setNodeRef}
       className={[
-        'flex min-h-[420px] min-w-[272px] max-w-[300px] flex-shrink-0 flex-col rounded-2xl border transition-all duration-150',
-        isOver ? style.dropActive : 'border-gray-200 bg-gray-50/60',
+ 'flex min-h-[420px] min-w-[272px] max-w-[300px] flex-shrink-0 flex-col rounded-2xl border transition-all duration-150',
+        isOver ? style.dropActive : 'border-line bg-canvas/60',
       ].join(' ')}
     >
       <div
@@ -196,10 +196,10 @@ function KanbanColumn({ stageKey, label, tasks, isOver, router }) {
         {tasks.length === 0 ? (
           <div
             className={`flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed p-4 text-center transition-colors ${
-              isOver ? 'border-current bg-white/80' : 'border-gray-200 bg-white/40'
+              isOver ? 'border-current bg-white/80' : 'border-line bg-white/40'
             }`}
           >
-            <p className="text-[11px] text-gray-400">
+            <p className="text-[11px] text-ink-3">
               {isOver ? 'Release to move here' : 'No tasks'}
             </p>
           </div>
@@ -294,7 +294,7 @@ export function MyTasksKanbanBoard({ tasks, router, updateTask, activeTab }) {
       </div>
       <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>
         {activeTask ? (
-          <div className="w-[272px] rotate-1 rounded-xl border border-orange-300 bg-white p-3.5 shadow-2xl ring-2 ring-orange-400/30">
+          <div className="w-[272px] rotate-1 rounded-card border border-accent-soft bg-white p-3.5 shadow-card ring-2 ring-accent/30">
             <TaskKanbanCardInner task={activeTask} router={router} />
           </div>
         ) : null}
@@ -326,55 +326,55 @@ export function MyTasksListByStatus({ tasks, router, updateTask, savingId }) {
 
   if (!tasks.length) {
     return (
-      <div className="border-t border-gray-200 p-12 text-center">
-        <h3 className="text-lg font-semibold text-gray-700">No tasks found</h3>
-        <p className="mt-2 text-sm text-gray-500">Try another tab or clear search.</p>
+      <div className="border-t border-line p-12 text-center">
+        <h3 className="text-lg font-semibold text-ink-2">No tasks found</h3>
+        <p className="mt-2 text-sm text-ink-2">Try another tab or clear search.</p>
       </div>
     )
   }
 
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-line">
       {grouped.map((section) => (
         <section key={section.key} className="px-4 py-5 md:px-6">
           <div className="mb-3 flex items-center gap-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-500">
+            <h2 className="text-xs font-extrabold uppercase tracking-widest text-ink-2">
               {section.label}
             </h2>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold text-gray-700">
+            <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-bold text-ink-2">
               {section.tasks.length}
             </span>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
             <table className="min-w-[980px] w-full table-fixed">
-              <thead className="bg-gray-50">
+              <thead className="bg-canvas">
                 <tr className="text-left">
-                  <th className="w-[170px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="w-[170px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Update status
                   </th>
-                  <th className="px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Task
                   </th>
-                  <th className="w-[210px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="w-[210px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Project
                   </th>
-                  <th className="w-[160px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="w-[160px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Priority
                   </th>
-                  <th className="w-[150px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="w-[150px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Assignees
                   </th>
-                  <th className="w-[120px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-600">
+                  <th className="w-[120px] px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-2">
                     Due date
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line">
                 {section.tasks.map((row) => {
                   const initial = (row.name || 'T').trim().charAt(0).toUpperCase() || 'T'
                   const overdue = isTaskOverdue(row)
                   return (
-                    <tr key={row.id} className="hover:bg-gray-50/70">
+                    <tr key={row.id} className="hover:bg-canvas/70">
                       <td className="px-3 py-2.5 align-top">
                         <TableCellTaskStatusSelect
                           status={row.strapiStatus}
@@ -397,10 +397,10 @@ export function MyTasksListByStatus({ tasks, router, updateTask, savingId }) {
                             className="flex-shrink-0 bg-gray-600 text-white"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-gray-900 hover:text-orange-600">
+                            <p className="truncate font-semibold text-ink hover:text-accent">
                               {row.name}
                             </p>
-                            <p className="mt-0.5 line-clamp-1 text-xs text-gray-500">
+                            <p className="mt-0.5 line-clamp-1 text-xs text-ink-2">
                               {(row.description || 'No description').trim()}
                               {row.recurrenceSummary ? ` · ${row.recurrenceSummary}` : ''}
                             </p>
@@ -417,14 +417,14 @@ export function MyTasksListByStatus({ tasks, router, updateTask, savingId }) {
                               if (slugOrId != null && slugOrId !== '')
                                 router.push(`/projects/${slugOrId}`)
                             }}
-                            className="inline-flex max-w-[190px] items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1.5 text-xs font-semibold text-orange-900 shadow-sm hover:border-orange-300"
+                            className="inline-flex max-w-[190px] items-center gap-1.5 rounded-lg border border-accent-soft bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-orange-900 shadow-sm hover:border-accent-soft"
                           >
-                            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-accent" />
                             <span className="truncate">{row.project}</span>
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-accent" />
                           </button>
                         ) : (
-                          <span className="text-xs text-gray-400">—</span>
+                          <span className="text-xs text-ink-3">—</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 align-top">
@@ -451,12 +451,12 @@ export function MyTasksListByStatus({ tasks, router, updateTask, savingId }) {
                       </td>
                       <td className="px-3 py-2.5 align-top">
                         <div
-                          className={`text-xs ${overdue ? 'text-red-700' : 'text-gray-600'}`}
+                          className={`text-xs ${overdue ? 'text-rose-ink' : 'text-ink-2'}`}
                         >
                           <p className="font-semibold">
                             {row.dueDate ? formatShortDate(row.dueDate) : '—'}
                           </p>
-                          <p className="text-[10px] text-gray-400">Due</p>
+                          <p className="text-[10px] text-ink-3">Due</p>
                         </div>
                       </td>
                     </tr>
@@ -508,9 +508,9 @@ export function MyTasksTimelineView({ tasks, router }) {
 
   if (!tasks.length) {
     return (
-      <div className="border-t border-gray-200 p-12 text-center">
-        <h3 className="text-lg font-semibold text-gray-700">No tasks found</h3>
-        <p className="mt-2 text-sm text-gray-500">Try another tab or clear search.</p>
+      <div className="border-t border-line p-12 text-center">
+        <h3 className="text-lg font-semibold text-ink-2">No tasks found</h3>
+        <p className="mt-2 text-sm text-ink-2">Try another tab or clear search.</p>
       </div>
     )
   }
@@ -518,7 +518,7 @@ export function MyTasksTimelineView({ tasks, router }) {
   if (!range) {
     return (
       <div className="space-y-4 p-6">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           No start or due dates on these tasks. Add dates on task detail to see the timeline.
         </p>
         <ul className="space-y-2">
@@ -557,7 +557,7 @@ export function MyTasksTimelineView({ tasks, router }) {
             {ticks.map((tk, i) => (
               <span
                 key={i}
-                className="absolute top-0 -translate-x-1/2 text-[10px] font-semibold text-gray-400"
+                className="absolute top-0 -translate-x-1/2 text-[10px] font-semibold text-ink-3"
                 style={{ left: `${(100 * (tk.ts - range.minT)) / range.span}%` }}
               >
                 {tk.label}
@@ -577,12 +577,12 @@ export function MyTasksTimelineView({ tasks, router }) {
               <button
                 type="button"
                 onClick={() => router.push(`/tasks/${t.id}`)}
-                className="w-[188px] shrink-0 truncate text-left text-sm font-semibold text-gray-900 hover:text-orange-600"
+                className="w-[188px] shrink-0 truncate text-left text-sm font-semibold text-ink hover:text-accent"
               >
                 {t.name}
               </button>
               <div
-                className="relative h-8 flex-1 rounded-md bg-gray-100/80"
+                className="relative h-8 flex-1 rounded-md bg-canvas/80"
                 style={{ minWidth: trackMinWidth }}
               >
                 <button
@@ -590,8 +590,8 @@ export function MyTasksTimelineView({ tasks, router }) {
                   onClick={() => router.push(`/tasks/${t.id}`)}
                   className={`absolute top-1/2 h-5 -translate-y-1/2 rounded-md shadow-sm transition hover:opacity-95 ${
                     overdue
-                      ? 'bg-gradient-to-r from-red-400 to-red-500'
-                      : 'bg-gradient-to-r from-orange-400 to-pink-400'
+                      ? 'bg-ink'
+                      : 'bg-accent'
                   }`}
                   style={{ left: `${left}%`, width: `${width}%`, minWidth: 8 }}
                   title={`${formatShortDate(t.startDate) || '—'} → ${formatShortDate(t.dueDate) || '—'}`}
@@ -602,8 +602,8 @@ export function MyTasksTimelineView({ tasks, router }) {
         })}
       </div>
       {unscheduled.length > 0 ? (
-        <div className="mt-8 border-t border-gray-200 pt-5">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
+        <div className="mt-8 border-t border-line pt-5">
+          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-2">
             No schedule
           </p>
           <ul className="flex flex-wrap gap-2">

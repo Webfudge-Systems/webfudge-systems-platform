@@ -49,7 +49,7 @@ export default function TaskRecurrenceFormFields({ value, onChange, disabled, cl
   };
 
   return (
-    <div className={className ?? 'space-y-4 rounded-xl border border-orange-100 bg-orange-50/40 p-4'}>
+    <div className={className ?? 'space-y-4 rounded-xl border border-accent-soft bg-accent-soft/40 p-4'}>
       <p className="text-xs font-semibold uppercase tracking-wide text-orange-800">Repeat</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
@@ -77,7 +77,7 @@ export default function TaskRecurrenceFormFields({ value, onChange, disabled, cl
 
       {freq === 'weekly' ? (
         <div>
-          <p className="mb-2 text-xs font-medium text-gray-600">On days</p>
+          <p className="mb-2 text-xs font-medium text-ink-2">On days</p>
           <div className="flex flex-wrap gap-1.5">
             {WEEKDAY_TOGGLES.map(({ day, label }) => {
               const on = weekdays.includes(day);
@@ -89,8 +89,8 @@ export default function TaskRecurrenceFormFields({ value, onChange, disabled, cl
                   onClick={() => toggleWeekday(day)}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     on
-                      ? 'bg-orange-600 text-white shadow-sm ring-1 ring-orange-700/30'
-                      : 'border border-gray-200 bg-white text-gray-600 hover:border-orange-200 hover:bg-orange-50'
+                      ? 'bg-accent text-white shadow-sm ring-1 ring-accent/30'
+                      : 'border border-line bg-white text-ink-2 hover:border-accent-soft hover:bg-accent-soft'
                   } ${disabled ? 'opacity-50' : ''}`}
                 >
                   {label}
@@ -143,7 +143,7 @@ export default function TaskRecurrenceFormFields({ value, onChange, disabled, cl
       ) : null}
 
       {freq !== 'none' ? (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-2">
           Start date below anchors each occurrence.
           When you mark this task complete, the next occurrence is created with updated dates (same assignee, project, and
           repeat settings).

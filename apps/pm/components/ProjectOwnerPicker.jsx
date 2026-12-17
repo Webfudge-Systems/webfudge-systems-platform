@@ -59,12 +59,12 @@ export default function ProjectOwnerPicker({
             size="lg"
             contentClassName="space-y-4 !pt-4"
           >
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-2">
               Choose who manages this project. Only one owner at a time.
             </p>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
                 aria-hidden
               />
               <input
@@ -72,7 +72,7 @@ export default function ProjectOwnerPicker({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by name or email…"
-                className="block w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="block w-full rounded-lg border border-line py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent"
                 autoComplete="off"
               />
             </div>
@@ -81,27 +81,27 @@ export default function ProjectOwnerPicker({
                 type="button"
                 onClick={() => pick(null)}
                 className={clsx(
-                  'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
+ 'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
                   selectedId == null
-                    ? 'border-orange-300 bg-orange-50/80 ring-1 ring-orange-200'
-                    : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
+                    ? 'border-accent-soft bg-accent-soft/80 ring-1 ring-accent-soft'
+                    : 'border-line bg-white hover:border-line hover:bg-canvas'
                 )}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-bold text-gray-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas-2 text-sm font-bold text-ink-2">
                   —
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-gray-900">Unassigned</p>
-                  <p className="text-xs text-gray-500">No project owner</p>
+                  <p className="text-sm font-semibold text-ink">Unassigned</p>
+                  <p className="text-xs text-ink-2">No project owner</p>
                 </div>
               </button>
               {filteredUsers.length === 0 && users.length > 0 ? (
-                <p className="col-span-full py-4 text-center text-sm text-gray-500 sm:col-span-2">
+                <p className="col-span-full py-4 text-center text-sm text-ink-2 sm:col-span-2">
                   No members match your search.
                 </p>
               ) : null}
               {users.length === 0 ? (
-                <p className="col-span-full py-4 text-center text-sm text-gray-500 sm:col-span-2">
+                <p className="col-span-full py-4 text-center text-sm text-ink-2 sm:col-span-2">
                   No organization members available.
                 </p>
               ) : null}
@@ -115,10 +115,10 @@ export default function ProjectOwnerPicker({
                     type="button"
                     onClick={() => pick(u.id)}
                     className={clsx(
-                      'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
+ 'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
                       selected
-                        ? 'border-orange-300 bg-orange-50/80 ring-1 ring-orange-200'
-                        : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
+                        ? 'border-accent-soft bg-accent-soft/80 ring-1 ring-accent-soft'
+                        : 'border-line bg-white hover:border-line hover:bg-canvas'
                     )}
                   >
                     <Avatar
@@ -129,14 +129,14 @@ export default function ProjectOwnerPicker({
                       className="shrink-0 bg-gray-600 text-white"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-gray-900">{derived.label}</p>
-                      {secondary ? <p className="truncate text-xs text-gray-500">{secondary}</p> : null}
+                      <p className="truncate text-sm font-semibold text-ink">{derived.label}</p>
+                      {secondary ? <p className="truncate text-xs text-ink-2">{secondary}</p> : null}
                     </div>
                   </button>
                 );
               })}
             </div>
-            <div className="flex justify-end border-t border-gray-200 pt-4">
+            <div className="flex justify-end border-t border-line pt-4">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
@@ -155,7 +155,7 @@ export default function ProjectOwnerPicker({
         onClick={() => setOpen(true)}
         className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap sm:w-auto"
       >
-        <UserCog className="h-4 w-4 shrink-0 text-gray-600" strokeWidth={1.75} aria-hidden />
+        <UserCog className="h-4 w-4 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden />
         {saving ? 'Saving…' : 'Change owner'}
       </Button>
       {modal}

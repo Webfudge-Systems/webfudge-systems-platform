@@ -142,9 +142,9 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
 
   if (!rows.length) {
     return (
-      <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 p-8 text-center">
+      <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-line p-8 text-center">
         <CalendarRange className="mb-3 h-8 w-8 text-gray-300" aria-hidden />
-        <p className="text-sm text-gray-600">No dated tasks yet. Add start and due dates to tasks to see the timeline.</p>
+        <p className="text-sm text-ink-2">No dated tasks yet. Add start and due dates to tasks to see the timeline.</p>
       </div>
     )
   }
@@ -183,18 +183,18 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           Drag a bar to move it; drag its right edge to change the due date. Dependent tasks move with it.
-          {critical.size ? <span className="ml-1 font-medium text-red-600">Red = critical path.</span> : null}
+          {critical.size ? <span className="ml-1 font-medium text-rose-ink">Red = critical path.</span> : null}
         </p>
-        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Zoom">
+        <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Zoom">
           {Object.keys(ZOOMS).map((z) => (
             <button
               key={z}
               type="button"
               onClick={() => setZoom(z)}
               aria-pressed={zoom === z}
-              className={`rounded-md px-3 py-1 capitalize ${zoom === z ? 'bg-orange-500 text-white' : 'text-gray-600 hover:bg-gray-50'}`}
+              className={`rounded-md px-3 py-1 capitalize ${zoom === z ? 'bg-accent text-white' : 'text-ink-2 hover:bg-canvas'}`}
             >
               {z}
             </button>
@@ -202,17 +202,17 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
         </div>
       </div>
       {error ? (
-        <p className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <p className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink" role="alert">
           <AlertTriangle className="h-4 w-4" aria-hidden />
           {error}
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
         <div className="flex">
           {/* Names */}
-          <div className="shrink-0 border-r border-gray-200 bg-white" style={{ width: LEFT_W }}>
-            <div className="flex h-12 items-end border-b border-gray-200 px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <div className="shrink-0 border-r border-line bg-white" style={{ width: LEFT_W }}>
+            <div className="flex h-12 items-end border-b border-line px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
               Task
             </div>
             {rows.map((r) => (
@@ -223,7 +223,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
               >
                 <Link
                   href={`/tasks/${r.id}`}
-                  className={`truncate hover:text-orange-600 hover:underline ${r._depth ? 'text-gray-700' : 'font-semibold text-gray-900'}`}
+                  className={`truncate hover:text-accent hover:underline ${r._depth ? 'text-ink-2' : 'font-semibold text-ink'}`}
                   title={r.name}
                 >
                   {r.name}
@@ -235,16 +235,16 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
           {/* Chart */}
           <div className="min-w-0 flex-1 overflow-x-auto" onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
             <div className="relative" style={{ width }}>
-              <div className="relative h-12 border-b border-gray-200">
+              <div className="relative h-12 border-b border-line">
                 {ticks.map((t) => (
                   <div key={t.i} className="absolute bottom-0 top-0" style={{ left: t.i * dayW, width: dayW }}>
                     {t.monthStart ? (
-                      <span className="absolute left-1 top-1 whitespace-nowrap text-[11px] font-semibold text-gray-700">
+                      <span className="absolute left-1 top-1 whitespace-nowrap text-[11px] font-semibold text-ink-2">
                         {new Date(t.ms).toLocaleDateString(undefined, { month: 'short', year: 'numeric', timeZone: 'UTC' })}
                       </span>
                     ) : null}
                     {zoom === 'day' || t.day % 7 === 1 ? (
-                      <span className={`absolute bottom-1.5 left-0 right-0 text-center text-[10px] ${t.weekend ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <span className={`absolute bottom-1.5 left-0 right-0 text-center text-[10px] ${t.weekend ? 'text-ink-3' : 'text-ink-2'}`}>
                         {t.day}
                       </span>
                     ) : null}
@@ -257,7 +257,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
                 {ticks
                   .filter((t) => t.weekend)
                   .map((t) => (
-                    <div key={t.i} className="absolute bottom-0 top-0 bg-gray-50" style={{ left: t.i * dayW, width: dayW }} />
+                    <div key={t.i} className="absolute bottom-0 top-0 bg-canvas" style={{ left: t.i * dayW, width: dayW }} />
                   ))}
                 {today >= range.min && today <= range.min + range.days * DAY ? (
                   <div className="absolute bottom-0 top-0 w-px bg-orange-400" style={{ left: x(today) + dayW / 2 }} title="Today" />
@@ -316,7 +316,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
                       onPointerDown={(ev) => onPointerDown(ev, r, 'move')}
                       className={`absolute flex items-center rounded-md px-2 text-[11px] font-medium text-white shadow-sm select-none ${
                         r._depth ? 'h-6' : 'h-6 opacity-95'
-                      } ${done ? 'bg-emerald-500' : r._depth ? 'bg-orange-500' : 'bg-slate-600'} ${crit ? 'ring-2 ring-red-500 ring-offset-1' : ''} ${
+                      } ${done ? 'bg-emerald-500' : r._depth ? 'bg-accent' : 'bg-slate-600'} ${crit ? 'ring-2 ring-red-500 ring-offset-1' : ''} ${
                         editable ? 'cursor-grab active:cursor-grabbing' : ''
                       } ${String(busyId) === String(r.id) ? 'animate-pulse' : ''}`}
                       style={{ left, width: w, top }}
@@ -339,7 +339,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
       </div>
 
       {undated.length ? (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-2">
           {undated.length} task{undated.length === 1 ? '' : 's'} without dates {undated.length === 1 ? 'is' : 'are'} not shown.
         </p>
       ) : null}

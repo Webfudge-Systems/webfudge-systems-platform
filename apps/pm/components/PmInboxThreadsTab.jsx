@@ -21,8 +21,8 @@ const ENTITY_CONFIG = {
   project: {
     label: 'Project',
     icon: FolderOpen,
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
+    color: 'text-accent',
+    bg: 'bg-accent-soft',
     badgeVariant: 'orange',
     href: (id) => `/projects/${id}`,
     fetchComments: ({ entityId, limit }) => fetchProjectComments({ projectId: entityId, limit }),
@@ -71,7 +71,7 @@ function actorLabel(actor) {
   return (
     actor.username?.trim() ||
     actor.email?.split('@')[0]?.trim() ||
-    `User ${actor.id}`
+ `User ${actor.id}`
   )
 }
 
@@ -128,12 +128,12 @@ function ThreadListItem({ thread, active, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full rounded-xl border border-l-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 ${
+      className={`w-full rounded-xl border border-l-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
         thread.subjectType === 'project' ? 'border-l-orange-400' : 'border-l-sky-400'
       } ${
         active
-          ? 'border-orange-200 bg-orange-50 shadow-sm'
-          : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50 hover:shadow-sm'
+          ? 'border-accent-soft bg-accent-soft shadow-sm'
+          : 'border-line bg-white hover:border-line hover:bg-canvas hover:shadow-sm'
       }`}
     >
       <div className="flex flex-col gap-2 px-3.5 py-3">
@@ -141,12 +141,12 @@ function ThreadListItem({ thread, active, onClick }) {
           <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${config.bg}`} aria-hidden>
             <Icon className={`h-3.5 w-3.5 ${config.color}`} />
           </div>
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
             {thread.entityName || `${config.label} #${thread.subjectId}`}
           </span>
           <time
             dateTime={thread.latestActivity?.createdAt}
-            className="shrink-0 text-[11px] font-medium tabular-nums text-gray-400"
+            className="shrink-0 text-[11px] font-medium tabular-nums text-ink-3"
           >
             {formatRelTime(thread.latestActivity?.createdAt)}
           </time>
@@ -156,7 +156,7 @@ function ThreadListItem({ thread, active, onClick }) {
             {config.label}
           </Badge>
           {preview ? (
-            <p className="line-clamp-1 min-w-0 flex-1 text-xs italic leading-relaxed text-gray-500">&ldquo;{preview}&rdquo;</p>
+            <p className="line-clamp-1 min-w-0 flex-1 text-xs italic leading-relaxed text-ink-2">&ldquo;{preview}&rdquo;</p>
           ) : (
             <p className="text-xs italic text-gray-300">No preview</p>
           )}
@@ -170,13 +170,13 @@ function ThreadListItem({ thread, active, onClick }) {
                 alt={actorLabel(actor)}
                 fallback={actorInitials(actor)}
                 title={actorLabel(actor)}
-                className="bg-orange-500 text-[10px] font-semibold ring-2 ring-white"
+                className="bg-accent text-[10px] font-semibold ring-2 ring-white"
               />
             ))}
           </div>
           <span
             className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              active ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'
+              active ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-2'
             }`}
           >
             <MessageSquare className="h-3 w-3" />
@@ -308,8 +308,8 @@ export default function PmInboxThreadsTab() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <div className="lg:col-span-2">
-        <Card variant="elevated" padding={false} className="overflow-hidden rounded-xl border border-gray-100 shadow-md">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/90 px-3 py-3">
+        <Card variant="elevated" padding={false} className="overflow-hidden rounded-xl border border-line shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas/90 px-3 py-3">
             <div className="min-w-0 flex-1 px-1">
               <Input
                 icon={Search}
@@ -317,7 +317,7 @@ export default function PmInboxThreadsTab() {
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
                 placeholder="Search projects & tasks…"
-                className="rounded-lg border-gray-200 text-sm"
+                className="rounded-lg border-line text-sm"
                 containerClassName="mb-0"
               />
             </div>
@@ -361,7 +361,7 @@ export default function PmInboxThreadsTab() {
       </div>
 
       <div className="lg:col-span-3">
-        <Card variant="elevated" padding={false} className="flex min-h-[min(560px,calc(100vh-280px))] flex-col overflow-hidden rounded-xl border border-gray-100 shadow-md">
+        <Card variant="elevated" padding={false} className="flex min-h-[min(560px,calc(100vh-280px))] flex-col overflow-hidden rounded-xl border border-line shadow-card">
           {!selectedThread ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-16">
               <EmptyState
@@ -373,31 +373,31 @@ export default function PmInboxThreadsTab() {
             </div>
           ) : (
             <>
-              <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/90 to-white px-5 py-4">
+              <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-accent-soft px-5 py-4">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-gray-900">
+                  <p className="truncate font-semibold text-ink">
                     {selectedThread.entityName || `${ENTITY_CONFIG[selectedThread.subjectType]?.label || 'Record'} #${selectedThread.subjectId}`}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-2">
                     {ENTITY_CONFIG[selectedThread.subjectType]?.label} · {threads.find((x) => x.key === selectedThread.key)?.count || 0}{' '}
                     comments
                   </p>
                 </div>
                 <Link
                   href={ENTITY_CONFIG[selectedThread.subjectType].href(selectedThread.subjectId)}
-                  className="shrink-0 text-sm font-medium text-orange-600 hover:underline"
+                  className="shrink-0 text-sm font-medium text-accent hover:underline"
                 >
                   Open record →
                 </Link>
               </div>
 
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gray-50/40 p-4">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas/40 p-4">
                 {chatLoading ? (
                   <div className="flex h-40 items-center justify-center">
                     <LoadingSpinner size="md" message="Loading messages…" />
                   </div>
                 ) : chatError ? (
-                  <p className="text-sm text-red-600">{chatError}</p>
+                  <p className="text-sm text-rose-ink">{chatError}</p>
                 ) : chatMessages.length === 0 ? (
                   <EmptyState icon={MessageSquare} title="No messages" description="Send the first comment." className="py-8" />
                 ) : (
@@ -406,14 +406,14 @@ export default function PmInboxThreadsTab() {
                       <Avatar
                         fallback={actorInitials(msg.actor)}
                         size="sm"
-                        className="shrink-0 bg-gradient-to-br from-orange-400 to-pink-500 text-white"
+                        className="shrink-0 bg-accent text-white"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline gap-2">
-                          <span className="text-xs font-semibold text-gray-800">{actorLabel(msg.actor)}</span>
-                          <span className="text-[10px] text-gray-400">{formatRelTime(msg.createdAt)}</span>
+                          <span className="text-xs font-semibold text-ink">{actorLabel(msg.actor)}</span>
+                          <span className="text-[10px] text-ink-3">{formatRelTime(msg.createdAt)}</span>
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-2">
                           <ChatMessageText text={extractComment(msg)} />
                         </p>
                       </div>
@@ -423,10 +423,10 @@ export default function PmInboxThreadsTab() {
                 <div ref={messagesEndRef} />
               </div>
 
-              <div className="flex-shrink-0 border-t border-gray-100 bg-white p-4">
-                {sendError ? <p className="mb-2 text-xs text-red-600">{sendError}</p> : null}
+              <div className="flex-shrink-0 border-t border-line bg-white p-4">
+                {sendError ? <p className="mb-2 text-xs text-rose-ink">{sendError}</p> : null}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                  <div className="min-h-[44px] flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 focus-within:border-orange-300 focus-within:ring-2 focus-within:ring-orange-100">
+                  <div className="min-h-[44px] flex-1 rounded-xl border border-line bg-white px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft">
                     <MentionComposer
                       textareaRef={composerRef}
                       value={draft}
@@ -440,7 +440,7 @@ export default function PmInboxThreadsTab() {
                       mentionUsers={mentionUsers}
                       disabled={sending}
                       placeholder="Write a comment… (@ to mention, Ctrl+Enter to send)"
-                      textareaClassName="w-full resize-none bg-transparent text-sm text-gray-800 placeholder-gray-400 outline-none"
+                      textareaClassName="w-full resize-none bg-transparent text-sm text-ink placeholder-gray-400 outline-none"
                       minHeightPx={44}
                       maxHeightPx={120}
                     />

@@ -279,7 +279,7 @@ export default function AccountsHome() {
       />
 
       {loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-gray-100 bg-gray-50/80 py-16">
+        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-line bg-canvas/80 py-16">
           <LoadingSpinner size="lg" message="Loading dashboard…" />
         </div>
       ) : (
@@ -298,20 +298,20 @@ export default function AccountsHome() {
               subtitle="Current workspace security posture and action queue"
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="rounded-xl border border-gray-200 p-4 bg-white">
-                  <p className="text-xs text-gray-500 uppercase">MFA adoption</p>
-                  <p className="text-2xl font-semibold text-gray-900 mt-1">—</p>
-                  <p className="text-xs text-gray-500 mt-2">Not reported by the API yet. Track MFA in your IdP.</p>
+                <div className="rounded-card border border-line p-4 bg-white">
+                  <p className="text-xs text-ink-2 uppercase">MFA adoption</p>
+                  <p className="text-2xl font-semibold text-ink mt-1">—</p>
+                  <p className="text-xs text-ink-2 mt-2">Not reported by the API yet. Track MFA in your IdP.</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 p-4 bg-white">
-                  <p className="text-xs text-gray-500 uppercase">Pending invites</p>
-                  <p className="text-2xl font-semibold text-gray-900 mt-1">{stats.pendingInvites}</p>
-                  <p className="text-xs text-gray-500 mt-2">Users awaiting email confirmation</p>
+                <div className="rounded-card border border-line p-4 bg-white">
+                  <p className="text-xs text-ink-2 uppercase">Pending invites</p>
+                  <p className="text-2xl font-semibold text-ink mt-1">{stats.pendingInvites}</p>
+                  <p className="text-xs text-ink-2 mt-2">Users awaiting email confirmation</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 p-4 bg-white">
-                  <p className="text-xs text-gray-500 uppercase">Open incidents</p>
-                  <p className="text-2xl font-semibold text-gray-900 mt-1">0</p>
-                  <p className="text-xs text-gray-500 mt-2">No incidents recorded for this workspace</p>
+                <div className="rounded-card border border-line p-4 bg-white">
+                  <p className="text-xs text-ink-2 uppercase">Open incidents</p>
+                  <p className="text-2xl font-semibold text-ink mt-1">0</p>
+                  <p className="text-xs text-ink-2 mt-2">No incidents recorded for this workspace</p>
                 </div>
               </div>
             </Card>
@@ -327,7 +327,7 @@ export default function AccountsHome() {
                   >
                     <span className="flex flex-col items-start gap-0.5">
                       <span>{action.label}</span>
-                      <span className="text-[11px] font-normal text-gray-500">{action.hint}</span>
+                      <span className="text-[11px] font-normal text-ink-2">{action.hint}</span>
                     </span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </Button>
@@ -341,28 +341,28 @@ export default function AccountsHome() {
               glass
               title="Recent workspace activity"
               subtitle="Latest CRM & PM timeline entries (organization feed)"
-              actions={<Clock3 className="w-5 h-5 text-gray-500" />}
+              actions={<Clock3 className="w-5 h-5 text-ink-2" />}
             >
               {activityFetchFailed ? (
-                <p className="text-sm text-gray-600">Could not load activity. Try again from Audit Logs.</p>
+                <p className="text-sm text-ink-2">Could not load activity. Try again from Audit Logs.</p>
               ) : recentActivity.length === 0 ? (
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-600">No timeline entries yet.</p>
-                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="px-0 text-orange-600">
+                  <p className="text-sm text-ink-2">No timeline entries yet.</p>
+                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="px-0 text-accent">
                     Open audit logs →
                   </Button>
                 </div>
               ) : (
-                <ul className="divide-y divide-gray-100 rounded-lg border border-gray-100 bg-white/80">
+                <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
                   {recentActivity.map((row, idx) => {
                     const flat = row?.attributes ? { id: row.id, ...row.attributes } : row
                     const at = flat?.createdAt || flat?.updatedAt || flat?.timestamp
                     return (
                       <li key={flat?.id ?? idx} className="flex gap-3 px-3 py-2.5 text-sm">
                         <div className="min-w-0 flex-1">
-                          <p className="text-gray-800 leading-snug">{formatActivityLine(row)}</p>
+                          <p className="text-ink leading-snug">{formatActivityLine(row)}</p>
                         </div>
-                        <time className="shrink-0 text-xs text-gray-500 tabular-nums" dateTime={at || undefined}>
+                        <time className="shrink-0 text-xs text-ink-2 tabular-nums" dateTime={at || undefined}>
                           {at ? formatRelativeTime(at) : '—'}
                         </time>
                       </li>
@@ -372,7 +372,7 @@ export default function AccountsHome() {
               )}
               {!activityFetchFailed && recentActivity.length > 0 ? (
                 <div className="mt-3 flex justify-end">
-                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="text-orange-600">
+                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="text-accent">
                     View all activity
                   </Button>
                 </div>
@@ -382,9 +382,9 @@ export default function AccountsHome() {
               glass
               title="App Access Summary"
               subtitle="Apps linked to this organization"
-              actions={<KeyRound className="w-5 h-5 text-gray-500" />}
+              actions={<KeyRound className="w-5 h-5 text-ink-2" />}
             >
-              <p className="text-sm text-gray-700 leading-relaxed">{appAccessDescription}</p>
+              <p className="text-sm text-ink-2 leading-relaxed">{appAccessDescription}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button as={Link} href="/app-access" variant="outline" size="sm">
                   View app access

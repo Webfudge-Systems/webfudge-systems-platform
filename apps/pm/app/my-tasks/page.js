@@ -195,13 +195,13 @@ const TOGGLEABLE_COLUMNS = [
 ];
 
 const DEFAULT_ON_COLUMN_KEYS = new Set([
-  'project',
-  'status',
-  'priority',
-  'assigner',
-  'assignees',
-  'startDate',
-  'dueDate',
+ 'project',
+ 'status',
+ 'priority',
+ 'assigner',
+ 'assignees',
+ 'startDate',
+ 'dueDate',
 ]);
 
 const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key);
@@ -772,7 +772,7 @@ export default function MyTasksPage() {
                   <button
                     type="button"
                     onClick={() => router.push(`/tasks/${row.id}`)}
-                    className="min-w-0 flex-1 text-left hover:text-orange-600"
+                    className="min-w-0 flex-1 text-left hover:text-accent"
                   >
                     <TableCellTitleSubtitle
                       title={row.name}
@@ -797,9 +797,9 @@ export default function MyTasksPage() {
                     }}
                     className={`relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition ${
                       commentCount > 0
-                        ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-white hover:text-gray-700'
-                    } ${commentComposerMenu?.id === row.id ? 'border-gray-300 bg-white text-gray-700' : ''} ${
+                        ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+                        : 'border-transparent text-ink-2 hover:border-line hover:bg-white hover:text-ink-2'
+                    } ${commentComposerMenu?.id === row.id ? 'border-line bg-white text-ink-2' : ''} ${
                       commentCount > 0 ? '' : 'opacity-0 group-hover:opacity-100'
                     }`}
                     aria-label={`Comment on ${row.name || 'task'}`}
@@ -808,7 +808,7 @@ export default function MyTasksPage() {
                     <MessageSquarePlus className="h-3.5 w-3.5" />
                     {commentCount > 0 ? (
                       <span
-                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"
+                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
                         aria-hidden
                       />
                     ) : null}
@@ -837,20 +837,20 @@ export default function MyTasksPage() {
               }
             }}
             title={`Open project: ${row.project}`}
-            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 py-1.5 pl-2.5 pr-2 text-left text-xs font-semibold text-orange-900 shadow-sm transition hover:border-orange-300 hover:bg-orange-100/90"
+            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg border border-accent-soft bg-accent-soft py-1.5 pl-2.5 pr-2 text-left text-xs font-semibold text-orange-900 shadow-sm transition hover:border-accent-soft hover:bg-accent-soft/90"
           >
-            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
             <span className="min-w-0 flex-1 truncate">{row.project}</span>
             {row.projectSlug || row.projectId ? (
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-orange-400" aria-hidden />
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
             ) : null}
           </button>
         ) : (
           <span
-            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg border border-dashed border-gray-200 bg-gray-50 py-1.5 px-2.5 text-xs font-medium text-gray-500"
+            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg border border-dashed border-line bg-canvas py-1.5 px-2.5 text-xs font-medium text-ink-2"
             title="No project linked"
           >
-            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+            <FolderKanban className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
             No project
           </span>
         ),
@@ -907,9 +907,9 @@ export default function MyTasksPage() {
               fallback={empty ? '?' : derived.avatarFallback}
               alt={label || 'Reporter'}
               size="sm"
-              className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-gray-600' : 'bg-gray-600'}`}
+              className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
             />
-            <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-gray-400' : 'text-gray-900'}`}>
+            <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-ink-3' : 'text-ink'}`}>
               {empty ? '—' : label}
             </span>
           </div>
@@ -944,7 +944,7 @@ export default function MyTasksPage() {
       visibilityKey: 'dueDate',
       label: 'DUE DATE',
       render: (_, row) => (
-        <div className={isTaskOverdue(row) ? '[&_.font-semibold]:text-red-700 [&_.text-gray-500]:text-red-600/90' : ''}>
+        <div className={isTaskOverdue(row) ? '[&_.font-semibold]:text-rose-ink [&_.text-ink-2]:text-rose-ink/90' : ''}>
           <TableCellCreated dateString={row.dueDate} dateMode="calendar" />
         </div>
       ),
@@ -960,11 +960,11 @@ export default function MyTasksPage() {
           : [];
         const text = bits.length ? bits.join(', ') : '';
         return text ? (
-          <span className="line-clamp-2 max-w-[200px] text-xs text-gray-700" title={text}>
+          <span className="line-clamp-2 max-w-[200px] text-xs text-ink-2" title={text}>
             {text}
           </span>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-ink-3">—</span>
         );
       },
     },
@@ -975,11 +975,11 @@ export default function MyTasksPage() {
       render: (_, row) => {
         const d = (row.description || '').trim();
         return d ? (
-          <span className="line-clamp-2 max-w-[220px] text-xs leading-snug text-gray-600" title={d}>
+          <span className="line-clamp-2 max-w-[220px] text-xs leading-snug text-ink-2" title={d}>
             {d}
           </span>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-ink-3">—</span>
         );
       },
     },
@@ -1000,7 +1000,7 @@ export default function MyTasksPage() {
       visibilityKey: 'recurrence',
       label: 'REPEAT',
       render: (_, row) => (
-        <span className="line-clamp-2 max-w-[180px] text-xs text-gray-700" title={row.recurrenceSummary || ''}>
+        <span className="line-clamp-2 max-w-[180px] text-xs text-ink-2" title={row.recurrenceSummary || ''}>
           {row.recurrenceSummary?.trim() ? row.recurrenceSummary : '—'}
         </span>
       ),
@@ -1016,7 +1016,7 @@ export default function MyTasksPage() {
         <div className="flex items-center justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
           <PMRowActions
             wrapperClassName="flex shrink-0 items-center"
-            triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-teal-600 transition hover:bg-teal-50"
+            triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-sage-ink transition hover:bg-sage"
             items={[
               { label: 'View', icon: Eye, onClick: () => router.push(`/tasks/${row.id}`) },
               ...(canEditTaskInPm(row, getUserId())
@@ -1032,7 +1032,7 @@ export default function MyTasksPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-emerald-600 hover:bg-emerald-50"
+            className="p-2 text-sage-ink hover:bg-sage"
             title="Edit task"
             onClick={(event) => {
               event.stopPropagation();
@@ -1045,7 +1045,7 @@ export default function MyTasksPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-orange-600 hover:bg-orange-50"
+            className="p-2 text-accent hover:bg-accent-soft"
             title="Copy link"
             onClick={(event) => {
               event.stopPropagation();
@@ -1058,7 +1058,7 @@ export default function MyTasksPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-red-600 hover:bg-red-50"
+            className="p-2 text-rose-ink hover:bg-rose-soft"
             title="Delete task"
             onClick={(event) => {
               event.stopPropagation();
@@ -1249,8 +1249,8 @@ export default function MyTasksPage() {
         />
       </div>
 
-      <div className="text-sm text-gray-600">
-        Showing <span className="font-semibold text-gray-900">{totalTableRows}</span> result
+      <div className="text-sm text-ink-2">
+        Showing <span className="font-semibold text-ink">{totalTableRows}</span> result
         {totalTableRows !== 1 ? 's' : ''}
         {taskViewMode === 'table' && totalTableRows > TABLE_PAGE_SIZE ? (
           <>
@@ -1260,7 +1260,7 @@ export default function MyTasksPage() {
         ) : null}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading tasks..." />
@@ -1331,7 +1331,7 @@ export default function MyTasksPage() {
                 totalItems={totalTableRows}
                 itemsPerPage={TABLE_PAGE_SIZE}
                 onPageChange={setTablePage}
-                className="border-t border-gray-200 bg-gray-50"
+                className="border-t border-line bg-canvas"
               />
             ) : null}
           </>
@@ -1371,7 +1371,7 @@ export default function MyTasksPage() {
 
       <Modal isOpen={filterOpen} onClose={() => setFilterOpen(false)} title="Filter Tasks" size="lg">
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine tasks by status, people, schedule, and tags</p>
+          <p className="text-sm text-ink-2">Refine tasks by status, people, schedule, and tags</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Select
               label="Status"
@@ -1422,25 +1422,25 @@ export default function MyTasksPage() {
               placeholder="Any time"
             />
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Tags contain</span>
+              <span className="text-sm font-medium text-ink-2">Tags contain</span>
               <input
                 value={draftFilters.tagQuery}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, tagQuery: e.target.value }))}
                 placeholder="Filter by tag…"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Task name contains</span>
+              <span className="text-sm font-medium text-ink-2">Task name contains</span>
               <input
                 value={draftFilters.nameQuery}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, nameQuery: e.target.value }))}
                 placeholder="Filter by title…"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear all
             </Button>
@@ -1453,7 +1453,7 @@ export default function MyTasksPage() {
               </Button>
             </div>
           </div>
-          {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+          {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
         </div>
       </Modal>
 
@@ -1474,8 +1474,8 @@ export default function MyTasksPage() {
 
       <Modal isOpen={deleteModal.open} onClose={() => setDeleteModal({ open: false, task: null })} title="Delete Task" size="sm">
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{deleteModal.task?.name}</span>? This action cannot be undone.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{deleteModal.task?.name}</span>? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteModal({ open: false, task: null })} disabled={saving}>
@@ -1496,9 +1496,9 @@ export default function MyTasksPage() {
           size="sm"
         >
           <div className="space-y-5">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink-2">
               Convert{' '}
-              <span className="font-semibold text-gray-900">{promoteModal.task?.name || 'this subtask'}</span>{' '}
+              <span className="font-semibold text-ink">{promoteModal.task?.name || 'this subtask'}</span>{' '}
               into a standalone major task? It will no longer appear under its parent.
             </p>
             <div className="flex justify-end gap-3">
@@ -1529,21 +1529,21 @@ export default function MyTasksPage() {
                 triggerEl: commentComposerMenu.triggerEl,
               }}
               onClose={closeCommentComposer}
-              menuClassName="w-[360px] rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl"
+              menuClassName="w-[360px] rounded-2xl border border-line bg-white p-0 shadow-card"
               menuWidthPx={360}
             >
               <div className="overflow-hidden rounded-2xl">
-                <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-4 py-3">
+                <div className="border-b border-line bg-white px-4 py-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-gray-900">Comments</p>
-                    <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    <p className="text-sm font-semibold text-ink">Comments</p>
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                       {taskComments.length}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-xs text-gray-500">{taskRow.name || 'Task'}</p>
+                  <p className="mt-1 truncate text-xs text-ink-2">{taskRow.name || 'Task'}</p>
                 </div>
 
-                <div className="max-h-56 overflow-y-auto bg-gray-50/50 px-4 py-3">
+                <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingTaskId === taskRow.id ? (
                     <div className="py-4">
                       <LoadingSpinner size="sm" message="Loading comments..." />
@@ -1551,7 +1551,7 @@ export default function MyTasksPage() {
                   ) : taskComments.length > 0 ? (
                     <div className="relative">
                       <div
-                        className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-gradient-to-b from-orange-400/90 via-orange-200 to-gray-200"
+                        className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-accent"
                         aria-hidden
                       />
                       <ul className="relative m-0 list-none space-y-3 p-0 pr-1" role="list">
@@ -1565,12 +1565,12 @@ export default function MyTasksPage() {
                                 className="shadow-sm ring-2 ring-white"
                               />
                             </div>
-                            <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 shadow-sm">
+                            <div className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm">
                               <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <p className="text-xs font-semibold text-gray-800">{actorDisplay(row.actor)}</p>
-                                <span className="text-xs text-gray-400">• {formatCommentTime(row.createdAt)}</span>
+                                <p className="text-xs font-semibold text-ink">{actorDisplay(row.actor)}</p>
+                                <span className="text-xs text-ink-3">• {formatCommentTime(row.createdAt)}</span>
                               </div>
-                              <p className="whitespace-pre-wrap break-words text-sm text-gray-700">
+                              <p className="whitespace-pre-wrap break-words text-sm text-ink-2">
                                 <ChatMessageText text={commentTextFromMeta(row.meta)} />
                               </p>
                             </div>
@@ -1579,15 +1579,15 @@ export default function MyTasksPage() {
                       </ul>
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-3 text-xs text-gray-500">
+                    <p className="rounded-lg border border-dashed border-line bg-white px-3 py-3 text-xs text-ink-2">
                       No comments yet. Start the thread.
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-2.5 border-t border-gray-100 bg-white px-4 py-3">
+                <div className="space-y-2.5 border-t border-line bg-white px-4 py-3">
                   {commentError ? (
-                    <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">{commentError}</p>
+                    <p className="rounded-md border border-rose-soft bg-rose-soft px-2 py-1.5 text-xs text-rose-ink">{commentError}</p>
                   ) : null}
 
                   <Textarea
@@ -1597,7 +1597,7 @@ export default function MyTasksPage() {
                     resize="none"
                     autoFocus
                     placeholder="Add a comment..."
-                    className="rounded-xl border-orange-200 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-orange-500/20"
+                    className="rounded-xl border-accent-soft text-sm text-ink placeholder:text-ink-3 focus:ring-accent/20"
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
                         e.preventDefault();
@@ -1610,7 +1610,7 @@ export default function MyTasksPage() {
                     }}
                   />
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-gray-400">Enter to post, Shift+Enter for new line</p>
+                    <p className="text-[11px] text-ink-3">Enter to post, Shift+Enter for new line</p>
                     <div className="flex items-center gap-2">
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel

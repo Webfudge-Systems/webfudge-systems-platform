@@ -40,13 +40,13 @@ function isPresent(value) {
 }
 
 const detailLabelClass =
-  'mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500 sm:text-sm'
+ 'mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-2 sm:text-sm'
 
 function DetailCell({ label, icon: Icon, children, className = '' }) {
   return (
     <div className={`min-w-0 px-6 py-4 ${className}`}>
       <div className={detailLabelClass}>
-        {Icon ? <Icon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+        {Icon ? <Icon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
         <span>{label}</span>
       </div>
       {children}
@@ -63,7 +63,7 @@ function GridRow({ children, cols = 3, className = '' }) {
         : 'grid-cols-1 md:grid-cols-3'
   return (
     <div
-      className={`grid divide-y divide-gray-100 border-b border-gray-100 md:divide-x md:divide-y-0 ${colClass} ${className}`}
+      className={`grid divide-y divide-line border-b border-line md:divide-x md:divide-y-0 ${colClass} ${className}`}
     >
       {children}
     </div>
@@ -138,7 +138,7 @@ function computeChecklist(task) {
 
 function AssigneeStack({ assignees = [] }) {
   if (!assignees.length) {
-    return <span className="text-base text-gray-400">None assigned</span>
+    return <span className="text-base text-ink-3">None assigned</span>
   }
   const visible = assignees.slice(0, 4)
   const extra = assignees.length - visible.length
@@ -157,7 +157,7 @@ function AssigneeStack({ assignees = [] }) {
         />
       ))}
       {extra > 0 ? (
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 ring-2 ring-white">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-canvas text-xs font-semibold text-ink-2 ring-2 ring-white">
           +{extra}
         </span>
       ) : null}
@@ -202,9 +202,9 @@ export default function TaskDetailsCard({
   if (editing && taskInfoDraft) {
     return (
       <Card variant="elevated" padding={false} className="overflow-hidden rounded-xl">
-        <div className="border-b border-gray-100 px-6 pt-6 pb-5">
-          <h2 className="text-xl font-semibold text-gray-900">Task details</h2>
-          <p className="mt-1.5 text-base text-gray-500">
+        <div className="border-b border-line px-6 pt-6 pb-5">
+          <h2 className="text-xl font-semibold text-ink">Task details</h2>
+          <p className="mt-1.5 text-base text-ink-2">
             {draftRecurring ? 'Edit assignment, schedule, and project.' : 'Edit assignment, dates, and project.'}
           </p>
         </div>
@@ -253,7 +253,7 @@ export default function TaskDetailsCard({
           />
 
           <GridRow cols={3}>
-            <DetailCell label="Type" className="md:border-r md:border-gray-100">
+            <DetailCell label="Type" className="md:border-r md:border-line">
               <Select
                 value={taskInfoDraft.taskType || 'task'}
                 options={TASK_TYPE_OPTIONS}
@@ -262,7 +262,7 @@ export default function TaskDetailsCard({
                 allowEmpty={false}
               />
             </DetailCell>
-            <DetailCell label="Status" className="md:border-r md:border-gray-100">
+            <DetailCell label="Status" className="md:border-r md:border-line">
               <Select
                 value={taskInfoDraft.status}
                 options={TASK_STATUS_OPTIONS}
@@ -312,14 +312,14 @@ export default function TaskDetailsCard({
                     className="shrink-0 bg-teal-600 text-white"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-base font-semibold leading-snug text-gray-900">{pmName}</p>
+                    <p className="truncate text-base font-semibold leading-snug text-ink">{pmName}</p>
                     {pmEmail ? (
-                      <p className="truncate text-sm text-gray-500">{pmEmail}</p>
+                      <p className="truncate text-sm text-ink-2">{pmEmail}</p>
                     ) : null}
                   </div>
                 </div>
               ) : (
-                <span className="text-base text-gray-400">Not assigned</span>
+                <span className="text-base text-ink-3">Not assigned</span>
               )}
             </DetailCell>
             <DetailCell label="Project" icon={FolderOpen}>
@@ -352,7 +352,7 @@ export default function TaskDetailsCard({
               <DetailCell
                 label="Due date"
                 icon={Calendar}
-                className="md:border-x md:border-gray-100"
+                className="md:border-x md:border-line"
               >
                 <Input
                   type="date"
@@ -366,23 +366,23 @@ export default function TaskDetailsCard({
             <DetailCell
               label="Created"
               icon={Activity}
-              className={draftRecurring ? '' : 'md:border-x md:border-gray-100'}
+              className={draftRecurring ? '' : 'md:border-x md:border-line'}
             >
-              <p className="text-base font-semibold text-gray-900">
+              <p className="text-base font-semibold text-ink">
                 {formatDate(task.createdAt, 'short') || '—'}
               </p>
             </DetailCell>
             <DetailCell label="Updated" icon={Activity}>
-              <p className="text-base font-semibold text-gray-900">
+              <p className="text-base font-semibold text-ink">
                 {formatDate(task.updatedAt, 'short') || '—'}
               </p>
             </DetailCell>
           </GridRow>
 
-          <section className="border-t border-gray-100 pt-4">
+          <section className="border-t border-line pt-4">
             <div className="mb-2 flex items-center gap-2">
-              <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+              <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                 Description
               </h3>
             </div>
@@ -407,9 +407,9 @@ export default function TaskDetailsCard({
             />
           ) : null}
 
-          {taskInfoSaveError ? <p className="text-sm text-red-600">{taskInfoSaveError}</p> : null}
+          {taskInfoSaveError ? <p className="text-sm text-rose-ink">{taskInfoSaveError}</p> : null}
 
-          <div className="flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
             <Button type="button" variant="primary" disabled={saving} onClick={onSaveEdit}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
@@ -418,11 +418,11 @@ export default function TaskDetailsCard({
             </Button>
           </div>
 
-          <p className="text-center text-sm text-gray-500">
+          <p className="text-center text-sm text-ink-2">
             <button
               type="button"
               onClick={onOpenFullPageEdit}
-              className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+              className="font-medium text-ink-2 hover:text-accent hover:underline"
             >
               Open full edit dialog
             </button>
@@ -442,26 +442,26 @@ export default function TaskDetailsCard({
   return (
     <Card variant="elevated" padding={false} className="overflow-hidden rounded-xl">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-gray-100 px-6 pt-6 pb-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line px-6 pt-6 pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 pr-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-gray-900">Task details</h2>
+            <h2 className="text-xl font-semibold text-ink">Task details</h2>
             {task.taskType && task.taskType !== 'task' ? (
               <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${taskTypeMeta(task.taskType).badge}`}>
                 {taskTypeMeta(task.taskType).label}
               </span>
             ) : null}
             {isDevelopmentTask(task) ? (
-              <span className="rounded-md bg-violet-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">
+              <span className="rounded-md bg-sky-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-ink">
                 Development
               </span>
             ) : null}
           </div>
-          <p className="mt-1.5 text-base text-gray-500">
+          <p className="mt-1.5 text-base text-ink-2">
             {isRecurring ? 'Assignment, schedule, and project.' : 'Assignment, dates, and project.'}
           </p>
           {isDevelopmentTask(task) ? (
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-ink-2">
               {optionLabel(DEV_WORK_TYPE_OPTIONS, normalizeDevMetadata(task.devMetadata).workType)}
               {' · '}
               {optionLabel(DEV_AREA_OPTIONS, normalizeDevMetadata(task.devMetadata).area)}
@@ -501,17 +501,17 @@ export default function TaskDetailsCard({
                 src={assigner?.avatar || undefined}
                 fallback={assignerInitial}
                 alt={assignerName}
-                className={`shrink-0 text-white ${assigner?.color || 'bg-orange-500'}`}
+                className={`shrink-0 text-white ${assigner?.color || 'bg-accent'}`}
               />
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold leading-snug text-gray-900">{assignerName}</p>
+                <p className="truncate text-base font-semibold leading-snug text-ink">{assignerName}</p>
                 {assignerEmail ? (
-                  <p className="truncate text-sm text-gray-500">{assignerEmail}</p>
+                  <p className="truncate text-sm text-ink-2">{assignerEmail}</p>
                 ) : null}
               </div>
             </div>
           ) : (
-            <span className="text-base text-gray-400">Unassigned</span>
+            <span className="text-base text-ink-3">Unassigned</span>
           )}
         </DetailCell>
 
@@ -530,14 +530,14 @@ export default function TaskDetailsCard({
                 className="shrink-0 bg-teal-600 text-white"
               />
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold leading-snug text-gray-900">{pmName}</p>
+                <p className="truncate text-base font-semibold leading-snug text-ink">{pmName}</p>
                 {pmEmail ? (
-                  <p className="truncate text-sm text-gray-500">{pmEmail}</p>
+                  <p className="truncate text-sm text-ink-2">{pmEmail}</p>
                 ) : null}
               </div>
             </div>
           ) : (
-            <span className="text-base text-gray-400">Not assigned</span>
+            <span className="text-base text-ink-3">Not assigned</span>
           )}
         </DetailCell>
 
@@ -545,16 +545,16 @@ export default function TaskDetailsCard({
           {task.project ? (
             <div>
               <div className="flex items-center gap-2">
-                <FolderOpen className="h-4 w-4 shrink-0 text-orange-500" aria-hidden />
+                <FolderOpen className="h-4 w-4 shrink-0 text-accent" aria-hidden />
                 {task.projectSlug ? (
                   <Link
                     href={`/projects/${task.projectSlug}`}
-                    className="truncate text-base font-semibold leading-snug text-orange-600 hover:text-orange-700 hover:underline"
+                    className="truncate text-base font-semibold leading-snug text-accent hover:text-accent hover:underline"
                   >
                     {task.project}
                   </Link>
                 ) : (
-                  <span className="truncate text-base font-semibold leading-snug text-orange-600">
+                  <span className="truncate text-base font-semibold leading-snug text-accent">
                     {task.project}
                   </span>
                 )}
@@ -563,7 +563,7 @@ export default function TaskDetailsCard({
                 <button
                   type="button"
                   onClick={onViewProject}
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-gray-500 hover:text-orange-600"
+                  className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-ink-2 hover:text-accent"
                 >
                   View project
                   <ExternalLink className="h-3 w-3" aria-hidden />
@@ -571,7 +571,7 @@ export default function TaskDetailsCard({
               ) : null}
             </div>
           ) : (
-            <span className="text-base text-gray-400">No project</span>
+            <span className="text-base text-ink-3">No project</span>
           )}
         </DetailCell>
       </GridRow>
@@ -579,13 +579,13 @@ export default function TaskDetailsCard({
       {/* Schedule row */}
       <GridRow cols={isRecurring ? 3 : 4}>
         <DetailCell label="Start date" icon={Calendar}>
-          <p className="text-base font-semibold leading-snug text-gray-900">
+          <p className="text-base font-semibold leading-snug text-ink">
             {formatDate(task.startDate, 'short') || '—'}
           </p>
         </DetailCell>
         {!isRecurring ? (
-          <DetailCell label="Due date" icon={Calendar} className="md:border-x md:border-gray-100">
-            <p className="text-base font-semibold leading-snug text-gray-900">
+          <DetailCell label="Due date" icon={Calendar} className="md:border-x md:border-line">
+            <p className="text-base font-semibold leading-snug text-ink">
               {formatDate(task.dueDate, 'short') || '—'}
             </p>
           </DetailCell>
@@ -593,14 +593,14 @@ export default function TaskDetailsCard({
         <DetailCell
           label="Created"
           icon={Activity}
-          className={isRecurring ? '' : 'md:border-x md:border-gray-100'}
+          className={isRecurring ? '' : 'md:border-x md:border-line'}
         >
-          <p className="text-base font-semibold leading-snug text-gray-900">
+          <p className="text-base font-semibold leading-snug text-ink">
             {formatDate(task.createdAt, 'short') || '—'}
           </p>
         </DetailCell>
         <DetailCell label="Updated" icon={Activity}>
-          <p className="text-base font-semibold leading-snug text-gray-900">
+          <p className="text-base font-semibold leading-snug text-ink">
             {formatDate(task.updatedAt, 'short') || '—'}
           </p>
         </DetailCell>
@@ -614,19 +614,19 @@ export default function TaskDetailsCard({
             {task.parentTask?.id ? (
               <Link
                 href={`/tasks/${task.parentTask.id}`}
-                className="text-base font-semibold leading-snug text-orange-600 hover:underline"
+                className="text-base font-semibold leading-snug text-accent hover:underline"
               >
                 {task.parentTask.name || 'View parent'}
               </Link>
             ) : (
-              <span className="text-base text-gray-400">—</span>
+              <span className="text-base text-ink-3">—</span>
             )}
           </DetailCell>
-          <DetailCell label="Repeats" icon={Repeat} className="md:border-l md:border-gray-100">
-            <p className="text-base leading-snug text-gray-900">
+          <DetailCell label="Repeats" icon={Repeat} className="md:border-l md:border-line">
+            <p className="text-base leading-snug text-ink">
               <span className="font-semibold">{task.recurrenceSummary || 'Does not repeat'}</span>
               {task.recurrenceEndsAt ? (
-                <span className="font-normal text-gray-500">
+                <span className="font-normal text-ink-2">
                   {' '}
                   · Until {formatDate(task.recurrenceEndsAt, 'short')}
                 </span>
@@ -642,35 +642,35 @@ export default function TaskDetailsCard({
           <TaskTimeTracking task={task} canEdit={canEdit} onChanged={onTimeChanged} />
         </DetailCell>
 
-        <DetailCell label="Progress" className="md:border-x md:border-gray-100">
+        <DetailCell label="Progress" className="md:border-x md:border-line">
           <div className="flex items-center gap-3">
             <div className="relative shrink-0">
               <ProgressRing percent={progress.percent} />
-              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-gray-800">
+              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-ink">
                 {progress.percent}%
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-base font-semibold leading-snug text-gray-900">{progress.title}</p>
-              <p className="text-sm text-gray-500">{progress.sub}</p>
+              <p className="text-base font-semibold leading-snug text-ink">{progress.title}</p>
+              <p className="text-sm text-ink-2">{progress.sub}</p>
             </div>
           </div>
         </DetailCell>
 
-        <DetailCell label="Checklist" icon={ListTodo} className="md:border-r md:border-gray-100">
+        <DetailCell label="Checklist" icon={ListTodo} className="md:border-r md:border-line">
           <div className="flex items-center gap-2.5">
             <CheckCircle2
-              className={`h-5 w-5 shrink-0 ${checklist.allDone && checklist.total > 0 ? 'text-emerald-500' : 'text-gray-400'}`}
+              className={`h-5 w-5 shrink-0 ${checklist.allDone && checklist.total > 0 ? 'text-emerald-500' : 'text-ink-3'}`}
               aria-hidden
             />
             <div>
-              <p className="text-base font-semibold leading-snug text-gray-900">
+              <p className="text-base font-semibold leading-snug text-ink">
                 {checklist.total > 0 ? `${checklist.done}/${checklist.total}` : '—'}
               </p>
               <button
                 type="button"
                 onClick={onViewSubtasks}
-                className="text-sm text-gray-500 hover:text-orange-600 hover:underline"
+                className="text-sm text-ink-2 hover:text-accent hover:underline"
               >
                 {checklist.sub}
               </button>
@@ -680,13 +680,13 @@ export default function TaskDetailsCard({
 
         <DetailCell label="Attachments" icon={Paperclip}>
           <div className="flex items-center gap-2.5">
-            <Paperclip className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
+            <Paperclip className="h-5 w-5 shrink-0 text-ink-3" aria-hidden />
             <div>
-              <p className="text-base font-semibold leading-snug text-gray-900">{attachmentCount ?? 0}</p>
+              <p className="text-base font-semibold leading-snug text-ink">{attachmentCount ?? 0}</p>
               <button
                 type="button"
                 onClick={onViewFiles}
-                className="text-sm font-medium text-gray-500 hover:text-orange-600 hover:underline"
+                className="text-sm font-medium text-ink-2 hover:text-accent hover:underline"
               >
                 View files
               </button>
@@ -696,30 +696,30 @@ export default function TaskDetailsCard({
       </GridRow>
 
       {/* Description */}
-      <section className="border-t border-gray-100 px-6 py-4">
+      <section className="border-t border-line px-6 py-4">
         <div className="mb-2 flex items-center gap-2">
-          <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+          <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
             Description
           </h3>
         </div>
         {isPresent(task.description) ? (
-          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
             {task.description}
           </p>
         ) : (
-          <p className="mt-2.5 text-base font-normal text-gray-400">No task description yet.</p>
+          <p className="mt-2.5 text-base font-normal text-ink-3">No task description yet.</p>
         )}
       </section>
 
       {/* Edit actions */}
-      <div className="border-t border-gray-100 bg-gray-50/50 px-6 py-4 text-center">
+      <div className="border-t border-line bg-canvas/50 px-6 py-4 text-center">
         {showEdit ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-2">
             <button
               type="button"
               onClick={onOpenSectionEdit}
-              className="font-semibold text-orange-600 hover:underline"
+              className="font-semibold text-accent hover:underline"
             >
               Edit task details
             </button>
@@ -729,13 +729,13 @@ export default function TaskDetailsCard({
             <button
               type="button"
               onClick={onOpenFullPageEdit}
-              className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+              className="font-medium text-ink-2 hover:text-accent hover:underline"
             >
               Full edit (all fields)
             </button>
           </p>
         ) : (
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-ink-3">
             Update status above; use Comments for discussion.
           </span>
         )}

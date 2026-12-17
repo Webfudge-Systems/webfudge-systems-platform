@@ -9,7 +9,7 @@ const AVATAR_RING = 'ring-2 ring-white';
 const MAX_VISIBLE_TEAM = 3;
 
 function MetaDivider() {
-  return <span className="hidden h-5 w-px shrink-0 bg-gray-200 sm:block" aria-hidden />;
+  return <span className="hidden h-5 w-px shrink-0 bg-canvas-2 sm:block" aria-hidden />;
 }
 
 function MetaSegment({ children, className = '' }) {
@@ -22,7 +22,7 @@ function MetaSegment({ children, className = '' }) {
 
 function TeamStack({ members = [] }) {
   if (!members.length) {
-    return <span className="text-sm text-gray-400">No team</span>;
+    return <span className="text-sm text-ink-3">No team</span>;
   }
 
   const visible = members.slice(0, MAX_VISIBLE_TEAM);
@@ -44,7 +44,7 @@ function TeamStack({ members = [] }) {
         ))}
         {extra > 0 ? (
           <span
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 ${AVATAR_RING}`}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-xs font-semibold text-ink-2 ${AVATAR_RING}`}
             title={`${extra} more team member${extra !== 1 ? 's' : ''}`}
           >
             +{extra}
@@ -91,43 +91,43 @@ export default function ProjectDetailMetaBar({ project, className = '' }) {
 
   return (
     <div
-      className={`flex flex-wrap items-center rounded-xl border border-gray-200/90 bg-white shadow-sm ${className}`}
+      className={`flex flex-wrap items-center rounded-xl border border-line/90 bg-white shadow-sm ${className}`}
       role="group"
       aria-label="Project summary"
     >
       <MetaSegment>
-        <Building2 className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-        <span className="text-sm text-gray-500">Client:</span>
+        <Building2 className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+        <span className="text-sm text-ink-2">Client:</span>
         {clientName && clientHref ? (
           <Link
             href={clientHref}
-            className="truncate text-sm font-semibold text-orange-600 hover:text-orange-700 hover:underline"
+            className="truncate text-sm font-semibold text-accent hover:text-accent hover:underline"
             title={clientName}
           >
             {clientName}
           </Link>
         ) : clientName ? (
-          <span className="truncate text-sm font-semibold text-orange-600" title={clientName}>
+          <span className="truncate text-sm font-semibold text-accent" title={clientName}>
             {clientName}
           </span>
         ) : (
-          <span className="text-sm text-gray-400">No client</span>
+          <span className="text-sm text-ink-3">No client</span>
         )}
       </MetaSegment>
 
       <MetaDivider />
 
       <MetaSegment>
-        <Target className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-        <span className="text-sm font-medium text-gray-900">{statusMeta.label}</span>
+        <Target className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+        <span className="text-sm font-medium text-ink">{statusMeta.label}</span>
       </MetaSegment>
 
       {updatedLabel ? (
         <>
           <MetaDivider />
           <MetaSegment>
-            <Clock className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-            <span className="whitespace-nowrap text-sm text-gray-600">{updatedLabel}</span>
+            <Clock className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+            <span className="whitespace-nowrap text-sm text-ink-2">{updatedLabel}</span>
           </MetaSegment>
         </>
       ) : null}
@@ -142,8 +142,8 @@ export default function ProjectDetailMetaBar({ project, className = '' }) {
         <>
           <MetaDivider />
           <MetaSegment>
-            <Lock className="h-3.5 w-3.5 shrink-0 text-gray-400" strokeWidth={2} aria-hidden />
-            <span className="text-xs font-medium text-gray-500">Private</span>
+            <Lock className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+            <span className="text-xs font-medium text-ink-2">Private</span>
           </MetaSegment>
         </>
       ) : null}

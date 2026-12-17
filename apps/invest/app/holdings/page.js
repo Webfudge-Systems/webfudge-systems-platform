@@ -113,7 +113,7 @@ export default function HoldingsPage() {
 
   function exportCsv() {
     downloadCsv(
-      `webfudge-holdings-${new Date().toISOString().slice(0, 10)}.csv`,
+ `webfudge-holdings-${new Date().toISOString().slice(0, 10)}.csv`,
       ['Holding', 'Type', 'Symbol/Scheme', 'Units', 'Avg cost', 'Price', 'Invested', 'Current value', 'Unrealised P&L', 'Realised P&L', 'Dividends', 'XIRR %'],
       rows.map((h) => [h.instrument.name, KIND_LABELS[h.instrument.kind], h.instrument.symbol || h.instrument.schemeCode, h.units, h.avgCost.toFixed(4), h.price, h.invested.toFixed(2), h.currentValue.toFixed(2), h.unrealised.toFixed(2), h.realised.toFixed(2), h.dividends.toFixed(2), h.xirr == null ? '' : (h.xirr * 100).toFixed(2)])
     )
@@ -186,12 +186,12 @@ function Name({ h }) {
   const i = h.instrument
   return (
     <div className="min-w-0 max-w-[16rem]">
-      <p className="truncate font-medium text-gray-900">{i.name}</p>
+      <p className="truncate font-medium text-ink">{i.name}</p>
       <div className="flex items-center gap-2">
         <KindBadge kind={i.kind} />
-        <span className="text-xs text-gray-400">{i.symbol ? `${i.exchange} · ${i.symbol}` : i.schemeCode ? `AMFI ${i.schemeCode}` : ''}</span>
+        <span className="text-xs text-ink-3">{i.symbol ? `${i.exchange} · ${i.symbol}` : i.schemeCode ? `AMFI ${i.schemeCode}` : ''}</span>
         {h.oversold > 0 ? (
-          <span className="inline-flex items-center gap-0.5 text-xs text-amber-700" title="More units sold than bought. Check the transactions.">
+          <span className="inline-flex items-center gap-0.5 text-xs text-sand-ink" title="More units sold than bought. Check the transactions.">
             <AlertTriangle className="h-3 w-3" /> oversold
           </span>
         ) : null}
@@ -202,11 +202,11 @@ function Name({ h }) {
 
 function PriceCell({ h }) {
   const i = h.instrument
-  if (!h.hasPrice) return <span className="text-amber-700" title={i.priceError || 'No price yet'}>no price</span>
+  if (!h.hasPrice) return <span className="text-sand-ink" title={i.priceError || 'No price yet'}>no price</span>
   return (
     <span title={`${i.priceSource || ''} · ${relativeAge(i.lastPriceAt)}${i.priceError ? ` · last refresh failed: ${i.priceError}` : ''}`}>
       {formatPrice(h.price)}
-      {i.priceError ? <AlertTriangle className="ml-1 inline h-3 w-3 text-amber-600" aria-label="Last refresh failed" /> : null}
+      {i.priceError ? <AlertTriangle className="ml-1 inline h-3 w-3 text-sand-ink" aria-label="Last refresh failed" /> : null}
     </span>
   )
 }
