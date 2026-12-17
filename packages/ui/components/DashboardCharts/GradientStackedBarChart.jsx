@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
   Cell,
   Rectangle,
 } from 'recharts'
@@ -30,8 +29,8 @@ function StackedTooltip({ active, payload, label }) {
   const total = rows.reduce((sum, p) => sum + (Number(p.value) || 0), 0)
 
   return (
-    <div className="min-w-[11rem] rounded-xl border border-gray-200/90 bg-white/95 px-3.5 py-3 shadow-lg ring-1 ring-black/5 backdrop-blur-sm">
-      <p className="mb-2 text-sm font-semibold text-gray-900">{label}</p>
+    <div className="min-w-[11rem] rounded-xl bg-ink px-3.5 py-3 text-white shadow-[0_8px_24px_rgba(21,20,15,0.25)]">
+      <p className="mb-2 text-sm font-semibold text-white">{label}</p>
       <ul className="space-y-2">
         {rows.map((entry) => {
           const key = entry.dataKey
@@ -40,23 +39,23 @@ function StackedTooltip({ active, payload, label }) {
           const pct = total > 0 ? Math.round((value / total) * 1000) / 10 : 0
           return (
             <li key={key} className="flex items-center justify-between gap-4 text-xs">
-              <span className="flex items-center gap-2 text-gray-600">
+              <span className="flex items-center gap-2 text-white/70">
                 <span
-                  className="h-2.5 w-2.5 rounded-full ring-2 ring-white"
+                  className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: theme.color }}
                 />
                 {theme.label}
               </span>
-              <span className="font-bold tabular-nums text-gray-900">
+              <span className="font-semibold tabular-nums text-white">
                 {value}
-                <span className="ml-1 font-semibold text-gray-400">({pct}%)</span>
+                <span className="ml-1 font-normal text-white/50">({pct}%)</span>
               </span>
             </li>
           )
         })}
       </ul>
-      <p className="mt-2.5 border-t border-gray-100 pt-2 text-xs font-medium text-gray-500">
-        Total: <span className="font-bold text-gray-800">{total}</span> task{total === 1 ? '' : 's'}
+      <p className="mt-2.5 border-t border-white/10 pt-2 text-xs text-white/60">
+        Total: <span className="font-semibold text-white">{total}</span> task{total === 1 ? '' : 's'}
       </p>
     </div>
   )
@@ -65,7 +64,7 @@ function StackedTooltip({ active, payload, label }) {
 function SummaryChips({ totals, grandTotal }) {
   return (
     <div className="relative mb-4 flex flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-800 ring-1 ring-gray-200/90">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas-2 px-3 py-1 text-xs font-medium text-ink">
         <span className="tabular-nums">{grandTotal}</span> total task{grandTotal === 1 ? '' : 's'}
       </span>
       {STACK_ORDER.map((key) => {
@@ -76,15 +75,15 @@ function SummaryChips({ totals, grandTotal }) {
         return (
           <div
             key={key}
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${theme.pill}`}
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${theme.pill}`}
           >
             <span
-              className="h-2 w-2 rounded-full ring-1 ring-white/80"
+              className="h-2 w-2 rounded-full"
               style={{ backgroundColor: theme.color }}
             />
             {theme.label}
             <span className="tabular-nums">{value}</span>
-            <span className="text-[10px] font-bold opacity-70">({pct}%)</span>
+            <span className="text-[10px] font-medium opacity-70">({pct}%)</span>
           </div>
         )
       })}
@@ -95,20 +94,20 @@ function SummaryChips({ totals, grandTotal }) {
 function InlineLegend({ totals, grandTotal }) {
   if (grandTotal === 0) return null
   return (
-    <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-orange-100/80 pt-4">
+    <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-2">
       {STACK_ORDER.map((key) => {
         const theme = STACK_SERIES[key]
         const value = totals[key] ?? 0
         const pct = grandTotal > 0 ? Math.round((value / grandTotal) * 1000) / 10 : 0
         return (
-          <div key={key} className="flex items-center gap-2 text-xs font-medium text-gray-600">
+          <div key={key} className="flex items-center gap-2 text-xs text-ink-2">
             <span
-              className="h-2.5 w-2.5 rounded-full ring-2 ring-white shadow-sm"
+              className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: theme.color }}
             />
             <span>{theme.label}</span>
-            <span className="font-bold tabular-nums text-gray-800">{value}</span>
-            <span className="text-[10px] font-semibold text-gray-400">({pct}%)</span>
+            <span className="font-semibold tabular-nums text-ink">{value}</span>
+            <span className="text-[10px] text-ink-3">({pct}%)</span>
           </div>
         )
       })}
@@ -116,8 +115,8 @@ function InlineLegend({ totals, grandTotal }) {
   )
 }
 
-const ACTIVE_OPACITY = 0.88
-const BAR_RADIUS = 8
+const ACTIVE_OPACITY = 0.5
+const BAR_RADIUS = 10
 
 function topRadiusForSegment(row, dataKey) {
   const overdue = row?.overdue ?? 0
@@ -133,8 +132,9 @@ function topRadiusForSegment(row, dataKey) {
 
 function makeStackBarShape(dataKey) {
   return function StackBarShape(props) {
-    const { fill, x, y, width, height, payload, fillOpacity } = props
+    const { fill: baseFill, x, y, width, height, payload, fillOpacity } = props
     if (!height || height <= 0) return null
+    const fill = dataKey === 'pending' ? 'url(#fudgeHatchPending)' : baseFill
     return (
       <Rectangle
         x={x}
@@ -145,7 +145,7 @@ function makeStackBarShape(dataKey) {
         radius={topRadiusForSegment(payload, dataKey)}
         fillOpacity={fillOpacity}
         stroke="#ffffff"
-        strokeWidth={2}
+        strokeWidth={1.5}
       />
     )
   }
@@ -202,26 +202,18 @@ export default function GradientStackedBarChart({
   if (!data.length) {
     return (
       <div
-        className={`flex items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gradient-to-b from-orange-50/30 to-white ${className}`}
+        className={`flex items-center justify-center rounded-card bg-canvas ${className}`}
         style={{ minHeight: height }}
       >
-        <p className="px-4 text-center text-sm text-gray-500">{emptyMessage}</p>
+        <p className="px-4 text-center text-sm text-ink-3">{emptyMessage}</p>
       </div>
     )
   }
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-orange-100/70 bg-gradient-to-b from-orange-50/45 via-white to-white px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ${className}`}
+      className={`relative overflow-hidden px-1 py-2 ${className}`}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_50%_0%,rgba(255,122,32,0.1),transparent_60%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-8 left-1/2 h-24 w-3/4 max-w-md -translate-x-1/2 rounded-full bg-orange-200/15 blur-2xl"
-      />
 
       {showSummary ? <SummaryChips totals={totals} grandTotal={grandTotal} /> : null}
 
@@ -234,16 +226,22 @@ export default function GradientStackedBarChart({
             barGap={2}
             onMouseLeave={() => setActiveIndex(-1)}
           >
-            <CartesianGrid
-              strokeDasharray="3 6"
-              stroke="#e5e7eb"
-              strokeOpacity={0.65}
-              vertical={false}
-            />
+            <defs>
+              <pattern
+                id="fudgeHatchPending"
+                width="5"
+                height="5"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(45)"
+              >
+                <rect width="5" height="5" fill="#F4F2E8" />
+                <line x1="0" y1="0" x2="0" y2="5" stroke="#CFCDC2" strokeWidth="1.5" />
+              </pattern>
+            </defs>
             <XAxis
               dataKey="_label"
-              tick={{ fontSize: 11, fill: '#4b5563', fontWeight: 600 }}
-              axisLine={{ stroke: '#f3f4f6' }}
+              tick={{ fontSize: 11, fill: '#A19F94', fontWeight: 500 }}
+              axisLine={false}
               tickLine={false}
               dy={10}
               interval={0}
@@ -251,7 +249,7 @@ export default function GradientStackedBarChart({
             <YAxis
               allowDecimals={false}
               domain={[0, yMax]}
-              tick={{ fontSize: 10, fill: '#9ca3af', fontWeight: 500 }}
+              tick={{ fontSize: 11, fill: '#A19F94', fontWeight: 400 }}
               axisLine={false}
               tickLine={false}
               width={28}
@@ -259,7 +257,7 @@ export default function GradientStackedBarChart({
             />
             <Tooltip
               content={<StackedTooltip />}
-              cursor={{ fill: 'rgba(255, 122, 32, 0.07)', radius: 8 }}
+              cursor={{ fill: 'rgba(21, 20, 15, 0.03)', radius: 10 }}
               labelFormatter={(label, payload) =>
                 payload?.[0]?.payload?._fullName ?? label
               }
@@ -270,7 +268,7 @@ export default function GradientStackedBarChart({
               fill={STACK_SERIES.overdue.color}
               maxBarSize={52}
               shape={makeStackBarShape('overdue')}
-              background={{ fill: '#ffedd5', radius: BAR_RADIUS }}
+              
               onMouseEnter={(_, index) => setActiveIndex(index)}
             >
               {chartData.map((_, index) => (
