@@ -51,7 +51,7 @@ const MODAL_TABLE_COL_WIDTHS = {
 
 function ModalDataTable({ columns, data, colWidths, keyField = 'id' }) {
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+    <div className="w-full min-w-0 overflow-hidden rounded-card bg-white shadow-card">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
           {colWidths.map((width, index) => (
@@ -565,7 +565,7 @@ export default function TeamMemberPerformanceModal({ member, isOpen, onClose }) 
             <Avatar
               size="lg"
               fallback={member.initials}
-              className="!h-12 !w-12 bg-accent text-white ring-4 ring-accent-soft"
+              className="!h-12 !w-12 bg-accent-soft text-accent"
             />
             <div>
               <p className="text-lg font-bold text-ink">{member.name}</p>

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { GripVertical, TrendingUp } from 'lucide-react';
+import { GripVertical } from 'lucide-react';
 import {
   DndContext,
   DragOverlay,
@@ -16,6 +16,15 @@ import {
 } from '@dnd-kit/core';
 import { primaryContactForLeadCompany } from '../lib/leadCompanyContacts';
 import { stageStyleFor } from './DealsKanbanBoard';
+import {
+  InitialsAvatar,
+  KanbanColumnShell,
+  KanbanEmpty,
+  ValueChip,
+  formatINR,
+  kanbanCardClass,
+  personName,
+} from './KanbanParts';
 
 /** Strapi lead-company.status keys — use for tab filters and kanban columns. */
 export const LEAD_PIPELINE_STAGES = [
@@ -27,102 +36,58 @@ export const LEAD_PIPELINE_STAGES = [
 ];
 
 const STAGE_STYLES = {
-  new: {
-    header: 'bg-canvas-2 border-canvas-2',
-    text: 'text-sky-ink',
-    badge: 'bg-white text-ink-2',
-    dropActive: 'border-accent bg-accent-soft/60',
-  },
-  contacted: {
-    header: 'bg-canvas-2 border-canvas-2',
-    text: 'text-sky-ink',
-    badge: 'bg-white text-ink-2',
-    dropActive: 'border-accent bg-accent-soft/60',
-  },
-  qualified: {
-    header: 'bg-sage border-sage',
-    text: 'text-sage-ink',
-    badge: 'bg-sage text-sage-ink',
-    dropActive: 'border-accent bg-accent-soft/60',
-  },
-  lost: {
-    header: 'bg-rose-soft border-rose-soft',
-    text: 'text-rose-ink',
-    badge: 'bg-rose-soft text-rose-ink',
-    dropActive: 'border-accent bg-accent-soft/60',
-  },
-  converted: {
-    header: 'bg-canvas-2 border-canvas-2',
-    text: 'text-sand-ink',
-    badge: 'bg-white text-ink-2',
-    dropActive: 'border-accent bg-accent-soft/60',
-  },
+  qualified: { tone: 'won' },
+  converted: { tone: 'won' },
+  lost: { tone: 'lost' },
 };
 
-function formatINR(v) {
-  if (v == null || Number.isNaN(Number(v))) return null;
-  return '₹' + Number(v).toLocaleString('en-IN');
-}
-
 function assigneeName(company) {
-  const u = company?.assignedTo;
-  if (!u) return null;
-  return (
-    u.username ||
-    [u.firstName, u.lastName].filter(Boolean).join(' ').trim() ||
-    u.email ||
-    null
-  );
+  return personName(company?.assignedTo);
 }
 
-function LeadCardInner({ company, getLeadHref }) {
+function LeadCardInner({ company, getLeadHref, tone }) {
   const { name: contactName } = primaryContactForLeadCompany(company);
   const value = formatINR(company.dealValue);
   const href = getLeadHref ? getLeadHref(String(company.id)) : null;
   const owner = assigneeName(company);
+  const name = company.companyName || 'Unnamed company';
+  const source = company.source ? String(company.source).replace(/_/g, ' ') : null;
+  const subtitle = [contactName, owner].filter(Boolean).join(' · ');
 
   const titleNode = href ? (
     <Link
       href={href}
       onPointerDown={(e) => e.stopPropagation()}
-      className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-ink hover:text-accent"
+      className="line-clamp-2 block text-sm font-semibold leading-snug text-ink hover:text-accent"
     >
-      {company.companyName || 'Unnamed company'}
+      {name}
     </Link>
   ) : (
-    <p className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-ink">
-      {company.companyName || 'Unnamed company'}
-    </p>
+    <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{name}</p>
   );
 
   return (
     <>
-      <div className="flex items-start justify-between gap-1">
-        {titleNode}
-        <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" />
+      <div className="flex items-start gap-3">
+        <InitialsAvatar name={name} />
+        <div className="min-w-0 flex-1">
+          {titleNode}
+          {subtitle ? <p className="mt-0.5 truncate text-xs text-ink-3">{subtitle}</p> : null}
+        </div>
+        <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
 
-      {contactName ? <p className="mt-0.5 truncate text-xs text-ink-2">{contactName}</p> : null}
-
-      {value ? <p className="mt-2 text-sm font-bold text-ink">{value}</p> : null}
-
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {company.source ? (
-          <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-2">
-            {String(company.source).replace(/_/g, ' ')}
-          </span>
-        ) : null}
-        {owner ? (
-          <span className="truncate rounded-full bg-accent-soft px-2 py-0.5 text-[10px] text-accent">
-            {owner}
-          </span>
-        ) : null}
-      </div>
+      {value || source ? (
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-3">
+          {value ? <ValueChip tone={tone}>{value}</ValueChip> : <span />}
+          {source ? <span className="truncate capitalize">{source}</span> : null}
+        </div>
+      ) : null}
     </>
   );
 }
 
-function LeadCard({ company, overlay = false, getLeadHref, canMoveLead }) {
+function LeadCard({ company, overlay = false, getLeadHref, canMoveLead, tone }) {
   const canMove = canMoveLead ? canMoveLead(company) : true;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: String(company.id),
@@ -134,65 +99,34 @@ function LeadCard({ company, overlay = false, getLeadHref, canMoveLead }) {
       ref={setNodeRef}
       {...attributes}
       {...(canMove ? listeners : {})}
-      className={[
- 'group relative rounded-xl border bg-white p-3.5 transition-all',
-        canMove ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
-        isDragging
-          ? 'opacity-25 shadow-none'
-          : 'border-line shadow-sm hover:border-accent-soft hover:shadow-card',
-        overlay ? 'rotate-1 border-accent-soft shadow-card ring-2 ring-accent/30 !opacity-100' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={kanbanCardClass({ canMove, isDragging, overlay })}
     >
-      <LeadCardInner company={company} getLeadHref={getLeadHref} />
+      <LeadCardInner company={company} getLeadHref={getLeadHref} tone={tone} />
     </div>
   );
 }
 
 function StatusColumn({ stageKey, label, color, companies, isOver, getLeadHref, canMoveLead }) {
   const { setNodeRef } = useDroppable({ id: stageKey });
-  const style = STAGE_STYLES[stageKey] && !color ? STAGE_STYLES[stageKey] : color ? stageStyleFor(stageKey, color) : STAGE_STYLES.new;
+  const style = color ? stageStyleFor(stageKey, color) : STAGE_STYLES[stageKey] || { tone: 'neutral' };
   const totalValue = companies.reduce((sum, c) => sum + (Number(c.dealValue) || 0), 0);
 
   return (
-    <div
-      ref={setNodeRef}
-      className={[
- 'flex min-h-[420px] min-w-[272px] max-w-[300px] flex-shrink-0 flex-col rounded-2xl border transition-all duration-150',
-        isOver ? style.dropActive : 'border-line bg-canvas/60',
-      ].join(' ')}
+    <KanbanColumnShell
+      innerRef={setNodeRef}
+      label={label}
+      count={companies.length}
+      isOver={isOver}
+      footer={totalValue > 0 ? formatINR(totalValue) : null}
     >
-      <div className={`flex items-center justify-between rounded-t-2xl border-b px-4 py-3 ${style.header}`}>
-        <div className="flex items-center gap-2">
-          <h3 className={`text-[11px] font-extrabold uppercase tracking-widest ${style.text}`}>{label}</h3>
-        </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${style.badge}`}>{companies.length}</span>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3">
-        {companies.length === 0 ? (
-          <div
-            className={`flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed p-4 text-center transition-colors ${
-              isOver ? 'border-current bg-white/80' : 'border-line bg-white/40'
-            }`}
-          >
-            <p className="text-[11px] text-ink-3">{isOver ? 'Release to move here' : 'No leads'}</p>
-          </div>
-        ) : (
-          companies.map((c) => (
-            <LeadCard key={c.id} company={c} getLeadHref={getLeadHref} canMoveLead={canMoveLead} />
-          ))
-        )}
-      </div>
-
-      {totalValue > 0 ? (
-        <div className="flex items-center gap-1.5 border-t border-line px-4 py-2.5">
-          <TrendingUp className="h-3.5 w-3.5 text-ink-3" />
-          <p className="text-xs font-semibold text-ink-2">{formatINR(totalValue)}</p>
-        </div>
-      ) : null}
-    </div>
+      {companies.length === 0 ? (
+        <KanbanEmpty isOver={isOver} label="No leads" />
+      ) : (
+        companies.map((c) => (
+          <LeadCard key={c.id} company={c} getLeadHref={getLeadHref} canMoveLead={canMoveLead} tone={style.tone} />
+        ))
+      )}
+    </KanbanColumnShell>
   );
 }
 
@@ -260,7 +194,7 @@ export function LeadsKanbanBoard({ statusColumns, leadsLookup, onMoveLead, getLe
           />
         ))}
         {statusColumns.length === 0 ? (
-          <div className="flex min-h-[360px] min-w-full items-center justify-center rounded-2xl border border-dashed border-line p-8 text-center">
+          <div className="flex min-h-[360px] min-w-full items-center justify-center rounded-2xl bg-canvas p-8 text-center">
             <p className="text-sm text-ink-2">No leads match your filters.</p>
           </div>
         ) : null}
@@ -268,7 +202,7 @@ export function LeadsKanbanBoard({ statusColumns, leadsLookup, onMoveLead, getLe
 
       <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>
         {activeLead ? (
-          <div className="w-[272px] rotate-1 rounded-card border border-accent-soft bg-white p-3.5 shadow-card ring-2 ring-accent/30">
+          <div className="flex w-[272px] rotate-1 flex-col gap-2.5 rounded-2xl bg-white p-3.5 shadow-[0_8px_28px_rgba(21,20,15,0.12)] ring-2 ring-accent/30">
             <LeadCardInner company={activeLead} getLeadHref={getLeadHref} />
           </div>
         ) : null}

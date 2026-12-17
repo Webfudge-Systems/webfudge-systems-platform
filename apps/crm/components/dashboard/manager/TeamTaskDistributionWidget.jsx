@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { BarChart3, Info, ChevronRight, Table2 } from 'lucide-react'
+import { BarChart3, Info, ChevronRight, Table2, ArrowUpRight } from 'lucide-react'
 import {
   Card,
   TabsWithActions,
@@ -244,9 +244,9 @@ export default function TeamTaskDistributionWidget({ className = '' }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft shadow-sm">
-            <BarChart3 className="h-5 w-5 text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/clients/tasks"
             className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink-2 shadow-sm transition-colors hover:border-accent-soft hover:text-accent"

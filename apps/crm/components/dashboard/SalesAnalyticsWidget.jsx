@@ -1,73 +1,13 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  BarChart,
-  Bar,
-} from 'recharts'
-import { Card } from '@webfudge/ui'
+import { Card, KPICard, HatchedBarChart, PinnedLineChart } from '@webfudge/ui'
 import { formatCurrency } from '@webfudge/utils'
 import dealService from '../../lib/api/dealService'
 import { DEAL_STAGE_OPTIONS } from '../../lib/dealFormOptions'
-import { TrendingUp, DollarSign, Target, BarChart3 } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 
-const ACCENT = '#ea580c'
 const MONTHS_BACK = 6
-
-/** Tiled SVG noise (feTurbulence) for mesh / film-grain overlay on KPI cards */
-const GRAIN_BG = `url("data:image/svg+xml,${encodeURIComponent(
- '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>'
-)}")`
-
-function GrainyKpiCard({ children }) {
-  return (
-    <div className="relative isolate overflow-hidden rounded-lg border border-accent/35 shadow-card">
-      {/* White / airy wash on the right */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-white"
-      />
-      {/* Soft ambient tint */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-accent-soft"
-      />
-      {/* Strong primary glow — bottom-left */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_130%_120%_at_0%_100%,#ea580c_0%,rgba(234,88,12,0.55)_38%,transparent_62%)]"
-      />
-      {/* Secondary glow — top-left */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_12%_10%,rgba(251,146,60,0.5)_0%,transparent_55%)]"
-      />
-      {/* Fine grain */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.2] mix-blend-overlay"
-        style={{
-          backgroundImage: GRAIN_BG,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '180px 180px',
-        }}
-      />
-      {/* Inner edge */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-inset ring-white/30"
-      />
-      <div className="relative z-10 p-5">{children}</div>
-    </div>
-  )
-}
 
 function normStage(stage) {
   const s = (stage == null ? 'discovery' : String(stage)).trim().toLowerCase()
@@ -110,28 +50,6 @@ function wonRevenueInMonth(deals, year, monthIndex) {
     if (Number.isNaN(t) || t < start.getTime() || t > end.getTime()) return sum
     return sum + dealMoney(d)
   }, 0)
-}
-
-function WonRevenueTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null
-  const v = payload[0]?.value ?? 0
-  return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-card text-sm">
-      <p className="font-medium text-ink">{label}</p>
-      <p className="text-ink-2">{formatCurrency(v)}</p>
-    </div>
-  )
-}
-
-function StageTooltip({ active, payload }) {
-  if (!active || !payload?.length) return null
-  const row = payload[0]?.payload
-  return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-card text-sm">
-      <p className="font-medium text-ink">{row?.name}</p>
-      <p className="text-ink-2">{row?.count} deals</p>
-    </div>
-  )
 }
 
 export default function SalesAnalyticsWidget({ className = '' }) {
@@ -245,164 +163,88 @@ export default function SalesAnalyticsWidget({ className = '' }) {
 
   const hasRevenueTrend = computed.revenueTrend.some((r) => r.revenue > 0)
   const hasStageData = computed.totalDeals > 0
+  const compactMoney = (v) => formatCurrency(Number(v), { notation: 'compact', maximumFractionDigits: v >= 100000 ? 0 : 1 })
+  const mom = computed.revenueMoMPercent
 
   return (
     <Card className={`p-6 shadow-card ${className}`}>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 className="text-xl font-semibold text-ink">Sales Analytics</h2>
           <p className="text-sm text-ink-2">Performance insights and trends</p>
         </div>
-        <BarChart3 className="w-6 h-6 text-ink-3" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <GrainyKpiCard>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="mb-1 text-sm font-medium text-white/90 drop-shadow-sm">Revenue</p>
-              <p className="truncate text-3xl font-black text-white drop-shadow-sm">
-                {formatCurrency(computed.wonRevenue, { notation: 'compact' })}
-              </p>
-              <div className="mt-2 flex items-center text-xs text-white/85 drop-shadow-sm">
-                <span
-                  className={`mr-2 h-2 w-2 shrink-0 rounded-full ${computed.revenueMoMPercent >= 0 ? 'bg-emerald-300' : 'bg-rose-200'}`}
-                />
-                <span>
-                  {computed.revenueMoMPercent === 0
-                    ? '0% '
-                    : `${computed.revenueMoMPercent > 0 ? '+' : ''}${computed.revenueMoMPercent}% `}
-                  this month vs last month
-                </span>
-              </div>
-            </div>
-            <DollarSign className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
-          </div>
-        </GrainyKpiCard>
-
-        <GrainyKpiCard>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="mb-1 text-sm font-medium text-white/90 drop-shadow-sm">Conversion</p>
-              <p className="text-3xl font-black text-white drop-shadow-sm">
-                {computed.conversionRate.toFixed(1)}%
-              </p>
-              <div className="mt-2 flex items-center text-xs text-white/85 drop-shadow-sm">
-                <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-emerald-300" />
-                <span>{computed.winRate.toFixed(1)}% win rate</span>
-              </div>
-            </div>
-            <Target className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
-          </div>
-        </GrainyKpiCard>
-
-        <GrainyKpiCard>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="mb-1 text-sm font-medium text-white/90 drop-shadow-sm">Velocity</p>
-              <p className="truncate text-3xl font-black text-white drop-shadow-sm">
-                {formatCurrency(computed.salesVelocity, { notation: 'compact' })}
-              </p>
-              <div className="mt-2 flex items-center text-xs text-white/85 drop-shadow-sm">
-                <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-white/90 shadow-sm ring-1 ring-white/40" />
-                <span>Per day (last 30 days, won)</span>
-              </div>
-            </div>
-            <TrendingUp className="h-9 w-9 shrink-0 text-accent drop-shadow-sm" aria-hidden />
-          </div>
-        </GrainyKpiCard>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <KPICard
+          className="!bg-canvas !shadow-none"
+          title="Revenue"
+          value={formatCurrency(computed.wonRevenue, { notation: 'compact' })}
+          change={mom === 0 ? '0' : `${mom > 0 ? '+' : ''}${mom}%`}
+          changeType={mom >= 0 ? 'increase' : 'decrease'}
+          changeLabel="vs last month"
+          trend={hasRevenueTrend ? computed.revenueTrend.map((r) => r.revenue) : undefined}
+        />
+        <KPICard
+          className="!bg-canvas !shadow-none"
+          title="Conversion"
+          value={`${computed.conversionRate.toFixed(1)}%`}
+          subtitle={`${computed.winRate.toFixed(1)}% win rate`}
+          progress={computed.conversionRate / 100}
+        />
+        <KPICard
+          className="!bg-canvas !shadow-none"
+          title="Velocity"
+          value={formatCurrency(computed.salesVelocity, { notation: 'compact' })}
+          subtitle="Per day, last 30 days won"
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <div className="rounded-card border border-line bg-white shadow-card p-5">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-card bg-canvas p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-ink">Revenue Trend</h3>
-              <p className="text-sm text-ink-2 mt-0.5">Won deal value by calendar month (by last update)</p>
+              <h3 className="text-base font-semibold text-ink">Revenue Trend</h3>
+              <p className="mt-0.5 text-xs text-ink-3">Won deal value by calendar month</p>
             </div>
-            <div className="h-10 w-10 shrink-0 rounded-lg border border-accent-soft bg-accent-soft flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-accent" aria-hidden />
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </span>
+          </div>
+          {hasRevenueTrend ? (
+            <PinnedLineChart
+              data={computed.revenueTrend.map((r) => ({ label: r.label, value: r.revenue }))}
+              formatValue={compactMoney}
+            />
+          ) : (
+            <div className="flex h-56 items-center justify-center rounded-ctl bg-white px-4 text-center text-sm text-ink-3">
+              No won revenue in the last six months. Chart updates when deals are marked won.
             </div>
-          </div>
-          <div className="h-60 w-full min-w-0 rounded-card border border-line bg-white p-3">
-            {hasRevenueTrend ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={computed.revenueTrend} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="salesRevFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={ACCENT} stopOpacity={0.35} />
-                      <stop offset="100%" stopColor={ACCENT} stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={{ stroke: '#e5e7eb' }} />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: '#6b7280' }}
-                    axisLine={{ stroke: '#e5e7eb' }}
-                    tickFormatter={(v) =>
-                      formatCurrency(Number(v), { notation: 'compact', maximumFractionDigits: v >= 100000 ? 0 : 1 })
-                    }
-                    width={56}
-                  />
-                  <Tooltip content={<WonRevenueTooltip />} />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    name="Revenue"
-                    stroke={ACCENT}
-                    strokeWidth={2}
-                    fill="url(#salesRevFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-line bg-canvas/80 text-sm text-ink-2 px-4 text-center">
-                No won revenue in the last six months. Chart updates when deals are marked won.
-              </div>
-            )}
-          </div>
+          )}
         </div>
 
-        <div className="rounded-card border border-line bg-white shadow-card p-5">
+        <div className="rounded-card bg-canvas p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-ink">Deals by Stage</h3>
-              <p className="text-sm text-ink-2 mt-0.5">Current pipeline distribution</p>
+              <h3 className="text-base font-semibold text-ink">Deals by Stage</h3>
+              <p className="mt-0.5 text-xs text-ink-3">Current pipeline distribution</p>
             </div>
-            <div className="h-10 w-10 shrink-0 rounded-lg border border-accent-soft bg-accent-soft flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-accent" aria-hidden />
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </span>
+          </div>
+          {hasStageData ? (
+            <HatchedBarChart
+              data={computed.stageBars.map((s) => ({ name: s.name, value: s.count }))}
+              formatValue={(v) => `${Math.round(v)}`}
+            />
+          ) : (
+            <div className="flex h-56 items-center justify-center rounded-ctl bg-white px-4 text-center text-sm text-ink-3">
+              No deals yet. Create deals to see stage distribution.
             </div>
-          </div>
-          <div className="h-60 w-full min-w-0 rounded-xl border border-line bg-white py-2.5 pr-2 pb-2.5 pl-1">
-            {hasStageData ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart layout="vertical" data={computed.stageBars} margin={{ left: 0, right: 8, top: 2, bottom: 2 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: '#6b7280' }} allowDecimals={false} axisLine={{ stroke: '#e5e7eb' }} />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={82}
-                    tick={{ fontSize: 11, fill: '#374151' }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickMargin={4}
-                  />
-                  <Tooltip content={<StageTooltip />} cursor={{ fill: 'rgba(249, 115, 22, 0.06)' }} />
-                  <Bar dataKey="count" name="Deals" fill={ACCENT} radius={[0, 6, 6, 0]} maxBarSize={28} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full flex items-center justify-center rounded-lg border border-dashed border-line bg-canvas/80 text-sm text-ink-2 px-4 text-center">
-                No deals yet. Create deals to see stage distribution.
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </Card>
   )
 }
-
-
-

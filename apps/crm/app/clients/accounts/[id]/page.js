@@ -2046,7 +2046,7 @@ export default function ClientAccountDetailPage() {
                   </Button>
                 </Link>
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {contactsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading contacts..." />
@@ -2170,7 +2170,7 @@ export default function ClientAccountDetailPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {dealsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading deals..." />
@@ -2240,7 +2240,7 @@ export default function ClientAccountDetailPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {projectsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading projects..." />
@@ -2310,7 +2310,7 @@ export default function ClientAccountDetailPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {invoicesLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading invoices..." />

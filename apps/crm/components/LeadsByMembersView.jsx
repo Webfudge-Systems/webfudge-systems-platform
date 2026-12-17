@@ -164,7 +164,7 @@ export function LeadsByMembersView({
       {sections.map((section) => {
         const expanded = !collapsedKeys.has(section.key);
         return (
-          <section key={section.key} className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+          <section key={section.key} className="overflow-hidden rounded-card bg-white shadow-card">
             <div className="border-b border-line p-3">
               <MemberSectionHeader
                 section={section}

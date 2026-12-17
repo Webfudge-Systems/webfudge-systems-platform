@@ -325,7 +325,7 @@ export default function DashboardMyTasksWidget({ className = '' }) {
           }
         />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-white shadow-card">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[2] [&_thead_th]:bg-canvas/95 [&_thead_th]:backdrop-blur-sm">
             <Table
               columns={columns}

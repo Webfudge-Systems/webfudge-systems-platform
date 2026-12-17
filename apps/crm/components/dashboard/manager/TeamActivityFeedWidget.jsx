@@ -13,8 +13,7 @@ import {
   Receipt,
   MessageCircle,
   Building2,
-  Clock,
-} from 'lucide-react'
+  Clock, ArrowUpRight } from 'lucide-react'
 import { fetchCrmActivityFeed } from '../../../lib/api/crmActivityService'
 
 const LIMIT = 8
@@ -246,9 +245,9 @@ export default function TeamActivityFeedWidget({ className = '' }) {
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-accent-soft bg-accent-soft">
-            <Activity className="h-5 w-5 text-accent" />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/activities"
             className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"

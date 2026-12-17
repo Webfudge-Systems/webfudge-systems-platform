@@ -11,7 +11,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts'
-import { Receipt, ChevronRight, Table2 } from 'lucide-react'
+import { Receipt, ChevronRight, Table2, ArrowUpRight } from 'lucide-react'
 import {
   Card,
   TabsWithActions,
@@ -280,9 +280,9 @@ export default function SalesInvoicesWidget({ className = '' }) {
           <p className="mt-0.5 text-sm text-ink-2">Status distribution and recent invoices</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft shadow-sm">
-            <Receipt className="h-5 w-5 text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/clients/invoices"
             className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink-2 shadow-sm transition-colors hover:border-accent-soft hover:text-accent"

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, TimerOff } from 'lucide-react'
+import { ChevronRight, TimerOff, ArrowUpRight } from 'lucide-react'
 import { Card } from '@webfudge/ui'
 import assignmentService from '../../lib/api/assignmentService'
 
@@ -43,9 +43,9 @@ export default function LeadSlaWidget({ className = '' }) {
           <h2 className="text-xl font-semibold text-ink">First-contact SLA</h2>
           <p className="mt-0.5 text-sm text-ink-2">New leads should be contacted within {data.firstContactMinutes} min</p>
         </div>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
-          <TimerOff className="h-[22px] w-[22px] text-accent" aria-hidden />
-        </div>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+        </span>
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3">

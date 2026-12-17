@@ -1981,7 +1981,7 @@ export default function DealDetailPage() {
                   Add Contact
                 </button>
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {dealContactsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading contacts..." />

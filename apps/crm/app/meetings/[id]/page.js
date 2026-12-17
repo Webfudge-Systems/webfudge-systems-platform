@@ -995,7 +995,7 @@ export default function MeetingDetailPage() {
                   </Button>
                 </Link>
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {allAttendees.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -1373,7 +1373,7 @@ export default function MeetingDetailPage() {
                 </Card>
               )}
 
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {tasksLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading tasks…" />

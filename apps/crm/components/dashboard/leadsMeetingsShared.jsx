@@ -146,9 +146,9 @@ export function MeetingsCard({ loading, meetingGroups, className = '' }) {
           <p className="mt-0.5 text-sm text-ink-2">What&apos;s next on your calendar</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
-            <CalendarDays className="h-[22px] w-[22px] text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/meetings"
             className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
@@ -237,9 +237,9 @@ export function LatestLeadsCard({
           <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
-            <Building2 className="h-[22px] w-[22px] text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/sales/lead-companies"
             className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
@@ -281,7 +281,7 @@ export function LatestLeadsCard({
                     <Avatar
                       size="sm"
                       fallback={leadInitials(lead)}
-                      className="bg-accent text-white shadow-sm ring-2 ring-accent-soft"
+                      className="bg-accent-soft text-accent"
                     />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
                       {label}

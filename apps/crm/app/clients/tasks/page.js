@@ -1146,7 +1146,7 @@ export default function ClientsTasksPage() {
 
       <TableResultsCount count={filteredTasks.length} />
 
-      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+      <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading tasks..." />

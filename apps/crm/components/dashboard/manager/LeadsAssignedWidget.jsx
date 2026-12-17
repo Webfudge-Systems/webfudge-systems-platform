@@ -104,7 +104,7 @@ function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
                   <Avatar
                     size="sm"
                     fallback={row.initials}
-                    className="shrink-0 bg-accent text-white ring-2 ring-accent-soft"
+                    className="shrink-0 bg-accent-soft text-accent"
                   />
                   <span className="truncate text-sm font-semibold text-ink group-hover:text-accent">
                     {row.company}
@@ -268,9 +268,9 @@ export default function LeadsAssignedWidget({ className = '' }) {
           <p className="mt-0.5 text-sm text-ink-2">Lead companies by team member</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
-            <Building2 className="h-[22px] w-[22px] text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/sales/lead-companies"
             className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"

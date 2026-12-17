@@ -171,7 +171,7 @@ export default function MyWorkWidget({ className = '' }) {
           <LoadingSpinner size="md" message="Loading tasks…" />
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-white shadow-card">
           {/* Deadlines — fixed row band (~45% in PM); rows grow when panel is tall */}
           <div
             className="flex min-h-0 flex-[1] flex-col divide-y divide-line"
@@ -312,7 +312,7 @@ export default function MyWorkWidget({ className = '' }) {
                     onClick={() => router.push('/clients/tasks')}
                     className={`relative flex min-h-[2rem] items-center justify-center rounded-md text-xs font-medium transition ${
                       isToday
-                        ? 'bg-accent text-white shadow-sm ring-2 ring-accent-soft'
+                        ? 'bg-accent-soft text-accent'
                         : hasDeadline
                           ? 'bg-white text-ink hover:bg-accent-soft'
                           : 'bg-white text-ink-2 hover:bg-canvas'

@@ -325,7 +325,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
   const navRowClass = (active) =>
  `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
       collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
-    } ${active ? 'bg-white text-ink' : 'text-ink-2 hover:bg-white/60 hover:text-ink'}`
+    } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
   const navIconClass = (active) =>
  `h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
 
@@ -365,7 +365,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
       <div
         className={`${
           collapsed ? 'w-20' : 'w-64'
-        } flex h-full min-h-0 flex-shrink-0 flex-col overflow-hidden bg-canvas transition-[width] duration-300`}
+        } flex h-full min-h-0 flex-shrink-0 flex-col overflow-hidden border-r border-line bg-white transition-[width] duration-300`}
       >
         <div className="shrink-0 px-4 pb-2 pt-5">
           <div
@@ -407,7 +407,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
             <button
               type="button"
               onClick={onToggle}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink-2 transition-colors hover:text-ink"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:text-ink"
               aria-label="Hide sidebar"
             >
               <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -472,7 +472,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
 
           {!collapsed && canReadCRM('dashboard') && (
             <div className="pt-5">
-              <div className="rounded-card bg-white p-4 shadow-card">
+              <div className="rounded-card bg-canvas p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-ink">Latest activity</span>
                   <span className="flex shrink-0 items-center gap-3">
@@ -511,7 +511,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
                             href ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
                           }`}
                         >
-                          <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-canvas">
+                          <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white">
                             <AIcon className="h-3.5 w-3.5 text-ink-2" />
                           </div>
                           <div className="min-w-0 flex-1">

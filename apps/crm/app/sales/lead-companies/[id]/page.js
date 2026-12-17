@@ -2120,7 +2120,7 @@ export default function LeadCompanyDetailPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+              <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {contactsLoading ? (
                   <div className="p-12 flex flex-col items-center justify-center">
                     <LoadingSpinner size="lg" message="Loading contacts..." />
@@ -2260,7 +2260,7 @@ export default function LeadCompanyDetailPage() {
                   Add Deal
                 </button>
               </div>
-              <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+              <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {dealsLoading ? (
                   <div className="p-12 flex flex-col items-center justify-center">
                     <LoadingSpinner size="lg" message="Loading deals..." />
@@ -2319,7 +2319,7 @@ export default function LeadCompanyDetailPage() {
                   New proposal
                 </button>
               </div>
-              <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {proposalsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading proposals..." />

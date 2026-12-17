@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Sector } from 'recharts'
-import { PieChart as PieChartIcon, Info, ChevronRight } from 'lucide-react'
+import { PieChart as PieChartIcon, Info, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { scrollbarClass } from '../leadsMeetingsShared'
@@ -251,9 +251,9 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
           <p className="mt-0.5 text-sm text-ink-2">Distribution across assignees</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft shadow-sm">
-            <PieChartIcon className="h-[22px] w-[22px] text-accent" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/sales/lead-companies"
             className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"

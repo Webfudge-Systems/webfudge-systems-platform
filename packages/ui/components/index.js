@@ -146,6 +146,8 @@ export {
   InsightCountBadge,
   DashboardProgressRow,
   progressBarColorForValue,
+  HatchedBarChart,
+  PinnedLineChart,
 } from './DashboardCharts';
 
 // QUICK ACTIONS FAB — shared floating action button base
