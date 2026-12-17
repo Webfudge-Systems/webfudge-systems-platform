@@ -19,14 +19,14 @@ export default function DashboardBarTooltip({
   const unitText = typeof unit === 'function' ? unit(value, row, entry) : unit
 
   return (
-    <div className="min-w-[9rem] rounded-xl border border-gray-200/90 bg-white/95 px-3 py-2.5 shadow-lg ring-1 ring-black/5 backdrop-blur-sm">
-      <p className="text-sm font-semibold text-gray-900">{name}</p>
-      <p className="mt-1 text-xs text-gray-600">
-        <span className="font-bold tabular-nums text-gray-900">{value}</span>
+    <div className="min-w-[9rem] rounded-xl bg-ink px-3 py-2.5 text-white shadow-[0_8px_24px_rgba(21,20,15,0.25)]">
+      <p className="text-sm font-semibold text-white">{name}</p>
+      <p className="mt-1 text-xs text-white/70">
+        <span className="font-semibold tabular-nums text-white">{value}</span>
         {unitText ? (
           <>
             {' '}
-            <span className="font-medium text-gray-600">{unitText}</span>
+            <span className="font-normal text-white/70">{unitText}</span>
           </>
         ) : null}
       </p>
@@ -35,4 +35,4 @@ export default function DashboardBarTooltip({
 }
 
 /** Shared hover highlight for dashboard bar charts. */
-export const DASHBOARD_BAR_TOOLTIP_CURSOR = { fill: 'rgba(255, 122, 32, 0.07)', radius: 8 }
+export const DASHBOARD_BAR_TOOLTIP_CURSOR = { fill: 'rgba(21, 20, 15, 0.03)', radius: 10 }

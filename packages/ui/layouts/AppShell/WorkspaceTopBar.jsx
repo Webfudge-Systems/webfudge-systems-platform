@@ -46,7 +46,7 @@ export function WorkspaceTopBar({ onOpenSidebar, branding }) {
               />
             </div>
           ) : branding.brandName ? (
-            <span className="text-sm font-semibold text-gray-900 truncate hidden sm:block">
+            <span className="text-sm font-semibold text-ink truncate hidden sm:block">
               {branding.brandName}
             </span>
           ) : null}

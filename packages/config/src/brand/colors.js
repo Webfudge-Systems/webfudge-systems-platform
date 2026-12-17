@@ -98,6 +98,35 @@ const brandShadows = {
   soft: '0 2px 8px rgba(0, 0, 0, 0.08)',
 };
 
+// ============================================
+// FUDGE MINIMAL UI TOKENS (see .claude/skills/fudge-minimal-ui)
+// Cream canvas, white cards, one orange accent, soft tints.
+// ============================================
+const minimalTokens = {
+  canvas: '#F4F2E8',
+  canvas2: '#EAE7DA',
+  card: '#FFFFFF',
+  ink: '#15140F',
+  ink2: '#6B6A62',
+  ink3: '#A19F94',
+  line: '#EFEDE3',
+  accent: '#F5630F',
+  accentSoft: '#FFEADD',
+  sage: '#E1EFD6',
+  sageInk: '#3F6B2A',
+  skySoft: '#E3ECFB',
+  skyInk: '#3B5FA8',
+  sandSoft: '#F6ECD3',
+  sandInk: '#8A6416',
+  roseSoft: '#FBE3E0',
+  roseInk: '#A8392E',
+  hatch: 'repeating-linear-gradient(135deg, #CFCDC2 0 1px, transparent 1px 5px)',
+  radiusCard: '20px',
+  radiusCtl: '12px',
+  radiusPill: '999px',
+  shadowCard: '0 1px 2px rgba(21, 20, 15, 0.04)',
+};
+
 // Usage Guidelines
 const brandUsage = {
   primary: {
@@ -135,6 +164,7 @@ module.exports = {
   brandColors,
   brandGradients,
   brandShadows,
+  minimalTokens,
   brandUsage,
   getTailwindColors,
 };

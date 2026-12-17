@@ -37,107 +37,80 @@ const KPICard = ({
   className = '',
   compact = false,
 }) => {
+  // Minimal language: every scheme is a soft tint of one of five hues; only orange is saturated.
+  const TINTS = {
+    accent: { iconBg: 'bg-accent-soft', iconColor: 'text-accent', dotColor: 'bg-accent' },
+    sage: { iconBg: 'bg-sage', iconColor: 'text-sage-ink', dotColor: 'bg-sage-ink' },
+    sky: { iconBg: 'bg-sky-soft', iconColor: 'text-sky-ink', dotColor: 'bg-sky-ink' },
+    sand: { iconBg: 'bg-sand-soft', iconColor: 'text-sand-ink', dotColor: 'bg-sand-ink' },
+    rose: { iconBg: 'bg-rose-soft', iconColor: 'text-rose-ink', dotColor: 'bg-rose-ink' },
+    neutral: { iconBg: 'bg-canvas-2', iconColor: 'text-ink-2', dotColor: 'bg-ink-3' },
+  }
   const colorClasses = {
-    orange: {
-      iconBg: 'bg-brand-primary/10',
-      iconColor: 'text-brand-primary',
-      dotColor: 'bg-orange-500',
-    },
-    yellow: {
-      iconBg: 'bg-yellow-50',
-      iconColor: 'text-yellow-500',
-      dotColor: 'bg-yellow-500',
-    },
-    green: {
-      iconBg: 'bg-green-50',
-      iconColor: 'text-green-500',
-      dotColor: 'bg-green-500',
-    },
-    red: {
-      iconBg: 'bg-red-50',
-      iconColor: 'text-red-500',
-      dotColor: 'bg-red-500',
-    },
-    blue: {
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-500',
-      dotColor: 'bg-blue-500',
-    },
-    purple: {
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-500',
-      dotColor: 'bg-purple-500',
-    },
-    emerald: {
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-500',
-      dotColor: 'bg-emerald-500',
-    },
-    indigo: {
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-500',
-      dotColor: 'bg-indigo-500',
-    },
+    orange: TINTS.accent,
+    yellow: TINTS.sand,
+    green: TINTS.sage,
+    red: TINTS.rose,
+    blue: TINTS.sky,
+    purple: TINTS.neutral,
+    emerald: TINTS.sage,
+    indigo: TINTS.sky,
   }
 
-  const colors = colorClasses[colorScheme] || colorClasses.blue
+  const colors = colorClasses[colorScheme] || TINTS.sky
 
-  const paddingClass = compact ? 'pl-5 pt-3 pb-0 pr-0 sm:pl-6 sm:pt-4' : 'p-6 pb-0 pr-0'
+  const paddingClass = compact ? 'px-5 py-4' : 'p-5 sm:p-6'
   const showFooter = !compact && (change || (!change && subtitle))
 
-  const iconBoxClass =
-    'relative h-32 w-32 shrink-0 self-start overflow-hidden rounded-2xl rounded-bl-[0] rounded-tr-[0]'
-  const iconImgClass = 'absolute -bottom-7 -right-7 h-32 w-32'
-
-  const titleClass = 'mb-2 text-sm font-medium text-gray-600'
+  const titleClass = 'mb-1.5 text-[13px] font-normal text-ink-2'
   const valueClass = clsx(
-    'max-w-full truncate text-3xl font-bold sm:text-4xl text-gray-900',
-    showFooter && 'mb-2'
+    'max-w-full truncate text-[28px] font-semibold leading-tight tabular-nums tracking-[-0.02em] text-ink sm:text-[30px]',
+    showFooter && 'mb-2.5'
   )
-  const footerClass = 'flex items-center gap-1.5 text-sm text-gray-500'
-  const dotClass = `h-2 w-2 rounded-full ${colors.dotColor}`
-  const changeClass =
-    changeType === 'increase' ? 'font-medium text-green-600' : 'font-medium text-red-600'
+  const footerClass = 'flex items-center gap-1.5 text-xs text-ink-3'
+  const changePillClass = clsx(
+    'rounded-pill px-2 py-0.5 text-xs font-medium',
+    changeType === 'increase' ? 'bg-sage text-sage-ink' : 'bg-rose-soft text-rose-ink'
+  )
 
   return (
     <Card
       variant="elevated"
       className={clsx(
         paddingClass,
-        onClick &&
-          'cursor-pointer hover:shadow-[0_6px_26px_rgba(15,23,42,0.13),0_3px_8px_rgba(15,23,42,0.07)] transition-shadow',
+        onClick && 'cursor-pointer transition-shadow hover:shadow-[0_4px_18px_rgba(21,20,15,0.07)]',
         className
       )}
+      padding={false}
       onClick={onClick}
     >
-      <div className="flex justify-between items-start">
-        <div className="min-w-0 flex-1 pr-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className={titleClass}>{title}</p>
           <p className={valueClass} title={valueTitle || undefined}>
             {value}
           </p>
           {showFooter && change && (
             <div className={footerClass}>
-              <span className={dotClass} aria-hidden />
-              <span className={changeClass}>{change}</span>
-              {change !== '0' && <span className="ml-1">this period</span>}
+              <span className={changePillClass}>{change}</span>
+              {change !== '0' && <span>this period</span>}
             </div>
           )}
           {showFooter && !change && subtitle && (
             <div className={footerClass}>
-              <span className={dotClass} aria-hidden />
+              <span className={clsx('h-1.5 w-1.5 rounded-full', colors.dotColor)} aria-hidden />
               <span>{subtitle}</span>
             </div>
           )}
         </div>
         {Icon && (
           <div
-            className={clsx(iconBoxClass, colors.iconBg)}
+            className={clsx(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+              colors.iconBg
+            )}
           >
-            <Icon
-              className={clsx(iconImgClass, colors.iconColor)}
-              aria-hidden
-            />
+            <Icon className={clsx('h-[18px] w-[18px]', colors.iconColor)} aria-hidden />
           </div>
         )}
       </div>

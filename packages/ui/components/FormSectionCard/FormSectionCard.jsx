@@ -17,7 +17,7 @@ export function FormSectionCard({
     <Card
       variant="elevated"
       padding={false}
-      className={clsx('rounded-2xl p-6', cardClassName, className)}
+      className={clsx('p-6', cardClassName, className)}
     >
       <div
         className={clsx(
@@ -30,25 +30,25 @@ export function FormSectionCard({
           {Icon ? (
             <div
               className={clsx(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm',
-                'bg-brand-primary',
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                'bg-accent-soft',
                 iconContainerClassName
               )}
             >
-              <Icon className={clsx('h-5 w-5 text-white', iconClassName)} />
+              <Icon className={clsx('h-5 w-5 text-accent', iconClassName)} />
             </div>
           ) : null}
           <div className="min-w-0">
             {title ? (
               <h3
-                className="text-lg font-semibold text-gray-900"
+                className="text-base font-semibold text-ink"
               >
                 {title}
               </h3>
             ) : null}
             {description ? (
               <p
-                className="text-sm text-gray-600"
+                className="text-xs text-ink-3"
               >
                 {description}
               </p>

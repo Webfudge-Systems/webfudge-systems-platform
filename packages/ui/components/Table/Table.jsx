@@ -39,15 +39,15 @@ function SortHeaderIndicator({ direction, priority }) {
   return (
     <span className="ml-1.5 inline-flex shrink-0 items-center gap-0.5">
       {!direction ? (
-        <ArrowUpDown className="h-3.5 w-3.5 text-gray-400 opacity-0 transition-opacity group-hover/th:opacity-100" aria-hidden />
+        <ArrowUpDown className="h-3.5 w-3.5 text-ink-3 opacity-0 transition-opacity group-hover/th:opacity-100" aria-hidden />
       ) : direction === 'asc' ? (
-        <ArrowUp className="h-3.5 w-3.5 text-orange-600" aria-hidden />
+        <ArrowUp className="h-3.5 w-3.5 text-accent" aria-hidden />
       ) : (
-        <ArrowDown className="h-3.5 w-3.5 text-orange-600" aria-hidden />
+        <ArrowDown className="h-3.5 w-3.5 text-accent" aria-hidden />
       )}
       {priority != null && priority > 1 ? (
         <span
-          className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-orange-100 px-1 text-[10px] font-bold leading-none text-orange-800"
+          className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-accent-soft px-1 text-[10px] font-semibold leading-none text-accent"
           title={`Sort priority ${priority}`}
         >
           {priority}
@@ -87,41 +87,40 @@ export function Table({
   const variants = {
     default: {
       container: 'overflow-x-auto bg-white',
-      table: 'min-w-full divide-y divide-gray-200',
-      header: 'bg-gray-50',
-      headerCell:
-        'px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider',
-      body: 'bg-white divide-y divide-gray-100',
-      row: 'hover:bg-gray-50 transition-colors duration-150',
-      cell: 'px-6 py-4 text-sm text-gray-900',
+      table: 'min-w-full divide-y divide-line',
+      header: 'bg-white',
+      headerCell: 'px-6 py-3 text-left text-xs font-normal text-ink-3',
+      body: 'bg-white divide-y divide-line',
+      row: 'hover:bg-canvas/70 transition-colors duration-150',
+      cell: 'px-6 py-4 text-sm text-ink',
     },
     modern: {
-      container: 'overflow-x-auto bg-white border border-gray-200 rounded-xl',
+      container: 'overflow-x-auto bg-white rounded-card shadow-card',
       table: 'min-w-full',
-      header: 'bg-gray-50 border-b border-gray-200',
-      headerCell: 'px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wide',
-      body: 'bg-white divide-y divide-gray-100',
-      row: 'hover:bg-blue-50/50 transition-all duration-200 group',
-      cell: 'px-6 py-4 text-sm text-gray-700 group-hover:text-gray-900',
+      header: 'bg-white border-b border-line',
+      headerCell: 'px-6 py-4 text-left text-xs font-normal text-ink-3',
+      body: 'bg-white divide-y divide-line',
+      row: 'hover:bg-canvas/70 transition-colors duration-150 group',
+      cell: 'px-6 py-4 text-sm text-ink-2 group-hover:text-ink',
     },
     compact: {
       container: 'overflow-x-auto bg-white',
       table: 'min-w-full',
-      header: 'bg-white border-b-2 border-gray-200',
-      headerCell: 'px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase',
-      body: 'bg-white divide-y divide-gray-100',
-      row: 'hover:bg-gray-50 transition-colors',
-      cell: 'px-4 py-3 text-sm text-gray-700',
+      header: 'bg-white border-b border-line',
+      headerCell: 'px-4 py-3 text-left text-xs font-normal text-ink-3',
+      body: 'bg-white divide-y divide-line',
+      row: 'hover:bg-canvas/70 transition-colors',
+      cell: 'px-4 py-3 text-sm text-ink-2',
     },
     /** Same as modern but no outer border/radius — use inside `rounded-xl border` shell with `TableEmptyBelow`. */
     modernEmbedded: {
       container: 'overflow-x-auto bg-white',
       table: 'min-w-full',
-      header: 'bg-gray-50 border-b border-gray-200',
-      headerCell: 'px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wide',
-      body: 'bg-white divide-y divide-gray-100',
-      row: 'hover:bg-blue-50/50 transition-all duration-200 group',
-      cell: 'px-6 py-4 text-sm text-gray-700 group-hover:text-gray-900',
+      header: 'bg-white border-b border-line',
+      headerCell: 'px-6 py-4 text-left text-xs font-normal text-ink-3',
+      body: 'bg-white divide-y divide-line',
+      row: 'hover:bg-canvas/70 transition-colors duration-150 group',
+      cell: 'px-6 py-4 text-sm text-ink-2 group-hover:text-ink',
     },
   }
 
@@ -240,7 +239,7 @@ export function Table({
                     <button
                       type="button"
                       className={clsx(
-                        'inline-flex max-w-full items-center text-left uppercase tracking-wide transition-colors hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 rounded-sm',
+                        'inline-flex max-w-full items-center text-left transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 rounded-sm',
                         canResize && 'pr-2'
                       )}
                       onClick={(event) => column.onHeaderClick?.(event)}
@@ -260,7 +259,7 @@ export function Table({
                       role="separator"
                       aria-orientation="vertical"
                       aria-label={`Resize ${title || 'column'}`}
-                      className="absolute right-0 top-0 z-10 h-full w-2 translate-x-1/2 cursor-col-resize touch-none before:absolute before:inset-y-1 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-gray-300/90 hover:before:bg-orange-400 active:before:bg-orange-500"
+                      className="absolute right-0 top-0 z-10 h-full w-2 translate-x-1/2 cursor-col-resize touch-none before:absolute before:inset-y-1 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-ink-3/40 hover:before:bg-accent active:before:bg-accent"
                       onMouseDown={(event) =>
                         startResize(event, column, index, event.currentTarget.parentElement)
                       }
