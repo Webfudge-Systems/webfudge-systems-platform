@@ -13,9 +13,11 @@ import {
   ClipboardList,
   Settings,
   Grid3X3,
+  FileText,
   PanelLeftClose,
 } from 'lucide-react'
 import { SidebarProductBranding } from '@webfudge/ui'
+import { getAppUrl } from '@webfudge/utils'
 import { ACCOUNTS_SITE } from '../lib/site'
 
 const items = [
@@ -28,6 +30,7 @@ const items = [
   { label: 'Audit Logs', href: '/audit-logs', icon: ClipboardList },
   { label: 'Organization', href: '/settings', icon: Settings },
   { label: 'App Access', href: '/app-access', icon: Grid3X3 },
+  { label: 'Invoice', href: getAppUrl('invoice'), icon: FileText },
 ]
 
 export default function AccountsSidebar({ collapsed = false, onToggle }) {

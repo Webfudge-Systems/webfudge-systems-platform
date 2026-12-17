@@ -9,9 +9,10 @@ const APP_URLS = {
   vendor: process.env.NEXT_PUBLIC_VENDOR_APP_URL || 'http://localhost:3004',
   pm: process.env.NEXT_PUBLIC_PM_APP_URL || 'http://localhost:3006',
   crm: process.env.NEXT_PUBLIC_CRM_APP_URL || 'http://localhost:3007',
+  invoice: process.env.NEXT_PUBLIC_INVOICE_APP_URL || 'http://localhost:3010',
 }
 
-/** @param {'landing'|'accounts'|'vendor'|'pm'|'crm'} slug */
+/** @param {'landing'|'accounts'|'vendor'|'pm'|'crm'|'invoice'} slug */
 export function getAppUrl(slug) {
   return (APP_URLS[slug] || APP_URLS.landing).replace(/\/$/, '')
 }
