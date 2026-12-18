@@ -5,21 +5,21 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
 import { getAppUrl } from '@webfudge/utils'
-import { Home, FileText, Users, Package, CreditCard, BarChart3, Settings, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid } from 'lucide-react'
+import { Home, FileText, Users, Package, CreditCard, BarChart3, Settings, Repeat, PanelLeftClose, ChevronsUpDown, Moon, Sun, LogOut, LayoutGrid } from 'lucide-react'
 import { INVOICE_SITE } from '../lib/site'
 import { ROLE_LABEL, invoiceCan } from '../lib/roles'
 import { useInvoiceRole } from '../lib/useInvoiceRole'
 import { useTheme } from '../lib/theme'
 
-// Home is built. The rest are placeholders and are marked, not linked, until they ship.
 const NAV = [
   { label: 'Home', href: '/', icon: Home, area: 'invoices' },
-  { label: 'Invoices', icon: FileText, area: 'invoices' },
-  { label: 'Customers', icon: Users, area: 'customers' },
-  { label: 'Items', icon: Package, area: 'items' },
-  { label: 'Payments', icon: CreditCard, area: 'payments' },
-  { label: 'Reports', icon: BarChart3, area: 'reports' },
-  { label: 'Settings', icon: Settings, area: 'settings' },
+  { label: 'Invoices', href: '/invoices', icon: FileText, area: 'invoices' },
+  { label: 'Recurring', href: '/recurring', icon: Repeat, area: 'invoices' },
+  { label: 'Customers', href: '/customers', icon: Users, area: 'customers' },
+  { label: 'Items', href: '/items', icon: Package, area: 'items' },
+  { label: 'Payments', href: '/payments', icon: CreditCard, area: 'payments' },
+  { label: 'Reports', href: '/reports', icon: BarChart3, area: 'reports' },
+  { label: 'Settings', href: '/settings', icon: Settings, area: 'settings' },
 ]
 
 export default function InvoiceSidebar({ collapsed = false, onToggle }) {
