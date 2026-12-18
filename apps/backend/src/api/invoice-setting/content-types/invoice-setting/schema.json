@@ -1,0 +1,76 @@
+{
+  "kind": "collectionType",
+  "collectionName": "invoice_settings",
+  "info": {
+    "singularName": "invoice-setting",
+    "pluralName": "invoice-settings",
+    "displayName": "Invoice Setting",
+    "description": "Invoice Setting (Fudge Invoice)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "businessName": {
+      "type": "string"
+    },
+    "businessEmail": {
+      "type": "email"
+    },
+    "businessPhone": {
+      "type": "string"
+    },
+    "businessAddress": {
+      "type": "text"
+    },
+    "gstin": {
+      "type": "string"
+    },
+    "pan": {
+      "type": "string"
+    },
+    "logoUrl": {
+      "type": "string"
+    },
+    "numberPrefix": {
+      "type": "string",
+      "default": "INV-"
+    },
+    "nextNumber": {
+      "type": "integer",
+      "default": 1
+    },
+    "defaultCurrency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "defaultTaxRate": {
+      "type": "decimal",
+      "default": 18
+    },
+    "defaultTaxLabel": {
+      "type": "string",
+      "default": "GST"
+    },
+    "defaultDueDays": {
+      "type": "integer",
+      "default": 15
+    },
+    "defaultNotes": {
+      "type": "text"
+    },
+    "defaultTerms": {
+      "type": "text"
+    },
+    "showSignature": {
+      "type": "boolean",
+      "default": false
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
