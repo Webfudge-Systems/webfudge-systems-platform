@@ -236,7 +236,7 @@ export function WorkspaceHeader({
   const handleBack = onBack ?? (() => router.back())
 
   return (
-    <Card variant="ghost" className="relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 !py-3 md:-mx-6 md:-mt-6 md:!px-6">
+    <Card variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
       <div className="flex items-center justify-between">
         <div className="flex-1">
           {showBack ? (
