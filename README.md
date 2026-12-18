@@ -15,7 +15,6 @@ We design and ship:
 - **CRM & sales** — leads, contacts, deals, proposals, invoices, pipelines
 - **Project management** — projects, tasks, timelines, team workload
 - **Accounts & billing** — organizations, users, roles, subscriptions
-- **Vendor portal** — vendor / license oversight
 
 **Vision:** A future where operations, data, and teams live on one central platform—not scattered across dozens of SaaS logins.
 
@@ -32,7 +31,6 @@ We design and ship:
 | --- | --- | ---: | --- |
 | Landing | `apps/landing` | 3000 | Marketing site, signup, product pages |
 | Accounts | `apps/accounts` | 3003 | Orgs, users, billing, RBAC |
-| Vendor | `apps/vendor` | 3004 | Vendor / license oversight |
 | PM | `apps/pm` | 3006 | Projects, tasks, delivery |
 | CRM | `apps/crm` | 3007 | Sales, leads, deals, clients, proposals |
 | Backend | `apps/backend` | 1338 | Strapi CMS & REST API |
@@ -52,7 +50,6 @@ webfudge-platform/
 │   ├── crm/                  # CRM workspace
 │   ├── pm/                   # Project management
 │   ├── accounts/             # Account & org admin
-│   ├── vendor/               # Vendor portal
 │   └── backend/              # Strapi API
 ├── packages/
 │   ├── ui/                   # Shared components (tables, charts, layout)
@@ -105,7 +102,6 @@ npm run dev:crm
 npm run dev:pm
 npm run dev:accounts
 npm run dev:landing
-npm run dev:vendor
 npm run dev:backend
 ```
 
@@ -134,7 +130,7 @@ Each app has its own `.env.example`. Copy and fill before running:
 cp apps/backend/.env.example apps/backend/.env
 cp apps/crm/.env.example apps/crm/.env
 cp apps/pm/.env.example apps/pm/.env
-# … same pattern for landing, accounts, vendor
+# … same pattern for landing, accounts
 ```
 
 See **[docs/ENVIRONMENT.md](./docs/ENVIRONMENT.md)** for variable details.

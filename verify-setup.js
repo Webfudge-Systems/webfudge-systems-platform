@@ -128,7 +128,7 @@ docs.forEach((doc) => {
 
 // 3. Apps Structure
 log.title('3. Applications');
-const apps = ['landing', 'crm', 'pm', 'accounts', 'vendor', 'backend'];
+const apps = ['landing', 'crm', 'pm', 'accounts', 'backend'];
 
 apps.forEach((app) => {
   const appPath = path.join('apps', app);
@@ -234,7 +234,6 @@ const buildDirs = [
   'apps/crm/.next',
   'apps/pm/.next',
   'apps/accounts/.next',
-  'apps/vendor/.next',
   'apps/backend/.cache',
 ];
 
