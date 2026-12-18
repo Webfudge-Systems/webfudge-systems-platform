@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -1172,6 +1173,7 @@ export default function MeetingsPage() {
           icon={CalendarDays}
           colorScheme="orange"
           subtitle={`${kpis.total} total`}
+          trend={dailyCountSeries(meetings, 'startTime', 14)}
         />
         <KPICard
           title="Upcoming"
@@ -1179,6 +1181,7 @@ export default function MeetingsPage() {
           icon={CalendarClock}
           colorScheme="orange"
           subtitle="Scheduled ahead"
+          progress={ratioPercent(kpis.upcoming, kpis.total)}
         />
         <KPICard
           title="Today"
@@ -1186,6 +1189,7 @@ export default function MeetingsPage() {
           icon={Clock}
           colorScheme="orange"
           subtitle="Meetings today"
+          progress={ratioPercent(kpis.today, kpis.total)}
         />
         <KPICard
           title="Completed this week"
@@ -1193,6 +1197,7 @@ export default function MeetingsPage() {
           icon={CheckCircle2}
           colorScheme="orange"
           subtitle="This week"
+          progress={ratioPercent(kpis.completedThisWeek, kpis.total)}
         />
       </div>
 

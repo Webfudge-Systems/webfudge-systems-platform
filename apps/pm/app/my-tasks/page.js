@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@webfudge/auth';
@@ -1160,6 +1161,7 @@ export default function MyTasksPage() {
           }
           icon={ClipboardList}
           colorScheme="orange"
+          segments={segmentsFromCounts([taskKpis.todo, taskKpis.inProgress, taskKpis.completed])}
         />
         <KPICard
           title="To Do"
@@ -1167,6 +1169,7 @@ export default function MyTasksPage() {
           subtitle={taskKpis.todo === 0 ? 'No tasks' : `${taskKpis.todo} ${taskKpis.todo === 1 ? 'task' : 'tasks'}`}
           icon={ListTodo}
           colorScheme="orange"
+          progress={ratioPercent(taskKpis.todo, taskKpis.total)}
         />
         <KPICard
           title="In Progress"
@@ -1176,6 +1179,7 @@ export default function MyTasksPage() {
           }
           icon={PlayCircle}
           colorScheme="orange"
+          progress={ratioPercent(taskKpis.inProgress, taskKpis.total)}
         />
         <KPICard
           title="Completed"
@@ -1185,6 +1189,7 @@ export default function MyTasksPage() {
           }
           icon={CheckCircle}
           colorScheme="orange"
+          progress={ratioPercent(taskKpis.completed, taskKpis.total)}
         />
       </div>
 

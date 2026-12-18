@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -936,6 +937,7 @@ export default function ClientAccountsPage() {
           subtitle={clientStats.all === 0 ? 'No clients' : `${clientStats.all} ${clientStats.all === 1 ? 'client' : 'clients'}`}
           icon={Building2}
           colorScheme="orange"
+          trend={dailyCountSeries(accounts, 'createdAt', 14)}
         />
         <KPICard
           title="Active Clients"
@@ -943,6 +945,7 @@ export default function ClientAccountsPage() {
           subtitle={clientStats.active === 0 ? 'No clients' : `${clientStats.active} ${clientStats.active === 1 ? 'client' : 'clients'}`}
           icon={CheckCircle}
           colorScheme="orange"
+          progress={ratioPercent(clientStats.active, clientStats.all)}
         />
         <KPICard
           title="Inactive Clients"
@@ -950,6 +953,7 @@ export default function ClientAccountsPage() {
           subtitle={clientStats.inactive === 0 ? 'No clients' : `${clientStats.inactive} ${clientStats.inactive === 1 ? 'client' : 'clients'}`}
           icon={AlertCircle}
           colorScheme="orange"
+          progress={ratioPercent(clientStats.inactive, clientStats.all)}
         />
       </div>
 
