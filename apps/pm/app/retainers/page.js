@@ -17,9 +17,9 @@ const monthLabel = (k) => {
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 };
 const STATE = {
-  ok: { bar: 'bg-emerald-500', chip: 'bg-sage text-sage-ink', label: 'On track' },
-  warning: { bar: 'bg-amber-500', chip: 'bg-sand-soft text-sand-ink', label: '80%+ used' },
-  over: { bar: 'bg-red-500', chip: 'bg-rose-soft text-rose-ink', label: 'Used up' },
+  ok: { bar: 'bg-sage-ink', chip: 'bg-sage text-sage-ink', label: 'On track' },
+  warning: { bar: 'bg-sand-ink', chip: 'bg-sand-soft text-sand-ink', label: '80%+ used' },
+  over: { bar: 'bg-rose-ink', chip: 'bg-rose-soft text-rose-ink', label: 'Used up' },
 };
 const EMPTY = { name: '', clientAccount: '', project: '', unit: 'hours', monthlyAllowance: '', rollover: 'none', rolloverCap: '', startMonth: monthNow(), endMonth: '', accountManager: '', active: true };
 const userName = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.username || u?.email;
@@ -240,7 +240,7 @@ export default function RetainersPage() {
         </p>
       ) : null}
       {adding ? (
-        <Card className="border border-accent-soft bg-accent-soft/40 p-4">
+        <Card className="bg-accent-soft/40 p-4">
           <RetainerForm
             clients={clients}
             projects={projects}
@@ -307,7 +307,7 @@ export default function RetainersPage() {
                         </div>
                         <div className="relative h-2.5 rounded-full bg-canvas">
                           <div className={`h-2.5 rounded-full ${st.bar}`} style={{ width: `${Math.min(100, s.pct)}%` }} />
-                          <div className="absolute -top-0.5 h-3.5 w-0.5 bg-gray-400" style={{ left: '80%' }} title="80% alert" />
+                          <div className="absolute -top-0.5 h-3.5 w-0.5 bg-ink-3" style={{ left: '80%' }} title="80% alert" />
                         </div>
                         <p className="text-xs text-ink-2">
                           {s.remaining >= 0 ? `${s.remaining}${unit} left` : `${Math.abs(s.remaining)}${unit} over`}
@@ -327,7 +327,7 @@ export default function RetainersPage() {
                           </button>
                           <button
                             type="button"
-                            className="rounded p-1.5 text-red-500 hover:bg-rose-soft"
+                            className="rounded p-1.5 text-rose-ink hover:bg-rose-soft"
                             onClick={() => window.confirm(`Delete the retainer "${r.name}"?`) && run(() => strapiClient.delete(`/retainers/${r.id}`), 'Retainer deleted.')}
                             aria-label={`Delete ${r.name}`}
                           >

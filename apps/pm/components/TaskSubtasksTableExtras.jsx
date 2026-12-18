@@ -207,7 +207,7 @@ export function TaskSubtasksAfterRow({
               fallback={empty ? '?' : derived.avatarFallback}
               alt={label || 'Reporter'}
               size="sm"
-              className={`text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
+              className={`text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
             />
             <span className={`truncate text-xs font-semibold ${empty ? 'text-ink-3' : 'text-ink'}`}>
               {empty ? '—' : label}
@@ -413,7 +413,7 @@ export function TaskSubtasksAfterRow({
             type="button"
             variant="outline"
             size="sm"
-            className="gap-1.5 border-accent-soft text-orange-800 hover:bg-accent-soft"
+            className="gap-1.5 border-accent-soft text-accent hover:bg-accent-soft"
             onClick={() => onAddSubtask?.(row)}
           >
             <Plus className="h-3.5 w-3.5" />

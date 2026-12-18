@@ -30,7 +30,7 @@ export function computeTeamWorkload(people, tasks, limit = 5) {
         id,
         name: person?.name || 'Unknown',
         initials: person?.initials || '?',
-        color: person?.color || 'bg-gray-500',
+        color: person?.color || 'bg-ink-3',
         avatar: person?.avatar,
         openCount: count,
       };

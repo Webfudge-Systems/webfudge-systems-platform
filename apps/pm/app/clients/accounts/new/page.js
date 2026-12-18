@@ -412,7 +412,7 @@ export default function NewClientAccountPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+          <CheckCircle2 className="w-16 h-16 text-sage-ink mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-ink mb-2">Success!</h2>
           <p className="text-ink-2 mb-4">Client account created successfully</p>
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
@@ -1006,7 +1006,7 @@ export default function NewClientAccountPage() {
 
           {errors.submit && (
             <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-ink flex-shrink-0" />
               <p className="text-rose-ink">{errors.submit}</p>
             </div>
           )}

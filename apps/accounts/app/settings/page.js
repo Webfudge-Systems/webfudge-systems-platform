@@ -247,8 +247,8 @@ export default function SettingsPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <div className="h-fit rounded-2xl border border-accent-soft bg-accent-soft p-5 shadow-[0_3px_16px_rgba(15,23,42,0.06)]">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-accent shadow-sm ring-1 ring-accent-soft">
+            <div className="h-fit rounded-2xl bg-canvas p-5 shadow-[0_3px_16px_rgba(15,23,42,0.06)]">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-accent shadow-sm">
                 <Settings className="h-5 w-5" aria-hidden />
               </div>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-accent/90">

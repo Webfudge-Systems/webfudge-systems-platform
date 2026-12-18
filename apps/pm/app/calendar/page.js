@@ -179,7 +179,7 @@ export default function WorkspaceCalendarPage() {
                 variant={filter === f.id ? 'primary' : 'outline'}
                 className={
                   filter === f.id
-                    ? 'bg-accent hover:bg-orange-700 border-accent'
+                    ? 'bg-accent hover:bg-accent border-accent'
                     : 'border-line'
                 }
                 onClick={() => setFilter(f.id)}

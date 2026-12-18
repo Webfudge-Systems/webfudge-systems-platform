@@ -755,7 +755,7 @@ export default function UsersPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Organization's Users"
         subtitle="Manage organization users, invitations, access, and lifecycle."

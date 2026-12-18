@@ -456,7 +456,7 @@ export default function DepartmentsPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Departments"
         subtitle="Manage department hierarchy, leads, and user mapping."

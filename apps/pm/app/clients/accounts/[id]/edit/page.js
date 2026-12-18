@@ -349,9 +349,9 @@ export default function EditClientAccountPage() {
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="text-center">
-          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
+          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-sage-ink" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Client account updated successfully</p>
           <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />

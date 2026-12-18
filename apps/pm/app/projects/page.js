@@ -234,9 +234,9 @@ function formatShortDate(iso) {
 
 /** Overlapping avatar rings — same vocabulary as TaskAssigneesPicker */
 const TEAM_STACK_RINGS = [
- 'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function TeamAvatarStack({ members, maxShown = 4, className }) {
@@ -262,7 +262,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
             fallback={derived.avatarFallback}
             size="sm"
             className={clsx(
- 'relative border-2 border-white bg-gray-600 text-white',
+ 'relative border-2 border-white bg-ink-3 text-white',
               TEAM_STACK_RINGS[i % TEAM_STACK_RINGS.length],
               i > 0 && '-ml-2'
             )}
@@ -643,7 +643,7 @@ export default function ProjectsPage() {
           const commentCount = Number(commentCountsByProjectId[String(row.id)] || 0);
           return (
             <div className="flex min-w-0 max-w-full items-start gap-3">
-              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-2">
                   <button
@@ -749,7 +749,7 @@ export default function ProjectsPage() {
                   fallback={empty ? '?' : derived.avatarFallback}
                   alt={label || 'Owner'}
                   size="sm"
-                  className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
+                  className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
                 />
                 <span
                   className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${
@@ -768,7 +768,7 @@ export default function ProjectsPage() {
                   <button
                     type="button"
                     className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium ${
-                      !row.projectManager?.id ? 'bg-accent-soft text-orange-900' : 'text-ink-2 hover:bg-canvas'
+                      !row.projectManager?.id ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-canvas'
                     }`}
                     onClick={() => {
                       setOwnerMenuProjectId(null);
@@ -784,7 +784,7 @@ export default function ProjectsPage() {
                         key={u.id}
                         type="button"
                         className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs ${
-                          selected ? 'bg-accent-soft font-semibold text-orange-900' : 'text-ink hover:bg-canvas'
+                          selected ? 'bg-accent-soft font-semibold text-accent' : 'text-ink hover:bg-canvas'
                         }`}
                         onClick={() => {
                           setOwnerMenuProjectId(null);
@@ -858,7 +858,7 @@ export default function ProjectsPage() {
                 fallback={empty ? '?' : initials}
                 alt={label || 'Client account'}
                 size="sm"
-                className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
+                className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
               />
               <span
                 className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${

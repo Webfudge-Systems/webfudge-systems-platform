@@ -153,7 +153,7 @@ function AssigneeStack({ assignees = [] }) {
           fallback={person.initials || (person.name || '?').charAt(0).toUpperCase()}
           alt={person.name}
           title={person.name}
-          className={`ring-2 ring-white ${person.color || 'bg-gray-500 text-white'} !h-9 !w-9 text-xs font-semibold`}
+          className={`ring-2 ring-white ${person.color || 'bg-ink-3 text-white'} !h-9 !w-9 text-xs font-semibold`}
         />
       ))}
       {extra > 0 ? (
@@ -309,7 +309,7 @@ export default function TaskDetailsCard({
                     src={projectManager?.avatar || undefined}
                     fallback={pmInitial}
                     alt={pmName}
-                    className="shrink-0 bg-teal-600 text-white"
+                    className="shrink-0 bg-sage-ink text-white"
                   />
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold leading-snug text-ink">{pmName}</p>
@@ -527,7 +527,7 @@ export default function TaskDetailsCard({
                 src={projectManager?.avatar || undefined}
                 fallback={pmInitial}
                 alt={pmName}
-                className="shrink-0 bg-teal-600 text-white"
+                className="shrink-0 bg-sage-ink text-white"
               />
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold leading-snug text-ink">{pmName}</p>
@@ -660,7 +660,7 @@ export default function TaskDetailsCard({
         <DetailCell label="Checklist" icon={ListTodo} className="md:border-r md:border-line">
           <div className="flex items-center gap-2.5">
             <CheckCircle2
-              className={`h-5 w-5 shrink-0 ${checklist.allDone && checklist.total > 0 ? 'text-emerald-500' : 'text-ink-3'}`}
+              className={`h-5 w-5 shrink-0 ${checklist.allDone && checklist.total > 0 ? 'text-sage-ink' : 'text-ink-3'}`}
               aria-hidden
             />
             <div>
@@ -723,7 +723,7 @@ export default function TaskDetailsCard({
             >
               Edit task details
             </button>
-            <span className="mx-2 text-gray-300" aria-hidden>
+            <span className="mx-2 text-ink-3" aria-hidden>
               ·
             </span>
             <button

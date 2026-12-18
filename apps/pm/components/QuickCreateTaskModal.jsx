@@ -220,7 +220,7 @@ export default function QuickCreateTaskModal({
     >
       <div className="space-y-5">
         {isSubtaskCreate ? (
-          <p className="rounded-lg border border-accent-soft bg-accent-soft/90 px-3 py-2 text-sm text-orange-950">
+          <p className="rounded-lg bg-canvas px-3 py-2 text-sm text-accent">
             Subtask of <span className="font-semibold">{parentContext.name || 'parent task'}</span>
           </p>
         ) : null}

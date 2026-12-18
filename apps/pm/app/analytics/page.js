@@ -22,7 +22,7 @@ function Bar({ value, tone = 'bg-accent', marker }) {
   return (
     <div className="relative h-2 w-full rounded-full bg-canvas">
       <div className={`h-2 rounded-full ${tone}`} style={{ width: `${v}%` }} />
-      {marker != null ? <div className="absolute -top-0.5 h-3 w-0.5 bg-gray-500" style={{ left: `${Math.min(100, marker)}%` }} title={`${marker}% of time elapsed`} /> : null}
+      {marker != null ? <div className="absolute -top-0.5 h-3 w-0.5 bg-ink-3" style={{ left: `${Math.min(100, marker)}%` }} title={`${marker}% of time elapsed`} /> : null}
     </div>
   );
 }
@@ -202,7 +202,7 @@ export default function PortfolioPage() {
                               {p.budget.type === 'hours' ? `${p.budget.used} / ${p.budget.budget} h` : `${inr.format(p.budget.used)} / ${inr.format(p.budget.budget)}`}
                             </span>
                           </div>
-                          <Bar value={p.budget.burn} tone={p.budget.burn > 100 ? 'bg-red-500' : p.budget.burn >= 90 ? 'bg-amber-500' : 'bg-emerald-500'} marker={p.elapsed} />
+                          <Bar value={p.budget.burn} tone={p.budget.burn > 100 ? 'bg-rose-ink' : p.budget.burn >= 90 ? 'bg-sand-ink' : 'bg-sage-ink'} marker={p.elapsed} />
                         </>
                       ) : (
                         <span className="text-xs text-ink-3">No budget</span>

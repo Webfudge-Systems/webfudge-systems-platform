@@ -83,7 +83,7 @@ export default function ProjectOwnerPicker({
                 className={clsx(
  'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
                   selectedId == null
-                    ? 'border-accent-soft bg-accent-soft/80 ring-1 ring-accent-soft'
+                    ? 'border-accent-soft bg-accent-soft/80'
                     : 'border-line bg-white hover:border-line hover:bg-canvas'
                 )}
               >
@@ -117,7 +117,7 @@ export default function ProjectOwnerPicker({
                     className={clsx(
  'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
                       selected
-                        ? 'border-accent-soft bg-accent-soft/80 ring-1 ring-accent-soft'
+                        ? 'border-accent-soft bg-accent-soft/80'
                         : 'border-line bg-white hover:border-line hover:bg-canvas'
                     )}
                   >
@@ -126,7 +126,7 @@ export default function ProjectOwnerPicker({
                       alt={derived.label}
                       fallback={derived.avatarFallback}
                       size="md"
-                      className="shrink-0 bg-gray-600 text-white"
+                      className="shrink-0 bg-ink-3 text-white"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{derived.label}</p>

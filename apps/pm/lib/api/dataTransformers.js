@@ -112,9 +112,9 @@ export function formatRelativeDate(date) {
 }
 
 const USER_COLORS = [
-  'bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-purple-500',
-  'bg-orange-500', 'bg-pink-500', 'bg-yellow-500', 'bg-indigo-500',
-  'bg-teal-500', 'bg-cyan-500',
+  'bg-rose-ink', 'bg-sky-ink', 'bg-sage-ink', 'bg-sky-ink',
+  'bg-accent', 'bg-rose-ink', 'bg-sand-ink', 'bg-sky-ink',
+  'bg-sage-ink', 'bg-sky-ink',
 ];
 
 export function getUserColor(userId) {
@@ -487,46 +487,46 @@ export function transformComment(strapiComment) {
 }
 
 export const PROJECT_BG_COLORS = {
-  default: 'bg-orange-500',
-  planning: 'bg-blue-500',
-  active: 'bg-green-500',
-  'on hold': 'bg-yellow-500',
-  completed: 'bg-gray-400',
-  cancelled: 'bg-red-400',
+  default: 'bg-accent',
+  planning: 'bg-sky-ink',
+  active: 'bg-sage-ink',
+  'on hold': 'bg-sand-ink',
+  completed: 'bg-ink-3',
+  cancelled: 'bg-rose-ink',
 };
 
 export function getStatusColor(status) {
   const s = status?.toLowerCase();
   const colors = {
-    'to do': { bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500' },
-    'in progress': { bg: 'bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
-    'internal review': { bg: 'bg-purple-100', text: 'text-purple-700', dot: 'bg-purple-500' },
-    'done': { bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
-    'cancelled': { bg: 'bg-gray-100', text: 'text-gray-600', dot: 'bg-gray-400' },
-    'overdue': { bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
+    'to do': { bg: 'bg-sky-soft', text: 'text-sky-ink', dot: 'bg-sky-ink' },
+    'in progress': { bg: 'bg-sand-soft', text: 'text-sand-ink', dot: 'bg-sand-ink' },
+    'internal review': { bg: 'bg-sky-soft', text: 'text-sky-ink', dot: 'bg-sky-ink' },
+    'done': { bg: 'bg-sage', text: 'text-sage-ink', dot: 'bg-sage-ink' },
+    'cancelled': { bg: 'bg-canvas', text: 'text-ink-2', dot: 'bg-ink-3' },
+    'overdue': { bg: 'bg-rose-soft', text: 'text-rose-ink', dot: 'bg-rose-ink' },
   };
-  return colors[s] || { bg: 'bg-gray-100', text: 'text-gray-600', dot: 'bg-gray-400' };
+  return colors[s] || { bg: 'bg-canvas', text: 'text-ink-2', dot: 'bg-ink-3' };
 }
 
 export function getPriorityColor(priority) {
   const p = priority?.toLowerCase();
   const colors = {
-    high: { bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
-    medium: { bg: 'bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
-    low: { bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
+    high: { bg: 'bg-rose-soft', text: 'text-rose-ink', dot: 'bg-rose-ink' },
+    medium: { bg: 'bg-sand-soft', text: 'text-sand-ink', dot: 'bg-sand-ink' },
+    low: { bg: 'bg-sage', text: 'text-sage-ink', dot: 'bg-sage-ink' },
   };
-  return colors[p] || { bg: 'bg-gray-100', text: 'text-gray-600', dot: 'bg-gray-400' };
+  return colors[p] || { bg: 'bg-canvas', text: 'text-ink-2', dot: 'bg-ink-3' };
 }
 
 export function getProjectStatusColor(status) {
   const s = status?.toLowerCase();
   const colors = {
-    'planning': { bg: 'bg-blue-100', text: 'text-blue-700' },
-    'active': { bg: 'bg-cyan-100', text: 'text-cyan-700' },
-    'in progress': { bg: 'bg-orange-100', text: 'text-orange-700' },
-    'on hold': { bg: 'bg-orange-100', text: 'text-orange-700' },
-    'completed': { bg: 'bg-gray-100', text: 'text-gray-700' },
-    'cancelled': { bg: 'bg-red-100', text: 'text-red-700' },
+    'planning': { bg: 'bg-sky-soft', text: 'text-sky-ink' },
+    'active': { bg: 'bg-sky-soft', text: 'text-sky-ink' },
+    'in progress': { bg: 'bg-orange-100', text: 'text-accent' },
+    'on hold': { bg: 'bg-orange-100', text: 'text-accent' },
+    'completed': { bg: 'bg-canvas', text: 'text-ink-2' },
+    'cancelled': { bg: 'bg-rose-soft', text: 'text-rose-ink' },
   };
-  return colors[s] || { bg: 'bg-gray-100', text: 'text-gray-600' };
+  return colors[s] || { bg: 'bg-canvas', text: 'text-ink-2' };
 }

@@ -259,14 +259,14 @@ export default function TaskDevDetailsPanel({
                           key={item.id}
                           className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
                             item.done
-                              ? 'border-sage bg-sage/80 text-emerald-950'
+                              ? 'border-sage bg-sage/80 text-sage-ink'
                               : 'border-line bg-canvas/80 text-ink'
                           }`}
                         >
                           <span
                             className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-bold ${
                               item.done
-                                ? 'border-emerald-400 bg-emerald-500 text-white'
+                                ? 'border-line bg-sage-ink text-white'
                                 : 'border-line bg-white text-transparent'
                             }`}
                             aria-hidden

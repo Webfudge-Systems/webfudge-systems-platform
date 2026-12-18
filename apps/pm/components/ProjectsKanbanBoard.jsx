@@ -61,9 +61,9 @@ const BOARD_COLUMN_STYLES = {
 };
 
 const TEAM_STACK_RINGS = [
- 'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function isProjectOverdue(project) {
@@ -103,7 +103,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
             fallback={derived.avatarFallback}
             size="sm"
             className={clsx(
- 'relative border-2 border-white bg-gray-600 text-white',
+ 'relative border-2 border-white bg-ink-3 text-white',
               TEAM_STACK_RINGS[i % TEAM_STACK_RINGS.length],
               i > 0 && '-ml-2'
             )}
@@ -137,7 +137,7 @@ function ProjectKanbanCardInner({ project, router, canDrag }) {
           {project.name || 'Untitled project'}
         </button>
         {canDrag ? (
-          <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" />
+          <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
         ) : (
           <FolderOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
         )}

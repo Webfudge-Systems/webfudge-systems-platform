@@ -39,7 +39,7 @@ function TeamStack({ members = [] }) {
             fallback={person.initials || (person.name || '?').charAt(0).toUpperCase()}
             alt={person.name || 'Team member'}
             title={person.name}
-            className={`${AVATAR_RING} ${person.color || 'bg-gray-500 text-white'} !h-8 !w-8 text-xs font-semibold`}
+            className={`${AVATAR_RING} ${person.color || 'bg-ink-3 text-white'} !h-8 !w-8 text-xs font-semibold`}
           />
         ))}
         {extra > 0 ? (

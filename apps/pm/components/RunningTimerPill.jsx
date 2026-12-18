@@ -47,11 +47,11 @@ export default function RunningTimerPill() {
   }
 
   return (
-    <div className="flex max-w-[16rem] items-center gap-2 rounded-full border border-accent-soft bg-accent-soft py-1 pl-3 pr-1 text-sm shadow-sm">
+    <div className="flex max-w-[16rem] items-center gap-2 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-sm shadow-sm">
       <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden />
       <Link
         href={`/tasks/${active.id}`}
-        className="min-w-0 truncate font-medium text-orange-800 hover:underline"
+        className="min-w-0 truncate font-medium text-accent hover:underline"
         title={active.name}
       >
         {active.name || 'Task'}

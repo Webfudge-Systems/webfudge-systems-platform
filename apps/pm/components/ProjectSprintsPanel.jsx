@@ -116,7 +116,7 @@ export default function ProjectSprintsPanel({ projectId }) {
             key={s.id}
             type="button"
             onClick={() => setSelectedId(s.id)}
-            className={`rounded-full border px-3 py-1 text-sm ${selectedId === s.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:border-gray-400'}`}
+            className={`rounded-full border px-3 py-1 text-sm ${selectedId === s.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:border-line'}`}
           >
             {s.name}
             <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-medium uppercase ${STATUS_CLS[s.status]}`}>{s.status}</span>
@@ -132,7 +132,7 @@ export default function ProjectSprintsPanel({ projectId }) {
       </div>
 
       {creating ? (
-        <Card className="border border-accent-soft bg-accent-soft/40 p-4">
+        <Card className="bg-accent-soft/40 p-4">
           <form
             className="grid gap-3 md:grid-cols-4"
             onSubmit={async (e) => {

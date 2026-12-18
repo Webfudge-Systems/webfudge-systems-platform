@@ -73,7 +73,7 @@ export default function DevTicketModal({
       size="lg"
       contentClassName="space-y-5"
     >
-      <p className="rounded-lg border border-sky-soft bg-sky-soft/80 px-3 py-2 text-sm text-violet-950">
+      <p className="rounded-lg border border-sky-soft bg-sky-soft/80 px-3 py-2 text-sm text-sky-ink">
         Ticket under{' '}
         <span className="font-semibold">{parentTask?.name || 'development task'}</span>
         {parentTask?.id ? (

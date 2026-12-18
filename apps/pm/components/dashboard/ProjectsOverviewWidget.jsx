@@ -6,11 +6,11 @@ import { FolderOpen } from 'lucide-react';
 import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow, progressBarColorForValue } from '@webfudge/ui';
 
 const PROJECT_AVATAR_COLORS = [
- 'bg-blue-500 text-white',
- 'bg-purple-500 text-white',
- 'bg-green-500 text-white',
+ 'bg-sky-ink text-white',
+ 'bg-sky-ink text-white',
+ 'bg-sage-ink text-white',
  'bg-accent text-white',
- 'bg-pink-500 text-white',
+ 'bg-rose-ink text-white',
 ];
 
 export default function ProjectsOverviewWidget({

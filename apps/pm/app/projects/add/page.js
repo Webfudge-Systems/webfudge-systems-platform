@@ -291,7 +291,7 @@ export default function AddProjectPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
+              <span className="w-8 h-8 rounded-full bg-sky-ink flex items-center justify-center flex-shrink-0">
                 <CalendarDays className="w-4 h-4 text-white" />
               </span>
               <span>Project Timeline</span>
@@ -321,7 +321,7 @@ export default function AddProjectPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+              <span className="w-8 h-8 rounded-full bg-sage-ink flex items-center justify-center flex-shrink-0">
                 <DollarSign className="w-4 h-4 text-white" />
               </span>
               <span>Budget & Assignment</span>

@@ -200,7 +200,7 @@ export default function AppAccessPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="App Access"
         subtitle="Review CRM and PM enablement, launcher visibility, and role access."
@@ -244,7 +244,7 @@ export default function AppAccessPage() {
           <button
             type="button"
             onClick={() => setColumnPickerOpen((open) => !open)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-gray-400 hover:bg-canvas sm:self-start"
+            className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-line hover:bg-canvas sm:self-start"
             title="Show, hide, or reorder columns"
           >
             <Eye className="h-[18px] w-[18px]" strokeWidth={2} />

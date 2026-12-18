@@ -49,8 +49,8 @@ export default function TaskRecurrenceFormFields({ value, onChange, disabled, cl
   };
 
   return (
-    <div className={className ?? 'space-y-4 rounded-xl border border-accent-soft bg-accent-soft/40 p-4'}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-orange-800">Repeat</p>
+    <div className={className ?? 'space-y-4 rounded-xl bg-canvas p-4'}>
+      <p className="text-xs font-semibold uppercase tracking-wide text-accent">Repeat</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
           label="Repeats"

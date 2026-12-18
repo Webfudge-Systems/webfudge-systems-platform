@@ -9,7 +9,7 @@ export default function UnauthorizedPage() {
     <div className="min-h-screen flex items-center justify-center bg-brand-light">
       <div className="text-center max-w-md mx-auto px-6">
         <div className="w-20 h-20 bg-rose-soft rounded-full flex items-center justify-center mx-auto mb-6">
-          <ShieldX className="w-10 h-10 text-red-500" />
+          <ShieldX className="w-10 h-10 text-rose-ink" />
         </div>
         <h1 className="text-3xl font-bold text-brand-foreground mb-3">Access Denied</h1>
         <p className="text-brand-text-light mb-8">

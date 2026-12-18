@@ -115,6 +115,7 @@ const KPICard = ({
   onClick,
   className = '',
   compact = false,
+  hideEmptyVisual = false,
 }) => {
   const hasTrend = Array.isArray(trend) && trend.length > 1
   const hasProgress = typeof progress === 'number'
@@ -125,6 +126,7 @@ const KPICard = ({
     if (hasTrend) return <Sparkline points={trend} />
     if (hasProgress) return <DotMeter progress={progress} />
     if (hasSegments) return <SegmentBar segments={segments} />
+    if (hideEmptyVisual) return null
     // No series supplied: neutral hatched baseline keeps card height and rhythm consistent.
     return <i className="mt-auto block h-[34px] rounded-ctl bg-canvas bg-hatch" aria-hidden />
   }
@@ -139,7 +141,7 @@ const KPICard = ({
       variant="elevated"
       className={clsx(
         'group flex flex-col gap-2.5 !rounded-card',
-        compact ? 'min-h-0 px-5 py-4' : 'min-h-[150px] p-[22px]',
+        compact || hideEmptyVisual ? 'min-h-0 px-5 py-4' : 'min-h-[150px] p-[22px]',
         onClick && 'cursor-pointer',
         className
       )}

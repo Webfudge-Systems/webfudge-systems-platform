@@ -69,14 +69,14 @@ function getNotificationIcon(type, isUrgent) {
     return <AlertTriangle className="h-4 w-4 text-sand-ink" />
   }
   const map = {
-    info: <Info className="h-4 w-4 text-blue-500" />,
-    warning: <AlertTriangle className="h-4 w-4 text-yellow-500" />,
-    error: <AlertCircle className="h-4 w-4 text-red-500" />,
-    message: <MessageSquare className="h-4 w-4 text-purple-500" />,
-    success: <Check className="h-4 w-4 text-green-500" />,
+    info: <Info className="h-4 w-4 text-sky-ink" />,
+    warning: <AlertTriangle className="h-4 w-4 text-sand-ink" />,
+    error: <AlertCircle className="h-4 w-4 text-rose-ink" />,
+    message: <MessageSquare className="h-4 w-4 text-sky-ink" />,
+    success: <Check className="h-4 w-4 text-sage-ink" />,
     mention: <AlertTriangle className="h-4 w-4 text-sand-ink" />,
-    task_comment: <MessageSquare className="h-4 w-4 text-purple-500" />,
-    project_comment: <MessageSquare className="h-4 w-4 text-purple-500" />,
+    task_comment: <MessageSquare className="h-4 w-4 text-sky-ink" />,
+    project_comment: <MessageSquare className="h-4 w-4 text-sky-ink" />,
   }
   return map[(type || '').toLowerCase()] || <Bell className="h-4 w-4 text-ink-3" />
 }

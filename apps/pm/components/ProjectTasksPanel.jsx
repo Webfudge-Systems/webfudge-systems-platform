@@ -455,7 +455,7 @@ export default function ProjectTasksPanel({
           const commentCount = Number(commentCountsByTaskId[String(row.id)] || 0);
           return (
             <div className="flex min-w-0 max-w-full items-start gap-3">
-              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-2">
                   <button
@@ -560,7 +560,7 @@ export default function ProjectTasksPanel({
                 fallback={empty ? '?' : derived.avatarFallback}
                 alt={label || 'Reporter'}
                 size="sm"
-                className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
+                className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
               />
               <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-ink-3' : 'text-ink'}`}>
                 {empty ? '—' : label}

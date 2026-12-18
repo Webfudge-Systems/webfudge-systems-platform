@@ -9,9 +9,9 @@ import { Search, UserPlus, Users } from 'lucide-react';
 
 /** Rotating rim colors (stacked avatar rings, similar to team columns in reference designs). */
 const RING_CLASSES = [
- 'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
- 'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function usersForIds(ids, assigneesResolved, directory) {
@@ -66,7 +66,7 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
         className={clsx(
  'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
           selected
-            ? 'border-accent-soft bg-accent-soft/80 ring-1 ring-accent-soft'
+            ? 'border-accent-soft bg-accent-soft/80'
             : 'border-line bg-white hover:border-line hover:bg-canvas'
         )}
       >
@@ -75,7 +75,7 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
           alt={derived.label}
           fallback={derived.avatarFallback}
           size="md"
-          className="shrink-0 bg-gray-600 text-white"
+          className="shrink-0 bg-ink-3 text-white"
         />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink">{derived.label}</p>
@@ -121,7 +121,7 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
         alt={derived.label}
         fallback={derived.avatarFallback}
         size="sm"
-        className="shrink-0 bg-gray-600 text-white"
+        className="shrink-0 bg-ink-3 text-white"
       />
       <div className="min-w-0 flex-1">
         <span className="block truncate text-xs font-medium text-ink">{derived.label}</span>
@@ -426,7 +426,7 @@ export default function TaskAssigneesPicker({
                     alt={derived.label}
                     fallback={derived.avatarFallback}
                     size="sm"
-                    className={`relative border-2 border-white bg-gray-600 text-white ${RING_CLASSES[i % RING_CLASSES.length]} ${
+                    className={`relative border-2 border-white bg-ink-3 text-white ${RING_CLASSES[i % RING_CLASSES.length]} ${
                       i > 0 ? '-ml-2' : ''
                     }`}
                     style={{ zIndex: 10 + i }}

@@ -450,7 +450,7 @@ export default function RolesPage() {
   const readOnlyModal = Boolean(detailModal?.mode === 'view-system')
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Roles & Permissions"
         subtitle="Define role hierarchy and CRM / PM module access for this organization."
@@ -604,7 +604,7 @@ export default function RolesPage() {
           </div>
 
           {!readOnlyModal ? (
-            <div className="rounded-xl border border-accent-soft bg-accent-soft/70 p-3">
+            <div className="rounded-xl bg-canvas p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-accent mb-2">Quick presets</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {PERMISSION_PRESETS.map((preset) => (

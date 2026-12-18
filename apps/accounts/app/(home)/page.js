@@ -270,7 +270,7 @@ export default function AccountsHome() {
   )
 
   return (
-    <div className="p-4 space-y-4 bg-white min-h-full">
+    <div className="p-4 space-y-4 min-h-full">
       <AccountsPageHeader
         title={`${organizationName} Dashboard`}
         subtitle="Organization identity, access, and security overview."
@@ -315,7 +315,7 @@ export default function AccountsHome() {
                 </div>
               </div>
             </Card>
-            <Card glass title="Quick Actions" subtitle="Frequently used admin actions">
+            <Card title="Quick Actions" subtitle="Frequently used admin actions">
               <div className="space-y-2">
                 {quickActions.map((action) => (
                   <Button

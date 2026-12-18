@@ -118,7 +118,7 @@ export default function SipModal({ isOpen, onClose, sip, defaults = {} }) {
           After saving, use <strong>Record due instalments</strong> on the SIP to fill in past instalments at each date&apos;s published NAV.
         </p>
         <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
+          <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={saving || !picked} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">

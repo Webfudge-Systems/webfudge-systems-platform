@@ -31,8 +31,8 @@ const ENTITY_CONFIG = {
   task: {
     label: 'Task',
     icon: CheckSquare,
-    color: 'text-sky-600',
-    bg: 'bg-sky-50',
+    color: 'text-sky-ink',
+    bg: 'bg-sky-soft',
     badgeVariant: 'info',
     href: (id) => `/tasks/${id}`,
     fetchComments: ({ entityId, limit }) => fetchTaskComments({ taskId: entityId, limit }),
@@ -158,7 +158,7 @@ function ThreadListItem({ thread, active, onClick }) {
           {preview ? (
             <p className="line-clamp-1 min-w-0 flex-1 text-xs italic leading-relaxed text-ink-2">&ldquo;{preview}&rdquo;</p>
           ) : (
-            <p className="text-xs italic text-gray-300">No preview</p>
+            <p className="text-xs italic text-ink-3">No preview</p>
           )}
         </div>
         <div className="flex items-center justify-between gap-2">

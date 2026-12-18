@@ -73,7 +73,7 @@ export default function InvoiceSidebar({ collapsed = false, onToggle }) {
           }
           const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
           return (
-            <Link key={label} href={href} className={`${base} ${active ? 'bg-canvas font-medium text-ink dark:bg-neutral-800 dark:text-white' : 'text-ink-2 hover:bg-canvas dark:text-neutral-300 dark:hover:bg-neutral-800'}`}>
+            <Link key={label} href={href} className={`${base} ${active ? 'bg-canvas font-medium text-ink dark:bg-neutral-800 dark:text-white' : 'text-ink-2 hover:bg-canvas dark:text-ink-3 dark:hover:bg-neutral-800'}`}>
               <Icon className="h-4 w-4 shrink-0" />
               {!collapsed && label}
             </Link>
@@ -92,7 +92,7 @@ export default function InvoiceSidebar({ collapsed = false, onToggle }) {
           </div>
         )}
         <button onClick={() => setProfileOpen((v) => !v)} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-canvas dark:hover:bg-neutral-800">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-xs font-semibold text-white">{name[0]?.toUpperCase()}</span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-ink text-xs font-semibold text-white">{name[0]?.toUpperCase()}</span>
           {!collapsed && <span className="min-w-0"><span className="block truncate text-sm font-medium">{name}</span><span className="block text-xs text-ink-2 dark:text-ink-3">{ROLE_LABEL[role] || ''}</span></span>}
         </button>
       </div>

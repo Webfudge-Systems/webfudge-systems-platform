@@ -24,11 +24,11 @@ import { fetchPmActivityFeed } from '../../lib/api/pmInboxService'
 
 const AVATAR_PALETTES = [
  'bg-accent',
- 'bg-violet-500',
- 'bg-blue-500',
- 'bg-pink-500',
- 'bg-emerald-500',
- 'bg-amber-500',
+ 'bg-sky-ink',
+ 'bg-sky-ink',
+ 'bg-rose-ink',
+ 'bg-sage-ink',
+ 'bg-sand-ink',
 ]
 
 function timeAgo(dateStr) {
@@ -136,7 +136,7 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
   const rows = useMemo(() => items.map(normalizeRow), [items])
 
   return (
-    <Card glass className={`flex flex-col ${className}`}>
+    <Card className={`flex flex-col ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-ink">Activity Feed</h2>

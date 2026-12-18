@@ -10,9 +10,9 @@ const AVATAR_RING = 'ring-2 ring-white';
 const MAX_VISIBLE_ASSIGNEES = 2;
 
 const PRIORITY_FLAG_CLASS = {
-  high: 'fill-red-500 text-red-500',
-  medium: 'fill-amber-500 text-amber-500',
-  low: 'fill-emerald-500 text-emerald-500',
+  high: 'fill-red-500 text-rose-ink',
+  medium: 'fill-amber-500 text-sand-ink',
+  low: 'fill-emerald-500 text-sage-ink',
 };
 
 function MetaDivider() {
@@ -50,7 +50,7 @@ function AssigneeStack({ assignees = [] }) {
             fallback={person.initials || (person.name || '?').charAt(0).toUpperCase()}
             alt={person.name || 'Assignee'}
             title={person.name}
-            className={`${AVATAR_RING} ${person.color || 'bg-gray-500 text-white'} !h-8 !w-8 text-xs font-semibold`}
+            className={`${AVATAR_RING} ${person.color || 'bg-ink-3 text-white'} !h-8 !w-8 text-xs font-semibold`}
           />
         ))}
         {extra > 0 ? (

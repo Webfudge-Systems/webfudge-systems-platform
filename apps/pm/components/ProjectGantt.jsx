@@ -143,7 +143,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
   if (!rows.length) {
     return (
       <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-line p-8 text-center">
-        <CalendarRange className="mb-3 h-8 w-8 text-gray-300" aria-hidden />
+        <CalendarRange className="mb-3 h-8 w-8 text-ink-3" aria-hidden />
         <p className="text-sm text-ink-2">No dated tasks yet. Add start and due dates to tasks to see the timeline.</p>
       </div>
     )
@@ -218,7 +218,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
             {rows.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center gap-2 border-b border-gray-50 px-3 text-sm"
+                className="flex items-center gap-2 border-b border-line px-3 text-sm"
                 style={{ height: ROW_H, paddingLeft: 12 + r._depth * 18 }}
               >
                 <Link
@@ -260,7 +260,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
                     <div key={t.i} className="absolute bottom-0 top-0 bg-canvas" style={{ left: t.i * dayW, width: dayW }} />
                   ))}
                 {today >= range.min && today <= range.min + range.days * DAY ? (
-                  <div className="absolute bottom-0 top-0 w-px bg-orange-400" style={{ left: x(today) + dayW / 2 }} title="Today" />
+                  <div className="absolute bottom-0 top-0 w-px bg-accent" style={{ left: x(today) + dayW / 2 }} title="Today" />
                 ) : null}
 
                 {/* Arrows */}
@@ -304,7 +304,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
                         aria-label={title}
                         title={title}
                         onPointerDown={(ev) => onPointerDown(ev, r, 'move')}
-                        className={`absolute h-5 w-5 rotate-45 rounded-sm border-2 ${crit ? 'border-red-600 bg-red-500' : 'border-amber-600 bg-amber-400'} ${editable ? 'cursor-grab' : ''}`}
+                        className={`absolute h-5 w-5 rotate-45 rounded-sm border-2 ${crit ? 'border-rose-ink bg-rose-ink' : 'border-sand-ink bg-sand-ink'} ${editable ? 'cursor-grab' : ''}`}
                         style={{ left: x(e) + dayW / 2 - 10, top: top + 2 }}
                       />
                     )
@@ -316,7 +316,7 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
                       onPointerDown={(ev) => onPointerDown(ev, r, 'move')}
                       className={`absolute flex items-center rounded-md px-2 text-[11px] font-medium text-white shadow-sm select-none ${
                         r._depth ? 'h-6' : 'h-6 opacity-95'
-                      } ${done ? 'bg-emerald-500' : r._depth ? 'bg-accent' : 'bg-slate-600'} ${crit ? 'ring-2 ring-red-500 ring-offset-1' : ''} ${
+                      } ${done ? 'bg-sage-ink' : r._depth ? 'bg-accent' : 'bg-ink-3'} ${crit ? 'ring-2 ring-line ring-offset-1' : ''} ${
                         editable ? 'cursor-grab active:cursor-grabbing' : ''
                       } ${String(busyId) === String(r.id) ? 'animate-pulse' : ''}`}
                       style={{ left, width: w, top }}

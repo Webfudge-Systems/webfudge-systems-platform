@@ -344,7 +344,7 @@ function AuditTableCellActor({ log }) {
 
   return (
     <div className="flex min-w-[200px] items-start gap-2">
-      <Avatar fallback={avatarFallback} alt={primary} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+      <Avatar fallback={avatarFallback} alt={primary} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-ink" title={primary}>
           {primary}
@@ -955,7 +955,7 @@ export default function AuditLogsPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Audit Logs"
         subtitle="Organization-wide trail for CRM, PM, Accounts and all critical system activities."
@@ -1084,7 +1084,7 @@ export default function AuditLogsPage() {
             <button
               type="button"
               onClick={() => setColumnPickerOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-gray-400 hover:bg-canvas"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-line hover:bg-canvas"
               title="Show, hide, or reorder columns"
             >
               <Eye className="h-[18px] w-[18px]" strokeWidth={2} />

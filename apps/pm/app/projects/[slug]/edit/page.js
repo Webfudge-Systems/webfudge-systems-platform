@@ -298,7 +298,7 @@ export default function EditProjectPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-500">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-sky-ink">
                 <CalendarDays className="h-4 w-4 text-white" />
               </span>
               <span>Project timeline</span>
@@ -327,7 +327,7 @@ export default function EditProjectPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-500">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-sage-ink">
                 <DollarSign className="h-4 w-4 text-white" />
               </span>
               <span>Budget &amp; assignment</span>

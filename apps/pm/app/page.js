@@ -154,28 +154,35 @@ export default function DashboardPage() {
     loadData()
   }, [user, getUserId, canViewDashboard, canViewProjects, canViewTasks])
 
+  const kpiTotal = stats.todo + stats.inProgress + stats.done + stats.overdue
+  const share = (n) => (kpiTotal > 0 ? Math.round((n / kpiTotal) * 100) : undefined)
+
   const kpiCards = [
     {
       title: 'To Do Tasks',
       value: String(stats.todo),
+      progress: stats.todo > 0 ? share(stats.todo) : undefined,
       subtitle: stats.todo === 0 ? 'No tasks' : `${stats.todo} task${stats.todo !== 1 ? 's' : ''}`,
       icon: CheckSquare,
     },
     {
       title: 'In Progress Tasks',
       value: String(stats.inProgress),
+      progress: stats.inProgress > 0 ? share(stats.inProgress) : undefined,
       subtitle: stats.inProgress === 0 ? 'No tasks' : `${stats.inProgress} active`,
       icon: Clock,
     },
     {
       title: 'Done Tasks',
       value: String(stats.done),
+      progress: stats.done > 0 ? share(stats.done) : undefined,
       subtitle: stats.done === 0 ? 'No tasks' : `${stats.done} completed`,
       icon: CheckCircle2,
     },
     {
       title: 'Overdue Tasks',
       value: String(stats.overdue),
+      progress: stats.overdue > 0 ? share(stats.overdue) : undefined,
       subtitle: stats.overdue === 0 ? 'No tasks' : `${stats.overdue} overdue`,
       icon: AlertCircle,
     },
@@ -183,7 +190,7 @@ export default function DashboardPage() {
 
   if (!canViewDashboard) {
     return (
-      <div className="p-8 bg-white min-h-full">
+      <div className="p-8 min-h-full">
         <EmptyState
           icon={AlertCircle}
           title="PM dashboard unavailable"
@@ -194,7 +201,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-4 space-y-4 bg-white min-h-full">
+    <div className="space-y-4 p-4 md:p-6">
       <PMPageHeader
         title={getGreeting()}
         breadcrumb={[]}
@@ -215,7 +222,8 @@ export default function DashboardPage() {
               value={card.value}
               subtitle={card.subtitle}
               icon={card.icon}
-              colorScheme="orange"
+              progress={card.progress}
+              hideEmptyVisual
             />
           ))}
         </div>

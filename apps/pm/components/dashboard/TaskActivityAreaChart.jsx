@@ -77,7 +77,7 @@ export default function TaskActivityAreaChart({ tasks = [], days = 7, className 
             Created
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-sage-ink" aria-hidden />
             Done
           </span>
         </div>

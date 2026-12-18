@@ -55,7 +55,7 @@ export default function DevPipelineShowcase({
                   onClick={() => clickable && onStageChange?.(stage.key)}
                   className={`group relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all ${
                     isComplete
-                      ? 'border-violet-500 bg-violet-500 text-white shadow-card shadow-violet-200'
+                      ? 'border-line bg-sky-ink text-white shadow-card shadow-violet-200'
                       : isCurrent
                         ? 'border-accent bg-white text-accent shadow-card ring-4 ring-accent-soft'
                         : 'border-line bg-white text-ink-3'
@@ -101,7 +101,7 @@ export default function DevPipelineShowcase({
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     isComplete
-                      ? 'bg-violet-500 text-white'
+                      ? 'bg-sky-ink text-white'
                       : isCurrent
                         ? 'bg-accent text-white'
                         : 'bg-canvas text-ink-2'
@@ -109,7 +109,7 @@ export default function DevPipelineShowcase({
                 >
                   {isComplete ? <Check className="h-3.5 w-3.5" /> : index + 1}
                 </span>
-                <span className={`text-sm font-medium ${isCurrent ? 'text-orange-900' : 'text-ink'}`}>
+                <span className={`text-sm font-medium ${isCurrent ? 'text-accent' : 'text-ink'}`}>
                   {stage.label}
                 </span>
               </button>

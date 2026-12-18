@@ -279,7 +279,7 @@ export default function CapacityPage() {
                               }
                               className={`flex items-center gap-1 rounded-md border bg-white px-1.5 py-1 text-xs shadow-sm ${t.overdue ? 'border-rose-soft' : 'border-line'} ${manager ? 'cursor-grab' : ''}`}
                             >
-                              {manager ? <GripVertical className="h-3 w-3 shrink-0 text-gray-300" aria-hidden /> : null}
+                              {manager ? <GripVertical className="h-3 w-3 shrink-0 text-ink-3" aria-hidden /> : null}
                               <button
                                 type="button"
                                 className="min-w-0 flex-1 truncate text-left text-ink"
@@ -315,7 +315,7 @@ export default function CapacityPage() {
       )}
 
       {selected ? (
-        <Card className="flex flex-wrap items-end gap-3 border border-accent-soft bg-accent-soft/40 p-4">
+        <Card className="flex flex-wrap items-end gap-3 bg-accent-soft/40 p-4">
           <div className="min-w-0 flex-1">
             <p className="font-medium text-ink">{selected.name}</p>
             <p className="text-xs text-ink-2">

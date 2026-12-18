@@ -12,7 +12,7 @@ import { PMStatusBadge } from './PMStatusBadge'
 function SearchEmpty({ icon: Icon, title, description }) {
   return (
     <div className="px-6 py-12 text-center">
-      <Icon className="mx-auto mb-4 h-10 w-10 text-gray-300" strokeWidth={1.25} aria-hidden />
+      <Icon className="mx-auto mb-4 h-10 w-10 text-ink-3" strokeWidth={1.25} aria-hidden />
       <p className="text-base font-semibold text-ink">{title}</p>
       {description ? <p className="mt-1.5 text-sm text-ink-2">{description}</p> : null}
     </div>

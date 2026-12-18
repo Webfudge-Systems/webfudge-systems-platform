@@ -238,7 +238,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
       </div>
       <div className="mt-2.5">
         {!empty && emphasize ? (
-          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80">
+          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-accent shadow-sm">
             {display}
           </span>
         ) : (
@@ -1137,7 +1137,7 @@ export default function ClientAccountDetailPage() {
                 fallback={assigneeInitials(u)}
                 alt={ownerLabel}
                 size="sm"
-                className="flex-shrink-0 bg-gray-600"
+                className="flex-shrink-0 bg-ink-3"
               />
               <span className="truncate font-semibold text-ink">{ownerLabel}</span>
             </div>
@@ -1198,8 +1198,8 @@ export default function ClientAccountDetailPage() {
         label: 'INVOICE',
         render: (_, inv) => (
           <div className="flex min-w-[200px] items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-sky-50">
-              <Receipt className="h-4 w-4 text-sky-600" aria-hidden />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-sky-soft">
+              <Receipt className="h-4 w-4 text-sky-ink" aria-hidden />
             </div>
             <div className="min-w-0">
               <div className="truncate font-semibold text-ink">{inv.invoiceNumber || '—'}</div>
@@ -1343,7 +1343,7 @@ export default function ClientAccountDetailPage() {
                 fallback={assigneeInitials(u)}
                 alt={label}
                 size="sm"
-                className="flex-shrink-0 bg-gray-600"
+                className="flex-shrink-0 bg-ink-3"
               />
               <span className="truncate font-semibold text-ink">{label}</span>
             </div>
@@ -1572,7 +1572,7 @@ export default function ClientAccountDetailPage() {
                     <span className="inline-flex items-center rounded-full border border-sage bg-sage px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-sage-ink">
                       {statusUpper}
                     </span>
-                    <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-sky-900">
+                    <span className="inline-flex items-center rounded-full border border-line bg-sky-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-sky-ink">
                       {humanizeSource(account.accountType || 'CUSTOMER')}
                     </span>
                   </div>
@@ -1801,7 +1801,7 @@ export default function ClientAccountDetailPage() {
                           >
                             Edit company details
                           </button>
-                          <span className="mx-2 text-gray-300" aria-hidden>
+                          <span className="mx-2 text-ink-3" aria-hidden>
                             ·
                           </span>
                           <Link
@@ -1900,7 +1900,7 @@ export default function ClientAccountDetailPage() {
                           >
                             Edit contact details
                           </button>
-                          <span className="mx-2 text-gray-300" aria-hidden>
+                          <span className="mx-2 text-ink-3" aria-hidden>
                             ·
                           </span>
                           <Link
@@ -1918,14 +1918,14 @@ export default function ClientAccountDetailPage() {
                 {convertedLeadId ? (
                   <Card
                     variant="elevated"
-                    className="rounded-xl border border-accent-soft bg-accent-soft"
+                    className="rounded-xl bg-canvas"
                   >
-                    <h2 className="text-lg font-semibold text-orange-950">Conversion history</h2>
-                    <p className="mt-2 text-sm text-orange-900/90">
+                    <h2 className="text-lg font-semibold text-accent">Conversion history</h2>
+                    <p className="mt-2 text-sm text-accent/90">
                       This account was converted from lead company{' '}
                       <Link
                         href={crmLeadCompanyUrl(convertedLeadId)}
-                        className="font-semibold text-accent underline decoration-orange-300 underline-offset-2 hover:text-orange-900"
+                        className="font-semibold text-accent underline decoration-orange-300 underline-offset-2 hover:text-accent"
                       >
                         {convertedLeadName || 'View lead'}
                       </Link>
@@ -1959,7 +1959,7 @@ export default function ClientAccountDetailPage() {
                         </p>
                         <p className="text-sm text-ink-2">{assigneeRole(account.assignedTo)}</p>
                         <div className="mt-0.5 flex items-center gap-1 text-sm text-ink-2">
-                          <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
+                          <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-sand-ink" />
                           <span className="font-medium">4.9 rating</span>
                         </div>
                       </div>
@@ -2010,7 +2010,7 @@ export default function ClientAccountDetailPage() {
                       className={`flex items-center gap-3 ${account?.email ? 'hover:opacity-90' : 'pointer-events-none'}`}
                       aria-disabled={!account?.email}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent ring-1 ring-accent-soft">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                         <Mail className="h-6 w-6" />
                       </div>
                       <div className="min-w-0">
@@ -2031,7 +2031,7 @@ export default function ClientAccountDetailPage() {
                         rel="noopener noreferrer"
                         className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition-colors ${linkedinHref
                             ? 'border-line bg-white text-ink-2 hover:bg-canvas'
-                            : 'pointer-events-none border-line bg-canvas text-slate-300'
+                            : 'pointer-events-none border-line bg-canvas text-ink-3'
                           }`}
                         aria-disabled={!linkedinHref}
                         title={linkedinHref ? 'Open LinkedIn profile' : 'LinkedIn not available'}
@@ -2044,7 +2044,7 @@ export default function ClientAccountDetailPage() {
                         rel="noopener noreferrer"
                         className={`flex h-12 w-12 items-center justify-center rounded-2xl border text-lg font-semibold transition-colors ${twitterHref
                             ? 'border-line bg-white text-ink-2 hover:bg-canvas'
-                            : 'pointer-events-none border-line bg-canvas text-slate-300'
+                            : 'pointer-events-none border-line bg-canvas text-ink-3'
                           }`}
                         aria-disabled={!twitterHref}
                         title={twitterHref ? 'Open X / Twitter profile' : 'X / Twitter not available'}
@@ -2128,7 +2128,7 @@ export default function ClientAccountDetailPage() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between rounded-xl bg-accent-soft/70 border border-accent-soft px-3 py-2.5">
                       <span className="text-xs font-medium text-accent">Total events</span>
-                      <span className="text-lg font-bold text-orange-900 tabular-nums">
+                      <span className="text-lg font-bold text-accent tabular-nums">
                         {leadCompanyIdForTimeline ? activityCount : '—'}
                       </span>
                     </div>
@@ -2489,7 +2489,7 @@ export default function ClientAccountDetailPage() {
                   variant="muted"
                   disabled={savingAssignee}
                   onClick={closeAssigneeModal}
-                  className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+                  className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto"
                 >
                   Cancel
                 </Button>

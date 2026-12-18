@@ -65,7 +65,7 @@ export default function DepartmentPillMultiSelect({
                   className={clsx(
  'inline-flex max-w-full items-center gap-0.5 rounded-full py-0.5 pl-2 pr-0.5 text-xs font-medium',
                     isPrimary
-                      ? 'bg-accent-soft text-orange-900 ring-1 ring-accent-soft'
+                      ? 'bg-accent-soft text-accent'
                       : 'bg-canvas text-ink'
                   )}
                   onClick={(e) => e.stopPropagation()}
@@ -117,7 +117,7 @@ export default function DepartmentPillMultiSelect({
                 <button
                   type="button"
                   role="option"
-                  className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft hover:text-orange-900"
+                  className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft hover:text-accent"
                   onClick={() => {
                     onToggle(dept.id)
                     setOpen(available.length > 1)

@@ -107,7 +107,7 @@ const headerIconBtnClass =
  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 const headerDangerIconBtnClass =
- 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-red-500/20 hover:border-red-400/45 transition-all duration-300 shadow-card text-brand-text-light hover:text-red-50';
+ 'p-2.5 bg-white border border-line rounded-full hover:bg-rose-soft transition-colors text-ink-2 hover:text-rose-ink';
 
 function userLabel(user) {
   return (
@@ -125,7 +125,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'COMPLETED') {
     return {
       pillClass:
- 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70',
+ 'border border-sage/90 bg-sage text-sage-ink ring-sage/70',
       Icon: CheckCircle2,
       label: meta.label,
     };
@@ -133,7 +133,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'CANCELLED') {
     return {
       pillClass:
- 'border border-rose-soft/90 bg-rose-soft text-red-950 ring-rose-soft/70',
+ 'border border-rose-soft/90 bg-rose-soft text-rose-ink ring-rose-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -141,7 +141,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'INTERNAL_REVIEW') {
     return {
       pillClass:
- 'border border-sky-soft/90 bg-sky-soft text-violet-950 ring-sky-soft/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
       Icon: ListTodo,
       label: meta.label,
     };
@@ -149,7 +149,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'ON_HOLD') {
     return {
       pillClass:
- 'border border-sky-300/90 bg-white text-sky-950 ring-sky-200/70',
+ 'border border-line/90 bg-white text-sky-ink ring-line/70',
       Icon: ListTodo,
       label: meta.label,
     };
@@ -157,7 +157,7 @@ function taskStatusHeaderVisual(status) {
   if (s === 'ACTIVE') {
     return {
       pillClass:
- 'border border-cyan-300/90 bg-white text-cyan-950 ring-cyan-200/70',
+ 'border border-line/90 bg-white text-sky-ink ring-line/70',
       Icon: PlayCircle,
       label: meta.label,
     };
@@ -165,14 +165,14 @@ function taskStatusHeaderVisual(status) {
   if (s === 'IN_PROGRESS') {
     return {
       pillClass:
- 'border border-accent-soft/90 bg-accent-soft text-orange-950 ring-accent-soft/70',
+ 'bg-accent-soft text-accent ring-accent-soft/70',
       Icon: PlayCircle,
       label: meta.label,
     };
   }
   return {
     pillClass:
- 'border border-sky-soft/90 bg-sky-soft text-blue-950 ring-sky-soft/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
     Icon: ListTodo,
     label: meta.label,
   };
@@ -882,7 +882,7 @@ export default function TaskDetailPage() {
               src={row.assigner?.avatar || undefined}
               fallback={(row.assignerName || row.assigner?.name || '?').charAt(0).toUpperCase()}
               alt={row.assignerName || row.assigner?.name || 'Unassigned'}
-              className={row.assignerName || row.assigner?.name ? 'bg-gray-600 text-white' : 'bg-gray-300 text-ink-2'}
+              className={row.assignerName || row.assigner?.name ? 'bg-ink-3 text-white' : 'bg-line text-ink-2'}
             />
             <span className={`truncate text-sm font-medium ${row.assignerName || row.assigner?.name ? 'text-ink' : 'text-ink-2'}`}>
               {row.assignerName || row.assigner?.name || '—'}
@@ -903,7 +903,7 @@ export default function TaskDetailPage() {
                 src={pm?.avatar || undefined}
                 fallback={(label || '?').charAt(0).toUpperCase()}
                 alt={label || 'No PM'}
-                className={label ? 'bg-teal-600 text-white' : 'bg-gray-300 text-ink-2'}
+                className={label ? 'bg-sage-ink text-white' : 'bg-line text-ink-2'}
               />
               <span className={`truncate text-sm font-medium ${label ? 'text-ink' : 'text-ink-2'}`}>
                 {label || '—'}
@@ -1044,7 +1044,7 @@ export default function TaskDetailPage() {
                 onClick={() => setDeleteModalOpen(true)}
               >
                 <Trash2
-                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-red-50"
+                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-rose-ink"
                   aria-hidden
                 />
               </button>
@@ -1328,9 +1328,9 @@ export default function TaskDetailPage() {
           <Card variant="elevated" className="rounded-xl lg:col-span-2">
             <SidebarCardTitle title="Activity summary" icon={Activity} />
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-accent-soft bg-accent-soft/70 px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-xl bg-canvas px-3 py-2.5">
                 <span className="text-xs font-medium text-accent">Total events</span>
-                <span className="text-lg font-bold tabular-nums text-orange-900">{activityCount}</span>
+                <span className="text-lg font-bold tabular-nums text-accent">{activityCount}</span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
                 <span className="text-xs font-medium text-ink-2">Last activity</span>

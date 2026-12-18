@@ -103,7 +103,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             {loginError && (
               <div className="flex items-start gap-3 p-4 bg-rose-soft border border-rose-soft rounded-xl">
-                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-rose-ink flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-rose-ink">Login failed</p>
                   <p className="text-sm text-rose-ink mt-1">{loginError}</p>

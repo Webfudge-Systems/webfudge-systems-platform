@@ -372,7 +372,7 @@ function MessagesPageContent() {
                     {selectedUser.email || 'Direct message · organization-scoped'}
                   </p>
                 </div>
-                <span className="hidden shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-orange-800 sm:inline-flex">
+                <span className="hidden shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent sm:inline-flex">
                   Live sync ~8s
                 </span>
               </div>

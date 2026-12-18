@@ -56,7 +56,7 @@ export function getPriorityMeta(priority) {
 
 const PRIORITY_SELECT_FILL_CLASS = {
   high: 'border-rose-soft bg-rose-soft text-rose-ink hover:bg-rose-soft',
-  medium: 'border-accent-soft bg-accent-soft text-orange-800 hover:bg-accent-soft',
+  medium: 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft',
   low: 'border-line bg-canvas text-ink-2 hover:bg-canvas',
 };
 

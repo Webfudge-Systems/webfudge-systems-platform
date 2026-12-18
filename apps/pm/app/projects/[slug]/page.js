@@ -96,7 +96,7 @@ const headerIconBtnClass =
  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 const headerDangerIconBtnClass =
- 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-red-500/20 hover:border-red-400/45 transition-all duration-300 shadow-card text-brand-text-light hover:text-red-50';
+ 'p-2.5 bg-white border border-line rounded-full hover:bg-rose-soft transition-colors text-ink-2 hover:text-rose-ink';
 
 function projectStatusHeaderVisual(status) {
   const s = status || 'PLANNING';
@@ -104,7 +104,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'COMPLETED') {
     return {
       pillClass:
- 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70',
+ 'border border-sage/90 bg-sage text-sage-ink ring-sage/70',
       Icon: CheckCircle2,
       label: meta.label,
     };
@@ -112,7 +112,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'CANCELLED') {
     return {
       pillClass:
- 'border border-rose-soft/90 bg-rose-soft text-red-950 ring-rose-soft/70',
+ 'border border-rose-soft/90 bg-rose-soft text-rose-ink ring-rose-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -120,7 +120,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'ON_HOLD') {
     return {
       pillClass:
- 'border border-sky-soft/90 bg-sky-soft text-violet-950 ring-sky-soft/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -128,7 +128,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'IN_PROGRESS') {
     return {
       pillClass:
- 'border border-accent-soft/90 bg-accent-soft text-orange-950 ring-accent-soft/70',
+ 'bg-accent-soft text-accent ring-accent-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -136,7 +136,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'ACTIVE') {
     return {
       pillClass:
- 'border border-cyan-300/90 bg-white text-cyan-950 ring-cyan-200/70',
+ 'border border-line/90 bg-white text-sky-ink ring-line/70',
       Icon: Target,
       label: meta.label,
     };
@@ -144,14 +144,14 @@ function projectStatusHeaderVisual(status) {
   if (s === 'PLANNING') {
     return {
       pillClass:
- 'border border-sky-soft/90 bg-sky-soft text-blue-950 ring-sky-soft/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
       Icon: Target,
       label: meta.label,
     };
   }
   return {
     pillClass:
- 'border border-line/90 bg-white text-gray-950 ring-line/70',
+ 'border border-line/90 bg-white text-ink ring-line/70',
     Icon: Target,
     label: meta.label,
   };
@@ -182,7 +182,7 @@ function ProjectClientInfoValue({ clientAccountId, clientName }) {
 
   if (!href) {
     return (
-      <span className="inline-flex max-w-full rounded-lg border border-accent-soft bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80">
+      <span className="inline-flex max-w-full rounded-lg bg-canvas px-3 py-2 text-base font-semibold text-accent shadow-sm">
         <span className="truncate">{name}</span>
       </span>
     );
@@ -191,7 +191,7 @@ function ProjectClientInfoValue({ clientAccountId, clientName }) {
   return (
     <Link
       href={href}
-      className="inline-flex max-w-full min-w-0 items-center rounded-lg border border-accent-soft bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80 transition-colors hover:bg-accent-soft hover:text-orange-950"
+      className="inline-flex max-w-full min-w-0 items-center rounded-lg bg-canvas px-3 py-2 text-base font-semibold text-accent shadow-sm transition-colors hover:bg-accent-soft hover:text-accent"
       title={`Open ${name}`}
     >
       <span className="truncate">{name}</span>
@@ -686,7 +686,7 @@ export default function ProjectDetailPage() {
                 onClick={() => setDeleteProjectOpen(true)}
               >
                 <Trash2
-                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-red-50"
+                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-rose-ink"
                   aria-hidden
                 />
               </button>
@@ -806,7 +806,7 @@ export default function ProjectDetailPage() {
                           <button type="button" onClick={openProjectInfoEdit} className="font-medium text-accent hover:underline">
                             Edit project details
                           </button>
-                          <span className="mx-2 text-gray-300" aria-hidden>
+                          <span className="mx-2 text-ink-3" aria-hidden>
                             ·
                           </span>
                           <Link href={editProjectHref} className="font-medium text-ink-2 hover:text-accent hover:underline">
@@ -922,7 +922,7 @@ export default function ProjectDetailPage() {
                       <Link href={editProjectHref} className="font-medium text-ink-2 hover:text-accent hover:underline">
                         Open full edit page
                       </Link>
-                      <span className="mx-2 text-gray-300" aria-hidden>
+                      <span className="mx-2 text-ink-3" aria-hidden>
                         ·
                       </span>
                       <span className="text-ink-3">for team members and more options</span>
@@ -1000,7 +1000,7 @@ export default function ProjectDetailPage() {
             <Card variant="elevated" className="rounded-xl">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                 <h2 className="text-xl font-semibold text-ink">Delivery progress</h2>
-                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ring-accent-soft/80 bg-accent-soft text-orange-900">
+                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ring-accent-soft/80 bg-accent-soft text-accent">
                   {taskStats.progress}% complete
                 </span>
               </div>
@@ -1009,7 +1009,7 @@ export default function ProjectDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                   <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
                     <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">Progress</p>
-                    <div className="flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-accent-soft/90">
+                    <div className="flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm">
                       <span className="text-3xl font-bold tabular-nums leading-none text-accent">{taskStats.progress}</span>
                       <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">Percent</span>
                     </div>
@@ -1171,9 +1171,9 @@ export default function ProjectDetailPage() {
           <Card variant="elevated" className="rounded-xl lg:col-span-2">
             <SidebarCardTitle title="Activity Summary" icon={Activity} />
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-accent-soft bg-accent-soft/70 px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-xl bg-canvas px-3 py-2.5">
                 <span className="text-xs font-medium text-accent">Total events</span>
-                <span className="text-lg font-bold tabular-nums text-orange-900">{activityCount}</span>
+                <span className="text-lg font-bold tabular-nums text-accent">{activityCount}</span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
                 <span className="text-xs font-medium text-ink-2">Last activity</span>
@@ -1185,7 +1185,7 @@ export default function ProjectDetailPage() {
               </div>
               <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
                 <span className="text-xs font-medium text-ink-2">Completion</span>
-                <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-orange-900 ring-1 ring-accent-soft/80">
+                <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
                   {taskStats.progress}%
                 </span>
               </div>

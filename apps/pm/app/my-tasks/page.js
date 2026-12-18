@@ -766,7 +766,7 @@ export default function MyTasksPage() {
           const commentCount = Number(commentCountsByTaskId[String(row.id)] || 0);
           return (
             <div className="flex min-w-0 max-w-full items-start gap-3">
-              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-2">
                   <button
@@ -837,7 +837,7 @@ export default function MyTasksPage() {
               }
             }}
             title={`Open project: ${row.project}`}
-            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg border border-accent-soft bg-accent-soft py-1.5 pl-2.5 pr-2 text-left text-xs font-semibold text-orange-900 shadow-sm transition hover:border-accent-soft hover:bg-accent-soft/90"
+            className="inline-flex w-full min-w-[140px] max-w-[240px] items-center gap-2 rounded-lg bg-canvas py-1.5 pl-2.5 pr-2 text-left text-xs font-semibold text-accent shadow-sm transition hover:border-accent-soft hover:bg-accent-soft/90"
           >
             <FolderKanban className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
             <span className="min-w-0 flex-1 truncate">{row.project}</span>
@@ -907,7 +907,7 @@ export default function MyTasksPage() {
               fallback={empty ? '?' : derived.avatarFallback}
               alt={label || 'Reporter'}
               size="sm"
-              className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-ink-2' : 'bg-gray-600'}`}
+              className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
             />
             <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-ink-3' : 'text-ink'}`}>
               {empty ? '—' : label}

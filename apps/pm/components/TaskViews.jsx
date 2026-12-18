@@ -29,7 +29,7 @@ export const STATUS_META = {
   ACTIVE: { label: 'Active', cls: 'bg-sky-soft text-sky-ink' },
   IN_PROGRESS: { label: 'In progress', cls: 'bg-sky-soft text-sky-ink' },
   INTERNAL_REVIEW: { label: 'In review', cls: 'bg-sky-soft text-sky-ink' },
-  ON_HOLD: { label: 'On hold', cls: 'bg-sky-50 text-sky-700' },
+  ON_HOLD: { label: 'On hold', cls: 'bg-sky-soft text-sky-ink' },
   OVERDUE: { label: 'Overdue', cls: 'bg-rose-soft text-rose-ink' },
   COMPLETED: { label: 'Completed', cls: 'bg-sage text-sage-ink' },
   CANCELLED: { label: 'Cancelled', cls: 'bg-canvas text-ink-2' },
@@ -177,7 +177,7 @@ export function TaskViewToolbar({
                         type="button"
                         title={v.isDefault ? 'Opens by default' : 'Open this view by default'}
                         aria-label={`Make ${v.name} the default view`}
-                        className={`rounded p-1 ${v.isDefault ? 'text-amber-500' : 'text-gray-300 hover:text-amber-500'}`}
+                        className={`rounded p-1 ${v.isDefault ? 'text-sand-ink' : 'text-ink-3 hover:text-sand-ink'}`}
                         onClick={() => saved.update(v.id, { isDefault: !v.isDefault })}
                       >
                         <Star className="h-4 w-4" fill={v.isDefault ? 'currentColor' : 'none'} />
@@ -441,11 +441,11 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
                   const n = r.cells[c.key]?.length || 0;
                   const heavy = c.key.startsWith('w') && n >= heavyAt;
                   const tone = !n
-                    ? 'text-gray-300'
+                    ? 'text-ink-3'
                     : c.key === 'overdue'
                       ? 'bg-rose-soft text-rose-ink'
                       : heavy
-                        ? 'bg-accent-soft text-orange-800'
+                        ? 'bg-accent-soft text-accent'
                         : n >= heavyAt / 2
                           ? 'bg-sand-soft text-sand-ink'
                           : 'bg-sage text-sage-ink';

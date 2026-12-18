@@ -23,7 +23,7 @@ export const KPI_GRID = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
 
 /** Page wrapper — same spacing as CRM / PM list pages. */
 export function Page({ children }) {
-  return <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">{children}</div>
+  return <div className="p-4 md:p-6 space-y-6 min-h-full">{children}</div>
 }
 
 /** Card shell matching DashboardChartPanel (CRM / PM dashboards). */
@@ -39,7 +39,7 @@ export function Panel({ title, subtitle, icon: Icon, action, children, className
           <div className="flex shrink-0 items-center gap-2">
             {action}
             {Icon ? (
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-canvas">
                 <Icon className="h-5 w-5 text-accent" aria-hidden />
               </div>
             ) : null}
@@ -312,7 +312,7 @@ export function ConfirmDeleteModal({ isOpen, title, message, confirmLabel = 'Del
         <p className="text-sm text-ink-2">{message}</p>
         <ErrorBanner message={error} />
         <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" variant="muted" disabled={busy} onClick={onClose} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
+          <Button type="button" variant="muted" disabled={busy} onClick={onClose} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
           <Button type="button" variant="danger" disabled={busy} onClick={confirm} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
@@ -364,7 +364,7 @@ export function FilterModal({ isOpen, onClose, title, description, fields, value
               onApply({})
               onClose()
             }}
-            className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+            className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto"
           >
             Clear filters
           </Button>

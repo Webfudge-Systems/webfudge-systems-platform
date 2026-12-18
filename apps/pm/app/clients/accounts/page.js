@@ -644,7 +644,7 @@ export default function ClientAccountsPage() {
         render: (_, account) => {
           const industry = account.industry ? String(account.industry).replace(/_/g, ' ') : '';
           return industry ? (
-            <span className="inline-flex rounded-lg border border-accent-soft bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-orange-800 whitespace-nowrap">
+            <span className="inline-flex rounded-lg bg-canvas px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent whitespace-nowrap">
               {industry}
             </span>
           ) : (
@@ -1091,7 +1091,7 @@ export default function ClientAccountsPage() {
               variant="muted"
               disabled={!!deletingId}
               onClick={() => setDeleteAccountId(null)}
-              className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+              className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto"
             >
               Cancel
             </Button>
