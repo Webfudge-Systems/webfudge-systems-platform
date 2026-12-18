@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3004",
-    "build": "next build",
-    "start": "next start -p 3004",
-    "lint": "next lint",
+    "dev": "node scripts/saas-only.js next dev -p 3004",
+    "build": "node scripts/saas-only.js next build",
+    "start": "node scripts/saas-only.js next start -p 3004",
+    "lint": "node scripts/saas-only.js next lint",
+    "test": "node --test tests/build-guard.test.mjs",
     "clean": "rm -rf .next node_modules"
   },
   "dependencies": {

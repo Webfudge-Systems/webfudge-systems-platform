@@ -15,7 +15,7 @@ We design and ship:
 - **CRM & sales** — leads, contacts, deals, proposals, invoices, pipelines
 - **Project management** — projects, tasks, timelines, team workload
 - **Accounts & billing** — organizations, users, roles, subscriptions
-- **Vendor portal** — vendor / license oversight
+- **Vendor console** — staff console to track SaaS organisations, subscriptions and billing (SaaS only)
 
 **Vision:** A future where operations, data, and teams live on one central platform—not scattered across dozens of SaaS logins.
 
@@ -32,7 +32,7 @@ We design and ship:
 | --- | --- | ---: | --- |
 | Landing | `apps/landing` | 3000 | Marketing site, signup, product pages |
 | Accounts | `apps/accounts` | 3003 | Orgs, users, billing, RBAC |
-| Vendor | `apps/vendor` | 3004 | Vendor / license oversight |
+| Vendor | `apps/vendor` | 3004 | Staff console for SaaS customers (SaaS only) |
 | PM | `apps/pm` | 3006 | Projects, tasks, delivery |
 | CRM | `apps/crm` | 3007 | Sales, leads, deals, clients, proposals |
 | Backend | `apps/backend` | 1338 | Strapi CMS & REST API |

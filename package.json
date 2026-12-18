@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=!backend --filter=!@webfudge/connect --filter=!@webfudge/invoice",
+    "dev": "turbo run dev --filter=!backend --filter=!@webfudge/connect --filter=!@webfudge/invoice --filter=!@webfudge/vendor",
     "dev:all": "turbo run dev",
     "dev:accounts": "turbo run dev --filter=@webfudge/accounts",
     "dev:crm": "turbo run dev --filter=@webfudge/crm",
