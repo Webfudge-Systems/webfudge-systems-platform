@@ -1,5 +1,6 @@
 'use client'
 
+import { ratioPercent, segmentsFromCounts } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Clock3, Eye, EyeOff, Mail, MoreHorizontal, Pencil, ShieldBan, ShieldCheck, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react'
 import {
@@ -767,10 +768,10 @@ export default function UsersPage() {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <KPICard title="Total Users" value={stats.total} subtitle="Organization members" icon={Users} colorScheme="orange" />
-        <KPICard title="Active Users" value={stats.active} subtitle="Confirmed and active access" icon={UserCheck} colorScheme="orange" />
-        <KPICard title="Invited Users" value={stats.invited} subtitle="Pending account confirmation" icon={Clock3} colorScheme="orange" />
-        <KPICard title="Suspended Users" value={stats.suspended} subtitle="Blocked from accessing apps" icon={UserX} colorScheme="orange" />
+        <KPICard title="Total Users" value={stats.total} subtitle="Organization members" icon={Users} segments={segmentsFromCounts([stats.active, stats.invited, stats.suspended])} colorScheme="orange" />
+        <KPICard title="Active Users" value={stats.active} subtitle="Confirmed and active access" icon={UserCheck} progress={ratioPercent(stats.active, stats.total)} colorScheme="orange" />
+        <KPICard title="Invited Users" value={stats.invited} subtitle="Pending account confirmation" icon={Clock3} progress={ratioPercent(stats.invited, stats.total)} colorScheme="orange" />
+        <KPICard title="Suspended Users" value={stats.suspended} subtitle="Blocked from accessing apps" icon={UserX} progress={ratioPercent(stats.suspended, stats.total)} colorScheme="orange" />
       </div>
 
       <div className="relative" ref={toolbarRef}>

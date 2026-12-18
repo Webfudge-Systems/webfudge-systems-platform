@@ -1,5 +1,6 @@
 'use client'
 
+import { ratioPercent, segmentsFromCounts } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Eye, Pencil, Plus, Shield, Trash2 } from 'lucide-react'
 import {
@@ -465,6 +466,7 @@ export default function RolesPage() {
           subtitle="System + custom assignments"
           icon={Shield}
           colorScheme="orange"
+          segments={segmentsFromCounts([stats.systemCount, stats.customCount])}
         />
         <KPICard
           title="System Templates"
@@ -472,6 +474,7 @@ export default function RolesPage() {
           subtitle="Immutable Admin / Manager / Member"
           icon={Shield}
           colorScheme="orange"
+          progress={ratioPercent(stats.systemCount, stats.total)}
         />
         <KPICard
           title="Custom Roles"
@@ -479,6 +482,7 @@ export default function RolesPage() {
           subtitle="Designed for your organization"
           icon={Shield}
           colorScheme="orange"
+          progress={ratioPercent(stats.customCount, stats.total)}
         />
       </div>
 

@@ -66,7 +66,7 @@ import useCustomFields from '../../../lib/useCustomFields';
 import { customFieldColumns } from '../../../components/customFields/customFieldColumns';
 import { useCrmTableSort } from '../../../hooks/useCrmTableSort';
 import strapiClient from '../../../lib/strapiClient';
-import { hasActiveListFilters, matchesDueDateRange, matchesNumericRange } from '@webfudge/utils';
+import { hasActiveListFilters, matchesDueDateRange, matchesNumericRange, ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils';
 
 const DEAL_FILTER_INITIAL = {
   stage: '',
@@ -999,6 +999,7 @@ export default function DealsPage() {
           value={dealStats.all}
           subtitle={`${dealStats.all} ${dealStats.all === 1 ? 'deal' : 'deals'}`}
           icon={Briefcase}
+          trend={dailyCountSeries(deals, 'createdAt', 14)}
           colorScheme="orange"
         />
         <KPICard
@@ -1006,6 +1007,7 @@ export default function DealsPage() {
           value={dealStats.prospect}
           subtitle={`${dealStats.prospect} ${dealStats.prospect === 1 ? 'deal' : 'deals'}`}
           icon={Target}
+          progress={ratioPercent(dealStats.prospect, dealStats.all)}
           colorScheme="orange"
         />
         <KPICard
@@ -1015,6 +1017,7 @@ export default function DealsPage() {
             dealStats.proposal === 0 ? 'No deals' : `${dealStats.proposal} ${dealStats.proposal === 1 ? 'deal' : 'deals'}`
           }
           icon={TrendingUp}
+          progress={ratioPercent(dealStats.proposal, dealStats.all)}
           colorScheme="orange"
         />
         <KPICard
@@ -1022,6 +1025,7 @@ export default function DealsPage() {
           value={dealStats.lost}
           subtitle={dealStats.lost === 0 ? 'No deals' : `${dealStats.lost} ${dealStats.lost === 1 ? 'deal' : 'deals'}`}
           icon={Users}
+          progress={ratioPercent(dealStats.lost, dealStats.all)}
           colorScheme="orange"
         />
       </div>

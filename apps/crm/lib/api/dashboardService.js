@@ -3,6 +3,7 @@
  */
 import leadCompanyService from './leadCompanyService';
 import dealService from './dealService';
+import { dailyCountSeries, segmentsFromCounts } from '@webfudge/utils';
 
 const LIST_PAGE_SIZE = 100;
 
@@ -109,11 +110,14 @@ export default {
 
     try {
       const bounds = calendarMonthBounds();
-      const [leadsHead, allDeals, leadsThisMonth, leadsPrevMonth] = await Promise.all([
+      const [leadsHead, allDeals, leadsThisMonth, leadsPrevMonth, recentLeads] = await Promise.all([
         leadCompanyService.getAll({ 'pagination[pageSize]': 1 }),
         fetchAllDeals(),
         tryCountLeadCompaniesCreatedBetween(bounds.startCurrent, bounds.endCurrent),
         tryCountLeadCompaniesCreatedBetween(bounds.startPrev, bounds.endPrev),
+        leadCompanyService
+          .getAll({ 'pagination[pageSize]': LIST_PAGE_SIZE, sort: 'createdAt:desc' })
+          .catch(() => ({ data: [] })),
       ]);
 
       const totalLeads = leadsHead?.meta?.pagination?.total ?? 0;
@@ -169,8 +173,21 @@ export default {
           ? 0
           : Math.round((winRateThisMonth - winRatePrevMonth) * 10) / 10;
 
+      const stageCounts = {};
+      openDeals.forEach((d) => {
+        const k = String(d.stage || 'unknown');
+        stageCounts[k] = (stageCounts[k] || 0) + 1;
+      });
+      const series = {
+        leadsTrend: dailyCountSeries(recentLeads?.data, 'createdAt', 14),
+        dealsTrend: dailyCountSeries(openDeals, 'createdAt', 14),
+        pipelineSegments: segmentsFromCounts(Object.values(stageCounts)),
+        conversionProgress: totalDeals > 0 ? Math.round((wonDeals / totalDeals) * 100) : undefined,
+      };
+
       return {
         data: {
+          series,
           totalLeads,
           pipelineValue,
           conversionRate,

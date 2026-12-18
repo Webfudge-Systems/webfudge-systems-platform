@@ -115,20 +115,19 @@ const KPICard = ({
   onClick,
   className = '',
   compact = false,
-  hideEmptyVisual = false,
 }) => {
   const hasTrend = Array.isArray(trend) && trend.length > 1
   const hasProgress = typeof progress === 'number'
   const hasSegments = Array.isArray(segments) && segments.length > 0
+
+  const hasVisual = !compact && (hasTrend || hasProgress || hasSegments)
 
   const renderVisual = () => {
     if (compact) return null
     if (hasTrend) return <Sparkline points={trend} />
     if (hasProgress) return <DotMeter progress={progress} />
     if (hasSegments) return <SegmentBar segments={segments} />
-    if (hideEmptyVisual) return null
-    // No series supplied: neutral hatched baseline keeps card height and rhythm consistent.
-    return <i className="mt-auto block h-[34px] rounded-ctl bg-canvas bg-hatch" aria-hidden />
+    return null
   }
 
   const deltaPillClass = clsx(
@@ -141,7 +140,7 @@ const KPICard = ({
       variant="elevated"
       className={clsx(
         'group flex flex-col gap-2.5 !rounded-card',
-        compact || hideEmptyVisual ? 'min-h-0 px-5 py-4' : 'min-h-[150px] p-[22px]',
+        hasVisual ? 'min-h-[150px] p-[22px]' : 'min-h-0 px-5 py-4',
         onClick && 'cursor-pointer',
         className
       )}
