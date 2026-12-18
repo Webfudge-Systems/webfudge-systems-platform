@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -766,6 +767,7 @@ export default function ContactsPage() {
           subtitle={contactStats.all === 0 ? 'No contacts' : `${contactStats.all} ${contactStats.all === 1 ? 'contact' : 'contacts'}`}
           icon={Users}
           colorScheme="orange"
+          trend={dailyCountSeries(contacts, 'createdAt', 14)}
         />
         <KPICard
           title="With Email"
@@ -773,6 +775,7 @@ export default function ContactsPage() {
           subtitle={`${Math.round((contactStats.withEmail / contactStats.all) * 100) || 0}% of total`}
           icon={Mail}
           colorScheme="orange"
+          progress={ratioPercent(contactStats.withEmail, contactStats.all)}
         />
         <KPICard
           title="With Phone"
@@ -780,6 +783,7 @@ export default function ContactsPage() {
           subtitle={`${Math.round((contactStats.withPhone / contactStats.all) * 100) || 0}% of total`}
           icon={Phone}
           colorScheme="orange"
+          progress={ratioPercent(contactStats.withPhone, contactStats.all)}
         />
         <KPICard
           title="With Company"
@@ -787,6 +791,7 @@ export default function ContactsPage() {
           subtitle={`${Math.round((contactStats.withCompany / contactStats.all) * 100) || 0}% of total`}
           icon={Building2}
           colorScheme="orange"
+          progress={ratioPercent(contactStats.withCompany, contactStats.all)}
         />
       </div>
 

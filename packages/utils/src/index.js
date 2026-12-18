@@ -38,3 +38,5 @@ export {
   uploadFileToStrapi,
   uploadFilesToStrapi,
 } from './media/upload';
+
+export { dailyCountSeries, cumulativeSeries, ratioPercent, segmentsFromCounts } from './kpiSeries'
