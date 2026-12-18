@@ -66,7 +66,7 @@ export default function DashboardPage() {
     <div className="min-h-full space-y-4 p-4 md:p-6">
       <CRMPageHeader
         title={getGreeting()}
-        breadcrumb={[{ label: 'Dashboard', href: '/' }]}
+        breadcrumb={[]}
         showSearch
         searchPlaceholder="Search anything..."
         actions={viewSwitcher}
