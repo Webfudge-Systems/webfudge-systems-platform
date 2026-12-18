@@ -9,9 +9,9 @@ import { Search, UserPlus, Users } from 'lucide-react';
 
 /** Rotating rim colors (stacked avatar rings, similar to team columns in reference designs). */
 const RING_CLASSES = [
-  'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function usersForIds(ids, assigneesResolved, directory) {
@@ -64,10 +64,10 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
         disabled={disabled}
         onClick={onToggle}
         className={clsx(
-          'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
+ 'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition',
           selected
-            ? 'border-orange-300 bg-orange-50/80 ring-1 ring-orange-200'
-            : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
+            ? 'border-accent-soft bg-accent-soft/80'
+            : 'border-line bg-white hover:border-line hover:bg-canvas'
         )}
       >
         <Avatar
@@ -75,11 +75,11 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
           alt={derived.label}
           fallback={derived.avatarFallback}
           size="md"
-          className="shrink-0 bg-gray-600 text-white"
+          className="shrink-0 bg-ink-3 text-white"
         />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-gray-900">{derived.label}</p>
-          {secondary ? <p className="truncate text-xs text-gray-500">{secondary}</p> : null}
+          <p className="truncate text-sm font-semibold text-ink">{derived.label}</p>
+          {secondary ? <p className="truncate text-xs text-ink-2">{secondary}</p> : null}
         </div>
         <span className="pointer-events-none shrink-0">
           <Checkbox checked={selected} onChange={() => {}} disabled={disabled} aria-hidden tabIndex={-1} />
@@ -92,7 +92,7 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
     <div
       role="button"
       tabIndex={disabled ? -1 : 0}
-      className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-gray-50"
+      className="flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-canvas"
       onMouseDown={(e) => {
         // Keep focus in the parent modal; avoids scroll-into-view closing the popover.
         e.preventDefault();
@@ -121,11 +121,11 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
         alt={derived.label}
         fallback={derived.avatarFallback}
         size="sm"
-        className="shrink-0 bg-gray-600 text-white"
+        className="shrink-0 bg-ink-3 text-white"
       />
       <div className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-medium text-gray-800">{derived.label}</span>
-        {secondary ? <span className="block truncate text-[10px] text-gray-500">{secondary}</span> : null}
+        <span className="block truncate text-xs font-medium text-ink">{derived.label}</span>
+        {secondary ? <span className="block truncate text-[10px] text-ink-2">{secondary}</span> : null}
       </div>
     </div>
   );
@@ -134,13 +134,13 @@ function MemberRow({ user, selected, disabled, onToggle, layout = 'list' }) {
 function AssigneeSearchField({ value, onChange, placeholder, className }) {
   return (
     <div className={clsx('relative', className)}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="block w-full rounded-lg border border-gray-300 py-2.5 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-orange-500"
+        className="block w-full rounded-lg border border-line py-2.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent"
         autoComplete="off"
       />
     </div>
@@ -300,10 +300,10 @@ export default function TaskAssigneesPicker({
 
   const memberList = (layout) => {
     if (users.length === 0) {
-      return <p className="py-6 text-center text-sm text-gray-500">No users available.</p>;
+      return <p className="py-6 text-center text-sm text-ink-2">No users available.</p>;
     }
     if (filteredUsers.length === 0) {
-      return <p className="py-6 text-center text-sm text-gray-500">No members match your search.</p>;
+      return <p className="py-6 text-center text-sm text-ink-2">No members match your search.</p>;
     }
     return filteredUsers.map((u) => (
       <MemberRow
@@ -325,9 +325,9 @@ export default function TaskAssigneesPicker({
             role="dialog"
             aria-label="Choose assignees"
             className={clsx(
-              'fixed z-[200] min-w-[16rem] max-w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-gray-200 bg-white shadow-xl',
+ 'fixed z-[200] min-w-[16rem] max-w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-line bg-white shadow-card',
               maxH,
-              'flex flex-col overflow-hidden'
+ 'flex flex-col overflow-hidden'
             )}
             style={{
               top: menuCoords.top,
@@ -337,11 +337,11 @@ export default function TaskAssigneesPicker({
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="shrink-0 px-3 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+            <p className="shrink-0 px-3 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
               {resolvedPopoverTitle}
             </p>
             {searchable ? (
-              <div className="shrink-0 border-b border-gray-100 px-2 pb-2">
+              <div className="shrink-0 border-b border-line px-2 pb-2">
                 <AssigneeSearchField
                   value={query}
                   onChange={setQuery}
@@ -366,7 +366,7 @@ export default function TaskAssigneesPicker({
             size="lg"
             contentClassName="space-y-4 !pt-4"
           >
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-2">
               {singleSelect
                 ? numericIds.length === 0
                   ? 'Choose one person for this subtask.'
@@ -385,8 +385,8 @@ export default function TaskAssigneesPicker({
             <div className="grid max-h-[min(26rem,55vh)] grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
               {memberList('card')}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
-              <span className="text-xs text-gray-500">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <span className="text-xs text-ink-2">
                 {users.length} organization member{users.length === 1 ? '' : 's'}
               </span>
               <Button type="button" onClick={() => setOpen(false)}>
@@ -406,11 +406,11 @@ export default function TaskAssigneesPicker({
           type="button"
           disabled={disabled}
           onClick={openPicker}
-          className="inline-flex items-center rounded-lg py-0.5 pl-0.5 pr-2 text-left transition hover:bg-gray-50 disabled:opacity-45"
+          className="inline-flex items-center rounded-lg py-0.5 pl-0.5 pr-2 text-left transition hover:bg-canvas disabled:opacity-45"
         >
           {shown.length === 0 ? (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-500">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-gray-300 bg-gray-50 text-gray-400">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-line bg-canvas text-ink-3">
                 <UserPlus className="h-3.5 w-3.5" aria-hidden />
               </span>
               {compact ? '—' : 'Add'}
@@ -426,7 +426,7 @@ export default function TaskAssigneesPicker({
                     alt={derived.label}
                     fallback={derived.avatarFallback}
                     size="sm"
-                    className={`relative border-2 border-white bg-gray-600 text-white ${RING_CLASSES[i % RING_CLASSES.length]} ${
+                    className={`relative border-2 border-white bg-ink-3 text-white ${RING_CLASSES[i % RING_CLASSES.length]} ${
                       i > 0 ? '-ml-2' : ''
                     }`}
                     style={{ zIndex: 10 + i }}
@@ -435,7 +435,7 @@ export default function TaskAssigneesPicker({
               })}
               {overflow > 0 ? (
                 <span
-                  className="-ml-1.5 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-gray-200 px-1 text-[10px] font-bold text-gray-800 ring-2 ring-gray-300 ring-offset-2 ring-offset-white"
+                  className="-ml-1.5 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-canvas-2 px-1 text-[10px] font-bold text-ink ring-2 ring-line ring-offset-2 ring-offset-white"
                   style={{ zIndex: 20 + shown.length }}
                 >
                   +{overflow}

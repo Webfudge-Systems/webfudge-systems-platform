@@ -23,12 +23,12 @@ import {
 import { fetchPmActivityFeed } from '../../lib/api/pmInboxService'
 
 const AVATAR_PALETTES = [
-  'bg-orange-500',
-  'bg-violet-500',
-  'bg-blue-500',
-  'bg-pink-500',
-  'bg-emerald-500',
-  'bg-amber-500',
+ 'bg-accent',
+ 'bg-sky-ink',
+ 'bg-sky-ink',
+ 'bg-rose-ink',
+ 'bg-sage-ink',
+ 'bg-sand-ink',
 ]
 
 function timeAgo(dateStr) {
@@ -58,21 +58,21 @@ function actionPresentation(action, subjectType) {
     st === 'task' ? 'task' : st === 'project' ? 'project' : 'record'
 
   if (a === 'create') {
-    return { verb: `created the ${entity}`, Icon: Plus, iconClass: 'text-emerald-600' }
+    return { verb: `created the ${entity}`, Icon: Plus, iconClass: 'text-sage-ink' }
   }
   if (a === 'delete') {
-    return { verb: `deleted the ${entity}`, Icon: Trash2, iconClass: 'text-red-600' }
+    return { verb: `deleted the ${entity}`, Icon: Trash2, iconClass: 'text-rose-ink' }
   }
   if (a === 'comment') {
-    return { verb: `commented on the ${entity}`, Icon: MessageSquare, iconClass: 'text-blue-600' }
+    return { verb: `commented on the ${entity}`, Icon: MessageSquare, iconClass: 'text-sky-ink' }
   }
   if (a.includes('complete') || a === 'done') {
-    return { verb: `completed the ${entity}`, Icon: CheckCircle2, iconClass: 'text-emerald-600' }
+    return { verb: `completed the ${entity}`, Icon: CheckCircle2, iconClass: 'text-sage-ink' }
   }
   if (a === 'update') {
-    return { verb: `updated the ${entity}`, Icon: Circle, iconClass: 'text-orange-500 fill-orange-500' }
+    return { verb: `updated the ${entity}`, Icon: Circle, iconClass: 'text-accent fill-accent' }
   }
-  return { verb: `${a} the ${entity}`, Icon: Pencil, iconClass: 'text-gray-500' }
+  return { verb: `${a} the ${entity}`, Icon: Pencil, iconClass: 'text-ink-2' }
 }
 
 function pmHref(row) {
@@ -136,11 +136,11 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
   const rows = useMemo(() => items.map(normalizeRow), [items])
 
   return (
-    <Card glass className={`flex flex-col ${className}`}>
+    <Card className={`flex flex-col ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Activity Feed</h2>
-          <p className="mt-0.5 text-sm text-gray-500">Recent project and task activity in your org</p>
+          <h2 className="text-lg font-semibold text-ink">Activity Feed</h2>
+          <p className="mt-0.5 text-sm text-ink-2">Recent project and task activity in your org</p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => router.push('/inbox')} className="shrink-0">
           View All
@@ -159,7 +159,7 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
           className="py-10"
         />
       ) : (
-        <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white/90">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-white/90">
           {rows.map((row) => {
             const { Icon, iconClass } = row
             const palette = avatarPalette(row.actor?.id)
@@ -176,13 +176,13 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
                   className={`shrink-0 text-white ${palette}`}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-gray-900">
+                  <p className="text-sm text-ink">
                     <span className="font-semibold">{row.actorName}</span>{' '}
-                    <span className="font-normal text-gray-700">{row.verb}</span>
+                    <span className="font-normal text-ink-2">{row.verb}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-sm text-gray-500">{row.entityName}</p>
+                  <p className="mt-0.5 truncate text-sm text-ink-2">{row.entityName}</p>
                 </div>
-                <span className="shrink-0 text-xs font-medium tabular-nums text-gray-400">
+                <span className="shrink-0 text-xs font-medium tabular-nums text-ink-3">
                   {timeAgo(row.createdAt)}
                 </span>
                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center ${iconClass}`}>
@@ -196,7 +196,7 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
                 {row.href ? (
                   <Link
                     href={row.href}
-                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50/90"
+                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-canvas/90"
                   >
                     {inner}
                   </Link>

@@ -23,47 +23,47 @@ const BOARD_COLUMNS = PROJECT_STATUS_OPTIONS.filter((status) => status.value !==
 
 const BOARD_COLUMN_STYLES = {
   PLANNING: {
-    header: 'bg-blue-50 border-blue-200',
-    text: 'text-blue-700',
-    badge: 'bg-blue-100 text-blue-700',
-    dropActive: 'border-blue-400 bg-blue-50/80 shadow-lg shadow-blue-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
   ACTIVE: {
-    header: 'bg-cyan-50 border-cyan-200',
-    text: 'text-cyan-700',
-    badge: 'bg-cyan-100 text-cyan-700',
-    dropActive: 'border-cyan-400 bg-cyan-50/80 shadow-lg shadow-cyan-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
   IN_PROGRESS: {
-    header: 'bg-amber-50 border-amber-200',
-    text: 'text-amber-700',
-    badge: 'bg-amber-100 text-amber-700',
-    dropActive: 'border-amber-400 bg-amber-50/80 shadow-lg shadow-amber-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
   ON_HOLD: {
-    header: 'bg-violet-50 border-violet-200',
-    text: 'text-violet-700',
-    badge: 'bg-violet-100 text-violet-700',
-    dropActive: 'border-violet-400 bg-violet-50/80 shadow-lg shadow-violet-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
   COMPLETED: {
-    header: 'bg-emerald-50 border-emerald-200',
-    text: 'text-emerald-700',
-    badge: 'bg-emerald-100 text-emerald-700',
-    dropActive: 'border-emerald-400 bg-emerald-50/80 shadow-lg shadow-emerald-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
   default: {
-    header: 'bg-gray-50 border-gray-200',
-    text: 'text-gray-700',
-    badge: 'bg-gray-100 text-gray-700',
-    dropActive: 'border-gray-400 bg-gray-50/80 shadow-lg shadow-gray-100',
+    header: '',
+    text: 'text-ink',
+    badge: 'text-ink-3',
+    dropActive: 'bg-accent-soft/60 ring-2 ring-accent',
   },
 };
 
 const TEAM_STACK_RINGS = [
-  'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function isProjectOverdue(project) {
@@ -83,7 +83,7 @@ function formatShortDate(iso) {
 function TeamAvatarStack({ members, maxShown = 4, className }) {
   const list = Array.isArray(members) ? members.filter(Boolean) : [];
   if (list.length === 0) {
-    return <span className={clsx('text-xs text-gray-400', className)}>—</span>;
+    return <span className={clsx('text-xs text-ink-3', className)}>—</span>;
   }
   const shown = list.slice(0, maxShown);
   const overflow = list.length - shown.length;
@@ -103,7 +103,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
             fallback={derived.avatarFallback}
             size="sm"
             className={clsx(
-              'relative border-2 border-white bg-gray-600 text-white',
+ 'relative border-2 border-white bg-ink-3 text-white',
               TEAM_STACK_RINGS[i % TEAM_STACK_RINGS.length],
               i > 0 && '-ml-2'
             )}
@@ -113,7 +113,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
       })}
       {overflow > 0 ? (
         <span
-          className="-ml-2 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-gray-200 px-1 text-[10px] font-bold text-gray-800 ring-2 ring-gray-300 ring-offset-2 ring-offset-white"
+          className="-ml-2 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-canvas-2 px-1 text-[10px] font-bold text-ink ring-2 ring-line ring-offset-2 ring-offset-white"
           style={{ zIndex: 20 + shown.length }}
         >
           +{overflow}
@@ -132,17 +132,17 @@ function ProjectKanbanCardInner({ project, router, canDrag }) {
         <button
           type="button"
           onClick={() => router.push(`/projects/${project.slug || project.id}`)}
-          className="line-clamp-2 flex-1 text-left text-sm font-semibold leading-snug text-gray-900 hover:text-orange-600"
+          className="line-clamp-2 flex-1 text-left text-sm font-semibold leading-snug text-ink hover:text-accent"
         >
           {project.name || 'Untitled project'}
         </button>
         {canDrag ? (
-          <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-300 opacity-0 transition-opacity group-hover:opacity-100" />
+          <GripVertical className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
         ) : (
-          <FolderOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-orange-500" />
+          <FolderOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
         )}
       </div>
-      <p className="mt-1 line-clamp-2 text-xs text-gray-500">
+      <p className="mt-1 line-clamp-2 text-xs text-ink-2">
         {project.description || project.clientName || 'No description'}
       </p>
       <div className="mt-3">
@@ -152,7 +152,7 @@ function ProjectKanbanCardInner({ project, router, canDrag }) {
         <TeamAvatarStack members={project.team || []} maxShown={3} className="min-h-7" />
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-            overdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'
+            overdue ? 'bg-rose-soft text-rose-ink' : 'bg-canvas text-ink-2'
           }`}
         >
           Due {formatShortDate(project.endDate)}
@@ -174,13 +174,13 @@ function ProjectKanbanCard({ project, router, canDrag, overlay = false }) {
       {...(canDrag ? attributes : {})}
       {...(canDrag ? listeners : {})}
       className={[
-        'group rounded-xl border bg-white p-3.5 text-left shadow-sm transition-all',
+ 'group rounded-xl border bg-white p-3.5 text-left shadow-sm transition-all',
         canDrag ? 'cursor-grab active:cursor-grabbing' : '',
         isDragging
           ? 'opacity-25 shadow-none'
-          : 'border-gray-200 hover:border-orange-200 hover:shadow-md',
+          : 'border-line hover:border-accent-soft hover:shadow-card',
         overlay
-          ? 'rotate-1 border-orange-300 shadow-2xl ring-2 ring-orange-400/30 !opacity-100'
+          ? 'rotate-1 border-accent-soft shadow-card ring-2 ring-accent/30 !opacity-100'
           : '',
       ]
         .filter(Boolean)
@@ -199,28 +199,28 @@ function ProjectKanbanColumn({ stageKey, label, projects, isOver, router, curren
     <div
       ref={setNodeRef}
       className={[
-        'flex min-h-[420px] min-w-[280px] max-w-[320px] flex-shrink-0 flex-col rounded-2xl border transition-all duration-150',
-        isOver ? style.dropActive : 'border-gray-200 bg-gray-50/60',
+ 'flex min-h-[420px] min-w-[280px] max-w-[320px] flex-shrink-0 flex-col rounded-2xl transition-colors duration-150',
+        isOver ? style.dropActive : 'bg-canvas',
       ].join(' ')}
     >
       <div
-        className={`flex items-center justify-between rounded-t-2xl border-b px-4 py-3 ${style.header}`}
+        className={`flex items-center justify-between px-4 pt-3 ${style.header}`}
       >
-        <h3 className={`text-[11px] font-extrabold uppercase tracking-widest ${style.text}`}>
+        <h3 className={`text-[13px] font-semibold ${style.text}`}>
           {label}
         </h3>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${style.badge}`}>
+        <span className={`text-xs font-medium tabular-nums ${style.badge}`}>
           {projects.length}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3">
         {projects.length === 0 ? (
           <div
-            className={`flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed p-4 text-center transition-colors ${
-              isOver ? 'border-current bg-white/80' : 'border-gray-200 bg-white/40'
+            className={`flex flex-1 flex-col items-center justify-center rounded-xl p-4 text-center transition-colors ${
+              isOver ? 'bg-white' : 'bg-white/50'
             }`}
           >
-            <p className="text-[11px] text-gray-400">
+            <p className="text-[11px] text-ink-3">
               {isOver ? 'Release to move here' : 'No projects'}
             </p>
           </div>
@@ -335,7 +335,7 @@ export default function ProjectsKanbanBoard({ projects, router, onStatusChange, 
       </div>
       <DragOverlay dropAnimation={{ duration: 180, easing: 'ease' }}>
         {activeProject ? (
-          <div className="w-[280px] rotate-1 rounded-xl border border-orange-300 bg-white p-3.5 shadow-2xl ring-2 ring-orange-400/30">
+          <div className="w-[280px] rotate-1 rounded-card border border-accent-soft bg-white p-3.5 shadow-card ring-2 ring-accent/30">
             <ProjectKanbanCardInner
               project={activeProject}
               router={router}

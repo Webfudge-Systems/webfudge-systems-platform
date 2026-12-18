@@ -63,20 +63,20 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
   return (
     <Card variant="elevated" className="rounded-xl">
       <div className="mb-3 flex items-center gap-2">
-        <GitMerge className="h-4 w-4 text-orange-500" aria-hidden />
-        <h3 className="text-sm font-semibold text-gray-900">Dependencies</h3>
+        <GitMerge className="h-4 w-4 text-accent" aria-hidden />
+        <h3 className="text-sm font-semibold text-ink">Dependencies</h3>
       </div>
 
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Blocked by</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">Blocked by</p>
       {deps.length ? (
         <ul className="mb-3 space-y-1.5">
           {deps.map((d) => (
-            <li key={d.taskId} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-2.5 py-1.5 text-sm">
+            <li key={d.taskId} className="flex items-center justify-between gap-2 rounded-lg bg-canvas px-2.5 py-1.5 text-sm">
               <span className="min-w-0">
-                <Link href={`/tasks/${d.taskId}`} className="truncate font-medium text-gray-900 hover:text-orange-600">
+                <Link href={`/tasks/${d.taskId}`} className="truncate font-medium text-ink hover:text-accent">
                   {nameOf.get(String(d.taskId)) || `Task #${d.taskId}`}
                 </Link>
-                <span className="ml-1.5 text-xs text-gray-500">
+                <span className="ml-1.5 text-xs text-ink-2">
                   {TYPE_LABEL[d.type] || d.type}
                   {d.lagDays ? ` · ${d.lagDays > 0 ? '+' : ''}${d.lagDays}d` : ''}
                 </span>
@@ -86,7 +86,7 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
                   type="button"
                   disabled={busy}
                   onClick={() => save(deps.filter((x) => String(x.taskId) !== String(d.taskId)))}
-                  className="rounded p-1 text-gray-400 hover:bg-white hover:text-red-600"
+                  className="rounded p-1 text-ink-3 hover:bg-white hover:text-rose-ink"
                   aria-label="Remove dependency"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -96,14 +96,14 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
           ))}
         </ul>
       ) : (
-        <p className="mb-3 text-sm text-gray-400">Nothing</p>
+        <p className="mb-3 text-sm text-ink-3">Nothing</p>
       )}
 
       {canEdit && options.length ? (
         <div className="mb-3 space-y-2">
           <select
             aria-label="Task this one waits on"
-            className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-lg border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none"
             value={adding.taskId}
             onChange={(e) => setAdding((a) => ({ ...a, taskId: e.target.value }))}
           >
@@ -117,7 +117,7 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
           <div className="flex items-center gap-2">
             <select
               aria-label="Dependency type"
-              className="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-xs focus:border-orange-500 focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1.5 text-xs focus:border-accent focus:outline-none"
               value={adding.type}
               onChange={(e) => setAdding((a) => ({ ...a, type: e.target.value }))}
             >
@@ -128,7 +128,7 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
               type="number"
               aria-label="Lag in days"
               title="Lag (days)"
-              className="w-16 rounded-lg border border-gray-300 px-2 py-1.5 text-xs focus:border-orange-500 focus:outline-none"
+              className="w-16 rounded-lg border border-line px-2 py-1.5 text-xs focus:border-accent focus:outline-none"
               value={adding.lagDays}
               onChange={(e) => setAdding((a) => ({ ...a, lagDays: e.target.value }))}
             />
@@ -139,7 +139,7 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
                 await save([...deps, { taskId: Number(adding.taskId), type: adding.type, lagDays: Number(adding.lagDays) || 0 }])
                 setAdding({ taskId: '', type: 'FS', lagDays: 0 })
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-orange-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-accent disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add
@@ -149,24 +149,24 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
       ) : null}
 
       {error ? (
-        <p className="mb-2 text-xs text-red-600" role="alert">
+        <p className="mb-2 text-xs text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
 
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Blocking</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">Blocking</p>
       {blocking.length ? (
         <ul className="space-y-1">
           {blocking.map((t) => (
             <li key={t.id}>
-              <Link href={`/tasks/${t.id}`} className="text-sm text-gray-800 hover:text-orange-600">
+              <Link href={`/tasks/${t.id}`} className="text-sm text-ink hover:text-accent">
                 {t.name}
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-gray-400">Nothing</p>
+        <p className="text-sm text-ink-3">Nothing</p>
       )}
     </Card>
   )

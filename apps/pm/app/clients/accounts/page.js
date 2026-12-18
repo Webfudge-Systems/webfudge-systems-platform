@@ -126,15 +126,15 @@ const TOGGLEABLE_COLUMNS = [
 const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key);
 
 const DEFAULT_ON_KEYS = new Set([
-  'primaryContact',
-  'healthScore',
-  'dealValue',
-  'contactsCount',
-  'location',
-  'industry',
-  'assignedTo',
-  'status',
-  'createdAt',
+ 'primaryContact',
+ 'healthScore',
+ 'dealValue',
+ 'contactsCount',
+ 'location',
+ 'industry',
+ 'assignedTo',
+ 'status',
+ 'createdAt',
 ]);
 
 const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
@@ -155,7 +155,7 @@ function tableTextCell(value) {
   const display = value != null && value !== '' ? String(value) : null;
   return (
     <span
-      className="inline-block max-w-[200px] truncate whitespace-nowrap text-sm text-gray-600"
+      className="inline-block max-w-[200px] truncate whitespace-nowrap text-sm text-ink-2"
       title={display || ''}
     >
       {display || '—'}
@@ -249,12 +249,12 @@ export default function ClientAccountsPage() {
       const [accountsRes, contactsRes] = await Promise.all([
         clientAccountService.getAll({
           sort: 'createdAt:desc',
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           populate: ['assignedTo'],
         }),
         contactService.getAll({
           sort: 'createdAt:desc',
-          'pagination[pageSize]': 1000,
+ 'pagination[pageSize]': 1000,
           populate: ['clientAccount'],
         }),
       ]);
@@ -397,7 +397,7 @@ export default function ClientAccountsPage() {
         user.username ||
         [user.firstName, user.lastName].filter(Boolean).join(' ').trim() ||
         user.email ||
-        `User ${id}`;
+ `User ${id}`;
       map.set(String(id), name);
     }
     return [...map.entries()]
@@ -534,13 +534,13 @@ export default function ClientAccountsPage() {
                 fallback={account.companyName?.[0] || 'C'}
                 alt={account.companyName}
                 size="sm"
-                className="flex-shrink-0 bg-blue-100 text-blue-600"
+                className="flex-shrink-0 bg-sky-soft text-sky-ink"
               />
               <div className="min-w-0">
-                <div className="font-medium text-gray-900 truncate">
+                <div className="font-medium text-ink truncate">
                   {account.companyName || 'Unnamed'}
                 </div>
-                <div className="text-sm text-gray-500 truncate">
+                <div className="text-sm text-ink-2 truncate">
                   {contactName || 'No primary contact'}
                 </div>
               </div>
@@ -556,14 +556,14 @@ export default function ClientAccountsPage() {
           const primaryContact = account.contacts?.find((c) => c.isPrimaryContact) || account.contacts?.[0];
           return (
             <div className="space-y-1 min-w-[200px]">
-              <div className="flex items-center gap-2 text-sm text-gray-900">
-                <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-ink">
+                <Mail className="w-4 h-4 text-ink-3 flex-shrink-0" />
                 <span className="truncate">
                   {primaryContact?.email || account.email || 'No email'}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-ink-2">
+                <Phone className="w-4 h-4 text-ink-3 flex-shrink-0" />
                 <span className="truncate">
                   {primaryContact?.phone || account.phone || 'No phone'}
                 </span>
@@ -580,10 +580,10 @@ export default function ClientAccountsPage() {
           const score = account.healthScore ?? 0;
           const colorClass =
             score >= 75
-              ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+              ? 'bg-sage text-sage-ink border-sage'
               : score >= 50
-              ? 'bg-orange-100 text-orange-700 border-orange-200'
-              : 'bg-red-100 text-red-700 border-red-200';
+              ? 'bg-accent-soft text-accent border-accent-soft'
+              : 'bg-rose-soft text-rose-ink border-rose-soft';
           return (
             <span
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${colorClass}`}
@@ -599,7 +599,7 @@ export default function ClientAccountsPage() {
         visibilityKey: 'dealValue',
         label: 'DEAL VALUE',
         render: (_, account) => (
-          <span className="font-semibold text-gray-900 whitespace-nowrap">
+          <span className="font-semibold text-ink whitespace-nowrap">
             {formatCurrency(account.dealValue || 0)}
           </span>
         ),
@@ -610,8 +610,8 @@ export default function ClientAccountsPage() {
         label: 'CONTACTS',
         render: (_, account) => (
           <div className="flex items-center gap-2 min-w-[80px]">
-            <UserPlus className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-600">
+            <UserPlus className="w-4 h-4 text-ink-3" />
+            <span className="text-sm text-ink-2">
               {account.contacts ? account.contacts.length : 0}
             </span>
           </div>
@@ -624,14 +624,14 @@ export default function ClientAccountsPage() {
         render: (_, account) => {
           const parts = [account.city, account.state, account.country].filter(Boolean);
           return (
-            <div className="flex items-center gap-1.5 text-sm text-gray-600 min-w-[130px]">
+            <div className="flex items-center gap-1.5 text-sm text-ink-2 min-w-[130px]">
               {parts.length > 0 ? (
                 <>
-                  <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                  <MapPin className="w-4 h-4 text-ink-3 flex-shrink-0" />
                   <span className="truncate">{parts.join(', ')}</span>
                 </>
               ) : (
-                <span className="text-gray-400">Not specified</span>
+                <span className="text-ink-3">Not specified</span>
               )}
             </div>
           );
@@ -644,11 +644,11 @@ export default function ClientAccountsPage() {
         render: (_, account) => {
           const industry = account.industry ? String(account.industry).replace(/_/g, ' ') : '';
           return industry ? (
-            <span className="inline-flex rounded-lg border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-orange-800 whitespace-nowrap">
+            <span className="inline-flex rounded-lg bg-canvas px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent whitespace-nowrap">
               {industry}
             </span>
           ) : (
-            <span className="text-sm text-gray-400">No industry</span>
+            <span className="text-sm text-ink-3">No industry</span>
           );
         },
       },
@@ -710,7 +710,7 @@ export default function ClientAccountsPage() {
               href={account.website.startsWith('http') ? account.website : `https://${account.website}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-orange-600 hover:underline max-w-[180px] truncate"
+              className="inline-flex items-center gap-1 text-sm text-accent hover:underline max-w-[180px] truncate"
               onClick={(e) => e.stopPropagation()}
             >
               <Globe className="w-4 h-4 flex-shrink-0" />
@@ -725,8 +725,8 @@ export default function ClientAccountsPage() {
         visibilityKey: 'companyPhone',
         label: 'CO. PHONE',
         render: (_, account) => (
-          <div className="flex items-center gap-2 text-sm text-gray-600 min-w-[120px]">
-            <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-ink-2 min-w-[120px]">
+            <Phone className="w-4 h-4 text-ink-3 flex-shrink-0" />
             <span className="truncate">{account.phone || '—'}</span>
           </div>
         ),
@@ -736,8 +736,8 @@ export default function ClientAccountsPage() {
         visibilityKey: 'companyEmail',
         label: 'CO. EMAIL',
         render: (_, account) => (
-          <div className="flex items-center gap-2 text-sm text-gray-600 min-w-[160px]">
-            <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-ink-2 min-w-[160px]">
+            <Mail className="w-4 h-4 text-ink-3 flex-shrink-0" />
             <span className="truncate">{account.email || '—'}</span>
           </div>
         ),
@@ -747,8 +747,8 @@ export default function ClientAccountsPage() {
         visibilityKey: 'address',
         label: 'ADDRESS',
         render: (_, account) => (
-          <div className="flex items-start gap-2 text-sm text-gray-600 max-w-[220px]">
-            <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 text-sm text-ink-2 max-w-[220px]">
+            <MapPin className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />
             <span className="line-clamp-2" title={account.address || ''}>
               {account.address || '—'}
             </span>
@@ -765,7 +765,7 @@ export default function ClientAccountsPage() {
         visibilityKey: 'description',
         label: 'DESCRIPTION',
         render: (_, account) => (
-          <span className="text-sm text-gray-600 max-w-[240px] inline-block line-clamp-2" title={account.description || ''}>
+          <span className="text-sm text-ink-2 max-w-[240px] inline-block line-clamp-2" title={account.description || ''}>
             {truncateText(account.description, 120)}
           </span>
         ),
@@ -780,7 +780,7 @@ export default function ClientAccountsPage() {
               href={account.linkedIn.startsWith('http') ? account.linkedIn : `https://${account.linkedIn}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-orange-600 hover:underline truncate max-w-[160px] inline-block"
+              className="text-sm text-accent hover:underline truncate max-w-[160px] inline-block"
               onClick={(e) => e.stopPropagation()}
             >
               Link
@@ -795,7 +795,7 @@ export default function ClientAccountsPage() {
         visibilityKey: 'notes',
         label: 'NOTES',
         render: (_, account) => (
-          <span className="text-sm text-gray-600 max-w-[200px] inline-block line-clamp-2" title={account.notes || ''}>
+          <span className="text-sm text-ink-2 max-w-[200px] inline-block line-clamp-2" title={account.notes || ''}>
             {truncateText(account.notes, 100)}
           </span>
         ),
@@ -805,7 +805,7 @@ export default function ClientAccountsPage() {
         visibilityKey: 'contractStartDate',
         label: 'CONTRACT START',
         render: (_, account) => (
-          <span className="text-sm text-gray-600 whitespace-nowrap">
+          <span className="text-sm text-ink-2 whitespace-nowrap">
             {account.contractStartDate ? formatTableDate(account.contractStartDate) : '—'}
           </span>
         ),
@@ -815,7 +815,7 @@ export default function ClientAccountsPage() {
         visibilityKey: 'contractEndDate',
         label: 'CONTRACT END',
         render: (_, account) => (
-          <span className="text-sm text-gray-600 whitespace-nowrap">
+          <span className="text-sm text-ink-2 whitespace-nowrap">
             {account.contractEndDate ? formatTableDate(account.contractEndDate) : '—'}
           </span>
         ),
@@ -833,7 +833,7 @@ export default function ClientAccountsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More options"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -852,7 +852,7 @@ export default function ClientAccountsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -865,7 +865,7 @@ export default function ClientAccountsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!account.email}
               onClick={(e) => {
@@ -879,7 +879,7 @@ export default function ClientAccountsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="p-2 text-rose-ink hover:bg-rose-soft disabled:opacity-50"
                 title="Delete"
                 disabled={deletingId === account.id}
                 onClick={(e) => handleDeleteAccount(e, account.id)}
@@ -1016,7 +1016,7 @@ export default function ClientAccountsPage() {
       <TableResultsCount count={sortedFilteredAccounts.length} />
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center">
             <LoadingSpinner size="lg" message="Loading client accounts..." />
@@ -1053,7 +1053,7 @@ export default function ClientAccountsPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -1078,20 +1078,20 @@ export default function ClientAccountsPage() {
         closeOnBackdrop={!deletingId}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">Are you sure you want to delete this client account?</p>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">Are you sure you want to delete this client account?</p>
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
               disabled={!!deletingId}
               onClick={() => setDeleteAccountId(null)}
-              className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+              className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto"
             >
               Cancel
             </Button>
@@ -1115,14 +1115,14 @@ export default function ClientAccountsPage() {
         size="xl"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine your client account search</p>
+          <p className="text-sm text-ink-2">Refine your client account search</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={draftFilters.status}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select status</option>
                 {statusFilterOptions.map((opt) => (
@@ -1133,11 +1133,11 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Industry</span>
+              <span className="text-sm font-medium text-ink-2">Industry</span>
               <select
                 value={draftFilters.industry}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, industry: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select industry</option>
                 {industryFilterOptions.map((opt) => (
@@ -1148,13 +1148,13 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Account Type</span>
+              <span className="text-sm font-medium text-ink-2">Account Type</span>
               <select
                 value={draftFilters.accountType}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, accountType: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select account type</option>
                 {accountTypeFilterOptions.map((opt) => (
@@ -1165,13 +1165,13 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Billing Cycle</span>
+              <span className="text-sm font-medium text-ink-2">Billing Cycle</span>
               <select
                 value={draftFilters.billingCycle}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, billingCycle: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select billing cycle</option>
                 {billingCycleFilterOptions.map((opt) => (
@@ -1182,13 +1182,13 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Assigned To</span>
+              <span className="text-sm font-medium text-ink-2">Assigned To</span>
               <select
                 value={draftFilters.assignedToId}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, assignedToId: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select assignee</option>
                 {assigneeFilterOptions.map((opt) => (
@@ -1199,22 +1199,22 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Company</span>
+              <span className="text-sm font-medium text-ink-2">Company</span>
               <input
                 value={draftFilters.companyQuery}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, companyQuery: e.target.value }))
                 }
                 placeholder="Filter by company..."
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Date Range</span>
+              <span className="text-sm font-medium text-ink-2">Date Range</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select date range</option>
                 <option value="last7">Last 7 days</option>
@@ -1224,11 +1224,11 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Value Range</span>
+              <span className="text-sm font-medium text-ink-2">Value Range</span>
               <select
                 value={draftFilters.valueRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, valueRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select value range</option>
                 <option value="lt100k">Below 1 lakh</option>
@@ -1238,13 +1238,13 @@ export default function ClientAccountsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Health Score</span>
+              <span className="text-sm font-medium text-ink-2">Health Score</span>
               <select
                 value={draftFilters.healthRange}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, healthRange: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select health range</option>
                 <option value="0_49">0 - 49</option>
@@ -1253,7 +1253,7 @@ export default function ClientAccountsPage() {
               </select>
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear All
             </Button>
@@ -1285,35 +1285,35 @@ export default function ClientAccountsPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   console.log('Create meet for account', row.id);
                 }}
               >
-                <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Meet
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   console.log('Create task for account', row.id);
                 }}
               >
-                <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Task
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   navigator.clipboard.writeText(`${window.location.origin}/clients/accounts/${row.id}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy URL
               </button>
             </TableRowActionMenuPortal>

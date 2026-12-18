@@ -105,7 +105,7 @@ export default function SipsPage() {
       const created = res?.meta?.created || 0
       const skipped = res?.meta?.skipped || []
       setNotice(
-        `${sip.fund}: recorded ${created} instalment${created === 1 ? '' : 's'} at the published NAV.` +
+ `${sip.fund}: recorded ${created} instalment${created === 1 ? '' : 's'} at the published NAV.` +
           (skipped.length ? ` ${skipped.length} skipped (${skipped[0].reason}).` : '') +
           (res?.meta?.remaining ? ` ${res.meta.remaining} more to go — run it again.` : '')
       )
@@ -123,8 +123,8 @@ export default function SipsPage() {
       label: 'Fund',
       render: (_, s) => (
         <div className="min-w-0 max-w-[18rem]">
-          <p className="truncate font-medium text-gray-900">{s.fund}</p>
-          <span className="text-xs text-gray-500">
+          <p className="truncate font-medium text-ink">{s.fund}</p>
+          <span className="text-xs text-ink-2">
             {s.frequency}
             {s.frequency !== 'weekly' ? ` · day ${s.dayOfMonth}` : ''} · since {formatDate(s.startDate)}
             {s.endDate ? ` · until ${formatDate(s.endDate)}` : ''}
@@ -145,7 +145,7 @@ export default function SipsPage() {
       render: (_, s) => (
         <div>
           <span>{s.next ? formatDate(s.next) : '—'}</span>
-          {s.missing.length ? <p className="text-xs text-amber-700">{s.missing.length} not recorded</p> : null}
+          {s.missing.length ? <p className="text-xs text-sand-ink">{s.missing.length} not recorded</p> : null}
         </div>
       ),
     }),
@@ -163,7 +163,7 @@ export default function SipsPage() {
                   type="button"
                   onClick={() => sync(s)}
                   disabled={busy === s.id}
-                  className="inline-flex rounded-md p-2 text-orange-600 transition-colors hover:bg-orange-50 disabled:opacity-50"
+                  className="inline-flex rounded-md p-2 text-accent transition-colors hover:bg-accent-soft disabled:opacity-50"
                   title="Record due instalments at each date's published NAV"
                   aria-label="Record due instalments"
                 >
@@ -173,7 +173,7 @@ export default function SipsPage() {
               <button
                 type="button"
                 onClick={() => setTxModal({ open: true, defaults: { instrumentId: relId(s.instrument), type: 'sip', sipId: s.id } })}
-                className="inline-flex rounded-md p-2 text-gray-600 transition-colors hover:bg-gray-100"
+                className="inline-flex rounded-md p-2 text-ink-2 transition-colors hover:bg-canvas"
                 title="Record one instalment by hand"
                 aria-label="Record one instalment by hand"
               >
@@ -191,7 +191,7 @@ export default function SipsPage() {
 
   function exportCsv() {
     downloadCsv(
-      `webfudge-sips-${new Date().toISOString().slice(0, 10)}.csv`,
+ `webfudge-sips-${new Date().toISOString().slice(0, 10)}.csv`,
       ['Fund', 'Status', 'Amount', 'Frequency', 'Day', 'Start', 'End', 'Instalments', 'Invested', 'Units', 'Current value', 'Next due', 'Folio'],
       rows.map((s) => [s.fund, s.status, s.amount, s.frequency, s.dayOfMonth, s.startDate, s.endDate, s.count, s.invested.toFixed(2), s.units, s.currentValue.toFixed(2), s.next, s.folio])
     )
@@ -217,7 +217,7 @@ export default function SipsPage() {
       </div>
 
       <ErrorBanner message={error || actionError} />
-      {notice ? <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">{notice}</p> : null}
+      {notice ? <p className="rounded-xl border border-sage bg-sage px-4 py-2.5 text-sm text-sage-ink">{notice}</p> : null}
 
       <ListView
         tabs={TABS.map((t) => ({ key: t.key, label: t.label, badge: String(counts[t.key] || 0) }))}

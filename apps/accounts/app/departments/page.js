@@ -42,8 +42,8 @@ function userLabel(user) {
 }
 
 function getStatusClasses(isActive) {
-  if (isActive) return 'bg-emerald-100 text-emerald-700 border-emerald-200'
-  return 'bg-gray-100 text-gray-600 border-gray-200'
+  if (isActive) return 'bg-sage text-sage-ink border-sage'
+  return 'bg-canvas text-ink-2 border-line'
 }
 
 function isUnauthorizedError(error) {
@@ -329,7 +329,7 @@ export default function DepartmentsPage() {
         label: 'DEPARTMENT',
         render: (_, row) => (
           <div className="flex items-center gap-3 min-w-[200px]">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
               <Building2 className="h-4 w-4" />
             </div>
             <TableCellTitleSubtitle
@@ -345,13 +345,13 @@ export default function DepartmentsPage() {
         label: 'LEAD',
         render: (_, row) => {
           if (!row.lead) {
-            return <span className="text-sm text-gray-400">Unassigned</span>
+            return <span className="text-sm text-ink-3">Unassigned</span>
           }
           const display = ownerDisplayFromUser(row.lead)
           return (
             <div className="flex items-center gap-2.5 min-w-[160px]">
               <Avatar fallback={display.avatarFallback} alt={display.label} size="sm" />
-              <span className="text-sm font-medium text-gray-800 truncate">{display.label}</span>
+              <span className="text-sm font-medium text-ink truncate">{display.label}</span>
             </div>
           )
         },
@@ -360,7 +360,7 @@ export default function DepartmentsPage() {
         key: 'parent',
         label: 'PARENT',
         render: (_, row) => (
-          <span className="text-sm text-gray-700">{row.parentName || '—'}</span>
+          <span className="text-sm text-ink-2">{row.parentName || '—'}</span>
         ),
       },
       {
@@ -387,7 +387,7 @@ export default function DepartmentsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-teal-600 hover:bg-teal-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="More actions"
               onClick={(e) => {
                 e.stopPropagation()
@@ -404,7 +404,7 @@ export default function DepartmentsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit department"
               onClick={(e) => {
                 e.stopPropagation()
@@ -416,7 +416,7 @@ export default function DepartmentsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className={`p-2 ${row.isActive ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50'}`}
+              className={`p-2 ${row.isActive ? 'text-sand-ink hover:bg-sand-soft' : 'text-sage-ink hover:bg-sage'}`}
               title={row.isActive ? 'Mark inactive' : 'Mark active'}
               onClick={(e) => {
                 e.stopPropagation()
@@ -428,7 +428,7 @@ export default function DepartmentsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete department"
               onClick={(e) => {
                 e.stopPropagation()
@@ -456,7 +456,7 @@ export default function DepartmentsPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Departments"
         subtitle="Manage department hierarchy, leads, and user mapping."
@@ -465,7 +465,7 @@ export default function DepartmentsPage() {
       />
 
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">{error}</div>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -514,7 +514,7 @@ export default function DepartmentsPage() {
 
       <TableResultsCount count={filtered.length} />
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
           <div className="flex justify-center p-12">
             <LoadingSpinner size="lg" message="Loading departments..." />
@@ -552,7 +552,7 @@ export default function DepartmentsPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Department name</label>
+            <label className="text-sm font-medium text-ink-2">Department name</label>
             <Input
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -561,7 +561,7 @@ export default function DepartmentsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Description</label>
+            <label className="text-sm font-medium text-ink-2">Description</label>
             <Textarea
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
@@ -601,7 +601,7 @@ export default function DepartmentsPage() {
               { value: 'inactive', label: 'Inactive' },
             ]}
           />
-          {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+          {formError ? <p className="text-sm text-rose-ink">{formError}</p> : null}
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button type="button" variant="muted" onClick={() => setModalOpen(false)} disabled={submitting}>
               Cancel
@@ -625,33 +625,33 @@ export default function DepartmentsPage() {
         >
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
             onClick={() => {
               openEdit(rowActionMenu.row)
               setRowActionMenu(null)
             }}
           >
-            <Pencil className="w-4 h-4 text-teal-600" />
+            <Pencil className="w-4 h-4 text-sage-ink" />
             Edit department
           </button>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
             onClick={() => {
               toggleDepartmentStatus(rowActionMenu.row)
               setRowActionMenu(null)
             }}
           >
             {rowActionMenu.row?.isActive ? (
-              <ShieldBan className="w-4 h-4 text-teal-600" />
+              <ShieldBan className="w-4 h-4 text-sage-ink" />
             ) : (
-              <ShieldCheck className="w-4 h-4 text-teal-600" />
+              <ShieldCheck className="w-4 h-4 text-sage-ink" />
             )}
             {rowActionMenu.row?.isActive ? 'Mark inactive' : 'Mark active'}
           </button>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-600 transition-colors hover:bg-red-50"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-rose-ink transition-colors hover:bg-rose-soft"
             onClick={() => {
               setDeleteTarget(rowActionMenu.row)
               setRowActionMenu(null)
@@ -670,8 +670,8 @@ export default function DepartmentsPage() {
         size="sm"
         closeOnBackdrop={!deleteSubmitting}
       >
-        <p className="text-sm text-gray-600">
-          Delete <span className="font-semibold text-gray-900">{deleteTarget?.name}</span>? Users assigned to this
+        <p className="text-sm text-ink-2">
+          Delete <span className="font-semibold text-ink">{deleteTarget?.name}</span>? Users assigned to this
           department may need to be reassigned.
         </p>
         <div className="mt-6 flex items-center justify-end gap-2">

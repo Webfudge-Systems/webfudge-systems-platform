@@ -8,21 +8,21 @@ import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
 const selectClass =
-  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const HEALTH = {
-  on_track: { label: 'On track', cls: 'bg-emerald-50 text-emerald-700', icon: CheckCircle2 },
-  at_risk: { label: 'At risk', cls: 'bg-amber-50 text-amber-800', icon: AlertTriangle },
-  off_track: { label: 'Off track', cls: 'bg-red-50 text-red-700', icon: XCircle },
+  on_track: { label: 'On track', cls: 'bg-sage text-sage-ink', icon: CheckCircle2 },
+  at_risk: { label: 'At risk', cls: 'bg-sand-soft text-sand-ink', icon: AlertTriangle },
+  off_track: { label: 'Off track', cls: 'bg-rose-soft text-rose-ink', icon: XCircle },
 };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—');
 
-function Bar({ value, tone = 'bg-orange-500', marker }) {
+function Bar({ value, tone = 'bg-accent', marker }) {
   const v = value == null ? 0 : Math.min(100, value);
   return (
-    <div className="relative h-2 w-full rounded-full bg-gray-100">
+    <div className="relative h-2 w-full rounded-full bg-canvas">
       <div className={`h-2 rounded-full ${tone}`} style={{ width: `${v}%` }} />
-      {marker != null ? <div className="absolute -top-0.5 h-3 w-0.5 bg-gray-500" style={{ left: `${Math.min(100, marker)}%` }} title={`${marker}% of time elapsed`} /> : null}
+      {marker != null ? <div className="absolute -top-0.5 h-3 w-0.5 bg-ink-3" style={{ left: `${Math.min(100, marker)}%` }} title={`${marker}% of time elapsed`} /> : null}
     </div>
   );
 }
@@ -89,9 +89,9 @@ export default function PortfolioPage() {
       />
       <DashboardKpiRow stats={kpis} />
 
-      <Card className="flex flex-wrap items-end gap-3 border border-gray-200 p-4">
+      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Client</span>
+          <span className="mb-1 block font-medium text-ink-2">Client</span>
           <select className={selectClass} value={clientAccountId} onChange={(e) => setClientAccountId(e.target.value)}>
             <option value="">All clients</option>
             {options.clients.map((c) => (
@@ -102,7 +102,7 @@ export default function PortfolioPage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Manager</span>
+          <span className="mb-1 block font-medium text-ink-2">Manager</span>
           <select className={selectClass} value={managerId} onChange={(e) => setManagerId(e.target.value)}>
             <option value="">All managers</option>
             {options.managers.map((m) => (
@@ -113,7 +113,7 @@ export default function PortfolioPage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Health</span>
+          <span className="mb-1 block font-medium text-ink-2">Health</span>
           <select className={selectClass} value={health} onChange={(e) => setHealth(e.target.value)}>
             <option value="">All</option>
             <option value="off_track">Off track</option>
@@ -122,14 +122,14 @@ export default function PortfolioPage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Projects</span>
+          <span className="mb-1 block font-medium text-ink-2">Projects</span>
           <select className={selectClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="active">Active</option>
             <option value="all">Including completed</option>
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Sort</span>
+          <span className="mb-1 block font-medium text-ink-2">Sort</span>
           <select className={selectClass} value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="health">Needs attention first</option>
             <option value="burn">Budget burn</option>
@@ -140,7 +140,7 @@ export default function PortfolioPage() {
       </Card>
 
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -150,10 +150,10 @@ export default function PortfolioPage() {
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="overflow-x-auto border border-gray-200 p-0">
+        <Card className="overflow-x-auto border border-line p-0">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
                 <th className="px-3 py-2 font-medium">Project</th>
                 <th className="px-3 py-2 font-medium">Health</th>
                 <th className="min-w-[10rem] px-3 py-2 font-medium">Progress</th>
@@ -169,22 +169,22 @@ export default function PortfolioPage() {
                 const H = HEALTH[p.health];
                 const Icon = H.icon;
                 return (
-                  <tr key={p.id} className="border-b border-gray-100 align-top">
+                  <tr key={p.id} className="border-b border-line align-top">
                     <td className="px-3 py-3">
-                      <Link href={`/projects/${p.slug || p.documentId || p.id}`} className="font-medium text-gray-900 hover:text-orange-600">
+                      <Link href={`/projects/${p.slug || p.documentId || p.id}`} className="font-medium text-ink hover:text-accent">
                         {p.name}
                       </Link>
-                      <p className="text-xs text-gray-500">{[p.client?.name, p.manager?.name].filter(Boolean).join(' · ') || '—'}</p>
+                      <p className="text-xs text-ink-2">{[p.client?.name, p.manager?.name].filter(Boolean).join(' · ') || '—'}</p>
                     </td>
                     <td className="px-3 py-3">
                       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${H.cls}`} title={p.healthReasons.join(' · ')}>
                         <Icon className="h-3.5 w-3.5" aria-hidden />
                         {H.label}
                       </span>
-                      {p.healthReasons.length ? <p className="mt-1 max-w-[12rem] text-xs text-gray-500">{p.healthReasons.join(' · ')}</p> : null}
+                      {p.healthReasons.length ? <p className="mt-1 max-w-[12rem] text-xs text-ink-2">{p.healthReasons.join(' · ')}</p> : null}
                     </td>
                     <td className="px-3 py-3">
-                      <div className="mb-1 flex justify-between text-xs text-gray-600">
+                      <div className="mb-1 flex justify-between text-xs text-ink-2">
                         <span>{p.complete == null ? 'No tasks' : `${p.complete}% done`}</span>
                         <span>
                           {p.tasks.done}/{p.tasks.total}
@@ -192,46 +192,46 @@ export default function PortfolioPage() {
                       </div>
                       <Bar value={p.complete} marker={p.elapsed} />
                     </td>
-                    <td className={`px-3 py-3 text-right tabular-nums ${p.tasks.overdue ? 'font-semibold text-red-600' : 'text-gray-500'}`}>{p.tasks.overdue}</td>
+                    <td className={`px-3 py-3 text-right tabular-nums ${p.tasks.overdue ? 'font-semibold text-rose-ink' : 'text-ink-2'}`}>{p.tasks.overdue}</td>
                     <td className="px-3 py-3">
                       {p.budget ? (
                         <>
-                          <div className="mb-1 flex justify-between text-xs text-gray-600">
+                          <div className="mb-1 flex justify-between text-xs text-ink-2">
                             <span>{p.budget.burn == null ? 'Set an hourly rate' : `${p.budget.burn}% used`}</span>
                             <span>
                               {p.budget.type === 'hours' ? `${p.budget.used} / ${p.budget.budget} h` : `${inr.format(p.budget.used)} / ${inr.format(p.budget.budget)}`}
                             </span>
                           </div>
-                          <Bar value={p.budget.burn} tone={p.budget.burn > 100 ? 'bg-red-500' : p.budget.burn >= 90 ? 'bg-amber-500' : 'bg-emerald-500'} marker={p.elapsed} />
+                          <Bar value={p.budget.burn} tone={p.budget.burn > 100 ? 'bg-rose-ink' : p.budget.burn >= 90 ? 'bg-sand-ink' : 'bg-sage-ink'} marker={p.elapsed} />
                         </>
                       ) : (
-                        <span className="text-xs text-gray-400">No budget</span>
+                        <span className="text-xs text-ink-3">No budget</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums text-gray-800">
-                      {p.hoursLogged} <span className="text-gray-500">({p.billableHours})</span>
-                      {p.approvedHours ? <p className="text-xs text-gray-500">{p.approvedHours} h approved</p> : null}
+                    <td className="px-3 py-3 text-right tabular-nums text-ink">
+                      {p.hoursLogged} <span className="text-ink-2">({p.billableHours})</span>
+                      {p.approvedHours ? <p className="text-xs text-ink-2">{p.approvedHours} h approved</p> : null}
                     </td>
                     <td className="px-3 py-3">
                       {p.milestones.length ? (
                         <ul className="space-y-0.5 text-xs">
                           {p.milestones.map((m) => (
-                            <li key={m.id} className={m.overdue ? 'text-red-600' : 'text-gray-700'}>
+                            <li key={m.id} className={m.overdue ? 'text-rose-ink' : 'text-ink-2'}>
                               {fmtDate(m.due)} · {m.name}
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-xs text-gray-400">—</span>
+                        <span className="text-xs text-ink-3">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-gray-700">{fmtDate(p.endDate)}</td>
+                    <td className="px-3 py-3 text-ink-2">{fmtDate(p.endDate)}</td>
                   </tr>
                 );
               })}
               {!rows.length ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-gray-500">
+                  <td colSpan={8} className="p-8 text-center text-ink-2">
                     No projects match.
                   </td>
                 </tr>
@@ -240,7 +240,7 @@ export default function PortfolioPage() {
           </table>
         </Card>
       )}
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-2">
         Health: off track when past the end date, 3+ overdue tasks, more than 30% behind the timeline or over budget; at risk with any overdue task, 15%+ behind or
         budget burning faster than time (or 90%+ used). The grey tick on each bar marks how much of the timeline has elapsed.
       </p>

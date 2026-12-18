@@ -18,15 +18,15 @@ export default function ProjectTemplatePicker({
 }) {
   const selected = templates.find((t) => t.key === value) || null
   const chip = (active) =>
-    `flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
-      active ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-500/20' : 'border-gray-200 bg-white hover:border-orange-300'
+ `flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
+      active ? 'border-accent bg-accent-soft ring-2 ring-accent/20' : 'border-line bg-white hover:border-accent-soft'
     }`
 
   return (
     <Card
       title={
         <span className="inline-flex items-center gap-3">
-          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-500">
+          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent">
             <LayoutTemplate className="h-4 w-4 text-white" />
           </span>
           <span>Start from</span>
@@ -37,10 +37,10 @@ export default function ProjectTemplatePicker({
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" role="radiogroup" aria-label="Start from">
         <button type="button" role="radio" aria-checked={!value} disabled={disabled} onClick={() => onChange('')} className={chip(!value)}>
-          <FilePlus2 className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" aria-hidden />
+          <FilePlus2 className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" aria-hidden />
           <span>
-            <span className="block text-sm font-semibold text-gray-900">Blank project</span>
-            <span className="block text-xs text-gray-500">Add tasks yourself</span>
+            <span className="block text-sm font-semibold text-ink">Blank project</span>
+            <span className="block text-xs text-ink-2">Add tasks yourself</span>
           </span>
         </button>
         {templates.map((t) => (
@@ -53,10 +53,10 @@ export default function ProjectTemplatePicker({
             onClick={() => onChange(t.key)}
             className={chip(value === t.key)}
           >
-            <LayoutTemplate className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" aria-hidden />
+            <LayoutTemplate className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-gray-900">{t.name}</span>
-              <span className="block text-xs text-gray-500">
+              <span className="block text-sm font-semibold text-ink">{t.name}</span>
+              <span className="block text-xs text-ink-2">
                 {t.taskCount} tasks · ~{t.durationDays} days
               </span>
             </span>
@@ -65,17 +65,17 @@ export default function ProjectTemplatePicker({
       </div>
 
       {selected ? (
-        <div className="mt-5 space-y-4 border-t border-gray-100 pt-4">
-          <p className="text-sm text-gray-600">{selected.description}</p>
+        <div className="mt-5 space-y-4 border-t border-line pt-4">
+          <p className="text-sm text-ink-2">{selected.description}</p>
           <ol className="flex flex-wrap gap-2 text-xs">
             {selected.phases.map((p, i) => (
-              <li key={p.name} className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 font-medium text-gray-700">
-                {i + 1}. {p.name} <span className="text-gray-400">({p.taskCount})</span>
+              <li key={p.name} className="rounded-full border border-line bg-canvas px-3 py-1 font-medium text-ink-2">
+                {i + 1}. {p.name} <span className="text-ink-3">({p.taskCount})</span>
               </li>
             ))}
           </ol>
           <div>
-            <p className="mb-2 text-sm font-medium text-gray-700">Who does what</p>
+            <p className="mb-2 text-sm font-medium text-ink-2">Who does what</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {selected.roles.map((r) => (
                 <Select
@@ -89,7 +89,7 @@ export default function ProjectTemplatePicker({
                 />
               ))}
             </div>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-ink-2">
               Task dates are counted from the project start date. Unassigned roles can be filled in later on each task.
             </p>
           </div>

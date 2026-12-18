@@ -220,7 +220,7 @@ export default function QuickCreateTaskModal({
     >
       <div className="space-y-5">
         {isSubtaskCreate ? (
-          <p className="rounded-lg border border-orange-100 bg-orange-50/90 px-3 py-2 text-sm text-orange-950">
+          <p className="rounded-lg bg-canvas px-3 py-2 text-sm text-accent">
             Subtask of <span className="font-semibold">{parentContext.name || 'parent task'}</span>
           </p>
         ) : null}
@@ -340,7 +340,7 @@ export default function QuickCreateTaskModal({
             <p className="mb-2 block text-sm font-medium leading-none text-black">
               {isSubtask ? 'Assignee' : 'Assignees'}
             </p>
-            <p className="mb-3 text-xs text-gray-500">
+            <p className="mb-3 text-xs text-ink-2">
               {isSubtask
                 ? 'Each subtask can have only one assignee.'
                 : requiresAssignmentApproval
@@ -361,7 +361,7 @@ export default function QuickCreateTaskModal({
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
+        <div className="flex justify-end gap-3 border-t border-line pt-5">
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>

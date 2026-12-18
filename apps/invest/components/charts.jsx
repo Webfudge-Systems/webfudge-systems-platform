@@ -20,13 +20,13 @@ const AXIS = { fontSize: 11, fill: '#6b7280' }
 const GRID = '#f1f1f1'
 
 function TooltipBox({ children }) {
-  return <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs shadow-lg">{children}</div>
+  return <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-card">{children}</div>
 }
 
 /** Donut of current value by instrument kind, with a legend + values beside it. */
 export function AllocationDonut({ rows }) {
   const total = rows.reduce((s, r) => s + r.currentValue, 0)
-  if (!total) return <p className="py-10 text-center text-sm text-gray-500">No open holdings yet.</p>
+  if (!total) return <p className="py-10 text-center text-sm text-ink-2">No open holdings yet.</p>
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="h-48 w-48 shrink-0">
@@ -41,8 +41,8 @@ export function AllocationDonut({ rows }) {
               content={({ active, payload }) =>
                 active && payload?.length ? (
                   <TooltipBox>
-                    <p className="font-medium text-gray-900">{KIND_LABELS[payload[0].payload.kind]}</p>
-                    <p className="text-gray-600">{formatINR(payload[0].payload.currentValue)} · {formatPct(payload[0].payload.currentValue / total, { signed: false })}</p>
+                    <p className="font-medium text-ink">{KIND_LABELS[payload[0].payload.kind]}</p>
+                    <p className="text-ink-2">{formatINR(payload[0].payload.currentValue)} · {formatPct(payload[0].payload.currentValue / total, { signed: false })}</p>
                   </TooltipBox>
                 ) : null
               }
@@ -53,13 +53,13 @@ export function AllocationDonut({ rows }) {
       <ul className="w-full space-y-2.5">
         {rows.map((r) => (
           <li key={r.kind} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2 text-gray-700">
+            <span className="flex items-center gap-2 text-ink-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: KIND_COLORS[r.kind] || KIND_COLORS.other }} aria-hidden />
-              {KIND_LABELS[r.kind]} <span className="text-xs text-gray-400">({r.count})</span>
+              {KIND_LABELS[r.kind]} <span className="text-xs text-ink-3">({r.count})</span>
             </span>
-            <span className="tabular-nums text-gray-900">
+            <span className="tabular-nums text-ink">
               {formatINRCompact(r.currentValue)}
-              <span className="ml-2 text-xs text-gray-500">{formatPct(r.currentValue / total, { signed: false })}</span>
+              <span className="ml-2 text-xs text-ink-2">{formatPct(r.currentValue / total, { signed: false })}</span>
             </span>
           </li>
         ))}
@@ -70,7 +70,7 @@ export function AllocationDonut({ rows }) {
 
 /** Cumulative net invested (buys + SIPs − sells) month by month. */
 export function InvestedAreaChart({ series }) {
-  if (series.length < 2) return <p className="py-10 text-center text-sm text-gray-500">Add a few months of transactions to see this trend.</p>
+  if (series.length < 2) return <p className="py-10 text-center text-sm text-ink-2">Add a few months of transactions to see this trend.</p>
   return (
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">
@@ -89,9 +89,9 @@ export function InvestedAreaChart({ series }) {
             content={({ active, payload }) =>
               active && payload?.length ? (
                 <TooltipBox>
-                  <p className="font-medium text-gray-900">{payload[0].payload.month}</p>
-                  <p className="text-gray-600">Net invested {formatINR(payload[0].payload.net)}</p>
-                  <p className="text-gray-500">This month {formatINR(payload[0].payload.added, { signed: true })}</p>
+                  <p className="font-medium text-ink">{payload[0].payload.month}</p>
+                  <p className="text-ink-2">Net invested {formatINR(payload[0].payload.net)}</p>
+                  <p className="text-ink-2">This month {formatINR(payload[0].payload.added, { signed: true })}</p>
                 </TooltipBox>
               ) : null
             }
@@ -118,7 +118,7 @@ export function PriceHistoryChart({ history, avgCost, purchases = [] }) {
     }
     return rows
   }, [history, purchases])
-  if (data.length < 2) return <p className="py-16 text-center text-sm text-gray-500">No price history available for this range.</p>
+  if (data.length < 2) return <p className="py-16 text-center text-sm text-ink-2">No price history available for this range.</p>
   const up = data[data.length - 1].price >= data[0].price
   const stroke = up ? '#047857' : '#dc2626'
   return (
@@ -139,9 +139,9 @@ export function PriceHistoryChart({ history, avgCost, purchases = [] }) {
             content={({ active, payload }) =>
               active && payload?.length ? (
                 <TooltipBox>
-                  <p className="font-medium text-gray-900">{formatDate(payload[0].payload.date)}</p>
-                  <p className="text-gray-600">{formatPrice(payload[0].payload.price)}</p>
-                  {avgCost ? <p className="text-gray-500">vs avg cost {formatPct(payload[0].payload.price / avgCost - 1)}</p> : null}
+                  <p className="font-medium text-ink">{formatDate(payload[0].payload.date)}</p>
+                  <p className="text-ink-2">{formatPrice(payload[0].payload.price)}</p>
+                  {avgCost ? <p className="text-ink-2">vs avg cost {formatPct(payload[0].payload.price / avgCost - 1)}</p> : null}
                 </TooltipBox>
               ) : null
             }

@@ -25,14 +25,14 @@ import { ViewToggleGroup, ViewToggleButton } from '@webfudge/ui';
 import { TASK_TYPES } from '../lib/taskTypes';
 
 export const STATUS_META = {
-  SCHEDULED: { label: 'To do', cls: 'bg-slate-100 text-slate-700' },
-  ACTIVE: { label: 'Active', cls: 'bg-indigo-50 text-indigo-700' },
-  IN_PROGRESS: { label: 'In progress', cls: 'bg-blue-50 text-blue-700' },
-  INTERNAL_REVIEW: { label: 'In review', cls: 'bg-violet-50 text-violet-700' },
-  ON_HOLD: { label: 'On hold', cls: 'bg-sky-50 text-sky-700' },
-  OVERDUE: { label: 'Overdue', cls: 'bg-red-50 text-red-700' },
-  COMPLETED: { label: 'Completed', cls: 'bg-emerald-50 text-emerald-700' },
-  CANCELLED: { label: 'Cancelled', cls: 'bg-gray-100 text-gray-500' },
+  SCHEDULED: { label: 'To do', cls: 'bg-canvas text-ink-2' },
+  ACTIVE: { label: 'Active', cls: 'bg-sky-soft text-sky-ink' },
+  IN_PROGRESS: { label: 'In progress', cls: 'bg-sky-soft text-sky-ink' },
+  INTERNAL_REVIEW: { label: 'In review', cls: 'bg-sky-soft text-sky-ink' },
+  ON_HOLD: { label: 'On hold', cls: 'bg-sky-soft text-sky-ink' },
+  OVERDUE: { label: 'Overdue', cls: 'bg-rose-soft text-rose-ink' },
+  COMPLETED: { label: 'Completed', cls: 'bg-sage text-sage-ink' },
+  CANCELLED: { label: 'Cancelled', cls: 'bg-canvas text-ink-2' },
 };
 const STATUS_ORDER = Object.keys(STATUS_META);
 const PRIORITY_ORDER = ['high', 'medium', 'low'];
@@ -121,10 +121,10 @@ export function TaskViewToolbar({
         </ViewToggleGroup>
       ) : null}
       {view === 'list' && onGroupByChange && !savedOnly ? (
-        <label className="flex items-center gap-1.5 text-sm text-gray-600">
+        <label className="flex items-center gap-1.5 text-sm text-ink-2">
           Group by
           <select
-            className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:border-orange-500 focus:outline-none"
+            className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
             value={groupBy}
             onChange={(e) => onGroupByChange(e.target.value)}
           >
@@ -141,21 +141,21 @@ export function TaskViewToolbar({
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm text-ink-2 hover:bg-canvas"
             aria-expanded={menuOpen}
           >
             <Bookmark className="h-4 w-4" aria-hidden />
             Views{saved.views.length ? ` (${saved.views.length})` : ''}
           </button>
           {menuOpen ? (
-            <div className="absolute right-0 z-30 mt-1 w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+            <div className="absolute right-0 z-30 mt-1 w-72 rounded-xl border border-line bg-white p-2 shadow-card">
               {saved.views.length ? (
                 <ul className="mb-2 max-h-60 overflow-y-auto">
                   {saved.views.map((v) => (
-                    <li key={v.id} className="flex items-center gap-1 rounded-lg hover:bg-gray-50">
+                    <li key={v.id} className="flex items-center gap-1 rounded-lg hover:bg-canvas">
                       <button
                         type="button"
-                        className="flex-1 truncate px-2 py-1.5 text-left text-sm text-gray-800"
+                        className="flex-1 truncate px-2 py-1.5 text-left text-sm text-ink"
                         onClick={() => {
                           if (v.config?.view && (savedOnly || views.includes(v.config.view))) onViewChange(v.config.view);
                           if (v.config?.groupBy && onGroupByChange) onGroupByChange(v.config.groupBy);
@@ -163,12 +163,12 @@ export function TaskViewToolbar({
                         }}
                       >
                         {v.name}
-                        <span className="ml-1 text-xs text-gray-400">
+                        <span className="ml-1 text-xs text-ink-3">
                           {VIEW_OPTIONS.find((o) => o.key === v.config?.view)?.label || ''}
                         </span>
                       </button>
                       {v.mine === false ? (
-                        <span className="px-1 text-xs text-gray-400" title={`Shared by ${v.owner?.name || 'a teammate'}`}>
+                        <span className="px-1 text-xs text-ink-3" title={`Shared by ${v.owner?.name || 'a teammate'}`}>
                           shared
                         </span>
                       ) : (
@@ -177,12 +177,12 @@ export function TaskViewToolbar({
                         type="button"
                         title={v.isDefault ? 'Opens by default' : 'Open this view by default'}
                         aria-label={`Make ${v.name} the default view`}
-                        className={`rounded p-1 ${v.isDefault ? 'text-amber-500' : 'text-gray-300 hover:text-amber-500'}`}
+                        className={`rounded p-1 ${v.isDefault ? 'text-sand-ink' : 'text-ink-3 hover:text-sand-ink'}`}
                         onClick={() => saved.update(v.id, { isDefault: !v.isDefault })}
                       >
                         <Star className="h-4 w-4" fill={v.isDefault ? 'currentColor' : 'none'} />
                       </button>
-                      <button type="button" aria-label={`Delete ${v.name}`} className="rounded p-1 text-gray-400 hover:text-red-600" onClick={() => saved.remove(v.id)}>
+                      <button type="button" aria-label={`Delete ${v.name}`} className="rounded p-1 text-ink-3 hover:text-rose-ink" onClick={() => saved.remove(v.id)}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                         </>
@@ -191,22 +191,22 @@ export function TaskViewToolbar({
                   ))}
                 </ul>
               ) : (
-                <p className="mb-2 px-2 text-xs text-gray-500">No saved views yet. Save the current layout below.</p>
+                <p className="mb-2 px-2 text-xs text-ink-2">No saved views yet. Save the current layout below.</p>
               )}
-              <form onSubmit={saveCurrent} className="space-y-2 border-t border-gray-100 pt-2">
+              <form onSubmit={saveCurrent} className="space-y-2 border-t border-line pt-2">
                 <input
-                  className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-orange-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line px-2 py-1.5 text-sm focus:border-accent focus:outline-none"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Name this view"
                   aria-label="View name"
                 />
-                <label className="flex items-center gap-2 text-xs text-gray-600">
+                <label className="flex items-center gap-2 text-xs text-ink-2">
                   <input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} />
                   Open this view by default
                 </label>
-                {error ? <p className="text-xs text-red-600">{error}</p> : null}
-                <button type="submit" disabled={!name.trim()} className="w-full rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+                {error ? <p className="text-xs text-rose-ink">{error}</p> : null}
+                <button type="submit" disabled={!name.trim()} className="w-full rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
                   Save current view
                 </button>
               </form>
@@ -249,16 +249,16 @@ function groupTasks(tasks, groupBy) {
 export function TaskGroupedList({ tasks, groupBy = 'status' }) {
   const groups = useMemo(() => groupTasks(tasks, groupBy), [tasks, groupBy]);
   const [collapsed, setCollapsed] = useState(() => new Set());
-  if (!tasks.length) return <p className="p-12 text-center text-sm text-gray-500">No tasks found.</p>;
+  if (!tasks.length) return <p className="p-12 text-center text-sm text-ink-2">No tasks found.</p>;
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-line">
       {groups.map((g) => {
         const isCollapsed = collapsed.has(g.key);
         return (
           <section key={g.key}>
             <button
               type="button"
-              className="flex w-full items-center gap-2 bg-gray-50 px-4 py-2 text-left text-sm font-semibold text-gray-800"
+              className="flex w-full items-center gap-2 bg-canvas px-4 py-2 text-left text-sm font-semibold text-ink"
               onClick={() =>
                 setCollapsed((s) => {
                   const n = new Set(s);
@@ -271,17 +271,17 @@ export function TaskGroupedList({ tasks, groupBy = 'status' }) {
             >
               <ChevronRight className={`h-4 w-4 transition-transform ${isCollapsed ? '' : 'rotate-90'}`} aria-hidden />
               {g.label}
-              <span className="font-normal text-gray-500">{g.tasks.length}</span>
+              <span className="font-normal text-ink-2">{g.tasks.length}</span>
             </button>
             {!isCollapsed ? (
               <ul>
                 {g.tasks.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/tasks/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50">
-                      <span className="min-w-0 flex-1 truncate text-gray-900">{t.name}</span>
+                    <Link href={`/tasks/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-canvas">
+                      <span className="min-w-0 flex-1 truncate text-ink">{t.name}</span>
                       {groupBy !== 'status' ? <StatusPill status={t.strapiStatus} /> : null}
-                      <span className="hidden w-32 truncate text-gray-600 sm:block">{assigneeOf(t)?.name || 'Unassigned'}</span>
-                      <span className={`w-24 text-right tabular-nums ${t.isOverdue && isOpen(t) ? 'text-red-600' : 'text-gray-500'}`}>
+                      <span className="hidden w-32 truncate text-ink-2 sm:block">{assigneeOf(t)?.name || 'Unassigned'}</span>
+                      <span className={`w-24 text-right tabular-nums ${t.isOverdue && isOpen(t) ? 'text-rose-ink' : 'text-ink-2'}`}>
                         {t.formattedDueDate || '—'}
                       </span>
                     </Link>
@@ -325,18 +325,18 @@ export function TaskCalendarView({ tasks }) {
   return (
     <div className="p-3">
       <div className="mb-3 flex items-center gap-2">
-        <button type="button" className="rounded-lg border border-gray-300 p-1.5 hover:bg-gray-50" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month">
+        <button type="button" className="rounded-lg border border-line p-1.5 hover:bg-canvas" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month">
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <h3 className="min-w-[9rem] text-center text-sm font-semibold text-gray-900">
+        <h3 className="min-w-[9rem] text-center text-sm font-semibold text-ink">
           {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
         </h3>
-        <button type="button" className="rounded-lg border border-gray-300 p-1.5 hover:bg-gray-50" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month">
+        <button type="button" className="rounded-lg border border-line p-1.5 hover:bg-canvas" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month">
           <ChevronRight className="h-4 w-4" />
         </button>
         <button
           type="button"
-          className="rounded-lg border border-gray-300 px-2.5 py-1 text-sm hover:bg-gray-50"
+          className="rounded-lg border border-line px-2.5 py-1 text-sm hover:bg-canvas"
           onClick={() => {
             const d = new Date();
             setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
@@ -344,11 +344,11 @@ export function TaskCalendarView({ tasks }) {
         >
           Today
         </button>
-        {undated ? <span className="ml-auto text-xs text-gray-500">{undated} task{undated === 1 ? '' : 's'} without dates not shown</span> : null}
+        {undated ? <span className="ml-auto text-xs text-ink-2">{undated} task{undated === 1 ? '' : 's'} without dates not shown</span> : null}
       </div>
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 text-xs">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-line bg-canvas-2 text-xs">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-          <div key={d} className="bg-gray-50 px-2 py-1.5 font-medium text-gray-600">
+          <div key={d} className="bg-canvas px-2 py-1.5 font-medium text-ink-2">
             {d}
           </div>
         ))}
@@ -357,21 +357,21 @@ export function TaskCalendarView({ tasks }) {
           const list = byDay.get(k) || [];
           const inMonth = d.getMonth() === month.getMonth();
           return (
-            <div key={k} className={`min-h-[96px] bg-white p-1.5 ${inMonth ? '' : 'bg-gray-50/60'}`}>
-              <div className={`mb-1 text-right text-xs ${k === today ? 'font-bold text-orange-600' : inMonth ? 'text-gray-700' : 'text-gray-400'}`}>{d.getDate()}</div>
+            <div key={k} className={`min-h-[96px] bg-white p-1.5 ${inMonth ? '' : 'bg-canvas/60'}`}>
+              <div className={`mb-1 text-right text-xs ${k === today ? 'font-bold text-accent' : inMonth ? 'text-ink-2' : 'text-ink-3'}`}>{d.getDate()}</div>
               <ul className="space-y-1">
                 {list.slice(0, 3).map((t) => (
                   <li key={t.id}>
                     <Link
                       href={`/tasks/${t.id}`}
                       title={t.name}
-                      className={`block truncate rounded px-1.5 py-0.5 ${(STATUS_META[t.strapiStatus] || STATUS_META.SCHEDULED).cls} ${t.isOverdue && isOpen(t) ? 'ring-1 ring-red-300' : ''}`}
+                      className={`block truncate rounded px-1.5 py-0.5 ${(STATUS_META[t.strapiStatus] || STATUS_META.SCHEDULED).cls} ${t.isOverdue && isOpen(t) ? 'ring-1 ring-rose-soft' : ''}`}
                     >
                       {t.name}
                     </Link>
                   </li>
                 ))}
-                {list.length > 3 ? <li className="px-1.5 text-gray-500">+{list.length - 3} more</li> : null}
+                {list.length > 3 ? <li className="px-1.5 text-ink-2">+{list.length - 3} more</li> : null}
               </ul>
             </div>
           );
@@ -415,7 +415,7 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
     return { columns: cols, rows: [...people.values()].sort((a, b) => b.total - a.total) };
   }, [tasks, weeks]);
 
-  if (!rows.length) return <p className="p-12 text-center text-sm text-gray-500">No open tasks to plan.</p>;
+  if (!rows.length) return <p className="p-12 text-center text-sm text-ink-2">No open tasks to plan.</p>;
   const sel = selected ? rows.find((r) => r.key === selected.person)?.cells[selected.col] || [] : [];
 
   return (
@@ -423,7 +423,7 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr className="text-left text-xs uppercase tracking-wide text-ink-2">
               <th className="px-2 py-2 font-medium">Person</th>
               {columns.map((c) => (
                 <th key={c.key} className="px-2 py-2 text-center font-medium">
@@ -435,20 +435,20 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.key} className="border-t border-gray-100">
-                <td className="px-2 py-2 font-medium text-gray-900">{r.name}</td>
+              <tr key={r.key} className="border-t border-line">
+                <td className="px-2 py-2 font-medium text-ink">{r.name}</td>
                 {columns.map((c) => {
                   const n = r.cells[c.key]?.length || 0;
                   const heavy = c.key.startsWith('w') && n >= heavyAt;
                   const tone = !n
-                    ? 'text-gray-300'
+                    ? 'text-ink-3'
                     : c.key === 'overdue'
-                      ? 'bg-red-50 text-red-700'
+                      ? 'bg-rose-soft text-rose-ink'
                       : heavy
-                        ? 'bg-orange-100 text-orange-800'
+                        ? 'bg-accent-soft text-accent'
                         : n >= heavyAt / 2
-                          ? 'bg-amber-50 text-amber-800'
-                          : 'bg-emerald-50 text-emerald-800';
+                          ? 'bg-sand-soft text-sand-ink'
+                          : 'bg-sage text-sage-ink';
                   const isSel = selected?.person === r.key && selected?.col === c.key;
                   return (
                     <td key={c.key} className="px-1 py-1 text-center">
@@ -456,7 +456,7 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
                         type="button"
                         disabled={!n}
                         onClick={() => setSelected(isSel ? null : { person: r.key, col: c.key })}
-                        className={`w-full rounded-md px-2 py-1.5 tabular-nums ${tone} ${isSel ? 'ring-2 ring-orange-400' : ''}`}
+                        className={`w-full rounded-md px-2 py-1.5 tabular-nums ${tone} ${isSel ? 'ring-2 ring-accent' : ''}`}
                         title={heavy ? 'Heavy week' : undefined}
                         aria-label={`${r.name}, ${c.label}: ${n} task${n === 1 ? '' : 's'}`}
                       >
@@ -465,23 +465,23 @@ export function TaskWorkloadView({ tasks, weeks = 6, heavyAt = 6 }) {
                     </td>
                   );
                 })}
-                <td className="px-2 py-2 text-right font-semibold tabular-nums text-gray-900">{r.total}</td>
+                <td className="px-2 py-2 text-right font-semibold tabular-nums text-ink">{r.total}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-xs text-ink-2">
         Open tasks by due week. Orange = {heavyAt}+ tasks in a week. Click a number to see the tasks.
       </p>
       {sel.length ? (
-        <ul className="mt-3 divide-y divide-gray-100 rounded-lg border border-gray-200">
+        <ul className="mt-3 divide-y divide-line rounded-lg border border-line">
           {sel.map((t) => (
             <li key={t.id}>
-              <Link href={`/tasks/${t.id}`} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-gray-50">
-                <span className="min-w-0 flex-1 truncate text-gray-900">{t.name}</span>
+              <Link href={`/tasks/${t.id}`} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-canvas">
+                <span className="min-w-0 flex-1 truncate text-ink">{t.name}</span>
                 <StatusPill status={t.strapiStatus} />
-                <span className="w-24 text-right text-gray-500">{t.formattedDueDate || '—'}</span>
+                <span className="w-24 text-right text-ink-2">{t.formattedDueDate || '—'}</span>
               </Link>
             </li>
           ))}

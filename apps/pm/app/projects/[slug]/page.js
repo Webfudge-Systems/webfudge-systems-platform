@@ -93,10 +93,10 @@ const DETAIL_TABS = [
 ];
 
 const headerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg text-brand-text-light';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 const headerDangerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-red-500/20 hover:border-red-400/45 transition-all duration-300 shadow-lg text-brand-text-light hover:text-red-50';
+ 'p-2.5 bg-white border border-line rounded-full hover:bg-rose-soft transition-colors text-ink-2 hover:text-rose-ink';
 
 function projectStatusHeaderVisual(status) {
   const s = status || 'PLANNING';
@@ -104,7 +104,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'COMPLETED') {
     return {
       pillClass:
-        'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70',
+ 'border border-sage/90 bg-sage text-sage-ink ring-sage/70',
       Icon: CheckCircle2,
       label: meta.label,
     };
@@ -112,7 +112,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'CANCELLED') {
     return {
       pillClass:
-        'border border-red-300/90 bg-gradient-to-br from-red-50 via-red-50 to-red-100/90 text-red-950 ring-red-200/70',
+ 'border border-rose-soft/90 bg-rose-soft text-rose-ink ring-rose-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -120,7 +120,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'ON_HOLD') {
     return {
       pillClass:
-        'border border-violet-300/90 bg-gradient-to-br from-violet-50 via-violet-50 to-violet-100/90 text-violet-950 ring-violet-200/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -128,7 +128,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'IN_PROGRESS') {
     return {
       pillClass:
-        'border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 text-orange-950 ring-orange-200/70',
+ 'bg-accent-soft text-accent ring-accent-soft/70',
       Icon: Target,
       label: meta.label,
     };
@@ -136,7 +136,7 @@ function projectStatusHeaderVisual(status) {
   if (s === 'ACTIVE') {
     return {
       pillClass:
-        'border border-cyan-300/90 bg-gradient-to-br from-cyan-50 via-cyan-50 to-cyan-100/90 text-cyan-950 ring-cyan-200/70',
+ 'border border-line/90 bg-white text-sky-ink ring-line/70',
       Icon: Target,
       label: meta.label,
     };
@@ -144,14 +144,14 @@ function projectStatusHeaderVisual(status) {
   if (s === 'PLANNING') {
     return {
       pillClass:
-        'border border-blue-300/90 bg-gradient-to-br from-blue-50 via-blue-50 to-blue-100/90 text-blue-950 ring-blue-200/70',
+ 'border border-sky-soft/90 bg-sky-soft text-sky-ink ring-sky-soft/70',
       Icon: Target,
       label: meta.label,
     };
   }
   return {
     pillClass:
-      'border border-gray-300/90 bg-gradient-to-br from-gray-50 via-gray-50 to-gray-100/90 text-gray-950 ring-gray-200/70',
+ 'border border-line/90 bg-white text-ink ring-line/70',
     Icon: Target,
     label: meta.label,
   };
@@ -177,12 +177,12 @@ function ProjectClientInfoValue({ clientAccountId, clientName }) {
   const href = pmClientAccountHref(clientAccountId);
 
   if (!name) {
-    return <p className="text-base font-normal leading-snug text-gray-400">—</p>;
+    return <p className="text-base font-normal leading-snug text-ink-3">—</p>;
   }
 
   if (!href) {
     return (
-      <span className="inline-flex max-w-full rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80">
+      <span className="inline-flex max-w-full rounded-lg bg-canvas px-3 py-2 text-base font-semibold text-accent shadow-sm">
         <span className="truncate">{name}</span>
       </span>
     );
@@ -191,7 +191,7 @@ function ProjectClientInfoValue({ clientAccountId, clientName }) {
   return (
     <Link
       href={href}
-      className="inline-flex max-w-full min-w-0 items-center rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80 transition-colors hover:bg-orange-100 hover:text-orange-950"
+      className="inline-flex max-w-full min-w-0 items-center rounded-lg bg-canvas px-3 py-2 text-base font-semibold text-accent shadow-sm transition-colors hover:bg-accent-soft hover:text-accent"
       title={`Open ${name}`}
     >
       <span className="truncate">{name}</span>
@@ -639,7 +639,7 @@ export default function ProjectDetailPage() {
       <div className="p-4 md:p-6 space-y-6">
         <PMPageHeader title="Project not found" breadcrumb={[{ label: 'PM', href: '/' }, { label: 'Projects', href: '/projects' }]} showProfile />
         <Card variant="elevated" className="p-12 text-center">
-          <p className="text-gray-600">This project may have been deleted or moved.</p>
+          <p className="text-ink-2">This project may have been deleted or moved.</p>
           <Link href="/projects" className="mt-4 inline-block">
             <Button variant="primary">Back to projects</Button>
           </Link>
@@ -686,7 +686,7 @@ export default function ProjectDetailPage() {
                 onClick={() => setDeleteProjectOpen(true)}
               >
                 <Trash2
-                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-red-50"
+                  className="h-5 w-5 shrink-0 text-brand-text-light transition-colors group-hover:text-rose-ink"
                   aria-hidden
                 />
               </button>
@@ -746,8 +746,8 @@ export default function ProjectDetailPage() {
                 <>
                   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900">Project information</h2>
-                      <p className="mt-1.5 text-base text-gray-500">
+                      <h2 className="text-xl font-semibold text-ink">Project information</h2>
+                      <p className="mt-1.5 text-base text-ink-2">
                         Scope, timeline, ownership, and how work is tracking.
                       </p>
                     </div>
@@ -757,7 +757,7 @@ export default function ProjectDetailPage() {
                       aria-label="Project status"
                     >
                       <span
-                        className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-md ring-2 ${statusVisual.pillClass}`}
+                        className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-card ring-2 ${statusVisual.pillClass}`}
                         role="status"
                       >
                         <StatusIcon className="h-5 w-5 shrink-0 opacity-90" strokeWidth={2.25} aria-hidden />
@@ -788,33 +788,33 @@ export default function ProjectDetailPage() {
                       </div>
                     </InfoSection>
 
-                    <section className="border-t border-gray-100 pt-4">
+                    <section className="border-t border-line pt-4">
                       <div className="mb-2 flex items-center gap-2">
-                        <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">About</h3>
+                        <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">About</h3>
                       </div>
                       {isPresent(project.description) ? (
-                        <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">{project.description}</p>
+                        <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">{project.description}</p>
                       ) : (
-                        <p className="mt-2.5 text-base font-normal text-gray-400">—</p>
+                        <p className="mt-2.5 text-base font-normal text-ink-3">—</p>
                       )}
                     </section>
 
-                    <p className="border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                    <p className="border-t border-line pt-3 text-center text-sm text-ink-2">
                       {canEditThisProject ? (
                         <>
-                          <button type="button" onClick={openProjectInfoEdit} className="font-medium text-orange-600 hover:underline">
+                          <button type="button" onClick={openProjectInfoEdit} className="font-medium text-accent hover:underline">
                             Edit project details
                           </button>
-                          <span className="mx-2 text-gray-300" aria-hidden>
+                          <span className="mx-2 text-ink-3" aria-hidden>
                             ·
                           </span>
-                          <Link href={editProjectHref} className="font-medium text-gray-500 hover:text-orange-600 hover:underline">
+                          <Link href={editProjectHref} className="font-medium text-ink-2 hover:text-accent hover:underline">
                             Full edit page
                           </Link>
                         </>
                       ) : (
-                        <span className="text-gray-400">You can view this project; only admins or assigned managers can change settings.</span>
+                        <span className="text-ink-3">You can view this project; only admins or assigned managers can change settings.</span>
                       )}
                     </p>
                   </div>
@@ -823,8 +823,8 @@ export default function ProjectDetailPage() {
                 <>
                   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900">Project information</h2>
-                      <p className="mt-1.5 text-base text-gray-500">Edit scope, timeline, ownership, and description.</p>
+                      <h2 className="text-xl font-semibold text-ink">Project information</h2>
+                      <p className="mt-1.5 text-base text-ink-2">Edit scope, timeline, ownership, and description.</p>
                     </div>
                   </div>
                   <div className="space-y-5">
@@ -889,10 +889,10 @@ export default function ProjectDetailPage() {
                       </div>
                     </InfoSection>
 
-                    <section className="border-t border-gray-100 pt-4">
+                    <section className="border-t border-line pt-4">
                       <div className="mb-2 flex items-center gap-2">
-                        <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">About</h3>
+                        <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">About</h3>
                       </div>
                       <Textarea
                         rows={5}
@@ -906,10 +906,10 @@ export default function ProjectDetailPage() {
                     </section>
 
                     {projectInfoSaveError ? (
-                      <p className="text-center text-sm text-red-600">{projectInfoSaveError}</p>
+                      <p className="text-center text-sm text-rose-ink">{projectInfoSaveError}</p>
                     ) : null}
 
-                    <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
                       <Button type="button" variant="primary" disabled={saving} onClick={saveProjectInfo}>
                         {saving ? 'Saving…' : 'Save changes'}
                       </Button>
@@ -918,14 +918,14 @@ export default function ProjectDetailPage() {
                       </Button>
                     </div>
 
-                    <p className="text-center text-sm text-gray-500">
-                      <Link href={editProjectHref} className="font-medium text-gray-500 hover:text-orange-600 hover:underline">
+                    <p className="text-center text-sm text-ink-2">
+                      <Link href={editProjectHref} className="font-medium text-ink-2 hover:text-accent hover:underline">
                         Open full edit page
                       </Link>
-                      <span className="mx-2 text-gray-300" aria-hidden>
+                      <span className="mx-2 text-ink-3" aria-hidden>
                         ·
                       </span>
-                      <span className="text-gray-400">for team members and more options</span>
+                      <span className="text-ink-3">for team members and more options</span>
                     </p>
                   </div>
                 </>
@@ -936,12 +936,12 @@ export default function ProjectDetailPage() {
               <div className="mb-6">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-900">Team members</h2>
-                    <p className="mt-1.5 text-base text-gray-500">
+                    <h2 className="text-xl font-semibold text-ink">Team members</h2>
+                    <p className="mt-1.5 text-base text-ink-2">
                       People assigned to deliver work on this project.
                     </p>
                   </div>
-                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-600">
+                  <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-bold text-ink-2">
                     {(project.team || []).length}
                   </span>
                 </div>
@@ -951,11 +951,11 @@ export default function ProjectDetailPage() {
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {project.team.map((member) => (
-                    <div key={member.id} className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3">
+                    <div key={member.id} className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3">
                       <Avatar fallback={(member.initials || member.name || 'U').charAt(0).toUpperCase()} size="sm" />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-gray-900">{userLabel(member)}</p>
-                        <p className="truncate text-xs text-gray-500">{member.role || member.email || 'Team member'}</p>
+                        <p className="truncate text-sm font-semibold text-ink">{userLabel(member)}</p>
+                        <p className="truncate text-xs text-ink-2">{member.role || member.email || 'Team member'}</p>
                       </div>
                     </div>
                   ))}
@@ -966,7 +966,7 @@ export default function ProjectDetailPage() {
 
           <div className="space-y-4">
             <Card variant="elevated" className="rounded-xl">
-              <h2 className="mb-4 text-xl font-semibold text-gray-900">Project owner</h2>
+              <h2 className="mb-4 text-xl font-semibold text-ink">Project owner</h2>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar
@@ -977,9 +977,9 @@ export default function ProjectDetailPage() {
                     }
                     alt={project.projectManager ? userLabel(project.projectManager) : 'Unassigned'}
                     size="lg"
-                    className="shrink-0 !bg-brand-primary font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
+                    className="shrink-0 !bg-accent font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
                   />
-                  <p className="min-w-0 flex-1 truncate text-base font-semibold text-gray-900">
+                  <p className="min-w-0 flex-1 truncate text-base font-semibold text-ink">
                     {project.projectManager ? userLabel(project.projectManager) : 'Unassigned'}
                   </p>
                 </div>
@@ -999,26 +999,26 @@ export default function ProjectDetailPage() {
 
             <Card variant="elevated" className="rounded-xl">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                <h2 className="text-xl font-semibold text-gray-900">Delivery progress</h2>
-                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ring-orange-200/80 bg-orange-50 text-orange-900">
+                <h2 className="text-xl font-semibold text-ink">Delivery progress</h2>
+                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ring-accent-soft/80 bg-accent-soft text-accent">
                   {taskStats.progress}% complete
                 </span>
               </div>
 
-              <div className="rounded-xl bg-gradient-to-br from-slate-50 to-gray-50/90 p-4 ring-1 ring-gray-100">
+              <div className="rounded-card bg-white p-4 ring-1 ring-line">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                   <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500 sm:hidden">Progress</p>
-                    <div className="flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-orange-100/90">
-                      <span className="text-3xl font-bold tabular-nums leading-none text-orange-700">{taskStats.progress}</span>
-                      <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Percent</span>
+                    <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">Progress</p>
+                    <div className="flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm">
+                      <span className="text-3xl font-bold tabular-nums leading-none text-accent">{taskStats.progress}</span>
+                      <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">Percent</span>
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="hidden text-xs font-medium uppercase tracking-wide text-gray-500 sm:block">Overall completion</p>
-                    <p className="mt-0 text-sm text-gray-600 sm:mt-1">Based on tasks marked complete for this project.</p>
+                    <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">Overall completion</p>
+                    <p className="mt-0 text-sm text-ink-2 sm:mt-1">Based on tasks marked complete for this project.</p>
                     <div
-                      className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-gray-100/80"
+                      className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
                       role="progressbar"
                       aria-valuenow={taskStats.progress}
                       aria-valuemin={0}
@@ -1026,7 +1026,7 @@ export default function ProjectDetailPage() {
                       aria-label="Project completion"
                     >
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-500 ease-out"
+                        className="h-full rounded-full bg-accent transition-all duration-500 ease-out"
                         style={{ width: `${taskStats.progress}%` }}
                       />
                     </div>
@@ -1036,46 +1036,46 @@ export default function ProjectDetailPage() {
 
               <div className="mt-5 space-y-5">
                 <div>
-                  <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    <CheckSquare className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                  <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                    <CheckSquare className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                     Tasks
                   </h3>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                      <p className="text-xs font-medium text-gray-500">Total tasks</p>
-                      <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">{taskStats.total}</p>
+                    <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                      <p className="text-xs font-medium text-ink-2">Total tasks</p>
+                      <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{taskStats.total}</p>
                     </div>
-                    <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                      <p className="text-xs font-medium text-gray-500">Completed</p>
-                      <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">{taskStats.completed}</p>
+                    <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                      <p className="text-xs font-medium text-ink-2">Completed</p>
+                      <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{taskStats.completed}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-100 pt-5">
-                  <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    <FolderOpen className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                <div className="border-t border-line pt-5">
+                  <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                    <FolderOpen className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                     Record &amp; budget
                   </h3>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                      <p className="text-xs font-medium text-gray-500">Created</p>
-                      <p className="mt-1 text-sm font-semibold text-gray-900">{formatDate(project.createdAt, 'short') || '—'}</p>
+                    <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                      <p className="text-xs font-medium text-ink-2">Created</p>
+                      <p className="mt-1 text-sm font-semibold text-ink">{formatDate(project.createdAt, 'short') || '—'}</p>
                     </div>
-                    <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                      <p className="text-xs font-medium text-gray-500">Updated</p>
-                      <p className="mt-1 text-sm font-semibold text-gray-900">{formatDate(project.updatedAt, 'short') || '—'}</p>
+                    <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                      <p className="text-xs font-medium text-ink-2">Updated</p>
+                      <p className="mt-1 text-sm font-semibold text-ink">{formatDate(project.updatedAt, 'short') || '—'}</p>
                     </div>
-                    <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm sm:col-span-2">
-                      <p className="text-xs font-medium text-gray-500">Budget</p>
-                      <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                    <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm sm:col-span-2">
+                      <p className="text-xs font-medium text-ink-2">Budget</p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-ink">
                         {project.budget != null && String(project.budget).trim() !== '' ? (
                           <>
-                            <IndianRupee className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+                            <IndianRupee className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
                             {project.budget}
                           </>
                         ) : (
-                          <span className="font-semibold text-gray-400">—</span>
+                          <span className="font-semibold text-ink-3">—</span>
                         )}
                       </p>
                     </div>
@@ -1111,9 +1111,9 @@ export default function ProjectDetailPage() {
         taskView === 'gantt' ? (
           <ProjectGantt tasks={displayTasks} canEditTask={(t) => canEditTaskInPm(t, currentUserId)} onReschedule={handleGanttReschedule} />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-card bg-white shadow-card">
             {tasksLoading ? (
-              <p className="p-8 text-center text-sm text-gray-500">Loading tasks…</p>
+              <p className="p-8 text-center text-sm text-ink-2">Loading tasks…</p>
             ) : taskView === 'list' ? (
               <TaskGroupedList tasks={displayTasks} groupBy={taskGroupBy} />
             ) : taskView === 'board' ? (
@@ -1171,21 +1171,21 @@ export default function ProjectDetailPage() {
           <Card variant="elevated" className="rounded-xl lg:col-span-2">
             <SidebarCardTitle title="Activity Summary" icon={Activity} />
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/70 px-3 py-2.5">
-                <span className="text-xs font-medium text-orange-700">Total events</span>
-                <span className="text-lg font-bold tabular-nums text-orange-900">{activityCount}</span>
+              <div className="flex items-center justify-between rounded-xl bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-accent">Total events</span>
+                <span className="text-lg font-bold tabular-nums text-accent">{activityCount}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Last activity</span>
-                <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Last activity</span>
+                <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Tasks</span>
-                <span className="text-xs font-semibold tabular-nums text-gray-800">{taskStats.total}</span>
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Tasks</span>
+                <span className="text-xs font-semibold tabular-nums text-ink">{taskStats.total}</span>
               </div>
-              <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                <span className="text-xs font-medium text-gray-600">Completion</span>
-                <span className="inline-flex rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-900 ring-1 ring-orange-200/80">
+              <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-3 py-2.5">
+                <span className="text-xs font-medium text-ink-2">Completion</span>
+                <span className="inline-flex rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
                   {taskStats.progress}%
                 </span>
               </div>
@@ -1247,8 +1247,8 @@ export default function ProjectDetailPage() {
 
       <Modal isOpen={deleteProjectOpen} onClose={() => setDeleteProjectOpen(false)} title="Delete Project" size="sm">
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{project.name}</span>? This action cannot be undone.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{project.name}</span>? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteProjectOpen(false)} disabled={saving}>Cancel</Button>
@@ -1259,8 +1259,8 @@ export default function ProjectDetailPage() {
 
       <Modal isOpen={deleteTaskModal.open} onClose={() => setDeleteTaskModal({ open: false, task: null })} title="Delete Task" size="sm">
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{deleteTaskModal.task?.name}</span>? This action cannot be undone.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{deleteTaskModal.task?.name}</span>? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteTaskModal({ open: false, task: null })} disabled={saving}>Cancel</Button>

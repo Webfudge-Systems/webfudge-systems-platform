@@ -17,7 +17,7 @@ export default function PMRowActions({ items = [], label = 'Row actions', trigge
   };
 
   const defaultTriggerClass =
-    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600';
+ 'inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-2 shadow-sm transition hover:border-accent-soft hover:bg-accent-soft hover:text-accent';
 
   return (
     <div className={wrapperClassName ?? 'flex justify-end'} onClick={(event) => event.stopPropagation()}>
@@ -45,8 +45,8 @@ export default function PMRowActions({ items = [], label = 'Row actions', trigge
               }}
               className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
                 item.danger
-                  ? 'text-red-700 hover:bg-red-50'
-                  : 'text-gray-700 hover:bg-orange-50 hover:text-orange-700'
+                  ? 'text-rose-ink hover:bg-rose-soft'
+                  : 'text-ink-2 hover:bg-accent-soft hover:text-accent'
               }`}
               role="menuitem"
             >
