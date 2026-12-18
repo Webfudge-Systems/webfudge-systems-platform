@@ -40,15 +40,6 @@ function getGreeting() {
   return 'Good Evening'
 }
 
-function getCurrentDate() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
 export default function DashboardPage() {
   const { user } = useAuth()
 
@@ -66,8 +57,6 @@ export default function DashboardPage() {
   }, [user])
 
   const userAttrs = user?.attributes || user
-  const email = userAttrs?.email || ''
-  const userName = email.split('@')[0] || 'User'
   const canViewDashboard = canReadPM('dashboard')
   const canViewProjects = canReadPM('projects')
   const canViewTasks = canReadPM('tasks') || canReadPM('my_tasks')
@@ -207,9 +196,8 @@ export default function DashboardPage() {
   return (
     <div className="p-4 space-y-4 bg-white min-h-full">
       <PMPageHeader
-        title={`${getGreeting()}, ${userName}`}
-        subtitle={getCurrentDate()}
-        breadcrumb={[{ label: 'Dashboard', href: '/' }]}
+        title={getGreeting()}
+        breadcrumb={[]}
         showSearch
         searchPlaceholder="Search anything..."
       />
