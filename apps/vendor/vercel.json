@@ -2,7 +2,6 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "master": true,
       "saas": true
     }
   },
