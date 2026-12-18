@@ -18,6 +18,11 @@ export default function DashboardKpiRow({ stats = [], columns = 'md:grid-cols-2 
           value={stat.value}
           change={stat.change}
           changeType={stat.changeType}
+          changeLabel={stat.changeLabel}
+          subtitle={stat.subtitle}
+          trend={stat.trend}
+          progress={stat.progress}
+          segments={stat.segments}
           icon={stat.icon}
           colorScheme={DEFAULT_SCHEMES[index] || 'orange'}
         />

@@ -628,8 +628,8 @@ export default function UsersPage() {
           <div className="flex items-center gap-3 min-w-[220px]">
             <Avatar fallback={getUserDisplayName(user)[0] || 'U'} alt={getUserDisplayName(user)} size="sm" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-900 truncate">{getUserDisplayName(user)}</p>
-              <p className="text-xs text-gray-500 truncate">@{user?.username || 'n/a'}</p>
+              <p className="text-sm font-semibold text-ink truncate">{getUserDisplayName(user)}</p>
+              <p className="text-xs text-ink-2 truncate">@{user?.username || 'n/a'}</p>
             </div>
           </div>
         ),
@@ -638,8 +638,8 @@ export default function UsersPage() {
         key: 'email',
         label: 'EMAIL',
         render: (_, user) => (
-          <div className="flex items-center gap-2 min-w-[220px] text-sm text-gray-700">
-            <Mail className="w-4 h-4 text-gray-400" />
+          <div className="flex items-center gap-2 min-w-[220px] text-sm text-ink-2">
+            <Mail className="w-4 h-4 text-ink-3" />
             <span className="truncate">{user?.email || '—'}</span>
           </div>
         ),
@@ -655,7 +655,7 @@ export default function UsersPage() {
         key: 'departments',
         label: 'DEPARTMENTS',
         render: (_, user) => (
-          <span className="min-w-[140px] text-sm text-gray-700">{formatDepartmentLabels(user, allDepartments)}</span>
+          <span className="min-w-[140px] text-sm text-ink-2">{formatDepartmentLabels(user, allDepartments)}</span>
         ),
       },
       {
@@ -687,7 +687,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More actions"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -704,7 +704,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit user"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -716,7 +716,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+                className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
                 title="Send mail"
                 disabled={!user?.email}
                 onClick={(e) => {
@@ -729,7 +729,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className={`p-2 ${isSuspended ? 'text-emerald-600 hover:bg-emerald-50' : 'text-red-600 hover:bg-red-50'}`}
+                className={`p-2 ${isSuspended ? 'text-sage-ink hover:bg-sage' : 'text-rose-ink hover:bg-rose-soft'}`}
                 title={isSuspended ? 'Activate user' : 'Suspend user'}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -758,7 +758,7 @@ export default function UsersPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Organization's Users"
         subtitle="Manage organization users, invitations, access, and lifecycle."
@@ -812,7 +812,7 @@ export default function UsersPage() {
 
       <TableResultsCount count={filteredUsers.length} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center">
             <LoadingSpinner size="lg" message="Loading users..." />
@@ -837,7 +837,7 @@ export default function UsersPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -860,7 +860,7 @@ export default function UsersPage() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Email</label>
+            <label className="text-sm font-medium text-ink-2">Email</label>
             <Input
               type="email"
               value={inviteEmail}
@@ -869,11 +869,11 @@ export default function UsersPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Role</label>
+            <label className="text-sm font-medium text-ink-2">Role</label>
             <select
               value={inviteRoleSelection}
               onChange={(e) => setInviteRoleSelection(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
             >
               {roles.map((role) => (
                 <option key={roleOptionValue(role)} value={roleOptionValue(role)}>
@@ -884,7 +884,7 @@ export default function UsersPage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Departments</label>
+            <label className="text-sm font-medium text-ink-2">Departments</label>
             <DepartmentPillMultiSelect
               departments={allDepartments}
               selectedIds={inviteDepartmentIds}
@@ -893,35 +893,35 @@ export default function UsersPage() {
               onPrimaryChange={setInvitePrimaryDepartmentId}
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-ink-2">
             <input
               type="checkbox"
               checked={directAdd}
               onChange={(e) => setDirectAdd(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+              className="h-4 w-4 rounded border-line text-accent focus:ring-accent"
             />
             Directly add user without invitation
           </label>
           {directAdd ? (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">Temporary Password (optional)</label>
+              <label className="text-sm font-medium text-ink-2">Temporary Password (optional)</label>
               <Input
                 type="text"
                 value={directPassword}
                 onChange={(e) => setDirectPassword(e.target.value)}
                 placeholder="Auto-generated if left empty"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-2">
                 If the user doesn&apos;t exist, we will create it and email credentials.
               </p>
             </div>
           ) : (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-2">
               Invitation mode sends an email with a secure accept-invite link.
             </p>
           )}
           {inviteError ? (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-rose-ink">
               {inviteError}
               {inviteUpgradeApp ? (
                 <>
@@ -954,7 +954,7 @@ export default function UsersPage() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Name</label>
+            <label className="text-sm font-medium text-ink-2">Name</label>
             <Input
               type="text"
               value={editName}
@@ -963,7 +963,7 @@ export default function UsersPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Email</label>
+            <label className="text-sm font-medium text-ink-2">Email</label>
             <Input
               type="email"
               value={editEmail}
@@ -973,7 +973,7 @@ export default function UsersPage() {
           </div>
           {canEditPassword ? (
             <>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-ink-2">
                 <input
                   type="checkbox"
                   checked={editChangePassword}
@@ -984,13 +984,13 @@ export default function UsersPage() {
                       setShowEditPassword(false)
                     }
                   }}
-                  className="h-4 w-4 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                  className="h-4 w-4 rounded border-line text-accent focus:ring-accent"
                 />
                 Change password
               </label>
               {editChangePassword ? (
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">New Password</label>
+                  <label className="text-sm font-medium text-ink-2">New Password</label>
                   <div className="relative">
                     <Input
                       type={showEditPassword ? 'text' : 'password'}
@@ -1003,23 +1003,23 @@ export default function UsersPage() {
                     <button
                       type="button"
                       onClick={() => setShowEditPassword((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-2"
                       aria-label={showEditPassword ? 'Hide password' : 'Show password'}
                     >
                       {showEditPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500">Minimum 8 characters. The user will sign in with this password.</p>
+                  <p className="text-xs text-ink-2">Minimum 8 characters. The user will sign in with this password.</p>
                 </div>
               ) : null}
             </>
           ) : null}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Role</label>
+            <label className="text-sm font-medium text-ink-2">Role</label>
             <select
               value={editRoleSelection}
               onChange={(e) => setEditRoleSelection(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
             >
               {roles.map((role) => (
                 <option key={roleOptionValue(role)} value={roleOptionValue(role)}>
@@ -1030,7 +1030,7 @@ export default function UsersPage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Departments</label>
+            <label className="text-sm font-medium text-ink-2">Departments</label>
             <DepartmentPillMultiSelect
               departments={allDepartments}
               selectedIds={editDepartmentIds}
@@ -1040,14 +1040,14 @@ export default function UsersPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Status</label>
+            <label className="text-sm font-medium text-ink-2">Status</label>
             <select
               value={editStatus}
               onChange={(e) => {
                 setEditStatus(e.target.value)
                 if (e.target.value !== 'suspended') setEditTransferToUserId('')
               }}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
             >
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
@@ -1065,7 +1065,7 @@ export default function UsersPage() {
               disabled={editSubmitting}
             />
           ) : null}
-          {editError ? <p className="text-sm text-red-600">{editError}</p> : null}
+          {editError ? <p className="text-sm text-rose-ink">{editError}</p> : null}
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button variant="muted" onClick={() => setEditUser(null)} disabled={editSubmitting}>
               Cancel
@@ -1089,30 +1089,30 @@ export default function UsersPage() {
         >
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
             onClick={() => {
               openEditModal(rowActionMenu.user)
               setRowActionMenu(null)
             }}
           >
-            <Pencil className="w-4 h-4 text-teal-600" />
+            <Pencil className="w-4 h-4 text-sage-ink" />
             Edit user
           </button>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:opacity-40"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink disabled:opacity-40"
             disabled={!rowActionMenu.user?.email}
             onClick={() => {
               if (rowActionMenu.user?.email) navigator.clipboard.writeText(rowActionMenu.user.email)
               setRowActionMenu(null)
             }}
           >
-            <Mail className="w-4 h-4 text-teal-600" />
+            <Mail className="w-4 h-4 text-sage-ink" />
             Copy email
           </button>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
             onClick={() => {
               const status = getUserStatus(rowActionMenu.user)
               requestUserStatusChange(rowActionMenu.user, status === 'suspended' ? 'active' : 'suspended')
@@ -1120,22 +1120,22 @@ export default function UsersPage() {
             }}
           >
             {getUserStatus(rowActionMenu.user) === 'suspended' ? (
-              <ShieldCheck className="w-4 h-4 text-teal-600" />
+              <ShieldCheck className="w-4 h-4 text-sage-ink" />
             ) : (
-              <ShieldBan className="w-4 h-4 text-teal-600" />
+              <ShieldBan className="w-4 h-4 text-sage-ink" />
             )}
             {getUserStatus(rowActionMenu.user) === 'suspended' ? 'Activate user' : 'Suspend user'}
           </button>
           {canManageUsers ? (
             <button
               type="button"
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-700 transition-colors hover:bg-red-50"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-rose-ink transition-colors hover:bg-rose-soft"
               onClick={() => {
                 openDeleteModal(rowActionMenu.user)
                 setRowActionMenu(null)
               }}
             >
-              <Trash2 className="w-4 h-4 text-red-600" />
+              <Trash2 className="w-4 h-4 text-rose-ink" />
               Remove user
             </button>
           ) : null}
@@ -1150,11 +1150,11 @@ export default function UsersPage() {
         closeOnBackdrop={!suspendSubmitting}
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-2">
             Are you sure you want to suspend{' '}
-            <span className="font-semibold text-gray-900">{getUserDisplayName(suspendTargetUser || {})}</span>?
+            <span className="font-semibold text-ink">{getUserDisplayName(suspendTargetUser || {})}</span>?
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-2">
             Suspended users cannot access the workspace until reactivated. Open assignments must be transferred first.
           </p>
           <TransferUserSelect
@@ -1167,7 +1167,7 @@ export default function UsersPage() {
             }}
             disabled={suspendSubmitting}
           />
-          {suspendError ? <p className="text-sm text-red-600">{suspendError}</p> : null}
+          {suspendError ? <p className="text-sm text-rose-ink">{suspendError}</p> : null}
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button
               variant="muted"
@@ -1195,12 +1195,12 @@ export default function UsersPage() {
         closeOnBackdrop={!deleteSubmitting}
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-2">
             Remove{' '}
-            <span className="font-semibold text-gray-900">{getUserDisplayName(deleteTargetUser || {})}</span>{' '}
+            <span className="font-semibold text-ink">{getUserDisplayName(deleteTargetUser || {})}</span>{' '}
             from this organization?
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-2">
             This removes their workspace access. Their account may still exist elsewhere, but they will no longer appear in this organization.
           </p>
           <TransferUserSelect
@@ -1213,7 +1213,7 @@ export default function UsersPage() {
             }}
             disabled={deleteSubmitting}
           />
-          {deleteError ? <p className="text-sm text-red-600">{deleteError}</p> : null}
+          {deleteError ? <p className="text-sm text-rose-ink">{deleteError}</p> : null}
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button
               variant="muted"

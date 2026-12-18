@@ -16,16 +16,16 @@ export default function Pagination({
 
   return (
     <div
-      className={`flex items-center justify-between px-4 py-4 border-t border-gray-200 bg-white my-4 ${className}`}
+      className={`flex items-center justify-between px-4 py-4 border-t border-line bg-transparent my-4 ${className}`}
     >
-      <div className="text-sm text-gray-700">
+      <div className="text-sm text-ink-2">
         Showing <span className="font-medium">{startItem}</span> to{" "}
         <span className="font-medium">{endItem}</span> of{" "}
         <span className="font-medium">{totalItems}</span> results
       </div>
       <div className="flex items-center gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
@@ -45,12 +45,12 @@ export default function Pagination({
               return (
                 <Button
                   key={page}
-                  variant={currentPage === page ? "default" : "outline"}
+                  variant={currentPage === page ? "primary" : "secondary"}
                   size="sm"
                   onClick={() => onPageChange(page)}
                   className={`min-w-[2.5rem] ${
                     currentPage === page
-                      ? "bg-orange-500 text-white border-orange-500 hover:bg-orange-600"
+                      ? "border-transparent"
                       : ""
                   }`}
                 >
@@ -62,7 +62,7 @@ export default function Pagination({
               page === currentPage + 2
             ) {
               return (
-                <span key={page} className="px-2 text-gray-500">
+                <span key={page} className="px-2 text-ink-3">
                   ...
                 </span>
               );
@@ -71,7 +71,7 @@ export default function Pagination({
           })}
         </div>
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}

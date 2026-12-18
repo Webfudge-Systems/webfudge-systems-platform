@@ -56,8 +56,8 @@ function UsersList() {
                   e.stopPropagation()
                   router.push(`/organizations/${o.id}`)
                 }}
-                className={`inline-flex max-w-[180px] items-center gap-1 truncate rounded-md border px-2 py-0.5 text-xs font-medium transition-colors hover:border-orange-300 hover:bg-orange-50 ${
-                  o.isActive ? 'border-gray-200 bg-white text-gray-700' : 'border-gray-100 bg-gray-50 text-gray-400 line-through'
+                className={`inline-flex max-w-[180px] items-center gap-1 truncate rounded-md border px-2 py-0.5 text-xs font-medium transition-colors hover:border-accent-soft hover:bg-sand-soft ${
+                  o.isActive ? 'border-line bg-white text-ink-2' : 'border-line bg-canvas text-ink-3 line-through'
                 }`}
                 title={`${o.name} · ${o.isOwner ? 'Owner' : o.role || 'Member'}`}
               >
@@ -65,10 +65,10 @@ function UsersList() {
                 <span className="truncate">{o.name}</span>
               </button>
             ))}
-            {orgs.length > 3 ? <span className="text-xs text-gray-500">+{orgs.length - 3}</span> : null}
+            {orgs.length > 3 ? <span className="text-xs text-ink-2">+{orgs.length - 3}</span> : null}
           </div>
         ) : (
-          <span className="text-xs text-gray-400">None</span>
+          <span className="text-xs text-ink-3">None</span>
         ),
     },
     {
@@ -76,7 +76,7 @@ function UsersList() {
       label: 'Role',
       render: (_, u) => {
         const primary = u.organizations.find((o) => o.isActive)
-        return <span className="text-gray-700">{primary ? (primary.isOwner ? 'Owner' : primary.role || 'Member') : '—'}</span>
+        return <span className="text-ink-2">{primary ? (primary.isOwner ? 'Owner' : primary.role || 'Member') : '—'}</span>
       },
     },
     {
@@ -84,24 +84,24 @@ function UsersList() {
       label: 'Status',
       render: (_, u) =>
         u.blocked ? (
-          <Pill className="border-red-200 bg-red-50 text-red-700">Blocked</Pill>
+          <Pill className="border-rose-soft bg-rose-soft text-rose-ink">Blocked</Pill>
         ) : !u.confirmed ? (
-          <Pill className="border-amber-200 bg-amber-50 text-amber-800">Unverified</Pill>
+          <Pill className="border-sand-soft bg-sand-soft text-sand-ink">Unverified</Pill>
         ) : (
-          <Pill className="border-emerald-200 bg-emerald-50 text-emerald-700">Active</Pill>
+          <Pill className="border-sage bg-sage text-sage-ink">Active</Pill>
         ),
     },
     {
       key: 'lastAccessAt',
       label: 'Last active',
       sortValue: (u) => time(u.lastAccessAt),
-      render: (v) => <span className="whitespace-nowrap text-gray-600">{formatRelative(v)}</span>,
+      render: (v) => <span className="whitespace-nowrap text-ink-2">{formatRelative(v)}</span>,
     },
     {
       key: 'createdAt',
       label: 'Signed up',
       sortValue: (u) => time(u.createdAt),
-      render: (v) => <span className="whitespace-nowrap text-gray-600">{formatDate(v)}</span>,
+      render: (v) => <span className="whitespace-nowrap text-ink-2">{formatDate(v)}</span>,
     },
   ]
 

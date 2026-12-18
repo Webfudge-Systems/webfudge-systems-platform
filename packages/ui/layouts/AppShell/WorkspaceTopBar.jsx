@@ -11,7 +11,7 @@ import { SidebarProductBranding } from '../../components/LoginBrandCorner'
  */
 export function WorkspaceTopBar({ onOpenSidebar, branding }) {
   return (
-    <div className="shrink-0 flex items-center gap-0.5 px-3 py-2 border-b border-gray-100 bg-white z-30">
+    <div className="shrink-0 flex items-center gap-0.5 px-3 py-2 border-b border-line bg-white z-30">
       <button
         type="button"
         onClick={onOpenSidebar}
@@ -46,7 +46,7 @@ export function WorkspaceTopBar({ onOpenSidebar, branding }) {
               />
             </div>
           ) : branding.brandName ? (
-            <span className="text-sm font-semibold text-gray-900 truncate hidden sm:block">
+            <span className="text-sm font-semibold text-ink truncate hidden sm:block">
               {branding.brandName}
             </span>
           ) : null}

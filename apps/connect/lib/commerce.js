@@ -3,12 +3,12 @@
 export const inr = (paise) => `₹${((Number(paise) || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: Number(paise) % 100 ? 2 : 0, maximumFractionDigits: 2 })}`
 
 export const ORDER_STATUS = {
-  cart: ['Cart', 'bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-300'],
+  cart: ['Cart', 'bg-canvas text-ink-2 dark:bg-neutral-800 dark:text-neutral-300'],
   placed: ['Placed', 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
-  payment_pending: ['Awaiting payment', 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'],
-  paid: ['Paid', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
-  failed: ['Payment failed', 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'],
-  cancelled: ['Cancelled', 'bg-gray-200 text-gray-600 dark:bg-neutral-800 dark:text-neutral-400'],
+  payment_pending: ['Awaiting payment', 'bg-sand-soft text-sand-ink dark:bg-amber-950 dark:text-amber-200'],
+  paid: ['Paid', 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300'],
+  failed: ['Payment failed', 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300'],
+  cancelled: ['Cancelled', 'bg-canvas-2 text-ink-2 dark:bg-neutral-800 dark:text-neutral-400'],
 }
 
 /** Cart line total preview for the composer (server re-prices authoritatively). */

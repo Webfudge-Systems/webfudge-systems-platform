@@ -79,14 +79,14 @@ export default function SetupOrganizationPage() {
                 role="radio"
                 aria-checked={size === value}
                 onClick={() => setSize(value)}
-                className={`min-h-[48px] rounded-xl border text-[15px] font-semibold transition ${size === value ? 'border-[#0F0F0F] bg-[#0F0F0F] text-white' : 'border-[#DCDCD8] bg-white hover:bg-[#F4F4F2]'}`}
+                className={`min-h-[48px] rounded-card border text-[15px] font-semibold transition ${size === value ? 'border-[#0F0F0F] bg-[#0F0F0F] text-white' : 'border-[#DCDCD8] bg-white hover:bg-[#F4F4F2]'}`}
               >
                 {label}
               </button>
             ))}
           </div>
         </fieldset>
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Continue
         </Button>
       </form>

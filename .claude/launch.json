@@ -30,6 +30,29 @@
         "--workspace=@webfudge/vendor"
       ],
       "port": 3004
+    },
+    {
+      "name": "crm",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--workspace=@webfudge/crm"
+      ],
+      "port": 3007
+    },
+    {
+      "name": "design-lab",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "http-server",
+        "design-lab",
+        "-p",
+        "4173",
+        "-c-1"
+      ],
+      "port": 4173
     }
   ]
 }

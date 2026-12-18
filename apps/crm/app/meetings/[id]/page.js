@@ -194,17 +194,17 @@ function isValidUrl(str) {
 
 function InfoSection({ title, icon: Icon, children, isFirst = false }) {
   return (
-    <section className={isFirst ? 'pt-0' : 'border-t border-gray-100 pt-4'}>
+    <section className={isFirst ? 'pt-0' : 'border-t border-line pt-4'}>
       <div className="mb-2 flex items-center gap-2">
-        {Icon ? <Icon className="h-5 w-5 shrink-0 text-orange-500" aria-hidden /> : null}
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">{title}</h3>
+        {Icon ? <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden /> : null}
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">{title}</h3>
       </div>
       {children}
     </section>
   );
 }
 
-const infoLabelClass = 'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500 sm:text-sm';
+const infoLabelClass = 'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-2 sm:text-sm';
 
 function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = false, children }) {
   const hasCustom = children != null;
@@ -212,7 +212,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
     return (
       <div className={`min-w-0 ${className}`} role="group" aria-label={label}>
         <div className={infoLabelClass}>
-          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
           <span>{label}</span>
         </div>
         <div className="mt-2.5 text-base leading-snug">{children}</div>
@@ -225,16 +225,16 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
   return (
     <div className={`min-w-0 ${className}`} role="group" aria-label={`${label}: ${empty ? 'empty' : display}`}>
       <div className={infoLabelClass}>
-        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
         <span>{label}</span>
       </div>
       <div className="mt-2.5">
         {!empty && emphasize ? (
-          <span className="inline-flex rounded-lg bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80">
+          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-card ring-1 ring-accent-soft/80">
             {display}
           </span>
         ) : (
-          <p className={`text-base leading-snug ${empty ? 'font-normal text-gray-400' : 'font-semibold text-gray-900'}`}>
+          <p className={`text-base leading-snug ${empty ? 'font-normal text-ink-3' : 'font-semibold text-ink'}`}>
             {display}
           </p>
         )}
@@ -244,7 +244,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
 }
 
 const headerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg text-brand-text-light';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-card hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 // ── DETAIL TABS ───────────────────────────────────────────────────────────────
 
@@ -353,8 +353,8 @@ export default function MeetingDetailPage() {
     try {
       const res = await taskService.getAll({
         sort: 'createdAt:desc',
-        'pagination[pageSize]': 50,
-        'filters[meeting][id][$eq]': id,
+ 'pagination[pageSize]': 50,
+ 'filters[meeting][id][$eq]': id,
         populate: ['meeting'],
       });
       const all = Array.isArray(res?.data) ? res.data : [];
@@ -557,7 +557,7 @@ export default function MeetingDetailPage() {
                     type="button"
                     onClick={() => updateStatus('completed')}
                     disabled={statusUpdating}
-                    className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 px-4 py-2.5 text-sm font-semibold text-emerald-800 shadow-md ring-2 ring-emerald-200/70 hover:opacity-90 disabled:opacity-50 transition-opacity"
+                    className="inline-flex items-center gap-2 rounded-card border border-sage/90 bg-sage px-4 py-2.5 text-sm font-semibold text-sage-ink shadow-card ring-2 ring-sage/70 hover:opacity-90 disabled:opacity-50 transition-opacity"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     Complete
@@ -566,7 +566,7 @@ export default function MeetingDetailPage() {
                     type="button"
                     onClick={() => updateStatus('cancelled')}
                     disabled={statusUpdating}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-300/90 bg-gradient-to-br from-gray-50 to-gray-100/90 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-md ring-2 ring-gray-200/70 hover:opacity-90 disabled:opacity-50 transition-opacity"
+                    className="inline-flex items-center gap-2 rounded-card border border-line/90 bg-white px-4 py-2.5 text-sm font-semibold text-ink-2 shadow-card ring-2 ring-line/70 hover:opacity-90 disabled:opacity-50 transition-opacity"
                   >
                     <Ban className="h-4 w-4 shrink-0" />
                     Cancel
@@ -590,7 +590,7 @@ export default function MeetingDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(true)}
-                className={`${headerIconBtnClass} !text-red-400 hover:!text-red-600`}
+                className={`${headerIconBtnClass} !text-red-400 hover:!text-rose-ink`}
                 title="Delete"
               >
                 <Trash2 className="w-5 h-5" />
@@ -607,7 +607,7 @@ export default function MeetingDetailPage() {
       ) : error || !meeting ? (
         <Card variant="elevated" className="p-12 text-center">
           <AlertCircle className="mx-auto mb-3 h-12 w-12 text-red-400" />
-          <p className="text-gray-700 font-medium">{error || 'Meeting not found'}</p>
+          <p className="text-ink-2 font-medium">{error || 'Meeting not found'}</p>
           <Link href="/meetings" className="mt-4 inline-block">
             <Button variant="primary">Back to Meetings</Button>
           </Link>
@@ -660,38 +660,38 @@ export default function MeetingDetailPage() {
               {/* ── Left: main info ── */}
               <div className="lg:col-span-2 space-y-6">
                 {/* Meeting details card */}
-                <Card variant="elevated" className="rounded-xl">
+                <Card variant="elevated" className="rounded-card">
                   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900">Meeting details</h2>
-                      <p className="mt-1.5 text-base text-gray-500">
+                      <h2 className="text-xl font-semibold text-ink">Meeting details</h2>
+                      <p className="mt-1.5 text-base text-ink-2">
                         Date, time, location, and logistics.
                       </p>
                     </div>
                     <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-start sm:justify-end sm:gap-2.5">
                       <span
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-md ring-2 ring-orange-200/70"
+                        className="inline-flex items-center justify-center gap-2 rounded-card border border-accent-soft/90 bg-accent-soft px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-card ring-2 ring-accent-soft/70"
                         title="Meeting type"
                       >
-                        <Video className="h-4 w-4 shrink-0 text-orange-600" strokeWidth={2.25} aria-hidden />
+                        <Video className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.25} aria-hidden />
                         {MEETING_TYPE_LABELS[meeting.meetingType] || meeting.meetingType || 'Other'}
                       </span>
                       <span
-                        className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-md ring-2 ${meeting.status === 'completed'
-                          ? 'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70'
+                        className={`inline-flex items-center justify-center gap-2 rounded-card px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-card ring-2 ${meeting.status === 'completed'
+                          ? 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70'
                           : meeting.status === 'cancelled'
-                            ? 'border border-gray-300/90 bg-gradient-to-br from-gray-50 to-gray-100/90 text-gray-700 ring-gray-200/70'
-                            : 'border border-amber-300/90 bg-gradient-to-br from-amber-50 via-amber-50 to-amber-100/90 text-amber-950 ring-amber-200/70'
+                            ? 'border border-line/90 bg-white text-ink-2 ring-line/70'
+                            : 'border border-sand-soft/90 bg-sand-soft text-amber-950 ring-sand-soft/70'
                           }`}
                         role="status"
                         title="Status"
                       >
                         {meeting.status === 'completed' ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2.25} aria-hidden />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-sage-ink" strokeWidth={2.25} aria-hidden />
                         ) : meeting.status === 'cancelled' ? (
-                          <Ban className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2.25} aria-hidden />
+                          <Ban className="h-4 w-4 shrink-0 text-ink-3" strokeWidth={2.25} aria-hidden />
                         ) : (
-                          <Clock className="h-4 w-4 shrink-0 text-amber-600" strokeWidth={2.25} aria-hidden />
+                          <Clock className="h-4 w-4 shrink-0 text-sand-ink" strokeWidth={2.25} aria-hidden />
                         )}
                         {STATUS_LABELS[meeting.status] || meeting.status}
                       </span>
@@ -714,24 +714,24 @@ export default function MeetingDetailPage() {
                           {meeting.isVirtual || isValidUrl(meeting.location) ? (
                             <Video className="h-5 w-5 shrink-0 text-sky-500" aria-hidden />
                           ) : (
-                            <MapPin className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
+                            <MapPin className="h-5 w-5 shrink-0 text-ink-3" aria-hidden />
                           )}
                           {isValidUrl(meeting.location) ? (
                             <a
                               href={meeting.location}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-semibold text-orange-600 hover:underline flex items-center gap-1.5"
+                              className="font-semibold text-accent hover:underline flex items-center gap-1.5"
                             >
                               {meeting.location.length > 60 ? `${meeting.location.slice(0, 60)}…` : meeting.location}
                               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                             </a>
                           ) : (
-                            <p className="text-base font-semibold text-gray-900">{meeting.location}</p>
+                            <p className="text-base font-semibold text-ink">{meeting.location}</p>
                           )}
                         </div>
                       ) : (
-                        <p className="text-base font-normal text-gray-400">No location set</p>
+                        <p className="text-base font-normal text-ink-3">No location set</p>
                       )}
                     </div>
                   </InfoSection>
@@ -747,25 +747,25 @@ export default function MeetingDetailPage() {
                     </div>
                   </InfoSection>
 
-                  <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                  <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                     <Link
                       href={`/meetings/${id}/edit`}
-                      className="font-medium text-orange-600 hover:underline"
+                      className="font-medium text-accent hover:underline"
                     >
                       Edit meeting details
                     </Link>
-                    <span className="mx-2 text-gray-300" aria-hidden>·</span>
-                    <Link href="/meetings" className="font-medium text-gray-500 hover:text-orange-600 hover:underline">
+                    <span className="mx-2 text-ink-3" aria-hidden>·</span>
+                    <Link href="/meetings" className="font-medium text-ink-2 hover:text-accent hover:underline">
                       Back to meetings
                     </Link>
                   </p>
                 </Card>
 
                 {/* Agenda card */}
-                <Card variant="elevated" className="rounded-xl">
+                <Card variant="elevated" className="rounded-card">
                   <div className="mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900">Agenda</h2>
-                    <p className="mt-1.5 text-base text-gray-500">
+                    <h2 className="text-xl font-semibold text-ink">Agenda</h2>
+                    <p className="mt-1.5 text-base text-ink-2">
                       Topics and objectives planned for this meeting.
                     </p>
                   </div>
@@ -775,7 +775,7 @@ export default function MeetingDetailPage() {
                         value={agendaDraft}
                         onChange={(e) => setAgendaDraft(e.target.value)}
                         rows={6}
-                        className="w-full rounded-xl border border-orange-200 px-3 py-2.5 text-sm text-gray-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+                        className="w-full rounded-card border border-accent-soft px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 resize-none"
                         placeholder="Meeting agenda…"
                         autoFocus
                       />
@@ -784,7 +784,7 @@ export default function MeetingDetailPage() {
                           type="button"
                           onClick={() => saveField('agenda', agendaDraft, setEditingAgenda, setSavingAgenda)}
                           disabled={savingAgenda}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                         >
                           {savingAgenda ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
                           Save
@@ -797,15 +797,15 @@ export default function MeetingDetailPage() {
                   ) : (
                     <>
                       {meeting.agenda ? (
-                        <pre className="whitespace-pre-wrap text-base text-gray-800 font-sans leading-relaxed">{meeting.agenda}</pre>
+                        <pre className="whitespace-pre-wrap text-base text-ink font-sans leading-relaxed">{meeting.agenda}</pre>
                       ) : (
-                        <p className="text-base text-gray-400">No agenda set.</p>
+                        <p className="text-base text-ink-3">No agenda set.</p>
                       )}
-                      <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                      <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                         <button
                           type="button"
                           onClick={() => { setEditingAgenda(true); setAgendaDraft(meeting.agenda || ''); }}
-                          className="font-medium text-orange-600 hover:underline"
+                          className="font-medium text-accent hover:underline"
                         >
                           {meeting.agenda ? 'Edit agenda' : 'Add agenda'}
                         </button>
@@ -818,22 +818,22 @@ export default function MeetingDetailPage() {
               {/* ── Right sidebar ── */}
               <div className="space-y-4">
                 {/* Owner card */}
-                <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-3 text-xl font-semibold text-gray-900">Meeting Owner</h2>
+                <Card variant="elevated" className="rounded-card">
+                  <h2 className="mb-3 text-xl font-semibold text-ink">Meeting Owner</h2>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar
                         fallback={ownerInitials(meeting.assignedTo)}
                         alt={ownerDisplayName(meeting.assignedTo)}
                         size="lg"
-                        className="!bg-brand-primary font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
+                        className="!bg-accent font-semibold text-white shadow-card ring-2 ring-brand-primary/25"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-gray-900">
+                        <p className="truncate text-base font-semibold text-ink">
                           {ownerDisplayName(meeting.assignedTo)}
                         </p>
-                        <p className="text-sm text-gray-500">{ownerRole(meeting.assignedTo)}</p>
-                        <div className="mt-0.5 flex items-center gap-1 text-sm text-gray-600">
+                        <p className="text-sm text-ink-2">{ownerRole(meeting.assignedTo)}</p>
+                        <div className="mt-0.5 flex items-center gap-1 text-sm text-ink-2">
                           <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
                           <span className="font-medium">Assigned</span>
                         </div>
@@ -841,8 +841,8 @@ export default function MeetingDetailPage() {
                     </div>
                   </div>
                   {meeting.organizer && meeting.organizer.id !== meeting.assignedTo?.id && (
-                    <div className="mt-4 border-t border-gray-100 pt-4">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Organizer</p>
+                    <div className="mt-4 border-t border-line pt-4">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-3">Organizer</p>
                       <div className="flex items-center gap-3">
                         <Avatar
                           fallback={ownerInitials(meeting.organizer)}
@@ -851,8 +851,8 @@ export default function MeetingDetailPage() {
                           className="bg-gray-600 text-white flex-shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-gray-900">{ownerDisplayName(meeting.organizer)}</p>
-                          <p className="text-xs text-gray-500">{meeting.organizer.email || ''}</p>
+                          <p className="truncate text-sm font-semibold text-ink">{ownerDisplayName(meeting.organizer)}</p>
+                          <p className="text-xs text-ink-2">{meeting.organizer.email || ''}</p>
                         </div>
                       </div>
                     </div>
@@ -860,40 +860,40 @@ export default function MeetingDetailPage() {
                 </Card>
 
                 {/* Engagement card */}
-                <Card variant="elevated" className="rounded-xl">
+                <Card variant="elevated" className="rounded-card">
                   <div className="mb-4">
-                    <h2 className="text-xl font-semibold text-gray-900">Meeting Info</h2>
+                    <h2 className="text-xl font-semibold text-ink">Meeting Info</h2>
                   </div>
                   <div className="space-y-5">
                     <div>
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Activity className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Engagement
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Last activity</p>
-                          <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">{lastActivityDisplay}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-card">
+                          <p className="text-xs font-medium text-ink-2">Last activity</p>
+                          <p className="mt-1 text-sm font-semibold leading-snug text-ink">{lastActivityDisplay}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Attendees</p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">{allAttendees.length}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-card">
+                          <p className="text-xs font-medium text-ink-2">Attendees</p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{allAttendees.length}</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-100 pt-5">
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Calendar className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                    <div className="border-t border-line pt-5">
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Record
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Created</p>
-                          <p className="mt-1 text-sm font-semibold text-gray-900">{formatDateOnly(meeting.createdAt)}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-card">
+                          <p className="text-xs font-medium text-ink-2">Created</p>
+                          <p className="mt-1 text-sm font-semibold text-ink">{formatDateOnly(meeting.createdAt)}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Outcome</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-card">
+                          <p className="text-xs font-medium text-ink-2">Outcome</p>
                           <div className="mt-1.5">
                             <Badge variant={OUTCOME_COLORS[meeting.outcome] || 'default'} dot>
                               {OUTCOME_LABELS[meeting.outcome] || 'Pending'}
@@ -906,49 +906,49 @@ export default function MeetingDetailPage() {
                 </Card>
 
                 {/* Linked records */}
-                <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-3 text-xl font-semibold text-gray-900">Linked Records</h2>
+                <Card variant="elevated" className="rounded-card">
+                  <h2 className="mb-3 text-xl font-semibold text-ink">Linked Records</h2>
                   <div className="space-y-2">
                     {meeting.deal ? (
                       <Link
                         href={`/sales/deals/${meeting.deal.id}`}
-                        className="flex items-center gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2.5 hover:bg-emerald-100 transition-colors group"
+                        className="flex items-center gap-2.5 rounded-card border border-sage bg-sage px-3 py-2.5 hover:bg-sage transition-colors group"
                       >
-                        <Briefcase className="h-4 w-4 text-emerald-600 shrink-0" />
+                        <Briefcase className="h-4 w-4 text-sage-ink shrink-0" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-emerald-800">{meeting.deal.name || 'Deal'}</p>
+                          <p className="truncate text-sm font-semibold text-sage-ink">{meeting.deal.name || 'Deal'}</p>
                           {meeting.deal.stage && (
-                            <p className="text-xs text-emerald-600 capitalize">{meeting.deal.stage}</p>
+                            <p className="text-xs text-sage-ink capitalize">{meeting.deal.stage}</p>
                           )}
                         </div>
                         <svg className="ml-auto h-4 w-4 text-emerald-400 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                       </Link>
                     ) : (
-                      <p className="text-xs text-gray-400">No deal linked</p>
+                      <p className="text-xs text-ink-3">No deal linked</p>
                     )}
 
                     {meeting.clientAccount && (
                       <Link
                         href={`/clients/accounts/${meeting.clientAccount.id}`}
-                        className="flex items-center gap-2.5 rounded-xl border border-orange-100 bg-orange-50 px-3 py-2.5 hover:bg-orange-100 transition-colors group"
+                        className="flex items-center gap-2.5 rounded-card border border-accent-soft bg-accent-soft px-3 py-2.5 hover:bg-accent-soft transition-colors group"
                       >
-                        <Building2 className="h-4 w-4 text-orange-600 shrink-0" />
+                        <Building2 className="h-4 w-4 text-accent shrink-0" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-orange-800">{meeting.clientAccount.companyName || 'Account'}</p>
-                          <p className="text-xs text-orange-500">Client Account</p>
+                          <p className="text-xs text-accent">Client Account</p>
                         </div>
-                        <svg className="ml-auto h-4 w-4 text-orange-400 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        <svg className="ml-auto h-4 w-4 text-accent transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                       </Link>
                     )}
 
                     {meeting.leadCompany && (
                       <Link
                         href={`/sales/lead-companies/${meeting.leadCompany.id}`}
-                        className="flex items-center gap-2.5 rounded-xl border border-violet-100 bg-violet-50 px-3 py-2.5 hover:bg-violet-100 transition-colors group"
+                        className="flex items-center gap-2.5 rounded-card border border-sky-soft bg-sky-soft px-3 py-2.5 hover:bg-sky-soft transition-colors group"
                       >
-                        <Building2 className="h-4 w-4 text-violet-600 shrink-0" />
+                        <Building2 className="h-4 w-4 text-sky-ink shrink-0" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-violet-800">{meeting.leadCompany.companyName || 'Lead'}</p>
+                          <p className="truncate text-sm font-semibold text-sky-ink">{meeting.leadCompany.companyName || 'Lead'}</p>
                           <p className="text-xs text-violet-500">Lead Company</p>
                         </div>
                         <svg className="ml-auto h-4 w-4 text-violet-400 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
@@ -958,7 +958,7 @@ export default function MeetingDetailPage() {
                     {meeting.contact && (
                       <Link
                         href={`/sales/contacts/${meeting.contact.id}`}
-                        className="flex items-center gap-2.5 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 hover:bg-sky-100 transition-colors group"
+                        className="flex items-center gap-2.5 rounded-card border border-sky-100 bg-sky-50 px-3 py-2.5 hover:bg-sky-100 transition-colors group"
                       >
                         <User className="h-4 w-4 text-sky-600 shrink-0" />
                         <div className="min-w-0 flex-1">
@@ -970,7 +970,7 @@ export default function MeetingDetailPage() {
                     )}
 
                     {!meeting.deal && !meeting.clientAccount && !meeting.leadCompany && !meeting.contact && (
-                      <p className="text-sm text-gray-400">No CRM records linked to this meeting.</p>
+                      <p className="text-sm text-ink-3">No CRM records linked to this meeting.</p>
                     )}
                   </div>
                 </Card>
@@ -982,8 +982,8 @@ export default function MeetingDetailPage() {
           {detailTab === 'attendees' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="min-h-[1.25rem] text-sm text-gray-600">
-                  Showing <span className="font-semibold text-gray-900">{allAttendees.length}</span> attendee
+                <p className="min-h-[1.25rem] text-sm text-ink-2">
+                  Showing <span className="font-semibold text-ink">{allAttendees.length}</span> attendee
                   {allAttendees.length !== 1 ? 's' : ''}
                 </p>
                 <Link href={`/meetings/${id}/edit`} className="w-full shrink-0 sm:w-auto">
@@ -997,7 +997,7 @@ export default function MeetingDetailPage() {
                   </Button>
                 </Link>
               </div>
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {allAttendees.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -1010,7 +1010,7 @@ export default function MeetingDetailPage() {
                             <Button
                               type="button"
                               variant="outline"
-                              className="w-full border-orange-200 text-orange-700 hover:bg-orange-50 sm:w-auto"
+                              className="w-full border-accent-soft text-accent hover:bg-accent-soft sm:w-auto"
                             >
                               <Plus className="mr-2 inline h-4 w-4 shrink-0 align-text-bottom" aria-hidden />
                               Add attendees
@@ -1026,13 +1026,13 @@ export default function MeetingDetailPage() {
                     />
                   </div>
                 ) : (
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-line">
                     {allAttendees.map(({ contact, role, rsvp, isPrimary }) => {
                       const name = contactFullName(contact);
                       const currentRsvp =
                         attendeesMeta.find((a) => String(a.contactId) === String(contact.id))?.rsvp ||
                         rsvp ||
-                        'pending';
+ 'pending';
                       const rsvpLabel =
                         currentRsvp === 'accepted'
                           ? 'Accepted'
@@ -1056,24 +1056,24 @@ export default function MeetingDetailPage() {
                               fallback={name.slice(0, 2).toUpperCase()}
                               alt={name}
                               size="md"
-                              className="!h-10 !w-10 shrink-0 !bg-gradient-to-br !from-orange-500 !to-orange-600 !text-[11px] font-bold !text-white shadow-sm ring-2 ring-white"
+                              className="!h-10 !w-10 shrink-0 !bg-gradient-to-br !from-orange-500 !to-orange-600 !text-[11px] font-bold !text-white shadow-card ring-2 ring-white"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <Link
                                   href={`/sales/contacts/${contact.id}`}
-                                  className="truncate text-sm font-semibold text-gray-900 transition-colors hover:text-orange-600"
+                                  className="truncate text-sm font-semibold text-ink transition-colors hover:text-accent"
                                 >
                                   {name}
                                 </Link>
                                 {isPrimary ? (
-                                  <span className="shrink-0 rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-800 ring-1 ring-orange-200/80">
+                                  <span className="shrink-0 rounded-md bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-800 ring-1 ring-accent-soft/80">
                                     Organizer
                                   </span>
                                 ) : (
                                   <span
                                     className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ${role === 'optional'
-                                      ? 'bg-slate-50 text-slate-600 ring-slate-200'
+                                      ? 'bg-canvas text-ink-2 ring-line'
                                       : 'bg-sky-50 text-sky-800 ring-sky-200/80'
                                       }`}
                                   >
@@ -1082,25 +1082,25 @@ export default function MeetingDetailPage() {
                                 )}
                               </div>
                               {contact.email ? (
-                                <p className="mt-0.5 truncate text-xs text-gray-500">{contact.email}</p>
+                                <p className="mt-0.5 truncate text-xs text-ink-2">{contact.email}</p>
                               ) : (
-                                <p className="mt-0.5 text-xs text-gray-400">No email on file</p>
+                                <p className="mt-0.5 text-xs text-ink-3">No email on file</p>
                               )}
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-start gap-3 border-t border-gray-100 pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                          <div className="flex flex-wrap items-center justify-start gap-3 border-t border-line pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
                             {isPrimary ? (
                               <Badge variant="success" size="sm" className="font-semibold">
                                 {rsvpLabel}
                               </Badge>
                             ) : (
                               <>
-                                <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 sm:hidden">
+                                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-3 sm:hidden">
                                   RSVP
                                 </span>
                                 <div
-                                  className="inline-flex rounded-lg border border-gray-200 bg-gray-50/90 p-0.5 shadow-inner"
+                                  className="inline-flex rounded-lg border border-line bg-canvas/90 p-0.5 shadow-inner"
                                   role="group"
                                   aria-label="Update RSVP"
                                 >
@@ -1118,11 +1118,11 @@ export default function MeetingDetailPage() {
                                         }}
                                         className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-all sm:px-3 ${active
                                           ? opt.id === 'accepted'
-                                            ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-700/20'
+                                            ? 'bg-emerald-600 text-white shadow-card ring-1 ring-emerald-700/20'
                                             : opt.id === 'declined'
-                                              ? 'bg-red-600 text-white shadow-sm ring-1 ring-red-700/20'
-                                              : 'bg-amber-500 text-white shadow-sm ring-1 ring-amber-600/30'
-                                          : 'text-gray-600 hover:bg-white hover:text-gray-900 hover:shadow-sm'
+                                              ? 'bg-red-600 text-white shadow-card ring-1 ring-red-700/20'
+                                              : 'bg-amber-500 text-white shadow-card ring-1 ring-amber-600/30'
+                                          : 'text-ink-2 hover:bg-white hover:text-ink hover:shadow-card'
                                           } disabled:cursor-not-allowed disabled:opacity-50`}
                                       >
                                         <span className="sm:hidden">{opt.short}</span>
@@ -1147,10 +1147,10 @@ export default function MeetingDetailPage() {
           {detailTab === 'notes' && (
             <div className="space-y-6">
               {/* Notes */}
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Post-meeting Notes</h2>
-                  <p className="mt-1.5 text-base text-gray-500">
+                  <h2 className="text-xl font-semibold text-ink">Post-meeting Notes</h2>
+                  <p className="mt-1.5 text-base text-ink-2">
                     Key decisions, action items, and follow-ups from the meeting.
                   </p>
                 </div>
@@ -1160,7 +1160,7 @@ export default function MeetingDetailPage() {
                       value={notesDraft}
                       onChange={(e) => setNotesDraft(e.target.value)}
                       rows={8}
-                      className="w-full rounded-xl border border-orange-200 px-3 py-2.5 text-sm text-gray-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+                      className="w-full rounded-card border border-accent-soft px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 resize-none"
                       placeholder="Add post-meeting notes, key decisions, action items…"
                       autoFocus
                     />
@@ -1169,7 +1169,7 @@ export default function MeetingDetailPage() {
                         type="button"
                         onClick={() => saveField('notes', notesDraft, setEditingNotes, setSavingNotes)}
                         disabled={savingNotes}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
                         {savingNotes ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
                         Save Notes
@@ -1182,15 +1182,15 @@ export default function MeetingDetailPage() {
                 ) : (
                   <>
                     {meeting.notes ? (
-                      <pre className="whitespace-pre-wrap text-base text-gray-800 font-sans leading-relaxed">{meeting.notes}</pre>
+                      <pre className="whitespace-pre-wrap text-base text-ink font-sans leading-relaxed">{meeting.notes}</pre>
                     ) : (
-                      <p className="text-base text-gray-400">No post-meeting notes yet.</p>
+                      <p className="text-base text-ink-3">No post-meeting notes yet.</p>
                     )}
-                    <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                    <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                       <button
                         type="button"
                         onClick={() => { setEditingNotes(true); setNotesDraft(meeting.notes || ''); }}
-                        className="font-medium text-orange-600 hover:underline"
+                        className="font-medium text-accent hover:underline"
                       >
                         {meeting.notes ? 'Edit notes' : 'Add notes'}
                       </button>
@@ -1200,10 +1200,10 @@ export default function MeetingDetailPage() {
               </Card>
 
               {/* Recording */}
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Recording</h2>
-                  <p className="mt-1.5 text-base text-gray-500">
+                  <h2 className="text-xl font-semibold text-ink">Recording</h2>
+                  <p className="mt-1.5 text-base text-ink-2">
                     Link to the meeting recording or video.
                   </p>
                 </div>
@@ -1222,7 +1222,7 @@ export default function MeetingDetailPage() {
                         type="button"
                         onClick={() => saveField('recordingUrl', recordingDraft, setEditingRecording, setSavingRecording)}
                         disabled={savingRecording}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
                         {savingRecording ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
                         Save
@@ -1236,28 +1236,28 @@ export default function MeetingDetailPage() {
                       href={meeting.recordingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 hover:bg-blue-100 transition-colors group"
+                      className="flex items-center gap-2.5 rounded-card border border-sky-soft bg-sky-soft px-4 py-3 hover:bg-sky-soft transition-colors group"
                     >
-                      <PlayCircle className="h-5 w-5 text-blue-600 shrink-0" />
-                      <span className="flex-1 truncate text-sm font-medium text-blue-700">{meeting.recordingUrl}</span>
-                      <ExternalLink className="h-4 w-4 text-blue-400 group-hover:text-blue-600 transition-colors" />
+                      <PlayCircle className="h-5 w-5 text-sky-ink shrink-0" />
+                      <span className="flex-1 truncate text-sm font-medium text-sky-ink">{meeting.recordingUrl}</span>
+                      <ExternalLink className="h-4 w-4 text-sky-ink group-hover:text-sky-ink transition-colors" />
                     </a>
-                    <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                    <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                       <button
                         type="button"
                         onClick={() => { setEditingRecording(true); setRecordingDraft(meeting.recordingUrl || ''); }}
-                        className="font-medium text-orange-600 hover:underline"
+                        className="font-medium text-accent hover:underline"
                       >
                         Update recording link
                       </button>
                     </p>
                   </>
                 ) : (
-                  <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                  <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                     <button
                       type="button"
                       onClick={() => { setEditingRecording(true); setRecordingDraft(''); }}
-                      className="font-medium text-orange-600 hover:underline"
+                      className="font-medium text-accent hover:underline"
                     >
                       Add recording link
                     </button>
@@ -1268,30 +1268,30 @@ export default function MeetingDetailPage() {
               {/* AI Summary: SaaS = G18 AI summary; Internal keeps the Fireflies placeholder */}
               {IS_SAAS_PLATFORM && <MeetingAiPanel meeting={meeting} canEdit onSaved={loadMeeting} />}
               {!IS_SAAS_PLATFORM && (
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6 flex items-center gap-3">
-                  <h2 className="text-xl font-semibold text-gray-900">AI Summary</h2>
-                  <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700">Firefly.ai</span>
+                  <h2 className="text-xl font-semibold text-ink">AI Summary</h2>
+                  <span className="rounded-full bg-sky-soft px-2.5 py-0.5 text-xs font-bold text-sky-ink">Firefly.ai</span>
                 </div>
                 {meeting.aiSummary ? (
-                  <div className="rounded-xl border border-violet-100 bg-violet-50 p-4">
-                    <pre className="whitespace-pre-wrap text-sm text-gray-700 font-sans leading-relaxed">{meeting.aiSummary}</pre>
+                  <div className="rounded-card border border-sky-soft bg-sky-soft p-4">
+                    <pre className="whitespace-pre-wrap text-sm text-ink-2 font-sans leading-relaxed">{meeting.aiSummary}</pre>
                     {meeting.transcriptUrl && (
                       <a
                         href={meeting.transcriptUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 flex items-center gap-1.5 text-xs text-violet-600 hover:text-violet-800 transition-colors font-medium"
+                        className="mt-3 flex items-center gap-1.5 text-xs text-sky-ink hover:text-sky-ink transition-colors font-medium"
                       >
                         <ExternalLink className="h-3.5 w-3.5" /> View full transcript
                       </a>
                     )}
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-center">
-                    <Sparkles className="mx-auto mb-2 h-8 w-8 text-gray-300" />
-                    <p className="text-sm font-medium text-gray-500">AI summary will appear here</p>
-                    <p className="mt-1 text-xs text-gray-400">
+                  <div className="rounded-card border border-dashed border-line bg-canvas p-6 text-center">
+                    <Sparkles className="mx-auto mb-2 h-8 w-8 text-ink-3" />
+                    <p className="text-sm font-medium text-ink-2">AI summary will appear here</p>
+                    <p className="mt-1 text-xs text-ink-3">
                       Connect Fireflies.ai to automatically get meeting transcripts, summaries, and action items.
                     </p>
                     {!IS_SAAS_PLATFORM && (
@@ -1310,19 +1310,19 @@ export default function MeetingDetailPage() {
           {detailTab === 'tasks' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="text-sm text-gray-600 min-h-[1.25rem]">
+                <div className="text-sm text-ink-2 min-h-[1.25rem]">
                   {tasksLoading ? (
-                    <span className="text-gray-400">Loading tasks…</span>
+                    <span className="text-ink-3">Loading tasks…</span>
                   ) : (
                     <>
-                      Showing <span className="font-semibold text-gray-900">{tasks.length}</span> task{tasks.length !== 1 ? 's' : ''}
+                      Showing <span className="font-semibold text-ink">{tasks.length}</span> task{tasks.length !== 1 ? 's' : ''}
                     </>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowTaskForm((v) => !v)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 rounded-card bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
                   Create Task
@@ -1330,7 +1330,7 @@ export default function MeetingDetailPage() {
               </div>
 
               {showTaskForm && (
-                <Card variant="elevated" className="rounded-xl">
+                <Card variant="elevated" className="rounded-card">
                   <form onSubmit={handleCreateTask} className="space-y-3">
                     <Input
                       label="Task title"
@@ -1348,28 +1348,28 @@ export default function MeetingDetailPage() {
                         options={TASK_PRIORITY_OPTIONS}
                       />
                       <div>
-                        <label className="block mb-1.5 text-sm font-medium text-gray-700">Due date</label>
+                        <label className="block mb-1.5 text-sm font-medium text-ink-2">Due date</label>
                         <input
                           type="date"
                           value={newTaskForm.dueDate}
                           onChange={(e) => setNewTaskForm((p) => ({ ...p, dueDate: e.target.value }))}
-                          className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                          className="w-full rounded-card border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                         />
                       </div>
                     </div>
                     {taskError && (
-                      <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                      <p className="rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink" role="alert">
                         {taskError}
                       </p>
                     )}
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink-2">
                       This task will be automatically linked to this meeting and its deal, account, and lead.
                     </p>
-                    <div className="flex gap-2 border-t border-gray-100 pt-3">
+                    <div className="flex gap-2 border-t border-line pt-3">
                       <button
                         type="submit"
                         disabled={addingTask || !newTaskForm.title.trim()}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
                         {addingTask ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Plus className="h-3.5 w-3.5" />}
                         Add Task
@@ -1380,7 +1380,7 @@ export default function MeetingDetailPage() {
                 </Card>
               )}
 
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {tasksLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading tasks…" />
@@ -1396,7 +1396,7 @@ export default function MeetingDetailPage() {
                           <button
                             type="button"
                             onClick={() => setShowTaskForm(true)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:opacity-95"
+                            className="inline-flex items-center gap-2 rounded-card bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-95"
                           >
                             <Plus className="h-4 w-4" /> Create First Task
                           </button>
@@ -1405,18 +1405,18 @@ export default function MeetingDetailPage() {
                     />
                   </div>
                 ) : (
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-line">
                     {tasks.map((task) => (
                       <div key={task.id} className="flex items-start gap-3 px-6 py-4">
-                        <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${task.status === 'COMPLETED' || task.status === 'DONE' ? 'border-green-500 bg-green-500' : 'border-gray-300'}`}>
+                        <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${task.status === 'COMPLETED' || task.status === 'DONE' ? 'border-green-500 bg-green-500' : 'border-line'}`}>
                           {(task.status === 'COMPLETED' || task.status === 'DONE') && <Check className="h-3 w-3 text-white" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${task.status === 'COMPLETED' || task.status === 'DONE' ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+                          <p className={`text-sm font-medium ${task.status === 'COMPLETED' || task.status === 'DONE' ? 'text-ink-3 line-through' : 'text-ink'}`}>
                             {task.name || task.title}
                           </p>
                           {(task.scheduledDate || task.dueDate) && (
-                            <p className="text-xs text-gray-400 mt-0.5">
+                            <p className="text-xs text-ink-3 mt-0.5">
                               Due: {new Date(task.scheduledDate || task.dueDate).toLocaleDateString()}
                             </p>
                           )}
@@ -1440,31 +1440,31 @@ export default function MeetingDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:items-start">
               {/* Left: Quick summary */}
               <div className="lg:col-span-2 space-y-4">
-                <Card variant="elevated" className="rounded-xl p-5">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-orange-500" />
+                <Card variant="elevated" className="rounded-card p-5">
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-2 mb-4 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-accent" />
                     Activity Summary
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between rounded-xl bg-orange-50/70 border border-orange-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-orange-700">Total events</span>
+                    <div className="flex items-center justify-between rounded-card bg-accent-soft/70 border border-accent-soft px-3 py-2.5">
+                      <span className="text-xs font-medium text-accent">Total events</span>
                       <span className="text-lg font-bold text-orange-900 tabular-nums">{crmTimeline.length}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Last activity</span>
-                      <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+                    <div className="flex items-center justify-between rounded-card bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Last activity</span>
+                      <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Attendees</span>
-                      <span className="text-xs font-semibold text-gray-800">{allAttendees.length}</span>
+                    <div className="flex items-center justify-between rounded-card bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Attendees</span>
+                      <span className="text-xs font-semibold text-ink">{allAttendees.length}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Status</span>
-                      <span className="text-xs font-semibold text-gray-800">{STATUS_LABELS[meeting.status] || meeting.status}</span>
+                    <div className="flex items-center justify-between rounded-card bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Status</span>
+                      <span className="text-xs font-semibold text-ink">{STATUS_LABELS[meeting.status] || meeting.status}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Created</span>
-                      <span className="text-xs font-semibold text-gray-800">{formatDateOnly(meeting.createdAt)}</span>
+                    <div className="flex items-center justify-between rounded-card bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Created</span>
+                      <span className="text-xs font-semibold text-ink">{formatDateOnly(meeting.createdAt)}</span>
                     </div>
                   </div>
                 </Card>
@@ -1497,33 +1497,33 @@ export default function MeetingDetailPage() {
         closeOnBackdrop={!deleting}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-card border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-2">
             Are you sure you want to delete{' '}
-            <span className="font-semibold text-gray-900">&quot;{meeting?.title || 'this meeting'}&quot;</span>?
+            <span className="font-semibold text-ink">&quot;{meeting?.title || 'this meeting'}&quot;</span>?
           </p>
-          <div className="rounded-xl border border-red-100 bg-red-50/60 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-700">
+          <div className="rounded-card border border-rose-soft bg-rose-soft/60 p-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-rose-ink">
               This will permanently delete:
             </p>
-            <ul className="space-y-1 text-sm text-red-900">
+            <ul className="space-y-1 text-sm text-rose-ink">
               <li>• Meeting details and agenda</li>
               <li>• All attendee records and RSVP data</li>
               <li>• Post-meeting notes and recording links</li>
             </ul>
           </div>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
               disabled={deleting}
               onClick={() => setShowDeleteModal(false)}
-              className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+              className="w-full rounded-card border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
             >
               Cancel
             </Button>
@@ -1532,7 +1532,7 @@ export default function MeetingDetailPage() {
               variant="danger"
               disabled={deleting}
               onClick={handleDelete}
-              className="w-full min-w-[10rem] rounded-xl py-2.5 sm:w-auto"
+              className="w-full min-w-[10rem] rounded-card py-2.5 sm:w-auto"
             >
               {deleting ? 'Deleting…' : 'Delete Meeting'}
             </Button>

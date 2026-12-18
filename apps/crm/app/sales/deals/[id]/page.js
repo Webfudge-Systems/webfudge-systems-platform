@@ -78,7 +78,7 @@ import AiCaptureCard from '../../../../components/AiCaptureCard'; // G10
 import DealHealthSignals from '../../../../components/deals/DealHealthSignals'; // G19
 
 const headerIconBtnClass =
-  'rounded-xl border border-white/20 bg-white/10 p-2.5 text-brand-text-light shadow-lg backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/20';
+ 'rounded-xl border border-white/20 bg-white/10 p-2.5 text-brand-text-light shadow-card backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/20';
 
 const dealAddContactRoleOptions = [
   { value: 'PRIMARY_CONTACT', label: 'Primary contact' },
@@ -202,39 +202,39 @@ function companyLine(deal) {
 function dealStageHighlightClass(stage) {
   const s = (stage || '').toLowerCase();
   if (s === 'won') {
-    return 'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70';
+    return 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70';
   }
   if (s === 'lost') {
-    return 'border border-rose-300/90 bg-gradient-to-br from-rose-50 via-rose-50 to-rose-100/90 text-rose-950 ring-rose-200/70';
+    return 'border border-rose-soft/90 bg-rose-soft text-rose-950 ring-rose-soft/70';
   }
   if (s === 'negotiation') {
-    return 'border border-violet-300/90 bg-gradient-to-br from-violet-50 via-violet-50 to-violet-100/90 text-violet-950 ring-violet-200/70';
+    return 'border border-sky-soft/90 bg-sky-soft text-violet-950 ring-sky-soft/70';
   }
   if (s === 'proposal') {
-    return 'border border-amber-300/90 bg-gradient-to-br from-amber-50 via-amber-50 to-amber-100/90 text-amber-950 ring-amber-200/70';
+    return 'border border-sand-soft/90 bg-sand-soft text-amber-950 ring-sand-soft/70';
   }
-  return 'border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 text-orange-950 ring-orange-200/70';
+  return 'border border-accent-soft/90 bg-accent-soft text-orange-950 ring-accent-soft/70';
 }
 
 /** Stage KPI card background + ring (matches pipeline stage semantics). */
 function dealStageKpiCardClass(stage) {
   const s = (stage || '').toLowerCase();
   if (s === 'won') {
-    return 'bg-gradient-to-br from-emerald-50 via-emerald-100/55 to-white ring-1 ring-emerald-200/55';
+    return 'bg-sage ring-1 ring-sage/55';
   }
   if (s === 'lost') {
-    return 'bg-gradient-to-br from-rose-50 via-rose-100/55 to-white ring-1 ring-rose-200/55';
+    return 'bg-rose-soft ring-1 ring-rose-soft/55';
   }
   if (s === 'negotiation') {
-    return 'bg-gradient-to-br from-violet-50 via-violet-100/45 to-white ring-1 ring-violet-200/55';
+    return 'bg-sky-soft ring-1 ring-sky-soft/55';
   }
   if (s === 'proposal') {
-    return 'bg-gradient-to-br from-amber-50 via-amber-100/65 to-white ring-1 ring-amber-200/50';
+    return 'bg-sand-soft ring-1 ring-sand-soft/50';
   }
   if (s === 'prospect') {
-    return 'bg-gradient-to-br from-yellow-50 via-amber-50/75 to-white ring-1 ring-yellow-200/50';
+    return 'bg-sand-soft ring-1 ring-sand-soft/50';
   }
-  return 'bg-gradient-to-br from-orange-50 via-orange-50/85 to-white ring-1 ring-orange-200/40';
+  return 'bg-accent-soft ring-1 ring-accent-soft/40';
 }
 
 /** KPICard colorScheme keys: emerald, red, purple, orange, yellow. */
@@ -260,23 +260,23 @@ function dealStageKpiIcon(stage) {
 function DealStageHeaderPill({ stage, label }) {
   const s = (stage || '').toLowerCase();
   let StageIcon = Target;
-  let iconClass = 'text-orange-600';
+  let iconClass = 'text-accent';
   if (s === 'won') {
     StageIcon = CheckCircle2;
-    iconClass = 'text-emerald-600';
+    iconClass = 'text-sage-ink';
   } else if (s === 'lost') {
     StageIcon = XCircle;
-    iconClass = 'text-rose-600';
+    iconClass = 'text-rose-ink';
   } else if (s === 'negotiation') {
     StageIcon = BarChart3;
-    iconClass = 'text-violet-600';
+    iconClass = 'text-sky-ink';
   } else if (s === 'proposal') {
     StageIcon = Briefcase;
-    iconClass = 'text-amber-600';
+    iconClass = 'text-sand-ink';
   }
   return (
     <span
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-md ring-2 ${dealStageHighlightClass(stage)}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-card ring-2 ${dealStageHighlightClass(stage)}`}
       role="status"
       title="Pipeline stage"
     >
@@ -359,24 +359,24 @@ function twitterHref(raw) {
   return `https://twitter.com/${encodeURIComponent(h)}`;
 }
 
-const outlineAccentBtnClass = 'border-orange-200 text-orange-800 hover:bg-orange-50';
+const outlineAccentBtnClass = 'border-accent-soft text-orange-800 hover:bg-accent-soft';
 
 /** Compact label / value row for sidebar entity cards (deal detail). */
 function SidebarDetailRow({ label, children }) {
   return (
-    <div className="grid grid-cols-1 gap-1 border-t border-gray-100 py-2.5 first:border-t-0 first:pt-0 sm:grid-cols-[6.75rem_1fr] sm:items-start sm:gap-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</div>
-      <div className="min-w-0 text-sm font-medium leading-snug text-gray-900">{children}</div>
+    <div className="grid grid-cols-1 gap-1 border-t border-line py-2.5 first:border-t-0 first:pt-0 sm:grid-cols-[6.75rem_1fr] sm:items-start sm:gap-3">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">{label}</div>
+      <div className="min-w-0 text-sm font-medium leading-snug text-ink">{children}</div>
     </div>
   );
 }
 
 function InfoSection({ title, icon: Icon, children, isFirst = false }) {
   return (
-    <section className={isFirst ? 'pt-0' : 'border-t border-gray-100 pt-4'}>
+    <section className={isFirst ? 'pt-0' : 'border-t border-line pt-4'}>
       <div className="mb-2 flex items-center gap-2">
-        {Icon ? <Icon className="h-5 w-5 shrink-0 text-orange-500" aria-hidden /> : null}
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-600">{title}</h3>
+        {Icon ? <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden /> : null}
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">{title}</h3>
       </div>
       {children}
     </section>
@@ -384,7 +384,7 @@ function InfoSection({ title, icon: Icon, children, isFirst = false }) {
 }
 
 const infoLabelClass =
-  'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-600 sm:text-sm';
+ 'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-2 sm:text-sm';
 
 function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = false, children, bodyClassName }) {
   const hasCustom = children != null;
@@ -393,7 +393,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
     return (
       <div className={`min-w-0 ${className}`} role="group" aria-label={label}>
         <div className={infoLabelClass}>
-          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-500" aria-hidden /> : null}
+          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-2" aria-hidden /> : null}
           <span>{label}</span>
         </div>
         <div className={bodyClassName ?? 'mt-2.5 text-base leading-snug'}>{children}</div>
@@ -412,17 +412,17 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
       aria-label={`${label}: ${empty ? 'empty' : display}`}
     >
       <div className={infoLabelClass}>
-        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-500" aria-hidden /> : null}
+        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-2" aria-hidden /> : null}
         <span>{label}</span>
       </div>
       <div className="mt-2.5">
         {!empty && emphasize ? (
-          <span className="inline-flex rounded-lg bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80">
+          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80">
             {display}
           </span>
         ) : (
           <p
-            className={`text-base leading-snug ${empty ? 'font-normal text-gray-500' : 'font-semibold text-gray-900'}`}
+            className={`text-base leading-snug ${empty ? 'font-normal text-ink-2' : 'font-semibold text-ink'}`}
           >
             {display}
           </p>
@@ -536,7 +536,7 @@ export default function DealDetailPage() {
       const idEq = Number.isNaN(Number(lcid)) ? lcid : Number(lcid);
       try {
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate,
           filters: { leadCompany: { id: { $eq: idEq } } },
@@ -547,7 +547,7 @@ export default function DealDetailPage() {
       } catch (err) {
         console.warn('Deal contacts filter (lead company) failed, falling back', err);
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate,
         });
@@ -566,7 +566,7 @@ export default function DealDetailPage() {
       const idEq = Number.isNaN(Number(caid)) ? caid : Number(caid);
       try {
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate,
           filters: { clientAccount: { id: { $eq: idEq } } },
@@ -577,7 +577,7 @@ export default function DealDetailPage() {
       } catch (err) {
         console.warn('Deal contacts filter (client account) failed, falling back', err);
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate,
         });
@@ -702,8 +702,8 @@ export default function DealDetailPage() {
     if (p >= 80)
       return {
         barClass: 'bg-emerald-500',
-        accentClass: 'text-emerald-600',
-        chipClass: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+        accentClass: 'text-sage-ink',
+        chipClass: 'bg-sage text-sage-ink ring-sage',
         summary: 'Strong outlook',
       };
     if (p >= 60)
@@ -716,14 +716,14 @@ export default function DealDetailPage() {
     if (p >= 40)
       return {
         barClass: 'bg-amber-500',
-        accentClass: 'text-amber-700',
-        chipClass: 'bg-amber-50 text-amber-900 ring-amber-200',
+        accentClass: 'text-sand-ink',
+        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
         summary: 'Needs attention',
       };
     return {
       barClass: 'bg-red-500',
-      accentClass: 'text-red-600',
-      chipClass: 'bg-red-50 text-red-800 ring-red-200',
+      accentClass: 'text-rose-ink',
+      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
       summary: 'At risk',
     };
   }, [probability, aiHealth]);
@@ -979,11 +979,11 @@ export default function DealDetailPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0">
-              <div className="truncate font-semibold text-gray-900">{contactDisplayName(contact)}</div>
-              <div className="truncate text-sm text-gray-500">
+              <div className="truncate font-semibold text-ink">{contactDisplayName(contact)}</div>
+              <div className="truncate text-sm text-ink-2">
                 {contact.jobTitle ||
                   (contact.contactRole ? humanizeToken(contact.contactRole) : '') ||
-                  '—'}
+ '—'}
               </div>
             </div>
           </div>
@@ -994,12 +994,12 @@ export default function DealDetailPage() {
         label: 'CONTACT INFO',
         render: (_, contact) => (
           <div className="min-w-[220px] space-y-1">
-            <div className="flex items-center gap-2 text-sm text-gray-900">
-              <Mail className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+            <div className="flex items-center gap-2 text-sm text-ink">
+              <Mail className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
               <span className="truncate">{contact.email || 'No email'}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Phone className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+            <div className="flex items-center gap-2 text-sm text-ink-2">
+              <Phone className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
               <span className="truncate">{contact.phone || 'No phone'}</span>
             </div>
           </div>
@@ -1025,12 +1025,12 @@ export default function DealDetailPage() {
           }
           if (contact.contactRole?.trim()) {
             return (
-              <span className="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-gray-700">
+              <span className="inline-flex rounded-md bg-canvas px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-2">
                 {contact.contactRole.trim()}
               </span>
             );
           }
-          return <span className="text-sm text-gray-400">—</span>;
+          return <span className="text-sm text-ink-3">—</span>;
         },
       },
       {
@@ -1047,8 +1047,8 @@ export default function DealDetailPage() {
                 size="sm"
                 className="flex-shrink-0 bg-gray-600"
               />
-              <span className="truncate font-semibold text-gray-900">{ownerLabel}</span>
-              <User className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+              <span className="truncate font-semibold text-ink">{ownerLabel}</span>
+              <User className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
             </div>
           );
         },
@@ -1058,10 +1058,10 @@ export default function DealDetailPage() {
         label: 'CREATED',
         render: (_, contact) => (
           <div className="min-w-[130px]">
-            <div className="whitespace-nowrap text-sm font-medium text-gray-900">
+            <div className="whitespace-nowrap text-sm font-medium text-ink">
               {formatDate(contact.createdAt)}
             </div>
-            <div className="text-sm text-gray-500">{formatRelativeTime(contact.createdAt) || '—'}</div>
+            <div className="text-sm text-ink-2">{formatRelativeTime(contact.createdAt) || '—'}</div>
           </div>
         ),
       },
@@ -1075,8 +1075,8 @@ export default function DealDetailPage() {
             <span
               className={`inline-flex rounded-lg border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
                 isActive
-                  ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                  : 'border-gray-300 bg-gray-50 text-gray-700'
+                  ? 'border-emerald-500 bg-sage text-sage-ink'
+                  : 'border-line bg-canvas text-ink-2'
               }`}
             >
               {s}
@@ -1093,7 +1093,7 @@ export default function DealDetailPage() {
               variant="ghost"
               size="sm"
               type="button"
-              className="p-2 text-teal-600 hover:bg-teal-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="More options"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1111,7 +1111,7 @@ export default function DealDetailPage() {
               variant="ghost"
               size="sm"
               type="button"
-              className="p-2 text-slate-700 hover:bg-slate-100"
+              className="p-2 text-ink-2 hover:bg-canvas"
               title="View"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1124,7 +1124,7 @@ export default function DealDetailPage() {
               variant="ghost"
               size="sm"
               type="button"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1137,7 +1137,7 @@ export default function DealDetailPage() {
               variant="ghost"
               size="sm"
               type="button"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!contact.email}
               onClick={(e) => {
@@ -1259,7 +1259,7 @@ export default function DealDetailPage() {
         </Card>
       ) : !deal ? (
         <Card variant="elevated" className="p-12 text-center">
-          <p className="text-gray-600">Deal not found.</p>
+          <p className="text-ink-2">Deal not found.</p>
           <Link href="/sales/deals" className="mt-4 inline-block">
             <Button variant="primary">Back to deals</Button>
           </Link>
@@ -1300,10 +1300,10 @@ export default function DealDetailPage() {
                 <Card variant="elevated" className="rounded-xl p-6">
                   <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900" id="deal-info-heading">
+                      <h2 className="text-xl font-semibold text-ink" id="deal-info-heading">
                         Deal information
                       </h2>
-                      <p className="mt-1.5 text-base text-gray-600">
+                      <p className="mt-1.5 text-base text-ink-2">
                         Pipeline stage, priority, and close date. Use edit to update without leaving this page.
                       </p>
                     </div>
@@ -1377,11 +1377,11 @@ export default function DealDetailPage() {
                         placeholder="Context for your team (optional)"
                       />
                       {dealInfoSaveError ? (
-                        <p className="text-sm text-red-600" role="alert">
+                        <p className="text-sm text-rose-ink" role="alert">
                           {dealInfoSaveError}
                         </p>
                       ) : null}
-                      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+                      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
                         <Button
                           type="button"
                           variant="primary"
@@ -1400,7 +1400,7 @@ export default function DealDetailPage() {
                       <InfoSection title="Deal summary" icon={Target} isFirst>
                         <InfoRow label="Deal name" icon={Target} bodyClassName="mt-2.5">
                           <p
-                            className={`mb-6 text-2xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-3xl ${!(deal.name || '').trim() ? 'font-normal text-gray-400' : ''
+                            className={`mb-6 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl ${!(deal.name || '').trim() ? 'font-normal text-ink-3' : ''
                               }`}
                           >
                             {(deal.name || '').trim() || '—'}
@@ -1411,7 +1411,7 @@ export default function DealDetailPage() {
                       <InfoSection title="Pipeline" icon={BarChart3}>
                         <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                           <InfoRow label="Priority" icon={BarChart3}>
-                            <span className="inline-flex rounded-full bg-orange-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-orange-900 ring-1 ring-orange-200">
+                            <span className="inline-flex rounded-full bg-accent-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-orange-900 ring-1 ring-accent-soft">
                               {priorityLabel(deal.priority)}
                             </span>
                           </InfoRow>
@@ -1423,26 +1423,26 @@ export default function DealDetailPage() {
                         </div>
                       </InfoSection>
 
-                      <section className="border-t border-gray-100 pt-4">
+                      <section className="border-t border-line pt-4">
                         <div className="mb-2 flex items-center gap-2">
-                          <Target className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                          <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-600">Description</h3>
+                          <Target className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">Description</h3>
                         </div>
                         {isPresent(deal.description) ? (
-                          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+                          <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
                             {deal.description}
                           </p>
                         ) : (
-                          <p className="mt-2.5 text-base text-gray-500">No description yet.</p>
+                          <p className="mt-2.5 text-base text-ink-2">No description yet.</p>
                         )}
                       </section>
 
                       {canEditDeal ? (
-                        <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-600">
+                        <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                           <button
                             type="button"
                             onClick={openDealInfoEdit}
-                            className="font-semibold text-orange-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                            className="font-semibold text-accent underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                           >
                             Edit deal details
                           </button>
@@ -1451,7 +1451,7 @@ export default function DealDetailPage() {
                           </span>
                           <Link
                             href={id ? `/sales/deals/${id}/edit` : '#'}
-                            className="font-medium text-gray-600 underline-offset-2 hover:text-orange-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                            className="font-medium text-ink-2 underline-offset-2 hover:text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                           >
                             Full edit page
                           </Link>
@@ -1483,8 +1483,8 @@ export default function DealDetailPage() {
                   <Card variant="elevated" className="flex h-full min-h-0 flex-col rounded-xl p-6">
                     <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2">
-                        <Building2 className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                        <h2 className="text-lg font-semibold text-gray-900">Company</h2>
+                        <Building2 className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                        <h2 className="text-lg font-semibold text-ink">Company</h2>
                       </div>
                       <div className="flex shrink-0 flex-wrap justify-end gap-2">
                         {leadCompanyHref ? (
@@ -1508,14 +1508,14 @@ export default function DealDetailPage() {
 
                     {companyEntity ? (
                       <>
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-gray-100 pb-4">
-                          <p className="text-lg font-semibold text-gray-900">{companyLine(deal)}</p>
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-4">
+                          <p className="text-lg font-semibold text-ink">{companyLine(deal)}</p>
                           {ca ? (
                             <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800 ring-1 ring-sky-200">
                               Client
                             </span>
                           ) : lc ? (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
+                            <span className="rounded-full bg-sand-soft px-2 py-0.5 text-xs font-semibold text-sand-ink ring-1 ring-sand-soft">
                               Lead
                             </span>
                           ) : null}
@@ -1534,9 +1534,9 @@ export default function DealDetailPage() {
                                 href={websiteHref(companyEntity.website)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 break-all text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 break-all text-accent hover:underline"
                               >
-                                <Globe className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Globe className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 {String(companyEntity.website).replace(/^https?:\/\//i, '')}
                               </a>
                             </SidebarDetailRow>
@@ -1545,9 +1545,9 @@ export default function DealDetailPage() {
                             <SidebarDetailRow label="Phone">
                               <a
                                 href={`tel:${String(companyEntity.phone).replace(/\s/g, '')}`}
-                                className="inline-flex items-center gap-1.5 text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 text-accent hover:underline"
                               >
-                                <Phone className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Phone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 {companyEntity.phone}
                               </a>
                             </SidebarDetailRow>
@@ -1556,9 +1556,9 @@ export default function DealDetailPage() {
                             <SidebarDetailRow label="Email">
                               <a
                                 href={`mailto:${companyEntity.email}`}
-                                className="inline-flex items-center gap-1.5 break-all text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 break-all text-accent hover:underline"
                               >
-                                <Mail className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Mail className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 {companyEntity.email}
                               </a>
                             </SidebarDetailRow>
@@ -1566,7 +1566,7 @@ export default function DealDetailPage() {
                           {companyAddressLines ? (
                             <SidebarDetailRow label="Location">
                               <span className="inline-flex items-start gap-1.5">
-                                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                                 <span className="whitespace-pre-line">{companyAddressLines.join('\n')}</span>
                               </span>
                             </SidebarDetailRow>
@@ -1595,9 +1595,9 @@ export default function DealDetailPage() {
                                 href={websiteHref(companyEntity.linkedIn)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 text-accent hover:underline"
                               >
-                                <Linkedin className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Linkedin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 Profile
                               </a>
                             </SidebarDetailRow>
@@ -1605,24 +1605,24 @@ export default function DealDetailPage() {
                         </div>
 
                         {isPresent(companyEntity.description) ? (
-                          <div className="mt-4 border-t border-gray-100 pt-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">About</p>
-                            <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-gray-700">
+                          <div className="mt-4 border-t border-line pt-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">About</p>
+                            <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-ink-2">
                               {companyEntity.description}
                             </p>
                           </div>
                         ) : null}
                       </>
                     ) : (
-                      <p className="text-sm text-gray-500">No company linked to this deal.</p>
+                      <p className="text-sm text-ink-2">No company linked to this deal.</p>
                     )}
                   </Card>
 
                   <Card variant="elevated" className="flex h-full min-h-0 flex-col rounded-xl p-6">
                     <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2">
-                        <User className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                        <h2 className="text-lg font-semibold text-gray-900">Primary contact</h2>
+                        <User className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                        <h2 className="text-lg font-semibold text-ink">Primary contact</h2>
                       </div>
                       {contactHref ? (
                         <Link href={contactHref} className="shrink-0">
@@ -1636,7 +1636,7 @@ export default function DealDetailPage() {
 
                     {ct && typeof ct === 'object' ? (
                       <>
-                        <div className="flex gap-4 border-b border-gray-100 pb-4">
+                        <div className="flex gap-4 border-b border-line pb-4">
                           <Avatar
                             fallback={assigneeInitials(ct)}
                             alt={contactDisplayName(ct)}
@@ -1644,14 +1644,14 @@ export default function DealDetailPage() {
                             className="shrink-0"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="text-lg font-semibold text-gray-900">{contactDisplayName(ct) || '—'}</p>
+                            <p className="text-lg font-semibold text-ink">{contactDisplayName(ct) || '—'}</p>
                             {isPresent(ct.jobTitle) ? (
-                              <p className="mt-0.5 text-sm text-gray-600">{ct.jobTitle}</p>
+                              <p className="mt-0.5 text-sm text-ink-2">{ct.jobTitle}</p>
                             ) : null}
                             {isPresent(ct.email) ? (
                               <a
                                 href={`mailto:${ct.email}`}
-                                className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-sm font-medium text-orange-700 hover:underline"
+                                className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-sm font-medium text-accent hover:underline"
                               >
                                 <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
                                 {ct.email}
@@ -1665,9 +1665,9 @@ export default function DealDetailPage() {
                             <SidebarDetailRow label="Phone">
                               <a
                                 href={`tel:${String(ct.phone).replace(/\s/g, '')}`}
-                                className="inline-flex items-center gap-1.5 text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 text-accent hover:underline"
                               >
-                                <Phone className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Phone className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 {ct.phone}
                               </a>
                             </SidebarDetailRow>
@@ -1692,7 +1692,7 @@ export default function DealDetailPage() {
                           {contactAddressLines ? (
                             <SidebarDetailRow label="Location">
                               <span className="inline-flex items-start gap-1.5">
-                                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                                 <span className="whitespace-pre-line">{contactAddressLines.join('\n')}</span>
                               </span>
                             </SidebarDetailRow>
@@ -1706,9 +1706,9 @@ export default function DealDetailPage() {
                                 href={websiteHref(ct.companyWebsite)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 break-all text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 break-all text-accent hover:underline"
                               >
-                                <Globe className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Globe className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 {String(ct.companyWebsite).replace(/^https?:\/\//i, '')}
                               </a>
                             </SidebarDetailRow>
@@ -1719,9 +1719,9 @@ export default function DealDetailPage() {
                                 href={websiteHref(ct.linkedIn)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-orange-700 hover:underline"
+                                className="inline-flex items-center gap-1.5 text-accent hover:underline"
                               >
-                                <Linkedin className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+                                <Linkedin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                                 Profile
                               </a>
                             </SidebarDetailRow>
@@ -1732,7 +1732,7 @@ export default function DealDetailPage() {
                                 href={twitterHref(ct.twitter)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex break-all text-orange-700 hover:underline"
+                                className="inline-flex break-all text-accent hover:underline"
                               >
                                 {ct.twitter}
                               </a>
@@ -1741,14 +1741,14 @@ export default function DealDetailPage() {
                         </div>
 
                         {isPresent(ct.notes) ? (
-                          <div className="mt-4 border-t border-gray-100 pt-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Notes</p>
-                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-gray-700">{ct.notes}</p>
+                          <div className="mt-4 border-t border-line pt-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Notes</p>
+                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-2">{ct.notes}</p>
                           </div>
                         ) : null}
                       </>
                     ) : (
-                      <p className="text-sm text-gray-500">No primary contact linked.</p>
+                      <p className="text-sm text-ink-2">No primary contact linked.</p>
                     )}
                   </Card>
                 </div>
@@ -1756,26 +1756,26 @@ export default function DealDetailPage() {
 
               <div className="space-y-4">
                 <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-3 text-xl font-semibold text-gray-900">Deal owner</h2>
+                  <h2 className="mb-3 text-xl font-semibold text-ink">Deal owner</h2>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar
                         fallback={assigneeInitials(deal.assignedTo)}
                         alt={assigneeName(deal.assignedTo)}
                         size="lg"
-                        className="!bg-brand-primary font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
+                        className="!bg-accent font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-gray-900">
+                        <p className="truncate text-base font-semibold text-ink">
                           {assigneeName(deal.assignedTo)}
                         </p>
-                        <p className="text-sm text-gray-500">{assigneeRole(deal.assignedTo)}</p>
+                        <p className="text-sm text-ink-2">{assigneeRole(deal.assignedTo)}</p>
                         {ownerEmail ? (
                           <a
                             href={`mailto:${ownerEmail}`}
-                            className="mt-0.5 flex items-center gap-1 text-sm text-gray-600 hover:text-orange-700 hover:underline"
+                            className="mt-0.5 flex items-center gap-1 text-sm text-ink-2 hover:text-accent hover:underline"
                           >
-                            <Mail className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+                            <Mail className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
                             <span className="truncate">{ownerEmail}</span>
                           </a>
                         ) : null}
@@ -1787,9 +1787,9 @@ export default function DealDetailPage() {
                         href={id ? `/sales/deals/${id}/edit` : '#'}
                         variant="outline"
                         size="sm"
-                        className="w-full shrink-0 gap-2 !border-gray-300 bg-white !text-gray-700 shadow-sm hover:bg-gray-50 hover:!text-gray-900 sm:w-auto"
+                        className="w-full shrink-0 gap-2 !border-line bg-white !text-ink-2 shadow-sm hover:bg-canvas hover:!text-ink sm:w-auto"
                       >
-                        <User className="h-4 w-4 shrink-0 text-gray-600" strokeWidth={1.75} aria-hidden />
+                        <User className="h-4 w-4 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden />
                         Change assignee
                       </Button>
                     ) : null}
@@ -1798,7 +1798,7 @@ export default function DealDetailPage() {
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-gray-900">Deal health</h2>
+                    <h2 className="text-xl font-semibold text-ink">Deal health</h2>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${dealHealthVisual.chipClass}`}
                     >
@@ -1806,31 +1806,31 @@ export default function DealDetailPage() {
                     </span>
                   </div>
 
-                  <div className="rounded-xl bg-gradient-to-br from-slate-50 to-gray-50/90 p-4 ring-1 ring-gray-100">
+                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                       <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-gray-500 sm:hidden">
+                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
                           Win probability
                         </p>
                         <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-100/80 ${dealHealthVisual.accentClass}`}
+                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${dealHealthVisual.accentClass}`}
                         >
                           <span className="text-3xl font-bold tabular-nums leading-none">{probability}%</span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
                             Probability
                           </span>
                         </div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-gray-500 sm:block">
+                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
                           Win probability
                         </p>
-                        <p className="mt-0 text-sm text-gray-600 sm:mt-1">
+                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
                           Based on the win probability set for this deal. Update it in deal details or the full edit
                           page.
                         </p>
                         <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-gray-100/80"
+                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
                           role="progressbar"
                           aria-valuenow={probability}
                           aria-valuemin={0}
@@ -1849,52 +1849,52 @@ export default function DealDetailPage() {
                   <DealHealthSignals dealId={id} onHealth={setAiHealth} />
                   <div className="mt-5 space-y-5">
                     <div>
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Activity className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Engagement
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Last activity</p>
-                          <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">{lastActivityDisplay}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Last activity</p>
+                          <p className="mt-1 text-sm font-semibold leading-snug text-ink">{lastActivityDisplay}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Total activities</p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">{activityCount}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Total activities</p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{activityCount}</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-100 pt-5">
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Calendar className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                    <div className="border-t border-line pt-5">
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Pipeline & record
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Created</p>
-                          <p className="mt-1 text-sm font-semibold text-gray-900">{formatDate(deal.createdAt)}</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Created</p>
+                          <p className="mt-1 text-sm font-semibold text-ink">{formatDate(deal.createdAt)}</p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Expected close</p>
-                          <p className="mt-1 text-sm font-semibold text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Expected close</p>
+                          <p className="mt-1 text-sm font-semibold text-ink">
                             {formatDate(deal.expectedCloseDate)}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Stage</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Stage</p>
                           <div className="mt-1.5">
                             <Badge
                               variant="primary"
-                              className="border border-orange-200 bg-orange-50 text-orange-800"
+                              className="border border-accent-soft bg-accent-soft text-orange-800"
                             >
                               {stageLabel(deal.stage)}
                             </Badge>
                           </div>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Days to close</p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Days to close</p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ink">
                             {dClose == null ? '—' : dClose}
                           </p>
                         </div>
@@ -1906,14 +1906,14 @@ export default function DealDetailPage() {
                 <Card variant="elevated" className="rounded-xl p-6">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h2 className="text-lg font-semibold text-gray-900">Next steps</h2>
-                      <p className="mt-1 text-sm text-gray-500">
+                      <h2 className="text-lg font-semibold text-ink">Next steps</h2>
+                      <p className="mt-1 text-sm text-ink-2">
                         Tasks linked to this deal and company when the deal was created.
                       </p>
                     </div>
                     <Link
                       href="/clients/tasks"
-                      className="shrink-0 text-sm font-semibold text-orange-700 hover:underline"
+                      className="shrink-0 text-sm font-semibold text-accent hover:underline"
                     >
                       My tasks
                     </Link>
@@ -1929,30 +1929,30 @@ export default function DealDetailPage() {
                       description="Tasks are created automatically when a new deal is saved. Older deals may not have them—create tasks from My tasks if needed."
                     />
                   ) : (
-                    <ul className="divide-y divide-gray-100" role="list">
+                    <ul className="divide-y divide-line" role="list">
                       {sortedDealTasks.map((t) => {
                         const done = t.status === 'COMPLETED' || t.status === 'CANCELLED';
                         return (
                           <li key={t.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                             <Clock
-                              className={`mt-0.5 h-5 w-5 shrink-0 ${done ? 'text-gray-300' : 'text-orange-500'}`}
+                              className={`mt-0.5 h-5 w-5 shrink-0 ${done ? 'text-gray-300' : 'text-accent'}`}
                               aria-hidden
                             />
                             <div className="min-w-0 flex-1">
                               <p
-                                className={`font-medium leading-snug text-gray-900 ${done ? 'text-gray-500 line-through' : ''}`}
+                                className={`font-medium leading-snug text-ink ${done ? 'text-ink-2 line-through' : ''}`}
                               >
                                 {t.name || 'Task'}
                               </p>
                               {isPresent(t.description) ? (
-                                <p className="mt-1 line-clamp-2 text-sm text-gray-600">{t.description}</p>
+                                <p className="mt-1 line-clamp-2 text-sm text-ink-2">{t.description}</p>
                               ) : null}
-                              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2">
                                 <span
                                   className={`rounded-md px-2 py-0.5 font-medium ring-1 ring-inset ${
                                     done
-                                      ? 'bg-gray-50 text-gray-600 ring-gray-200'
-                                      : 'bg-orange-50 text-orange-900 ring-orange-200/80'
+                                      ? 'bg-canvas text-ink-2 ring-line'
+                                      : 'bg-accent-soft text-orange-900 ring-accent-soft/80'
                                   }`}
                                 >
                                   {taskStatusLabel(t.status)}
@@ -1978,13 +1978,13 @@ export default function DealDetailPage() {
           {detailTab === 'contacts' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-h-[1.25rem] text-sm text-gray-600">
+                <div className="min-h-[1.25rem] text-sm text-ink-2">
                   {dealContactsLoading ? (
-                    <span className="text-gray-400">Loading contacts…</span>
+                    <span className="text-ink-3">Loading contacts…</span>
                   ) : (
                     <>
                       Showing{' '}
-                      <span className="font-semibold text-gray-900">{dealLinkedContacts.length}</span> result
+                      <span className="font-semibold text-ink">{dealLinkedContacts.length}</span> result
                       {dealLinkedContacts.length !== 1 ? 's' : ''}
                     </>
                   )}
@@ -1993,13 +1993,13 @@ export default function DealDetailPage() {
                   type="button"
                   onClick={openDealAddContactModal}
                   disabled={!canAddDealContacts}
-                  className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-opacity sm:w-auto ${canAddDealContacts ? 'bg-gradient-to-r from-orange-500 to-pink-500 hover:opacity-95' : 'cursor-not-allowed bg-gray-300 opacity-70'}`}
+                  className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-card transition-opacity sm:w-auto ${canAddDealContacts ? 'bg-accent hover:opacity-95' : 'cursor-not-allowed bg-gray-300 opacity-70'}`}
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
                   Add Contact
                 </button>
               </div>
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {dealContactsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading contacts..." />
@@ -2020,7 +2020,7 @@ export default function DealDetailPage() {
                             <Button
                               type="button"
                               onClick={openDealAddContactModal}
-                              className="w-full border-0 bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md hover:opacity-95 sm:w-auto"
+                              className="w-full border-0 bg-accent text-white shadow-card hover:opacity-95 sm:w-auto"
                             >
                               <Plus className="mr-2 inline h-4 w-4 shrink-0 align-text-bottom" aria-hidden />
                               Add contact
@@ -2087,34 +2087,34 @@ export default function DealDetailPage() {
               {/* Left: Quick summary */}
               <div className="lg:col-span-2 space-y-4">
                 <Card variant="elevated" className="rounded-xl p-5">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-orange-500" />
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-2 mb-4 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-accent" />
                     Activity Summary
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between rounded-xl bg-orange-50/70 border border-orange-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-orange-700">Total events</span>
+                    <div className="flex items-center justify-between rounded-xl bg-accent-soft/70 border border-accent-soft px-3 py-2.5">
+                      <span className="text-xs font-medium text-accent">Total events</span>
                       <span className="text-lg font-bold text-orange-900 tabular-nums">{activityCount}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Last activity</span>
-                      <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Last activity</span>
+                      <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Stage</span>
-                      <span className="text-xs font-semibold text-gray-800 capitalize">{deal?.stage || '—'}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Stage</span>
+                      <span className="text-xs font-semibold text-ink capitalize">{deal?.stage || '—'}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Value</span>
-                      <span className="text-xs font-semibold text-gray-800">{formatCurrency(deal?.value)}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Value</span>
+                      <span className="text-xs font-semibold text-ink">{formatCurrency(deal?.value)}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Created</span>
-                      <span className="text-xs font-semibold text-gray-800">{formatDate(deal?.createdAt)}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Created</span>
+                      <span className="text-xs font-semibold text-ink">{formatDate(deal?.createdAt)}</span>
                     </div>
                   </div>
                   {!leadCompanyId && (
-                    <p className="mt-4 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                    <p className="mt-4 text-xs text-sand-ink bg-sand-soft border border-sand-soft rounded-xl px-3 py-2">
                       Link a lead company to this deal to see related company activity.
                     </p>
                   )}
@@ -2170,27 +2170,27 @@ export default function DealDetailPage() {
                 >
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setDealContactActionMenu(null);
                     }}
                   >
-                    <Video className="h-4 w-4 shrink-0 text-teal-600" aria-hidden />
+                    <Video className="h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
                     Create Meet
                   </button>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setDealContactActionMenu(null);
                     }}
                   >
-                    <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" aria-hidden />
+                    <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
                     Create Task
                   </button>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setDealContactActionMenu(null);
                       if (typeof window !== 'undefined') {
@@ -2198,7 +2198,7 @@ export default function DealDetailPage() {
                       }
                     }}
                   >
-                    <Link2 className="h-4 w-4 shrink-0 text-teal-600" aria-hidden />
+                    <Link2 className="h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
                     Copy URL
                   </button>
                 </TableRowActionMenuPortal>
@@ -2264,9 +2264,9 @@ export default function DealDetailPage() {
                 />
               </div>
               {dealAddContactErrors.submit ? (
-                <p className="text-center text-sm text-red-600">{dealAddContactErrors.submit}</p>
+                <p className="text-center text-sm text-rose-ink">{dealAddContactErrors.submit}</p>
               ) : null}
-              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="muted"
@@ -2280,7 +2280,7 @@ export default function DealDetailPage() {
                   type="submit"
                   disabled={dealAddContactSubmitting || !canAddDealContacts}
                   rounded="default"
-                  className="w-full min-w-[8.5rem] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60 sm:w-auto"
+                  className="w-full min-w-[8.5rem] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
                 >
                   {dealAddContactSubmitting ? 'Adding…' : 'Add Contact'}
                 </Button>

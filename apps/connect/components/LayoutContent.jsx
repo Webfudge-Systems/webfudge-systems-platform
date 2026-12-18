@@ -19,7 +19,7 @@ export default function LayoutContent({ children }) {
   if (!IS_SAAS) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-center">
-        <p className="max-w-sm text-sm text-gray-600 dark:text-neutral-400">
+        <p className="max-w-sm text-sm text-ink-2 dark:text-neutral-400">
           {CONNECT_SITE.name} is only available on the Webfudge SaaS platform.
         </p>
       </div>

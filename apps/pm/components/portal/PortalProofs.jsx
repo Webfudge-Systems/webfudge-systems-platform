@@ -40,11 +40,11 @@ export default function PortalProofs({ projectId, taskId, refreshKey, defaultOpe
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink hover:bg-canvas"
       >
         <Layers className="h-4 w-4 text-[#F5630F]" />
         {open ? 'Hide' : 'Review'} {latest.label}
-        {versions.length > 1 ? <span className="text-xs font-normal text-gray-500">({versions.length} versions)</span> : null}
+        {versions.length > 1 ? <span className="text-xs font-normal text-ink-2">({versions.length} versions)</span> : null}
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
       {open ? (

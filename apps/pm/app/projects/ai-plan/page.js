@@ -53,7 +53,7 @@ const MAX_FILE_MB = 10
 
 const today = () => new Date().toISOString().slice(0, 10)
 const cellCls =
-  'w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50'
+  'w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-canvas'
 const numCls = `${cellCls} text-right tabular-nums`
 
 function errorView(err) {
@@ -323,7 +323,7 @@ export default function AiProjectPlannerPage() {
       <div className="p-4 md:p-6 space-y-6">
         {header}
         <Card>
-          <p className="text-sm text-gray-600">The AI project planner is part of Fudge Work on webfudgesystems.in.</p>
+          <p className="text-sm text-ink-2">The AI project planner is part of Fudge Work on webfudgesystems.in.</p>
           <Button className="mt-4" variant="outline" onClick={() => router.push('/projects/add')}>
             Create a project instead
           </Button>
@@ -340,7 +340,7 @@ export default function AiProjectPlannerPage() {
 
       {error?.plan ? <UpgradePrompt compact {...error.plan} /> : null}
       {error?.message ? (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="flex items-start gap-2 rounded-card border border-rose-soft bg-rose-soft p-4 text-sm text-rose-ink">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
           <span>{error.message}</span>
         </div>
@@ -350,12 +350,12 @@ export default function AiProjectPlannerPage() {
       {dealId ? (
         <Card>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-soft text-accent">
               <Link2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900">From won deal #{dealId}</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-semibold text-ink">From won deal #{dealId}</p>
+              <p className="text-xs text-ink-2">
                 The deal and its proposals (SOW) are the scope
                 {meta?.source?.proposals?.length ? ` · ${meta.source.proposals.length} proposal${meta.source.proposals.length > 1 ? 's' : ''} read` : ''}. Add notes
                 below to steer the plan.
@@ -374,7 +374,7 @@ export default function AiProjectPlannerPage() {
         <Card
           title={
             <span className="inline-flex items-center gap-3">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-500">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent">
                 <FileText className="h-4 w-4 text-white" />
               </span>
               <span>Brief or SOW</span>
@@ -408,10 +408,10 @@ export default function AiProjectPlannerPage() {
                 }}
               />
               {file ? (
-                <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-gray-800">
-                  <FileText className="h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
+                <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm text-ink">
+                  <FileText className="h-4 w-4 flex-shrink-0 text-ink-2" aria-hidden="true" />
                   <span className="truncate">{file.name}</span>
-                  <button type="button" onClick={() => setFile(null)} className="rounded-full p-0.5 text-gray-500 hover:bg-gray-200" aria-label="Remove file" disabled={busy}>
+                  <button type="button" onClick={() => setFile(null)} className="rounded-full p-0.5 text-ink-2 hover:bg-canvas-2" aria-label="Remove file" disabled={busy}>
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </span>
@@ -421,7 +421,7 @@ export default function AiProjectPlannerPage() {
                   Upload SOW
                 </Button>
               )}
-              <span className="text-xs text-gray-500">PDF, Word (.docx) or text, up to {MAX_FILE_MB} MB</span>
+              <span className="text-xs text-ink-2">PDF, Word (.docx) or text, up to {MAX_FILE_MB} MB</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
               <Input label="Start date" type="date" value={project.startDate} onChange={(e) => setProject((p) => ({ ...p, startDate: e.target.value }))} disabled={busy} />
@@ -440,8 +440,8 @@ export default function AiProjectPlannerPage() {
           <div className="flex items-center gap-3 py-6" role="status" aria-live="polite">
             <LoadingSpinner size="md" />
             <div>
-              <p className="text-sm font-semibold text-gray-900">Fudge AI is reading the scope and drafting the plan…</p>
-              <p className="text-xs text-gray-500">A full plan can take up to a minute.</p>
+              <p className="text-sm font-semibold text-ink">Fudge AI is reading the scope and drafting the plan…</p>
+              <p className="text-xs text-ink-2">A full plan can take up to a minute.</p>
             </div>
           </div>
         </Card>
@@ -462,7 +462,7 @@ export default function AiProjectPlannerPage() {
             subtitle={`${plan.phases.length} phases · ${plan.totals.tasks} tasks · ${plan.totals.hours} h estimated · about ${plan.totals.durationDays} days${meta?.creditsUsed ? ` · ${meta.creditsUsed} AI credit${meta.creditsUsed > 1 ? 's' : ''} used` : ''}`}
           >
             <div className="space-y-4">
-              {plan.summary ? <p className="text-sm leading-relaxed text-gray-700">{plan.summary}</p> : null}
+              {plan.summary ? <p className="text-sm leading-relaxed text-ink-2">{plan.summary}</p> : null}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <Input label="Project name" required value={project.name} onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))} disabled={creating} />
                 <Input label="Start date" type="date" value={project.startDate} onChange={(e) => setProject((p) => ({ ...p, startDate: e.target.value }))} disabled={creating} />
@@ -509,10 +509,10 @@ export default function AiProjectPlannerPage() {
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {plan.roles.map((r) => (
-                <label key={r.key} className="flex flex-col gap-1 rounded-xl border border-gray-200 p-3">
+                <label key={r.key} className="flex flex-col gap-1 rounded-card border border-line p-3">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-gray-900">{r.label}</span>
-                    <span className="text-xs tabular-nums text-gray-500">
+                    <span className="text-sm font-semibold text-ink">{r.label}</span>
+                    <span className="text-xs tabular-nums text-ink-2">
                       {r.taskCount} task{r.taskCount === 1 ? '' : 's'} · {Math.round(r.hours * 10) / 10} h
                     </span>
                   </span>
@@ -543,31 +543,31 @@ export default function AiProjectPlannerPage() {
           {plan.phases.map((phase, pi) => (
             <Card key={`${pi}-${phase.tasks[0]?.ref}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold uppercase text-gray-400">Phase {pi + 1}</span>
+                <span className="text-xs font-semibold uppercase text-ink-3">Phase {pi + 1}</span>
                 <input
-                  className="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 text-base font-semibold text-gray-900 hover:border-gray-200 focus:border-orange-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 text-base font-semibold text-ink hover:border-line focus:border-accent-soft focus:outline-none"
                   value={phase.name}
                   onChange={(e) => update((p) => ((p.phases[pi].name = e.target.value), p))}
                   aria-label={`Phase ${pi + 1} name`}
                   disabled={creating}
                 />
-                <span className="text-xs tabular-nums text-gray-500">
+                <span className="text-xs tabular-nums text-ink-2">
                   {phase.tasks.length} tasks · {Math.round(phase.tasks.reduce((s, t) => s + (Number(t.estimateHours) || 0), 0) * 10) / 10} h
                 </span>
                 <div className="flex items-center">
-                  <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30" onClick={() => movePhase(pi, -1)} disabled={creating || pi === 0} aria-label="Move phase up">
+                  <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30" onClick={() => movePhase(pi, -1)} disabled={creating || pi === 0} aria-label="Move phase up">
                     <ChevronUp className="h-4 w-4" />
                   </button>
-                  <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30" onClick={() => movePhase(pi, 1)} disabled={creating || pi === plan.phases.length - 1} aria-label="Move phase down">
+                  <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30" onClick={() => movePhase(pi, 1)} disabled={creating || pi === plan.phases.length - 1} aria-label="Move phase down">
                     <ChevronDown className="h-4 w-4" />
                   </button>
-                  <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600" onClick={() => removePhase(pi)} disabled={creating} aria-label={`Remove phase ${phase.name}`}>
+                  <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-rose-soft hover:text-rose-ink" onClick={() => removePhase(pi)} disabled={creating} aria-label={`Remove phase ${phase.name}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="mt-3 hidden grid-cols-[2.25rem_minmax(0,2.4fr)_minmax(0,1.3fr)_7.5rem_4.5rem_6.5rem_4.5rem_minmax(0,1.3fr)_4.5rem] gap-2 px-1 text-xs font-medium text-gray-500 xl:grid">
+              <div className="mt-3 hidden grid-cols-[2.25rem_minmax(0,2.4fr)_minmax(0,1.3fr)_7.5rem_4.5rem_6.5rem_4.5rem_minmax(0,1.3fr)_4.5rem] gap-2 px-1 text-xs font-medium text-ink-2 xl:grid">
                 <span>#</span>
                 <span>Task</span>
                 <span>Owner role</span>
@@ -578,16 +578,16 @@ export default function AiProjectPlannerPage() {
                 <span>Waits for</span>
                 <span />
               </div>
-              <div className="mt-2 divide-y divide-gray-100">
+              <div className="mt-2 divide-y divide-line">
                 {phase.tasks.map((t, ti) => {
                   const earlier = allTasks({ phases: plan.phases.slice(0, pi + 1).map((p, i) => (i === pi ? { ...p, tasks: p.tasks.slice(0, ti) } : p)) })
                   const choices = earlier.filter((e) => !t.dependsOn.includes(e.ref))
                   return (
                     <div key={t.ref} className="grid grid-cols-2 gap-2 py-2 sm:grid-cols-4 xl:grid-cols-[2.25rem_minmax(0,2.4fr)_minmax(0,1.3fr)_7.5rem_4.5rem_6.5rem_4.5rem_minmax(0,1.3fr)_4.5rem] xl:items-center">
-                      <span className="col-span-2 text-xs font-semibold text-gray-400 sm:col-span-4 xl:col-span-1">{t.ref}</span>
+                      <span className="col-span-2 text-xs font-semibold text-ink-3 sm:col-span-4 xl:col-span-1">{t.ref}</span>
                       <div className="col-span-2 sm:col-span-4 xl:col-span-1">
                         <input className={cellCls} value={t.name} onChange={(e) => setTask(pi, ti, { name: e.target.value })} aria-label={`${t.ref} task name`} disabled={creating} />
-                        {t.description ? <p className="mt-1 line-clamp-2 px-1 text-xs text-gray-500">{t.description}</p> : null}
+                        {t.description ? <p className="mt-1 line-clamp-2 px-1 text-xs text-ink-2">{t.description}</p> : null}
                       </div>
                       <input className={`${cellCls} col-span-2 sm:col-span-2 xl:col-span-1`} list="ai-plan-roles" value={t.role} onChange={(e) => setTask(pi, ti, { role: e.target.value })} aria-label={`${t.ref} owner role`} disabled={creating} />
                       <select className={`${cellCls} sm:col-span-2 xl:col-span-1`} value={t.type} onChange={(e) => setTask(pi, ti, { type: e.target.value })} aria-label={`${t.ref} type`} disabled={creating}>
@@ -599,22 +599,22 @@ export default function AiProjectPlannerPage() {
                       </select>
                       <input className={numCls} type="number" min="0" step="0.5" value={t.estimateHours} onChange={(e) => setTask(pi, ti, { estimateHours: e.target.value })} aria-label={`${t.ref} estimate in hours`} disabled={creating || t.type === 'milestone'} />
                       <label className="flex items-center gap-1">
-                        <span className="w-12 flex-shrink-0 text-right text-xs text-gray-500">{dayToDate(project.startDate, t.startDay)}</span>
+                        <span className="w-12 flex-shrink-0 text-right text-xs text-ink-2">{dayToDate(project.startDate, t.startDay)}</span>
                         <input className={numCls} type="number" min="0" value={t.startDay} onChange={(e) => setTask(pi, ti, { startDay: e.target.value })} aria-label={`${t.ref} start day`} disabled={creating} />
                       </label>
                       <input className={numCls} type="number" min="0" value={t.durationDays} onChange={(e) => setTask(pi, ti, { durationDays: e.target.value })} aria-label={`${t.ref} duration in days`} disabled={creating || t.type === 'milestone'} />
                       <div className="col-span-2 flex flex-wrap items-center gap-1 sm:col-span-3 xl:col-span-1">
                         {t.dependsOn.map((r) => (
-                          <span key={r} className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700" title={taskByRef.get(r)?.name}>
+                          <span key={r} className="inline-flex items-center gap-0.5 rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-2" title={taskByRef.get(r)?.name}>
                             {r}
-                            <button type="button" className="rounded-full text-gray-400 hover:text-gray-700" onClick={() => setTask(pi, ti, { dependsOn: t.dependsOn.filter((x) => x !== r) })} aria-label={`Remove dependency on ${r}`} disabled={creating}>
+                            <button type="button" className="rounded-full text-ink-3 hover:text-ink-2" onClick={() => setTask(pi, ti, { dependsOn: t.dependsOn.filter((x) => x !== r) })} aria-label={`Remove dependency on ${r}`} disabled={creating}>
                               <X className="h-3 w-3" />
                             </button>
                           </span>
                         ))}
                         {choices.length ? (
                           <select
-                            className="rounded-full border border-dashed border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-500"
+                            className="rounded-full border border-dashed border-line bg-white px-2 py-0.5 text-xs text-ink-2"
                             value=""
                             onChange={(e) => e.target.value && setTask(pi, ti, { dependsOn: [...t.dependsOn, e.target.value] })}
                             aria-label={`${t.ref} add dependency`}
@@ -630,10 +630,10 @@ export default function AiProjectPlannerPage() {
                         ) : null}
                       </div>
                       <div className="flex items-center justify-end">
-                        <button type="button" className="rounded p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30" onClick={() => moveTask(pi, ti, -1)} disabled={creating || ti === 0} aria-label={`Move ${t.ref} up`}>
+                        <button type="button" className="rounded p-1 text-ink-3 hover:bg-canvas disabled:opacity-30" onClick={() => moveTask(pi, ti, -1)} disabled={creating || ti === 0} aria-label={`Move ${t.ref} up`}>
                           <ChevronUp className="h-4 w-4" />
                         </button>
-                        <button type="button" className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600" onClick={() => removeTask(pi, ti)} disabled={creating} aria-label={`Remove ${t.ref}`}>
+                        <button type="button" className="rounded p-1 text-ink-3 hover:bg-rose-soft hover:text-rose-ink" onClick={() => removeTask(pi, ti)} disabled={creating} aria-label={`Remove ${t.ref}`}>
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -641,14 +641,14 @@ export default function AiProjectPlannerPage() {
                   )
                 })}
               </div>
-              <button type="button" className="mt-2 inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-orange-600 hover:bg-orange-50" onClick={() => addTask(pi)} disabled={creating}>
+              <button type="button" className="mt-2 inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-accent hover:bg-sand-soft" onClick={() => addTask(pi)} disabled={creating}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add task
               </button>
             </Card>
           ))}
 
-          <button type="button" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-orange-600 hover:bg-orange-50" onClick={addPhase} disabled={creating}>
+          <button type="button" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-accent hover:bg-sand-soft" onClick={addPhase} disabled={creating}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add phase
           </button>
@@ -657,7 +657,7 @@ export default function AiProjectPlannerPage() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {plan.assumptions?.length ? (
                 <Card title="Assumptions to confirm">
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
                     {plan.assumptions.map((a, i) => (
                       <li key={i}>{a}</li>
                     ))}
@@ -666,7 +666,7 @@ export default function AiProjectPlannerPage() {
               ) : null}
               {plan.risks?.length ? (
                 <Card title="Delivery risks">
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
                     {plan.risks.map((a, i) => (
                       <li key={i}>{a}</li>
                     ))}
@@ -684,7 +684,7 @@ export default function AiProjectPlannerPage() {
           Cancel
         </Button>
         {plan && !generating ? (
-          <Button type="button" variant="primary" rounded="pill" onClick={create} disabled={busy} className="bg-gradient-to-r from-orange-500 to-pink-500 px-6 shadow-lg hover:from-orange-600 hover:to-pink-600">
+          <Button type="button" variant="primary" rounded="pill" onClick={create} disabled={busy} className="bg-gradient-to-r from-orange-500 to-pink-500 px-6 shadow-card hover:from-orange-600 hover:to-pink-600">
             {creating ? (
               <>
                 <LoadingSpinner size="sm" />

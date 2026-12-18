@@ -111,7 +111,7 @@ function SignupForm() {
             Mobile <span className="font-normal text-[#5C5C5C]">(optional)</span>
           </label>
           <div className="flex gap-2">
-            <span className="flex min-h-[48px] items-center rounded-xl border border-[#DCDCD8] bg-[#F4F4F2] px-3.5 text-[15px]">+91</span>
+            <span className="flex min-h-[48px] items-center rounded-card border border-[#DCDCD8] bg-[#F4F4F2] px-3.5 text-[15px]">+91</span>
             <input
               id="phone"
               type="tel"
@@ -120,7 +120,7 @@ function SignupForm() {
               value={form.phone}
               onChange={set('phone')}
               placeholder="98765 43210"
-              className={`min-h-[48px] w-full rounded-xl border bg-white px-3.5 text-[15px] outline-none focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 ${errors.phone ? 'border-[#E5484D]' : 'border-[#DCDCD8]'}`}
+              className={`min-h-[48px] w-full rounded-card border bg-white px-3.5 text-[15px] outline-none focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 ${errors.phone ? 'border-[#E5484D]' : 'border-[#DCDCD8]'}`}
             />
           </div>
           {errors.phone && <p className="mt-1.5 text-[13px] text-[#B42318]">{errors.phone}</p>}
@@ -137,7 +137,7 @@ function SignupForm() {
           </label>
           {errors.agreed && <p className="mt-1.5 text-[13px] text-[#B42318]">{errors.agreed}</p>}
         </div>
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Create account
         </Button>
       </form>

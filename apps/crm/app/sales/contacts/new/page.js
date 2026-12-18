@@ -110,8 +110,8 @@ export default function NewContactPage() {
 
         while (hasMore && !cancelled) {
           const queryParams = {
-            'pagination[page]': page,
-            'pagination[pageSize]': pageSize,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': pageSize,
             populate: 'primaryRole,userRoles',
           };
           const response = await strapiClient.getOrganizationUsers(queryParams);
@@ -386,20 +386,20 @@ export default function NewContactPage() {
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Contact created successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting…</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Contact created successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Modal
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
@@ -408,24 +408,24 @@ export default function NewContactPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-rose-soft">
+              <AlertCircle className="h-6 w-6 text-rose-ink" />
             </div>
             <div>
-              <h4 className="mb-2 text-lg font-semibold text-gray-900">Please fix the following</h4>
-              <p className="mb-4 text-gray-600">Required fields must be completed before creating a contact.</p>
-              <ul className="list-inside list-disc space-y-2 text-gray-700">
-                {errors.firstName && <li className="font-medium text-red-700">First name</li>}
-                {errors.lastName && <li className="font-medium text-red-700">Last name</li>}
-                {errors.email && <li className="font-medium text-red-700">{errors.email}</li>}
+              <h4 className="mb-2 text-lg font-semibold text-ink">Please fix the following</h4>
+              <p className="mb-4 text-ink-2">Required fields must be completed before creating a contact.</p>
+              <ul className="list-inside list-disc space-y-2 text-ink-2">
+                {errors.firstName && <li className="font-medium text-rose-ink">First name</li>}
+                {errors.lastName && <li className="font-medium text-rose-ink">Last name</li>}
+                {errors.email && <li className="font-medium text-rose-ink">{errors.email}</li>}
               </ul>
             </div>
           </div>
-          <div className="flex justify-end border-t border-gray-200 pt-4">
+          <div className="flex justify-end border-t border-line pt-4">
             <Button
               type="button"
               onClick={() => setShowValidationModal(false)}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 text-white hover:from-orange-600 hover:to-pink-600"
+              className="bg-accent text-white hover:from-orange-600 hover:to-pink-600"
             >
               Got it
             </Button>
@@ -450,13 +450,13 @@ export default function NewContactPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {Object.keys(errors).length > 0 && !errors.submit && (
-            <div className="rounded-xl border-2 border-red-300 bg-red-50 p-5 shadow-lg">
+            <div className="rounded-xl border-2 border-rose-soft bg-rose-soft p-5 shadow-card">
               <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-red-600" />
+                <AlertCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-rose-ink" />
                 <div className="flex-1">
-                  <h4 className="mb-2 text-lg font-semibold text-red-900">Validation error</h4>
-                  <p className="mb-3 text-red-700">Please correct the fields below.</p>
-                  <ul className="list-inside list-disc space-y-1 text-red-700">
+                  <h4 className="mb-2 text-lg font-semibold text-rose-ink">Validation error</h4>
+                  <p className="mb-3 text-rose-ink">Please correct the fields below.</p>
+                  <ul className="list-inside list-disc space-y-1 text-rose-ink">
                     {errors.firstName && <li className="font-medium">First name is required</li>}
                     {errors.lastName && <li className="font-medium">Last name is required</li>}
                     {errors.email && <li className="font-medium">{errors.email}</li>}
@@ -471,7 +471,7 @@ export default function NewContactPage() {
             icon={User}
             title="Basic information"
             description="Essential contact details and personal information"
-            cardClassName="rounded-2xl border border-white/30 bg-gradient-to-br from-white/70 to-white/40 p-6 shadow-xl backdrop-blur-xl"
+            cardClassName="rounded-2xl border border-white/30 bg-white p-6 shadow-card backdrop-blur-xl"
           >
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -561,7 +561,7 @@ export default function NewContactPage() {
             icon={Building2}
             title="Company association"
             description="Link this contact to a lead company or client account (select one)"
-            cardClassName="rounded-2xl border border-white/30 bg-gradient-to-br from-white/70 to-white/40 p-6 shadow-xl backdrop-blur-xl"
+            cardClassName="rounded-2xl border border-white/30 bg-white p-6 shadow-card backdrop-blur-xl"
           >
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <Select
@@ -581,7 +581,7 @@ export default function NewContactPage() {
                 disabled={loadingRefs || Boolean(form.leadCompany)}
               />
             </div>
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-ink-2">
               Choose either a lead company or a client account. Company details below update from your selection.
             </p>
           </FormSectionCard>
@@ -591,7 +591,7 @@ export default function NewContactPage() {
             icon={Briefcase}
             title="Professional information"
             description="Work-related details and company information"
-            cardClassName="rounded-2xl border border-white/30 bg-gradient-to-br from-white/70 to-white/40 p-6 shadow-xl backdrop-blur-xl"
+            cardClassName="rounded-2xl border border-white/30 bg-white p-6 shadow-card backdrop-blur-xl"
           >
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -633,7 +633,7 @@ export default function NewContactPage() {
             icon={MapPin}
             title="Address information"
             description="Location and contact address details"
-            cardClassName="rounded-2xl border border-white/30 bg-gradient-to-br from-white/70 to-white/40 p-6 shadow-xl backdrop-blur-xl"
+            cardClassName="rounded-2xl border border-white/30 bg-white p-6 shadow-card backdrop-blur-xl"
           >
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -680,7 +680,7 @@ export default function NewContactPage() {
             icon={MessageSquare}
             title="Social &amp; additional information"
             description="Social media profiles and additional notes"
-            cardClassName="rounded-2xl border border-white/30 bg-gradient-to-br from-white/70 to-white/40 p-6 shadow-xl backdrop-blur-xl"
+            cardClassName="rounded-2xl border border-white/30 bg-white p-6 shadow-card backdrop-blur-xl"
           >
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -713,9 +713,9 @@ export default function NewContactPage() {
           {planPrompt && <UpgradePrompt compact {...planPrompt} />}
 
           {errors.submit && (
-            <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+            <div className="flex items-center gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
               <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
-              <p className="text-red-700">{errors.submit}</p>
+              <p className="text-rose-ink">{errors.submit}</p>
             </div>
           )}
 
@@ -732,7 +732,7 @@ export default function NewContactPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex min-w-[160px] items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white hover:from-orange-600 hover:to-pink-600"
+              className="flex min-w-[160px] items-center gap-2 bg-accent text-white hover:from-orange-600 hover:to-pink-600"
             >
               {isSubmitting ? (
                 <>

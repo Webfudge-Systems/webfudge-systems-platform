@@ -8,7 +8,7 @@ import metaLeadAdsService, { META_FIELD_TARGETS } from '../../../lib/api/metaLea
 import { canManageCRM } from '../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-canvas';
 
 const CALLBACK_MESSAGES = {
   connected: { tone: 'ok', text: 'Facebook account connected. Now choose the Page your lead ads run on.' },
@@ -30,10 +30,10 @@ const formatDateTime = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateSty
 function Banner({ tone, children }) {
   const cls =
     tone === 'error'
-      ? 'border-red-200 bg-red-50 text-red-700'
+      ? 'border-rose-soft bg-rose-soft text-rose-ink'
       : tone === 'info'
-        ? 'border-gray-200 bg-gray-50 text-gray-700'
-        : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+        ? 'border-line bg-canvas text-ink-2'
+        : 'border-sage bg-sage text-sage-ink';
   return (
     <div className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -45,19 +45,19 @@ function FormCard({ form, targets, canEdit, onChange }) {
   const [open, setOpen] = useState(false);
   const setTarget = (key, value) => onChange({ ...form, mapping: { ...form.mapping, [key]: value } });
   return (
-    <div className="rounded-lg border border-gray-200">
+    <div className="rounded-lg border border-line">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <label className="flex flex-1 items-center gap-3 text-sm">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+            className="h-4 w-4 rounded border-line text-accent focus:ring-orange-500"
             checked={form.enabled}
             disabled={!canEdit}
             onChange={(e) => onChange({ ...form, enabled: e.target.checked })}
           />
           <span>
-            <span className="font-medium text-gray-900">{form.name}</span>
-            <span className="ml-2 text-xs text-gray-500">
+            <span className="font-medium text-ink">{form.name}</span>
+            <span className="ml-2 text-xs text-ink-2">
               {form.questions.length} question{form.questions.length === 1 ? '' : 's'}
               {form.status && form.status !== 'ACTIVE' ? ` · ${form.status.toLowerCase()}` : ''}
             </span>
@@ -66,28 +66,28 @@ function FormCard({ form, targets, canEdit, onChange }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="inline-flex items-center gap-1 text-sm font-medium text-orange-700 hover:text-orange-800"
+          className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-orange-800"
           aria-expanded={open}
         >
           Field mapping {open ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
         </button>
       </div>
       {open ? (
-        <div className="border-t border-gray-100 px-4 py-3">
+        <div className="border-t border-line px-4 py-3">
           {form.questions.length ? (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr className="text-left text-xs uppercase tracking-wide text-ink-2">
                   <th className="pb-2 font-medium">Question on the Meta form</th>
                   <th className="pb-2 font-medium">Goes to</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line">
                 {form.questions.map((q) => (
                   <tr key={q.key}>
-                    <td className="py-2 pr-4 text-gray-800">
+                    <td className="py-2 pr-4 text-ink">
                       {q.label}
-                      {q.label !== q.key ? <span className="ml-1 text-xs text-gray-400">({q.key})</span> : null}
+                      {q.label !== q.key ? <span className="ml-1 text-xs text-ink-3">({q.key})</span> : null}
                     </td>
                     <td className="w-1/2 py-2">
                       <select
@@ -109,9 +109,9 @@ function FormCard({ form, targets, canEdit, onChange }) {
               </tbody>
             </table>
           ) : (
-            <p className="text-sm text-gray-500">Meta did not return any questions for this form.</p>
+            <p className="text-sm text-ink-2">Meta did not return any questions for this form.</p>
           )}
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-2">
             Email and phone go on both the lead and its contact, and are used to spot people who are already in Grow. Answers
             you don&apos;t map are kept in the lead description.
           </p>
@@ -280,22 +280,22 @@ export default function MetaLeadAdsSettingsPage() {
         </Banner>
       ) : (
         <>
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">Facebook connection</h2>
+                <h2 className="text-base font-semibold text-ink">Facebook connection</h2>
                 {conn.connected ? (
-                  <p className="mt-1 text-sm text-gray-600">
-                    Connected as <span className="font-medium text-gray-900">{conn.metaUserName || 'your Facebook account'}</span>
+                  <p className="mt-1 text-sm text-ink-2">
+                    Connected as <span className="font-medium text-ink">{conn.metaUserName || 'your Facebook account'}</span>
                     {conn.page ? (
                       <>
                         {' '}
-                        · Page <span className="font-medium text-gray-900">{conn.page.name || conn.page.id}</span>
+                        · Page <span className="font-medium text-ink">{conn.page.name || conn.page.id}</span>
                       </>
                     ) : null}
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm text-gray-600">
+                  <p className="mt-1 text-sm text-ink-2">
                     Sign in with a Facebook account that is an admin of the Page your lead ads run on. Grow keeps the login on its
                     server; it is never shown in the browser.
                   </p>
@@ -339,28 +339,28 @@ export default function MetaLeadAdsSettingsPage() {
             {conn.connected && conn.page ? (
               <dl className="grid gap-3 text-sm sm:grid-cols-3">
                 <div>
-                  <dt className="text-gray-500">Leads captured</dt>
-                  <dd className="font-medium text-gray-900">{conn.leadsCaptured}</dd>
+                  <dt className="text-ink-2">Leads captured</dt>
+                  <dd className="font-medium text-ink">{conn.leadsCaptured}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">Last lead</dt>
-                  <dd className="font-medium text-gray-900">{formatDateTime(conn.lastLeadAt)}</dd>
+                  <dt className="text-ink-2">Last lead</dt>
+                  <dd className="font-medium text-ink">{formatDateTime(conn.lastLeadAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">Forms switched on</dt>
-                  <dd className="font-medium text-gray-900">{conn.forms.filter((f) => f.enabled).length}</dd>
+                  <dt className="text-ink-2">Forms switched on</dt>
+                  <dd className="font-medium text-ink">{conn.forms.filter((f) => f.enabled).length}</dd>
                 </div>
               </dl>
             ) : null}
 
             {canEdit && showPagePicker ? (
-              <div className="rounded-lg border border-orange-200 bg-orange-50/40 p-4">
+              <div className="rounded-lg border border-accent-soft bg-sand-soft/40 p-4">
                 {pages === null ? (
                   <LoadingSpinner />
                 ) : pages.length ? (
                   <div className="flex flex-wrap items-end gap-3">
                     <label className="block min-w-[16rem] flex-1 text-sm">
-                      <span className="mb-1 block font-medium text-gray-700">Facebook Page</span>
+                      <span className="mb-1 block font-medium text-ink-2">Facebook Page</span>
                       <select className={inputClass} value={pageChoice} onChange={(e) => setPageChoice(e.target.value)}>
                         <option value="">Choose a Page…</option>
                         {pages.map((p) => (
@@ -380,7 +380,7 @@ export default function MetaLeadAdsSettingsPage() {
                     ) : null}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-ink-2">
                     Meta did not share any Pages with Grow. Click Reconnect and tick the Page your lead ads run on.
                   </p>
                 )}
@@ -389,11 +389,11 @@ export default function MetaLeadAdsSettingsPage() {
           </Card>
 
           {canEdit && conn.connected && conn.page && conn.status === 'active' && !changingPage ? (
-            <Card className="space-y-4 border border-gray-200 p-5">
+            <Card className="space-y-4 border border-line p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-gray-900">Lead forms</h2>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <h2 className="text-base font-semibold text-ink">Lead forms</h2>
+                  <p className="mt-1 text-sm text-ink-2">
                     Tick the forms to capture and choose where each answer goes. New leads get the source &quot;Meta Ads&quot;, the
                     campaign, ad set, ad and form they came from, and an owner from your assignment rules.
                   </p>
@@ -425,20 +425,20 @@ export default function MetaLeadAdsSettingsPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-gray-600">This Page has no lead forms yet. Create one in Meta Ads Manager, then click Refresh.</p>
+                <p className="text-sm text-ink-2">This Page has no lead forms yet. Create one in Meta Ads Manager, then click Refresh.</p>
               )}
             </Card>
           ) : null}
 
           {canEdit && conn.connected && conn.page && conn.forms.some((f) => f.enabled) ? (
-            <Card className="space-y-3 border border-gray-200 p-5">
-              <h2 className="text-base font-semibold text-gray-900">Import recent leads</h2>
-              <p className="text-sm text-gray-600">
+            <Card className="space-y-3 border border-line p-5">
+              <h2 className="text-base font-semibold text-ink">Import recent leads</h2>
+              <p className="text-sm text-ink-2">
                 Bring in leads submitted before you connected, or any that were missed. Leads already in Grow are skipped.
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">From the last</span>
+                  <span className="mb-1 block font-medium text-ink-2">From the last</span>
                   <select className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
                     {[1, 7, 30, 90].map((d) => (
                       <option key={d} value={d}>

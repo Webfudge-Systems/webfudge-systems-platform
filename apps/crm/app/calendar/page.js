@@ -14,7 +14,7 @@ import { pmProjectDetailUrl } from '../../lib/pmAppUrl';
 const UnifiedWorkspaceCalendar = dynamic(() => import('@webfudge/ui').then(m => ({ default: m.UnifiedWorkspaceCalendar })), {
   ssr: false,
   loading: () => (
-    <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-500">
+    <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-line bg-white text-ink-2">
       Loading calendar…
     </div>
   ),
@@ -157,14 +157,14 @@ export default function WorkspaceCalendarPage() {
         ]}
       />
 
-      <Card className="border border-gray-200 p-4 md:p-5">
+      <Card className="border border-line p-4 md:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
               <CalendarRange className="h-5 w-5" aria-hidden />
             </div>
             <div>
-              <p className="text-sm font-semibold text-gray-900">
+              <p className="text-sm font-semibold text-ink">
                 {new Date().toLocaleDateString('en-US', {
                   weekday: 'long',
                   month: 'long',
@@ -172,13 +172,13 @@ export default function WorkspaceCalendarPage() {
                   year: 'numeric',
                 })}
               </p>
-              <p className="mt-0.5 text-sm text-gray-600">
+              <p className="mt-0.5 text-sm text-ink-2">
                 Today:{' '}
-                <span className="font-medium text-gray-800">
+                <span className="font-medium text-ink">
                   {todaySummary.nMeetings} meeting{todaySummary.nMeetings === 1 ? '' : 's'}
                 </span>
                 ,{' '}
-                <span className="font-medium text-gray-800">
+                <span className="font-medium text-ink">
                   {todaySummary.nTasks} task{todaySummary.nTasks === 1 ? '' : 's'}
                 </span>{' '}
                 scheduled
@@ -194,8 +194,8 @@ export default function WorkspaceCalendarPage() {
                 variant={filter === f.id ? 'primary' : 'outline'}
                 className={
                   filter === f.id
-                    ? 'bg-orange-600 hover:bg-orange-700 border-orange-600'
-                    : 'border-gray-200'
+                    ? 'bg-accent hover:bg-orange-700 border-accent'
+                    : 'border-line'
                 }
                 onClick={() => setFilter(f.id)}
               >
@@ -208,7 +208,7 @@ export default function WorkspaceCalendarPage() {
               </Button>
             ))}
             {loading && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                 Updating
               </span>

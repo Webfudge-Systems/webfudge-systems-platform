@@ -60,7 +60,7 @@ export default function NotificationSettingsPage() {
       />
       {message ? (
         <p
-          className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}
+          className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink'}`}
           role={message.tone === 'error' ? 'alert' : 'status'}
         >
           {message.text}
@@ -71,18 +71,18 @@ export default function NotificationSettingsPage() {
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="border border-gray-200 p-5">
+        <Card className="border border-line p-5">
           <form onSubmit={save} className="space-y-4">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-2">
               Applies to everyone in your organization, in Grow and Work. Invitations and system messages are always sent.
             </p>
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-line">
               {CATEGORIES.map((c) => (
                 <li key={c.key}>
                   <label className="flex items-center justify-between gap-4 py-3">
                     <span>
-                      <span className="block text-sm font-medium text-gray-900">{c.label}</span>
-                      <span className="block text-xs text-gray-500">{c.hint}</span>
+                      <span className="block text-sm font-medium text-ink">{c.label}</span>
+                      <span className="block text-xs text-ink-2">{c.hint}</span>
                     </span>
                     <input
                       type="checkbox"
@@ -102,7 +102,7 @@ export default function NotificationSettingsPage() {
                 </Button>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">Only CRM admins can change these.</p>
+              <p className="text-sm text-ink-2">Only CRM admins can change these.</p>
             )}
           </form>
         </Card>

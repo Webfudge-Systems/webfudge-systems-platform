@@ -47,12 +47,12 @@ export default function InvoicePage() {
       {/* Print only the invoice, not the console sidebar and header around it. */}
       <style>{`@media print { body * { visibility: hidden !important; } #wf-invoice, #wf-invoice * { visibility: visible !important; } #wf-invoice { position: absolute; left: 0; top: 0; width: 100%; } }`}</style>
 
-      <article id="wf-invoice" className="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-6 sm:p-10 print:border-0 print:p-0">
-        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-gray-200 pb-6">
+      <article id="wf-invoice" className="mx-auto max-w-3xl rounded-card border border-line bg-white p-6 sm:p-10 print:border-0 print:p-0">
+        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/webfudge-horizontal-color.svg" alt="Webfudge Systems" className="h-9 w-auto" />
-            <p className="mt-3 text-sm leading-relaxed text-gray-500">
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
               {invoice.seller.name}
               <br />
               {invoice.seller.address}
@@ -67,16 +67,16 @@ export default function InvoicePage() {
           </div>
           <div className="text-right">
             <h1 className="text-2xl font-semibold tracking-tight">Tax invoice</h1>
-            <p className="mt-1 text-sm text-gray-500">{invoice.invoiceNumber}</p>
-            <p className="text-sm text-gray-500">Paid {formatDate(invoice.paidAt)}</p>
+            <p className="mt-1 text-sm text-ink-2">{invoice.invoiceNumber}</p>
+            <p className="text-sm text-ink-2">Paid {formatDate(invoice.paidAt)}</p>
           </div>
         </header>
 
-        <section className="grid gap-6 border-b border-gray-200 py-6 sm:grid-cols-2">
+        <section className="grid gap-6 border-b border-line py-6 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">Billed to</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">Billed to</p>
             <p className="mt-2 font-semibold">{billTo.legalName || invoice.organization.name}</p>
-            <p className="text-sm leading-relaxed text-gray-500">
+            <p className="text-sm leading-relaxed text-ink-2">
               {address.map((line) => (
                 <span key={line} className="block">{line}</span>
               ))}
@@ -85,56 +85,56 @@ export default function InvoicePage() {
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">{invoice.kind === 'wallet_topup' ? 'Date' : 'Service period'}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">{invoice.kind === 'wallet_topup' ? 'Date' : 'Service period'}</p>
             <p className="mt-2 text-sm">
               {invoice.kind === 'wallet_topup' ? formatDate(invoice.paidAt) : `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
             </p>
-            {invoice.razorpayPaymentId && <p className="mt-2 text-sm text-gray-500">Payment ref. {invoice.razorpayPaymentId}</p>}
+            {invoice.razorpayPaymentId && <p className="mt-2 text-sm text-ink-2">Payment ref. {invoice.razorpayPaymentId}</p>}
           </div>
         </section>
 
         <table className="mt-6 w-full text-left text-sm">
           <thead>
-            <tr className="text-[13px] text-gray-500">
+            <tr className="text-[13px] text-ink-2">
               <th className="pb-2 font-medium">Description</th>
               <th className="pb-2 text-right font-medium">Amount</th>
             </tr>
           </thead>
           <tbody>
-            <tr className="border-t border-gray-100">
+            <tr className="border-t border-line">
               <td className="py-3">
                 <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {invoice.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[invoice.planCode]} plan`}
-                <span className="block text-[13px] text-gray-500">{invoice.description}
+                <span className="block text-[13px] text-ink-2">{invoice.description}
                   {invoice.seller.sac ? ` · SAC ${invoice.seller.sac}` : ''}</span>
               </td>
               <td className="py-3 text-right">{formatINR(invoice.amountSubtotal + (invoice.credit || 0), { decimals: 2 })}</td>
             </tr>
             {invoice.credit > 0 && (
-              <tr className="border-t border-gray-100">
+              <tr className="border-t border-line">
                 <td className="py-3">Credit for unused time on the previous plan</td>
                 <td className="py-3 text-right">−{formatINR(invoice.credit, { decimals: 2 })}</td>
               </tr>
             )}
           </tbody>
           <tfoot>
-            <tr className="border-t border-gray-200">
-              <td className="pt-4 text-gray-500">Taxable value</td>
+            <tr className="border-t border-line">
+              <td className="pt-4 text-ink-2">Taxable value</td>
               <td className="pt-4 text-right">{formatINR(invoice.amountSubtotal, { decimals: 2 })}</td>
             </tr>
             {intraState ? (
               <>
                 <tr>
-                  <td className="pt-1 text-gray-500">CGST ({gstPct / 2}%)</td>
+                  <td className="pt-1 text-ink-2">CGST ({gstPct / 2}%)</td>
                   <td className="pt-1 text-right">{formatINR(invoice.taxAmount / 2, { decimals: 2 })}</td>
                 </tr>
                 <tr>
-                  <td className="pt-1 text-gray-500">SGST ({gstPct / 2}%)</td>
+                  <td className="pt-1 text-ink-2">SGST ({gstPct / 2}%)</td>
                   <td className="pt-1 text-right">{formatINR(invoice.taxAmount / 2, { decimals: 2 })}</td>
                 </tr>
               </>
             ) : (
               <tr>
-                <td className="pt-1 text-gray-500">IGST ({gstPct}%)</td>
+                <td className="pt-1 text-ink-2">IGST ({gstPct}%)</td>
                 <td className="pt-1 text-right">{formatINR(invoice.taxAmount, { decimals: 2 })}</td>
               </tr>
             )}

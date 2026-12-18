@@ -41,7 +41,7 @@ function editOf(key, f) {
 }
 
 function EditFields({ field, value, onChange }) {
-  const input = 'w-full rounded-lg border border-gray-300 px-2 py-1 text-sm';
+  const input = 'w-full rounded-lg border border-line px-2 py-1 text-sm';
   const set = (k) => (e) => onChange({ ...value, [k]: k === 'amount' ? Number(e.target.value) : e.target.value || null });
   if (field === 'budget') return <input type="number" min="0" className={input} value={value.amount ?? ''} onChange={set('amount')} />;
   if (field === 'timeline')
@@ -130,14 +130,14 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
   const plan = error ? planErrorDetails(error) : null;
 
   return (
-    <Card variant="elevated" className="rounded-xl">
+    <Card variant="elevated" className="rounded-card">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-orange-500" aria-hidden />
-          <h3 className="text-sm font-semibold text-gray-900">AI captured from conversations</h3>
+          <Sparkles className="h-4 w-4 text-accent" aria-hidden />
+          <h3 className="text-sm font-semibold text-ink">AI captured from conversations</h3>
         </div>
         {data.aiEnabled && canEdit && (
-          <button type="button" onClick={run} disabled={busy === 'run'} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50">
+          <button type="button" onClick={run} disabled={busy === 'run'} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-2 hover:bg-canvas disabled:opacity-50">
             <RefreshCw className={`h-3.5 w-3.5 ${busy === 'run' ? 'animate-spin' : ''}`} aria-hidden />
             {busy === 'run' ? 'Reading…' : 'Re-read'}
           </button>
@@ -149,16 +149,16 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
           <UpgradePrompt {...plan} />
         </div>
       ) : error ? (
-        <p className="mt-3 text-sm text-red-600">{error.message}</p>
+        <p className="mt-3 text-sm text-rose-ink">{error.message}</p>
       ) : null}
 
       {visible.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-500">
+        <p className="mt-3 text-sm text-ink-2">
           {data.capture ? 'Nothing new to suggest.' : 'After you add a comment or meeting notes, Fudge AI suggests budget, timeline and the next step here.'}
           {data.settings?.autoApply ? ' Suggestions are applied automatically for your organization.' : ''}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-gray-100">
+        <ul className="mt-3 divide-y divide-line">
           {visible.map((key) => {
             const f = fields[key];
             const applied = f.status === 'applied';
@@ -166,36 +166,36 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
               <li key={key} className="py-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium uppercase text-gray-500">{LABELS[key]}</p>
+                    <p className="text-xs font-medium uppercase text-ink-2">{LABELS[key]}</p>
                     {editing === key ? (
                       <div className="mt-1">
                         <EditFields field={key} value={draft} onChange={setDraft} />
                       </div>
                     ) : (
-                      <p className={`mt-0.5 text-sm ${applied ? 'text-gray-500' : 'text-gray-900'}`}>{display(key, f)}</p>
+                      <p className={`mt-0.5 text-sm ${applied ? 'text-ink-2' : 'text-ink'}`}>{display(key, f)}</p>
                     )}
-                    {f.evidence && <p className="mt-0.5 truncate text-xs italic text-gray-400" title={f.evidence}>“{f.evidence}”</p>}
+                    {f.evidence && <p className="mt-0.5 truncate text-xs italic text-ink-3" title={f.evidence}>“{f.evidence}”</p>}
                   </div>
                   {canEdit && (
                     <div className="flex shrink-0 items-center gap-1">
                       {applied ? (
                         f.actionId && (
-                          <button type="button" onClick={() => undo(key, f.actionId)} disabled={busy === key} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-600 hover:bg-gray-100" title="Undo">
+                          <button type="button" onClick={() => undo(key, f.actionId)} disabled={busy === key} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-canvas" title="Undo">
                             <Undo2 className="h-3.5 w-3.5" aria-hidden /> Undo
                           </button>
                         )
                       ) : editing === key ? (
                         <>
-                          <button type="button" onClick={() => apply(key, draft)} disabled={busy === key} className="rounded-lg bg-orange-500 px-2 py-1 text-xs font-medium text-white hover:bg-orange-600">
+                          <button type="button" onClick={() => apply(key, draft)} disabled={busy === key} className="rounded-lg bg-accent px-2 py-1 text-xs font-medium text-white hover:bg-accent">
                             Save
                           </button>
-                          <button type="button" onClick={() => setEditing(null)} className="rounded-lg px-2 py-1 text-xs text-gray-600 hover:bg-gray-100">
+                          <button type="button" onClick={() => setEditing(null)} className="rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-canvas">
                             Cancel
                           </button>
                         </>
                       ) : (
                         <>
-                          <button type="button" onClick={() => apply(key)} disabled={busy === key} className="rounded-lg p-1.5 text-green-600 hover:bg-green-50" title="Accept" aria-label={`Accept ${LABELS[key]}`}>
+                          <button type="button" onClick={() => apply(key)} disabled={busy === key} className="rounded-lg p-1.5 text-sage-ink hover:bg-sage" title="Accept" aria-label={`Accept ${LABELS[key]}`}>
                             <Check className="h-4 w-4" />
                           </button>
                           <button
@@ -204,13 +204,13 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
                               setDraft(editOf(key, f));
                               setEditing(key);
                             }}
-                            className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
+                            className="rounded-lg p-1.5 text-ink-2 hover:bg-canvas"
                             title="Edit, then accept"
                             aria-label={`Edit ${LABELS[key]}`}
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button type="button" onClick={() => dismiss(key)} disabled={busy === key} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100" title="Dismiss" aria-label={`Dismiss ${LABELS[key]}`}>
+                          <button type="button" onClick={() => dismiss(key)} disabled={busy === key} className="rounded-lg p-1.5 text-ink-3 hover:bg-canvas" title="Dismiss" aria-label={`Dismiss ${LABELS[key]}`}>
                             <X className="h-4 w-4" />
                           </button>
                         </>
@@ -224,7 +224,7 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
         </ul>
       )}
 
-      <p className="mt-3 text-xs text-gray-400">
+      <p className="mt-3 text-xs text-ink-3">
         Reads {sources.filter((s) => s.available).map((s) => s.label.toLowerCase()).join(', ')}.
         {sources.some((s) => !s.available) && ` Coming later: ${sources.filter((s) => !s.available).map((s) => s.label).join(', ')}.`}
       </p>

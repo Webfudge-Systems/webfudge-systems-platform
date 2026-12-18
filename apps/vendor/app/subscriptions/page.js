@@ -47,8 +47,8 @@ const COLUMNS = [
     sortValue: (s) => s.planName || '',
     render: (_, s) => (
       <div className="whitespace-nowrap">
-        <p className="text-sm font-medium text-gray-900">{s.planName || '—'}</p>
-        <p className="text-xs text-gray-500">{s.planCode === 'trial' || s.planCode === 'free' ? '' : cycleLabel(s.billingCycle)}</p>
+        <p className="text-sm font-medium text-ink">{s.planName || '—'}</p>
+        <p className="text-xs text-ink-2">{s.planCode === 'trial' || s.planCode === 'free' ? '' : cycleLabel(s.billingCycle)}</p>
       </div>
     ),
   },
@@ -63,12 +63,12 @@ const COLUMNS = [
       </div>
     ),
   },
-  { key: 'users', label: 'Seats', sortValue: (s) => s.users, render: (v) => <span className="tabular-nums text-gray-700">{v}</span> },
+  { key: 'users', label: 'Seats', sortValue: (s) => s.users, render: (v) => <span className="tabular-nums text-ink-2">{v}</span> },
   {
     key: 'mrr',
     label: 'MRR',
     sortValue: (s) => s.mrr,
-    render: (v) => <span className={`tabular-nums ${v ? 'font-semibold text-gray-900' : 'text-gray-400'}`}>{v ? formatINR(v) : '—'}</span>,
+    render: (v) => <span className={`tabular-nums ${v ? 'font-semibold text-ink' : 'text-ink-3'}`}>{v ? formatINR(v) : '—'}</span>,
   },
   {
     key: 'endsAt',
@@ -76,9 +76,9 @@ const COLUMNS = [
     sortValue: (s) => time(s.lockAt && s.access !== 'full' ? s.lockAt : s.endsAt || s.currentPeriodEnd || s.trialEndsAt),
     render: (_, s) => (
       <div className="whitespace-nowrap">
-        <p className="text-sm text-gray-700">{endLabel(s)}</p>
+        <p className="text-sm text-ink-2">{endLabel(s)}</p>
         {s.access === 'full' && s.daysLeft != null ? (
-          <p className={`text-xs ${s.daysLeft <= 3 ? 'font-semibold text-red-600' : 'text-gray-500'}`}>
+          <p className={`text-xs ${s.daysLeft <= 3 ? 'font-semibold text-rose-ink' : 'text-ink-2'}`}>
             {s.daysLeft} day{s.daysLeft === 1 ? '' : 's'} left{s.cancelAtPeriodEnd ? ' · cancelling' : ''}
           </p>
         ) : null}
@@ -89,7 +89,7 @@ const COLUMNS = [
     key: 'startDate',
     label: 'Started',
     sortValue: (s) => time(s.startDate),
-    render: (v) => <span className="whitespace-nowrap text-gray-600">{formatDate(v)}</span>,
+    render: (v) => <span className="whitespace-nowrap text-ink-2">{formatDate(v)}</span>,
   },
 ]
 

@@ -9,12 +9,12 @@ import { GST_RATES } from '../../../lib/gst';
 import { canManageCRM } from '../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const EMPTY = { name: '', kind: 'service', hsnSac: '', unit: 'Nos', unitPrice: '', gstRate: 18, sku: '', description: '' };
 
 function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -28,7 +28,7 @@ function BundleEditor({ items, onChange, catalogue, selfId }) {
   const update = (i, patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   return (
     <div className="space-y-2 text-sm md:col-span-6">
-      <span className="block font-medium text-gray-700">Bundle contents (optional)</span>
+      <span className="block font-medium text-ink-2">Bundle contents (optional)</span>
       {items.map((it, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">
           <select className={`${inputClass} max-w-xs`} value={it.productId} onChange={(e) => update(i, { productId: Number(e.target.value) })}>
@@ -40,11 +40,11 @@ function BundleEditor({ items, onChange, catalogue, selfId }) {
           <label className="flex items-center gap-1">
             <input type="checkbox" checked={Boolean(it.optional)} onChange={(e) => update(i, { optional: e.target.checked })} /> Optional add-on
           </label>
-          <button type="button" className="text-red-600 hover:underline" onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</button>
+          <button type="button" className="text-rose-ink hover:underline" onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</button>
         </div>
       ))}
       {options.length ? (
-        <button type="button" className="font-semibold text-orange-700 hover:underline" onClick={() => onChange([...items, { productId: options[0].id, qty: 1, optional: false }])}>
+        <button type="button" className="font-semibold text-accent hover:underline" onClick={() => onChange([...items, { productId: options[0].id, qty: 1, optional: false }])}>
           + Add product to bundle
         </button>
       ) : null}
@@ -70,26 +70,26 @@ function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
       }}
     >
       <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-gray-700">Name</span>
+        <span className="mb-1 block font-medium text-ink-2">Name</span>
         <input className={inputClass} value={d.name} onChange={(e) => set('name', e.target.value)} required placeholder="Website design" />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Type</span>
+        <span className="mb-1 block font-medium text-ink-2">Type</span>
         <select className={inputClass} value={d.kind} onChange={(e) => set('kind', e.target.value)}>
           <option value="service">Service (SAC)</option>
           <option value="product">Product (HSN)</option>
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">{d.kind === 'product' ? 'HSN' : 'SAC'}</span>
+        <span className="mb-1 block font-medium text-ink-2">{d.kind === 'product' ? 'HSN' : 'SAC'}</span>
         <input className={inputClass} value={d.hsnSac} onChange={(e) => set('hsnSac', e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder={d.kind === 'product' ? '8471' : '998314'} inputMode="numeric" />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Price (₹, excl. GST)</span>
+        <span className="mb-1 block font-medium text-ink-2">Price (₹, excl. GST)</span>
         <input className={inputClass} value={d.unitPrice} onChange={(e) => set('unitPrice', e.target.value)} inputMode="decimal" required />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">GST</span>
+        <span className="mb-1 block font-medium text-ink-2">GST</span>
         <select className={inputClass} value={d.gstRate} onChange={(e) => set('gstRate', e.target.value)}>
           {GST_RATES.map((r) => (
             <option key={r} value={r}>
@@ -99,19 +99,19 @@ function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Unit</span>
+        <span className="mb-1 block font-medium text-ink-2">Unit</span>
         <input className={inputClass} value={d.unit} onChange={(e) => set('unit', e.target.value)} placeholder="Nos, hrs, month" />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">SKU (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">SKU (optional)</span>
         <input className={inputClass} value={d.sku} onChange={(e) => set('sku', e.target.value)} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Max discount % (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">Max discount % (optional)</span>
         <input className={inputClass} value={d.maxDiscountPct} onChange={(e) => set('maxDiscountPct', e.target.value)} inputMode="decimal" placeholder="Org limit" />
       </label>
       <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-gray-700">Description (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">Description (optional)</span>
         <input className={inputClass} value={d.description} onChange={(e) => set('description', e.target.value)} />
       </label>
       <BundleEditor items={d.bundleItems} onChange={(v) => set('bundleItems', v)} catalogue={catalogue} selfId={initial?.id} />
@@ -200,12 +200,12 @@ export default function ProductsSettingsPage() {
         </div>
       ) : (
         <>
-          <Card className="space-y-3 border border-gray-200 p-5">
-            <h2 className="text-base font-semibold text-gray-900">Discount approval</h2>
-            <p className="text-sm text-gray-600">Quotes with a bigger discount than this need a CRM manager or admin to approve them before they can be sent. Leave blank for no limit. A product or price book can set its own limit.</p>
+          <Card className="space-y-3 border border-line p-5">
+            <h2 className="text-base font-semibold text-ink">Discount approval</h2>
+            <p className="text-sm text-ink-2">Quotes with a bigger discount than this need a CRM manager or admin to approve them before they can be sent. Leave blank for no limit. A product or price book can set its own limit.</p>
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Max discount %</span>
+                <span className="mb-1 block font-medium text-ink-2">Max discount %</span>
                 <input className={`${inputClass} w-32`} value={orgMax} onChange={(e) => setOrgMax(e.target.value)} inputMode="decimal" disabled={!canEdit} placeholder="No limit" />
               </label>
               {canEdit ? (
@@ -216,9 +216,9 @@ export default function ProductsSettingsPage() {
             </div>
           </Card>
 
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-gray-900">Catalogue ({products.length})</h2>
+              <h2 className="text-base font-semibold text-ink">Catalogue ({products.length})</h2>
               {canEdit && !adding ? (
                 <Button onClick={() => setAdding(true)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden />
@@ -227,7 +227,7 @@ export default function ProductsSettingsPage() {
               ) : null}
             </div>
             {adding ? (
-              <div className="rounded-lg border border-orange-200 bg-orange-50/40 p-4">
+              <div className="rounded-lg border border-accent-soft bg-accent-soft/40 p-4">
                 <ProductForm
                   catalogue={products}
                   busy={busy}
@@ -242,7 +242,7 @@ export default function ProductsSettingsPage() {
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                    <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
                       <th className="px-2 py-2 font-medium">Name</th>
                       <th className="px-2 py-2 font-medium">HSN/SAC</th>
                       <th className="px-2 py-2 text-right font-medium">Price</th>
@@ -256,7 +256,7 @@ export default function ProductsSettingsPage() {
                     {products.map((p) =>
                       editing === p.id ? (
                         <tr key={p.id}>
-                          <td colSpan={7} className="bg-orange-50/40 p-3">
+                          <td colSpan={7} className="bg-accent-soft/40 p-3">
                             <ProductForm
                               catalogue={products}
                               initial={p}
@@ -269,15 +269,15 @@ export default function ProductsSettingsPage() {
                           </td>
                         </tr>
                       ) : (
-                        <tr key={p.id} className="border-b border-gray-100">
+                        <tr key={p.id} className="border-b border-line">
                           <td className="px-2 py-2">
-                            <p className="font-medium text-gray-900">{p.name}</p>
-                            {p.description ? <p className="text-xs text-gray-500">{p.description}</p> : null}
+                            <p className="font-medium text-ink">{p.name}</p>
+                            {p.description ? <p className="text-xs text-ink-2">{p.description}</p> : null}
                           </td>
-                          <td className="px-2 py-2 tabular-nums text-gray-700">{p.hsnSac || '—'}</td>
+                          <td className="px-2 py-2 tabular-nums text-ink-2">{p.hsnSac || '—'}</td>
                           <td className="px-2 py-2 text-right tabular-nums">{inr.format(p.unitPrice)}</td>
                           <td className="px-2 py-2 text-right tabular-nums">{p.gstRate}%</td>
-                          <td className="px-2 py-2 text-gray-700">{p.unit}</td>
+                          <td className="px-2 py-2 text-ink-2">{p.unit}</td>
                           <td className="px-2 py-2">
                             <input
                               type="checkbox"
@@ -290,12 +290,12 @@ export default function ProductsSettingsPage() {
                           <td className="px-2 py-2 text-right">
                             {canEdit ? (
                               <>
-                                <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100" onClick={() => setEditing(p.id)} aria-label={`Edit ${p.name}`}>
+                                <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas" onClick={() => setEditing(p.id)} aria-label={`Edit ${p.name}`}>
                                   <Pencil className="h-4 w-4" />
                                 </button>
                                 <button
                                   type="button"
-                                  className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                                  className="rounded p-1.5 text-rose-ink hover:bg-rose-soft"
                                   onClick={() => window.confirm(`Delete "${p.name}"? Existing quotes and invoices keep their copy.`) && run(() => productService.remove(p.id), 'Deleted.')}
                                   aria-label={`Delete ${p.name}`}
                                 >
@@ -311,14 +311,14 @@ export default function ProductsSettingsPage() {
                 </table>
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">No products yet. Add the services and products you quote for.</p>
+              <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-ink-2">No products yet. Add the services and products you quote for.</p>
             )}
           </Card>
 
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">Price books</h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <h2 className="text-base font-semibold text-ink">Price books</h2>
+              <p className="mt-1 text-sm text-ink-2">
                 Alternate price lists (e.g. Partner, Government, Retail). Quotes pick a price book; products without a price here use the list price.
               </p>
             </div>
@@ -328,7 +328,7 @@ export default function ProductsSettingsPage() {
                   key={b.id}
                   type="button"
                   onClick={() => setBookId(b.id === bookId ? null : b.id)}
-                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${b.id === bookId ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-300 text-gray-700'}`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${b.id === bookId ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2'}`}
                 >
                   {b.isDefault ? <Star className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-label="Default" /> : null}
                   {b.name}
@@ -355,7 +355,7 @@ export default function ProductsSettingsPage() {
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                      <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
                         <th className="px-2 py-2 font-medium">Product</th>
                         <th className="px-2 py-2 text-right font-medium">List price</th>
                         <th className="px-2 py-2 text-right font-medium">{book.name} price</th>
@@ -363,9 +363,9 @@ export default function ProductsSettingsPage() {
                     </thead>
                     <tbody>
                       {products.map((p) => (
-                        <tr key={p.id} className="border-b border-gray-100">
-                          <td className="px-2 py-2 text-gray-900">{p.name}</td>
-                          <td className="px-2 py-2 text-right tabular-nums text-gray-500">{inr.format(p.unitPrice)}</td>
+                        <tr key={p.id} className="border-b border-line">
+                          <td className="px-2 py-2 text-ink">{p.name}</td>
+                          <td className="px-2 py-2 text-right tabular-nums text-ink-2">{inr.format(p.unitPrice)}</td>
                           <td className="px-2 py-2 text-right">
                             <input
                               className={`${inputClass} w-32 text-right`}
@@ -385,7 +385,7 @@ export default function ProductsSettingsPage() {
                 {canEdit ? (
                   <div className="flex flex-wrap items-end justify-end gap-2">
                     <label className="mr-auto text-sm">
-                      <span className="mb-1 block font-medium text-gray-700">Max discount % for this book</span>
+                      <span className="mb-1 block font-medium text-ink-2">Max discount % for this book</span>
                       <input className={`${inputClass} w-32`} value={bookMax} onChange={(e) => setBookMax(e.target.value)} inputMode="decimal" placeholder="Org limit" />
                     </label>
                     <Button variant="outline" onClick={() => run(() => productService.updatePriceBook(book.id, { isDefault: !book.isDefault }), book.isDefault ? 'No longer the default.' : `${book.name} is now the default price book.`)} disabled={busy}>
@@ -406,7 +406,7 @@ export default function ProductsSettingsPage() {
                               prices: Object.fromEntries(Object.entries(bookPrices).filter(([, v]) => String(v).trim() !== '').map(([k, v]) => [k, Number(v)])),
                               maxDiscountPct: bookMax.trim() === '' ? null : Number(bookMax),
                             }),
-                          'Prices saved.'
+ 'Prices saved.'
                         )
                       }
                       disabled={busy}

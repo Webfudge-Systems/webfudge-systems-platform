@@ -24,7 +24,7 @@ export default function AiApprovalsPage() {
           <AiApprovalQueue request={request} app="crm" />
         </>
       ) : (
-        <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">Fudge AI is available on Webfudge SaaS.</p>
+        <p className="rounded-card border border-line bg-white p-6 text-sm text-ink-2">Fudge AI is available on Webfudge SaaS.</p>
       )}
     </div>
   );

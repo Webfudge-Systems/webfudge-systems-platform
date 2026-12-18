@@ -98,10 +98,10 @@ export default function InvitePage() {
 
       {sameUser ? (
         <div className="space-y-2.5">
-          <Button variant="primary" size="lg" onClick={accept} loading={busy === 'accept'} disabled={Boolean(busy)} className="w-full !rounded-xl">
+          <Button variant="primary" size="lg" onClick={accept} loading={busy === 'accept'} disabled={Boolean(busy)} className="w-full !rounded-card">
             Accept and join
           </Button>
-          <Button variant="ghost" onClick={decline} loading={busy === 'decline'} disabled={Boolean(busy)} className="w-full !rounded-xl text-[#5C5C5C]">
+          <Button variant="ghost" onClick={decline} loading={busy === 'decline'} disabled={Boolean(busy)} className="w-full !rounded-card text-[#5C5C5C]">
             Decline
           </Button>
         </div>
@@ -113,7 +113,7 @@ export default function InvitePage() {
           </button>
         </Alert>
       ) : invite.hasAccount ? (
-        <Link href={`/login?email=${encodeURIComponent(invite.email)}&next=${encodeURIComponent(here)}`} className="flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#F5630F] font-semibold text-[#0F0F0F]">
+        <Link href={`/login?email=${encodeURIComponent(invite.email)}&next=${encodeURIComponent(here)}`} className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-[#F5630F] font-semibold text-[#0F0F0F]">
           Sign in as {invite.email} to accept
         </Link>
       ) : (
@@ -124,7 +124,7 @@ export default function InvitePage() {
             <TextInput label="Last name" optional autoComplete="family-name" value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} />
           </div>
           <PasswordInput autoComplete="new-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} error={errors.password} hint="At least 8 characters, with letters and numbers." />
-          <Button type="submit" variant="primary" size="lg" loading={busy === 'register'} className="w-full !rounded-xl">
+          <Button type="submit" variant="primary" size="lg" loading={busy === 'register'} className="w-full !rounded-card">
             Create account and join
           </Button>
         </form>

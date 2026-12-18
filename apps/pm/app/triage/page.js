@@ -16,7 +16,7 @@ import taskListService from '../../lib/api/taskListService';
  */
 
 const inputClass =
-  'rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 const PRIORITIES = ['low', 'medium', 'high'];
 const SOURCE = { portal: 'Client portal', meeting: 'Meeting', team: 'Team' };
 const LANGS = [
@@ -29,7 +29,7 @@ const fmtDate = (d) => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLoc
 function ErrorBox({ error }) {
   if (!error) return null;
   if (error.plan) return <UpgradePrompt {...error.plan} compact />;
-  return <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</div>;
+  return <div className="rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error.message}</div>;
 }
 const toError = (e) => {
   const plan = planErrorDetails(e);
@@ -161,17 +161,17 @@ function TriageTab({ language }) {
           <RefreshCw className="mr-1.5 h-4 w-4" />
           Refresh
         </Button>
-        <span className="text-sm text-gray-500">{tasks.length} unassigned open task{tasks.length === 1 ? '' : 's'}</span>
+        <span className="text-sm text-ink-2">{tasks.length} unassigned open task{tasks.length === 1 ? '' : 's'}</span>
       </div>
       <ErrorBox error={error} />
-      {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</div>}
+      {notice && <div className="rounded-lg border border-sage bg-sage px-3 py-2 text-sm text-sage-ink">{notice}</div>}
 
       {!tasks.length ? (
-        <Card className="p-10 text-center text-sm text-gray-500">Nothing to triage. Every open task has an owner.</Card>
+        <Card className="p-10 text-center text-sm text-ink-2">Nothing to triage. Every open task has an owner.</Card>
       ) : (
         <Card className="overflow-x-auto p-0">
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs font-medium text-gray-500">
+            <thead className="bg-canvas text-left text-xs font-medium text-ink-2">
               <tr>
                 <th className="px-3 py-2">
                   <input type="checkbox" aria-label="Select all" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(allIds))} />
@@ -184,24 +184,24 @@ function TriageTab({ language }) {
                 <th className="px-3 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line">
               {tasks.map((t) => {
                 const s = drafts[t.id];
                 const member = s && team.find((m) => m.userId === Number(s.assigneeId));
                 return (
-                  <tr key={t.id} className={s ? 'bg-orange-50/40' : ''}>
+                  <tr key={t.id} className={s ? 'bg-sand-soft/40' : ''}>
                     <td className="px-3 py-2 align-top">
                       <input type="checkbox" aria-label={`Select ${t.name}`} checked={selected.has(t.id)} onChange={() => toggle(t.id)} />
                     </td>
                     <td className="max-w-xs px-3 py-2 align-top">
-                      <a href={`/tasks/${t.id}`} className="font-medium text-gray-900 hover:text-orange-600">
+                      <a href={`/tasks/${t.id}`} className="font-medium text-ink hover:text-accent">
                         {t.name}
                       </a>
-                      <div className="mt-0.5 text-xs text-gray-500">
+                      <div className="mt-0.5 text-xs text-ink-2">
                         {[t.project?.name, SOURCE[t.source], t.taskList?.name].filter(Boolean).join(' · ')}
                       </div>
                       {s?.reason && (
-                        <div className="mt-1 flex gap-1 text-xs text-orange-700">
+                        <div className="mt-1 flex gap-1 text-xs text-accent">
                           <Sparkles className="mt-0.5 h-3 w-3 shrink-0" />
                           {s.reason}
                         </div>
@@ -227,7 +227,7 @@ function TriageTab({ language }) {
                               </option>
                             ))}
                           </select>
-                          {member?.jobRole && <div className="mt-0.5 text-xs text-gray-500">{member.jobRole}</div>}
+                          {member?.jobRole && <div className="mt-0.5 text-xs text-ink-2">{member.jobRole}</div>}
                         </td>
                         <td className="px-3 py-2 align-top">
                           <select className={inputClass} value={s.taskListId || ''} onChange={(e) => edit(t.id, { taskListId: e.target.value ? Number(e.target.value) : null })} aria-label="List" disabled={!listsFor(t).length}>
@@ -247,17 +247,17 @@ function TriageTab({ language }) {
                             <Check className="mr-1 h-3.5 w-3.5" />
                             Accept
                           </Button>
-                          <button type="button" className="ml-1 rounded p-1 text-gray-400 hover:text-gray-600" onClick={() => dismiss(t.id)} aria-label="Dismiss suggestion">
+                          <button type="button" className="ml-1 rounded p-1 text-ink-3 hover:text-ink-2" onClick={() => dismiss(t.id)} aria-label="Dismiss suggestion">
                             <X className="h-4 w-4" />
                           </button>
                         </td>
                       </>
                     ) : (
                       <>
-                        <td className="px-3 py-2 align-top capitalize text-gray-700">{t.priority || '—'}</td>
-                        <td className="px-3 py-2 align-top text-gray-400">Unassigned</td>
-                        <td className="px-3 py-2 align-top text-gray-700">{t.taskList?.name || '—'}</td>
-                        <td className="px-3 py-2 align-top text-gray-700">{fmtDate(t.scheduledDate)}</td>
+                        <td className="px-3 py-2 align-top capitalize text-ink-2">{t.priority || '—'}</td>
+                        <td className="px-3 py-2 align-top text-ink-3">Unassigned</td>
+                        <td className="px-3 py-2 align-top text-ink-2">{t.taskList?.name || '—'}</td>
+                        <td className="px-3 py-2 align-top text-ink-2">{fmtDate(t.scheduledDate)}</td>
                         <td className="px-3 py-2 align-top">
                           <Button size="sm" variant="outline" onClick={() => suggest([t.id])} disabled={Boolean(busy)}>
                             <Sparkles className="mr-1 h-3.5 w-3.5" />
@@ -361,7 +361,7 @@ function MeetingTab({ language }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Card className="space-y-3 p-4">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-ink-2">
           Meeting
           <select className={`${inputClass} mt-1 w-full`} value={meetingId} onChange={(e) => pickMeeting(e.target.value)}>
             <option value="">{meetings === null ? 'Loading…' : meetings.length ? 'Choose a meeting' : 'No meetings in the last 60 days'}</option>
@@ -372,7 +372,7 @@ function MeetingTab({ language }) {
             ))}
           </select>
         </label>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-ink-2">
           Notes or transcript
           <textarea
             className={`${inputClass} mt-1 h-64 w-full font-normal`}
@@ -390,15 +390,15 @@ function MeetingTab({ language }) {
 
       <div className="space-y-3">
         <ErrorBox error={error} />
-        {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</div>}
+        {notice && <div className="rounded-lg border border-sage bg-sage px-3 py-2 text-sm text-sage-ink">{notice}</div>}
         {items === null ? (
-          <Card className="p-10 text-center text-sm text-gray-500">Pick a meeting, paste its notes and Fudge AI lists the action items here for you to review.</Card>
+          <Card className="p-10 text-center text-sm text-ink-2">Pick a meeting, paste its notes and Fudge AI lists the action items here for you to review.</Card>
         ) : !items.length ? (
-          <Card className="p-10 text-center text-sm text-gray-500">No action items found in these notes.</Card>
+          <Card className="p-10 text-center text-sm text-ink-2">No action items found in these notes.</Card>
         ) : (
           <Card className="space-y-3 p-4">
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-xs font-medium text-gray-600">
+              <label className="text-xs font-medium text-ink-2">
                 Project
                 <select className={`${inputClass} mt-1 block`} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
                   <option value="">No project</option>
@@ -410,7 +410,7 @@ function MeetingTab({ language }) {
                 </select>
               </label>
               {lists.length > 0 && (
-                <label className="text-xs font-medium text-gray-600">
+                <label className="text-xs font-medium text-ink-2">
                   List
                   <select className={`${inputClass} mt-1 block`} value={taskListId} onChange={(e) => setTaskListId(e.target.value)}>
                     <option value="">Default</option>
@@ -427,13 +427,13 @@ function MeetingTab({ language }) {
                 {busy === 'create' ? 'Creating…' : `Create ${chosen.length} task${chosen.length === 1 ? '' : 's'}`}
               </Button>
             </div>
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-line">
               {items.map((it) => (
                 <li key={it.key} className={`grid gap-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)] ${it.include ? '' : 'opacity-50'}`}>
                   <input type="checkbox" className="mt-2" checked={it.include} onChange={() => edit(it.key, { include: !it.include })} aria-label={`Include ${it.title}`} />
                   <div className="space-y-2">
                     <input className={`${inputClass} w-full font-medium`} value={it.title} onChange={(e) => edit(it.key, { title: e.target.value })} aria-label="Task title" />
-                    {it.description && <p className="text-xs text-gray-500">{it.description}</p>}
+                    {it.description && <p className="text-xs text-ink-2">{it.description}</p>}
                     <div className="flex flex-wrap gap-2">
                       <select className={inputClass} value={it.assigneeId || ''} onChange={(e) => edit(it.key, { assigneeId: e.target.value ? Number(e.target.value) : null })} aria-label="Owner">
                         <option value="">{it.ownerName && !it.assigneeId ? `Unassigned (said: ${it.ownerName})` : 'Unassigned'}</option>
@@ -472,7 +472,7 @@ export default function SmartTriagePage() {
   if (!IS_SAAS_PLATFORM) {
     return (
       <div className="p-6">
-        <Card className="p-10 text-center text-sm text-gray-500">Smart triage is part of Fudge AI in the SaaS edition.</Card>
+        <Card className="p-10 text-center text-sm text-ink-2">Smart triage is part of Fudge AI in the SaaS edition.</Card>
       </div>
     );
   }
@@ -486,7 +486,7 @@ export default function SmartTriagePage() {
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-sm" role="tablist">
+        <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-sm" role="tablist">
           {[
             ['triage', 'Triage inbox'],
             ['meeting', 'Meeting → tasks'],
@@ -497,13 +497,13 @@ export default function SmartTriagePage() {
               role="tab"
               aria-selected={tab === key}
               onClick={() => setTab(key)}
-              className={`rounded-md px-3 py-1.5 ${tab === key ? 'bg-orange-500 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+              className={`rounded-md px-3 py-1.5 ${tab === key ? 'bg-accent text-white' : 'text-ink-2 hover:text-ink'}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-xs text-gray-500">
+        <label className="flex items-center gap-2 text-xs text-ink-2">
           AI output language
           <select className={inputClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
             {LANGS.map((l) => (

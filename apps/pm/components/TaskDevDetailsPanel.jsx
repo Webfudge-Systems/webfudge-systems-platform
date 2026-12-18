@@ -26,8 +26,8 @@ import {
 function DetailItem({ label, children, className = '' }) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <div className="mt-1 text-sm font-semibold text-gray-900">{children}</div>
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-2">{label}</p>
+      <div className="mt-1 text-sm font-semibold text-ink">{children}</div>
     </div>
   );
 }
@@ -43,7 +43,7 @@ function CardEditFooter({
 }) {
   if (editing) {
     return (
-      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4">
+      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line bg-canvas/50 px-6 py-4">
         <Button type="button" variant="primary" size="sm" disabled={saving} onClick={onSave}>
           {saving ? 'Saving…' : 'Save changes'}
         </Button>
@@ -55,11 +55,11 @@ function CardEditFooter({
   }
   if (!canEdit) return null;
   return (
-    <div className="border-t border-gray-100 bg-gray-50/50 px-6 py-4 text-center">
+    <div className="border-t border-line bg-canvas/50 px-6 py-4 text-center">
       <button
         type="button"
         onClick={onEdit}
-        className="text-sm font-semibold text-orange-600 hover:underline"
+        className="text-sm font-semibold text-accent hover:underline"
       >
         Edit {editLabel}
       </button>
@@ -117,7 +117,7 @@ export default function TaskDevDetailsPanel({
   if (!isDevelopmentTask(task)) {
     return (
       <Card variant="elevated" className={`rounded-xl p-6 text-center ${className}`}>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           This is a general task. Switch to Development in edit to track pipeline, team roles, and dev tickets.
         </p>
       </Card>
@@ -136,13 +136,13 @@ export default function TaskDevDetailsPanel({
     <div className={`space-y-5 ${className}`}>
       {ticket && task.parentTask ? (
         <Card variant="elevated" className="rounded-xl px-5 py-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-2">
             Dev ticket under{' '}
-            <Link href={`/tasks/${task.parentId}`} className="font-semibold text-orange-700 hover:underline">
+            <Link href={`/tasks/${task.parentId}`} className="font-semibold text-accent hover:underline">
               {task.parentTask.name}
             </Link>
             {meta.ticketKey ? (
-              <span className="ml-2 rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
+              <span className="ml-2 rounded bg-canvas px-2 py-0.5 font-mono text-xs text-ink-2">
                 {meta.ticketKey}
               </span>
             ) : null}
@@ -163,11 +163,11 @@ export default function TaskDevDetailsPanel({
           padding={false}
           className={`overflow-hidden rounded-xl ${major ? 'lg:col-span-2' : ''}`}
         >
-          <div className="border-b border-gray-100 px-6 py-5">
-            <h2 className="text-lg font-semibold text-gray-900">
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="text-lg font-semibold text-ink">
               {ticket ? 'Ticket details' : 'Development scope'}
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-2">
               {editingScope
                 ? 'Update classification, delivery links, and acceptance criteria.'
                 : ticket
@@ -187,11 +187,11 @@ export default function TaskDevDetailsPanel({
                 isTicket={ticket}
                 embedded
               />
-              {saveError && editingScope ? <p className="text-sm text-red-600">{saveError}</p> : null}
+              {saveError && editingScope ? <p className="text-sm text-rose-ink">{saveError}</p> : null}
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-6 border-b border-gray-100 px-6 py-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 border-b border-line px-6 py-5 sm:grid-cols-2">
                 {ticket ? (
                   <DetailItem label="Ticket type">{optionLabel(DEV_TICKET_TYPE_OPTIONS, meta.ticketType)}</DetailItem>
                 ) : (
@@ -207,15 +207,15 @@ export default function TaskDevDetailsPanel({
                 {!ticket ? <DetailItem label="Release">{meta.releaseVersion || '—'}</DetailItem> : null}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 border-b border-gray-100 px-6 py-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 border-b border-line px-6 py-5 sm:grid-cols-2">
                 <DetailItem label="Branch">
                   {meta.branch ? (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-gray-800">
-                      <GitBranch className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink">
+                      <GitBranch className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                       {meta.branch}
                     </span>
                   ) : (
-                    '—'
+ '—'
                   )}
                 </DetailItem>
                 <DetailItem label="Repository">{meta.repo || '—'}</DetailItem>
@@ -225,14 +225,14 @@ export default function TaskDevDetailsPanel({
                       href={meta.prUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
                     >
                       <GitPullRequest className="h-3.5 w-3.5" aria-hidden />
                       Open PR
                       <ExternalLink className="h-3 w-3 opacity-70" aria-hidden />
                     </a>
                   ) : (
-                    '—'
+ '—'
                   )}
                 </DetailItem>
               </div>
@@ -240,18 +240,18 @@ export default function TaskDevDetailsPanel({
               {!ticket ? (
                 <div className="px-6 py-5">
                   <div className="mb-3 flex items-center gap-2">
-                    <CheckSquare className="h-4 w-4 text-orange-600" aria-hidden />
-                    <h3 className="text-sm font-semibold text-gray-900">
+                    <CheckSquare className="h-4 w-4 text-accent" aria-hidden />
+                    <h3 className="text-sm font-semibold text-ink">
                       Acceptance criteria
                       {criteriaTotal > 0 ? (
-                        <span className="ml-2 font-normal text-gray-500">
+                        <span className="ml-2 font-normal text-ink-2">
                           ({criteriaDone}/{criteriaTotal} done)
                         </span>
                       ) : null}
                     </h3>
                   </div>
                   {criteriaTotal === 0 ? (
-                    <p className="text-sm text-gray-500">No acceptance criteria defined.</p>
+                    <p className="text-sm text-ink-2">No acceptance criteria defined.</p>
                   ) : (
                     <ul className="space-y-2">
                       {meta.acceptanceCriteria.map((item) => (
@@ -259,15 +259,15 @@ export default function TaskDevDetailsPanel({
                           key={item.id}
                           className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
                             item.done
-                              ? 'border-emerald-100 bg-emerald-50/80 text-emerald-950'
-                              : 'border-gray-100 bg-gray-50/80 text-gray-800'
+                              ? 'border-sage bg-sage/80 text-sage-ink'
+                              : 'border-line bg-canvas/80 text-ink'
                           }`}
                         >
                           <span
                             className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-bold ${
                               item.done
-                                ? 'border-emerald-400 bg-emerald-500 text-white'
-                                : 'border-gray-300 bg-white text-transparent'
+                                ? 'border-line bg-sage-ink text-white'
+                                : 'border-line bg-white text-transparent'
                             }`}
                             aria-hidden
                           >
@@ -296,12 +296,12 @@ export default function TaskDevDetailsPanel({
 
         {major ? (
           <div className="flex flex-col lg:col-span-1">
-            <div className="flex min-h-full flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="flex min-h-full flex-1 flex-col overflow-hidden rounded-card bg-white shadow-card">
               {editingRoles ? (
                 <div className="flex flex-1 flex-col space-y-4 p-5">
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-900">Team & roles</h3>
-                    <p className="mt-0.5 text-xs text-gray-500">Assign Developer, BA, QA, Tester, and Tech Lead.</p>
+                    <h3 className="text-sm font-semibold text-ink">Team & roles</h3>
+                    <p className="mt-0.5 text-xs text-ink-2">Assign Developer, BA, QA, Tester, and Tech Lead.</p>
                   </div>
                   <TaskDevRolePickers
                     value={devDraft}
@@ -310,7 +310,7 @@ export default function TaskDevDetailsPanel({
                     disabled={saving}
                     compact
                   />
-                  {saveError && editingRoles ? <p className="text-sm text-red-600">{saveError}</p> : null}
+                  {saveError && editingRoles ? <p className="text-sm text-rose-ink">{saveError}</p> : null}
                 </div>
               ) : (
                 <DevTeamRolesPanel task={task} users={users} compact className="border-0" />

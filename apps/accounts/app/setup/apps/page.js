@@ -87,12 +87,12 @@ function AppsForm() {
         })}
       </div>
 
-      <p className="mt-5 rounded-xl bg-[#FFF1E8] px-4 py-3.5 text-[15px] text-[#5C3412]">
+      <p className="mt-5 rounded-card bg-[#FFF1E8] px-4 py-3.5 text-[15px] text-[#5C3412]">
         {picked.length
           ? `${picked.map((a) => APP_META[a.slug]?.name || a.name).join(' and ')} — free until ${trialEnd}. We’ll remind you 4 days and 1 day before each trial ends.`
           : 'Pick at least one app to start.'}
       </p>
-      <Button type="button" onClick={submit} variant="primary" size="lg" loading={submitting} disabled={!picked.length} className="mt-5 w-full !rounded-xl">
+      <Button type="button" onClick={submit} variant="primary" size="lg" loading={submitting} disabled={!picked.length} className="mt-5 w-full !rounded-card">
         Start free trial
       </Button>
     </AuthLayout>

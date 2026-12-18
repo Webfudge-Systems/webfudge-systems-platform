@@ -78,7 +78,7 @@ export default function AuthLayout({ children, steps, current, aside = true, top
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#A3A3A3]">Running on Webfudge software</p>
             <div className="grid grid-cols-4 gap-2">
               {LOGOS.map((l) => (
-                <div key={l.alt} className={`flex h-14 items-center justify-center overflow-hidden rounded-xl ${l.bg}`}>
+                <div key={l.alt} className={`flex h-14 items-center justify-center overflow-hidden rounded-card ${l.bg}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.src} alt={l.alt} className={`${l.img} w-auto`} />
                 </div>

@@ -78,7 +78,7 @@ export function UpgradePrompt({ app, title, message, requiredTier = 'pro', isAdm
 
   if (compact) {
     return (
-      <div role="status" className={`flex flex-wrap items-center gap-3 rounded-xl border border-[#F8D3BC] bg-[#FFF6F0] px-4 py-3 ${className}`}>
+      <div role="status" className={`flex flex-wrap items-center gap-3 rounded-card border border-[#F8D3BC] bg-[#FFF6F0] px-4 py-3 ${className}`}>
         <Lock className="h-4 w-4 flex-shrink-0 text-[#B84A0B]" aria-hidden="true" />
         <span className="min-w-0 flex-1 text-sm text-[#5C3412]">
           {title && <strong className="font-semibold">{title}. </strong>}
@@ -91,7 +91,7 @@ export function UpgradePrompt({ app, title, message, requiredTier = 'pro', isAdm
 
   return (
     <div role="status" className={`flex flex-col items-center rounded-2xl border border-[#F8D3BC] bg-[#FFF6F0] px-6 py-8 text-center ${className}`}>
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#B84A0B]">
+      <span className="flex h-11 w-11 items-center justify-center rounded-card bg-white text-[#B84A0B]">
         <Lock className="h-5 w-5" aria-hidden="true" />
       </span>
       {title && <h3 className="mt-3 text-base font-semibold text-[#0F0F0F]">{title}</h3>}

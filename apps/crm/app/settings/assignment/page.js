@@ -9,7 +9,7 @@ import assignmentService, { ASSIGNMENT_STRATEGIES, MATCH_FIELDS } from '../../..
 import { canManageCRM } from '../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
 
 const userName = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.username || u?.email || `User #${u?.id}`;
 const splitList = (text) =>
@@ -21,7 +21,7 @@ const splitList = (text) =>
 const EMPTY_RULE = { name: '', strategy: 'round_robin', assigneeIds: [], maxOpenLeads: '', match: {}, enabled: true };
 
 function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -61,11 +61,11 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Rule name</span>
+          <span className="mb-1 block font-medium text-ink-2">Rule name</span>
           <input className={inputClass} value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="West region inbound" required />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-gray-700">How to pick the owner</span>
+          <span className="mb-1 block font-medium text-ink-2">How to pick the owner</span>
           <select className={inputClass} value={draft.strategy} onChange={(e) => set({ strategy: e.target.value })}>
             {ASSIGNMENT_STRATEGIES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -73,12 +73,12 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
               </option>
             ))}
           </select>
-          <span className="mt-1 block text-xs text-gray-500">{ASSIGNMENT_STRATEGIES.find((s) => s.value === draft.strategy)?.hint}</span>
+          <span className="mt-1 block text-xs text-ink-2">{ASSIGNMENT_STRATEGIES.find((s) => s.value === draft.strategy)?.hint}</span>
         </label>
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-sm font-medium text-gray-700">Assign to</legend>
+        <legend className="mb-1 text-sm font-medium text-ink-2">Assign to</legend>
         <div className="flex flex-wrap gap-2">
           {users.map((u) => {
             const on = draft.assigneeIds.includes(Number(u.id));
@@ -88,7 +88,7 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
                 type="button"
                 onClick={() => toggleUser(Number(u.id))}
                 aria-pressed={on}
-                className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-300 text-gray-700 hover:border-gray-400'}`}
+                className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:border-gray-400'}`}
               >
                 {userName(u)}
               </button>
@@ -98,11 +98,11 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
       </fieldset>
 
       <div>
-        <p className="mb-1 text-sm font-medium text-gray-700">Only for leads matching (leave empty for every lead)</p>
+        <p className="mb-1 text-sm font-medium text-ink-2">Only for leads matching (leave empty for every lead)</p>
         <div className="grid gap-3 md:grid-cols-2">
           {MATCH_FIELDS.map((f) => (
             <label key={f.key} className="block text-sm">
-              <span className="mb-1 block text-gray-600">{f.label}</span>
+              <span className="mb-1 block text-ink-2">{f.label}</span>
               <input
                 className={inputClass}
                 value={draft.matchText[f.key]}
@@ -112,7 +112,7 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
             </label>
           ))}
           <label className="block text-sm">
-            <span className="mb-1 block text-gray-600">Max open leads per person (optional)</span>
+            <span className="mb-1 block text-ink-2">Max open leads per person (optional)</span>
             <input
               type="number"
               min="1"
@@ -237,11 +237,11 @@ export default function AssignmentSettingsPage() {
         </div>
       ) : (
         <>
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">Assignment rules</h2>
-                <p className="mt-1 text-sm text-gray-600">
+                <h2 className="text-base font-semibold text-ink">Assignment rules</h2>
+                <p className="mt-1 text-sm text-ink-2">
                   Rules are checked top to bottom. The first rule that matches a new lead picks its owner. Applies to leads added
                   without an owner, imports and other sources. Leads that match no rule stay with whoever added them.
                 </p>
@@ -255,7 +255,7 @@ export default function AssignmentSettingsPage() {
             </div>
 
             {adding ? (
-              <div className="rounded-lg border border-orange-200 bg-orange-50/40 p-4">
+              <div className="rounded-lg border border-accent-soft bg-accent-soft/40 p-4">
                 <RuleForm
                   users={users}
                   busy={busy}
@@ -268,13 +268,13 @@ export default function AssignmentSettingsPage() {
             ) : null}
 
             {rules.length === 0 && !adding ? (
-              <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+              <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-ink-2">
                 No rules yet. New leads go to whoever adds them.
               </p>
             ) : (
               <ol className="space-y-3">
                 {rules.map((rule, i) => (
-                  <li key={rule.id} className="rounded-lg border border-gray-200 p-4">
+                  <li key={rule.id} className="rounded-lg border border-line p-4">
                     {editingId === rule.id ? (
                       <RuleForm
                         initial={rule}
@@ -288,22 +288,22 @@ export default function AssignmentSettingsPage() {
                     ) : (
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-gray-900">
+                          <p className="font-medium text-ink">
                             {i + 1}. {rule.name}
                             {rule.enabled === false ? (
-                              <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">Off</span>
+                              <span className="ml-2 rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-2">Off</span>
                             ) : null}
                           </p>
-                          <p className="mt-1 text-sm text-gray-600">
+                          <p className="mt-1 text-sm text-ink-2">
                             {ASSIGNMENT_STRATEGIES.find((s) => s.value === rule.strategy)?.label} between{' '}
                             {rule.assigneeIds.map((id) => userName(usersById.get(Number(id)) || { id })).join(', ')}
                             {rule.maxOpenLeads ? ` · max ${rule.maxOpenLeads} open leads each` : ''}
                           </p>
-                          <p className="mt-0.5 text-xs text-gray-500">{matchSummary(rule.match)}</p>
+                          <p className="mt-0.5 text-xs text-ink-2">{matchSummary(rule.match)}</p>
                         </div>
                         {canEdit ? (
                           <div className="flex items-center gap-1">
-                            <label className="mr-2 inline-flex items-center gap-1.5 text-sm text-gray-700">
+                            <label className="mr-2 inline-flex items-center gap-1.5 text-sm text-ink-2">
                               <input
                                 type="checkbox"
                                 checked={rule.enabled !== false}
@@ -312,18 +312,18 @@ export default function AssignmentSettingsPage() {
                               />
                               On
                             </label>
-                            <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-40" onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label="Move up">
+                            <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-40" onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label="Move up">
                               <ArrowUp className="h-4 w-4" />
                             </button>
-                            <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-40" onClick={() => move(i, 1)} disabled={busy || i === rules.length - 1} aria-label="Move down">
+                            <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-40" onClick={() => move(i, 1)} disabled={busy || i === rules.length - 1} aria-label="Move down">
                               <ArrowDown className="h-4 w-4" />
                             </button>
-                            <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100" onClick={() => setEditingId(rule.id)} aria-label={`Edit ${rule.name}`}>
+                            <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas" onClick={() => setEditingId(rule.id)} aria-label={`Edit ${rule.name}`}>
                               <Pencil className="h-4 w-4" />
                             </button>
                             <button
                               type="button"
-                              className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                              className="rounded p-1.5 text-red-500 hover:bg-rose-soft"
                               onClick={() => window.confirm(`Delete the rule "${rule.name}"?`) && run(() => assignmentService.removeRule(rule.id), 'Rule deleted.')}
                               aria-label={`Delete ${rule.name}`}
                             >
@@ -339,8 +339,8 @@ export default function AssignmentSettingsPage() {
             )}
 
             {canEdit && rules.length ? (
-              <form onSubmit={runTest} className="rounded-lg bg-gray-50 p-4">
-                <p className="mb-2 text-sm font-medium text-gray-700">Try it: who would get a lead from…</p>
+              <form onSubmit={runTest} className="rounded-lg bg-canvas p-4">
+                <p className="mb-2 text-sm font-medium text-ink-2">Try it: who would get a lead from…</p>
                 <div className="grid gap-2 md:grid-cols-5">
                   {[
                     ['city', 'City'],
@@ -357,7 +357,7 @@ export default function AssignmentSettingsPage() {
                     Test rules
                   </Button>
                   {testResult !== undefined ? (
-                    <span className="text-sm text-gray-700" role="status">
+                    <span className="text-sm text-ink-2" role="status">
                       {testResult
                         ? `${userName(usersById.get(Number(testResult.userId)) || { id: testResult.userId })} (rule "${testResult.ruleName}")`
                         : 'No rule matches. The lead stays with whoever adds it.'}
@@ -368,21 +368,21 @@ export default function AssignmentSettingsPage() {
             ) : null}
           </Card>
 
-          <Card className="border border-gray-200 p-5">
+          <Card className="border border-line p-5">
             <form onSubmit={saveSla} className="space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">First-contact SLA</h2>
-                <p className="mt-1 text-sm text-gray-600">
+                <h2 className="text-base font-semibold text-ink">First-contact SLA</h2>
+                <p className="mt-1 text-sm text-ink-2">
                   A lead counts as contacted once its status moves past New or a meeting is logged with it. Missed SLAs show on the
                   dashboard and notify the owner.
                 </p>
               </div>
-              <label className="flex items-center gap-2 text-sm text-gray-800">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input type="checkbox" checked={sla.enabled} disabled={!canEdit} onChange={(e) => setSla((s) => ({ ...s, enabled: e.target.checked }))} />
                 Track first-contact time for new leads
               </label>
               <label className="block max-w-xs text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Contact within (minutes)</span>
+                <span className="mb-1 block font-medium text-ink-2">Contact within (minutes)</span>
                 <input
                   type="number"
                   min="5"
@@ -393,7 +393,7 @@ export default function AssignmentSettingsPage() {
                   onChange={(e) => setSla((s) => ({ ...s, firstContactMinutes: e.target.value }))}
                 />
               </label>
-              <label className="flex items-center gap-2 text-sm text-gray-800">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={sla.reassignOnBreach}
@@ -402,7 +402,7 @@ export default function AssignmentSettingsPage() {
                 />
                 When missed, reassign the lead to the next person from the matching rule
               </label>
-              <label className="flex items-center gap-2 text-sm text-gray-800">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={assignment.applyToRepCreated}

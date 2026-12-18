@@ -158,11 +158,11 @@ export default function EditContactPage() {
         const [lcRes, caRes] = await Promise.allSettled([
           leadCompanyService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 200,
+ 'pagination[pageSize]': 200,
           }),
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 200,
+ 'pagination[pageSize]': 200,
           }),
         ]);
         if (cancelled) return;
@@ -325,17 +325,17 @@ export default function EditContactPage() {
   };
 
   const headerUpdateButtonClassName =
-    'min-w-[180px] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60';
+ 'min-w-[180px] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60';
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Contact updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting…</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Contact updated successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
     );
@@ -360,8 +360,8 @@ export default function EditContactPage() {
           showActions={false}
         />
         <Card variant="elevated" className="rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold text-gray-900">You can view this contact, but cannot edit it.</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+          <h2 className="text-xl font-semibold text-ink">You can view this contact, but cannot edit it.</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
             Members can edit only contacts assigned to them. Managers and admins can manage contacts across the team.
           </p>
           <Link href={`/sales/contacts/${id}`} className="mt-6 inline-flex">
@@ -397,7 +397,7 @@ export default function EditContactPage() {
         >
           <div className="flex items-center justify-end gap-3">
             <Link href={`/sales/contacts/${id}`}>
-              <Button type="button" variant="secondary" className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700">
+              <Button type="button" variant="secondary" className="rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
@@ -416,19 +416,19 @@ export default function EditContactPage() {
         ) : (
           <div className="mt-6 space-y-6">
             {submitError ? (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4 text-center">
+              <p className="text-sm text-rose-ink bg-rose-soft border border-rose-soft rounded-xl p-4 text-center">
                 {submitError}
               </p>
             ) : null}
 
             <Card className="rounded-xl p-6" variant="elevated">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shadow-sm">
                   <User className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Basic Information</h2>
-                  <p className="text-sm text-gray-500">Personal and status details</p>
+                  <h2 className="text-lg font-semibold text-ink">Basic Information</h2>
+                  <p className="text-sm text-ink-2">Personal and status details</p>
                 </div>
               </div>
 
@@ -478,12 +478,12 @@ export default function EditContactPage() {
 
             <Card className="rounded-xl p-6" variant="elevated">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shadow-sm">
                   <Briefcase className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Professional Information</h2>
-                  <p className="text-sm text-gray-500">Work and role details</p>
+                  <h2 className="text-lg font-semibold text-ink">Professional Information</h2>
+                  <p className="text-sm text-ink-2">Work and role details</p>
                 </div>
               </div>
 
@@ -506,12 +506,12 @@ export default function EditContactPage() {
 
             <Card className="rounded-xl p-6" variant="elevated">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shadow-sm">
                   <Building2 className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Company Association</h2>
-                  <p className="text-sm text-gray-500">
+                  <h2 className="text-lg font-semibold text-ink">Company Association</h2>
+                  <p className="text-sm text-ink-2">
                     Link to a lead company or client account (select one)
                   </p>
                 </div>
@@ -553,12 +553,12 @@ export default function EditContactPage() {
 
             <Card className="rounded-xl p-6" variant="elevated">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shadow-sm">
                   <MapPin className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Address Information</h2>
-                  <p className="text-sm text-gray-500">Primary location on file</p>
+                  <h2 className="text-lg font-semibold text-ink">Address Information</h2>
+                  <p className="text-sm text-ink-2">Primary location on file</p>
                 </div>
               </div>
 
@@ -585,12 +585,12 @@ export default function EditContactPage() {
 
             <Card className="rounded-xl p-6" variant="elevated">
               <div className="mb-4 flex items-start gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent shadow-sm">
                   <Hash className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Social & Additional Information</h2>
-                  <p className="text-sm text-gray-500">Links and notes</p>
+                  <h2 className="text-lg font-semibold text-ink">Social & Additional Information</h2>
+                  <p className="text-sm text-ink-2">Links and notes</p>
                 </div>
               </div>
 
@@ -624,7 +624,7 @@ export default function EditContactPage() {
                 <Button
                   type="button"
                   variant="secondary"
-                  className="w-full md:w-auto rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700"
+                  className="w-full md:w-auto rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancel

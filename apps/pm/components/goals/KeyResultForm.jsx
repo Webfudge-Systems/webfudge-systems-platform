@@ -66,11 +66,11 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
     >
       <div className="grid gap-3 md:grid-cols-6">
         <label className="text-sm md:col-span-3">
-          <span className="mb-1 block font-medium text-gray-700">Key result</span>
+          <span className="mb-1 block font-medium text-ink-2">Key result</span>
           <input className={inputClass} value={d.title} onChange={(e) => set('title', e.target.value)} required placeholder="Reach 200 newsletter signups" />
         </label>
         <label className="text-sm md:col-span-1">
-          <span className="mb-1 block font-medium text-gray-700">Measured by</span>
+          <span className="mb-1 block font-medium text-ink-2">Measured by</span>
           <select className={inputClass} value={d.metricType} onChange={(e) => set('metricType', e.target.value)} disabled={!!initial}>
             <option value="number">Number</option>
             <option value="percent">Percent</option>
@@ -78,7 +78,7 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
           </select>
         </label>
         <label className="text-sm md:col-span-2">
-          <span className="mb-1 block font-medium text-gray-700">Owner</span>
+          <span className="mb-1 block font-medium text-ink-2">Owner</span>
           <select className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
             <option value="">Objective owner</option>
             {users.map((u) => (
@@ -93,37 +93,37 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
       {!isTasks ? (
         <div className="grid gap-3 md:grid-cols-6">
           <label className="text-sm md:col-span-2">
-            <span className="mb-1 block font-medium text-gray-700">Start value</span>
+            <span className="mb-1 block font-medium text-ink-2">Start value</span>
             <input className={inputClass} value={d.startValue} onChange={(e) => set('startValue', e.target.value)} inputMode="decimal" />
           </label>
           <label className="text-sm md:col-span-2">
-            <span className="mb-1 block font-medium text-gray-700">Target</span>
+            <span className="mb-1 block font-medium text-ink-2">Target</span>
             <input className={inputClass} value={d.targetValue} onChange={(e) => set('targetValue', e.target.value)} inputMode="decimal" required placeholder={d.metricType === 'percent' ? '100' : '200'} />
           </label>
           {d.metricType === 'number' ? (
             <label className="text-sm md:col-span-2">
-              <span className="mb-1 block font-medium text-gray-700">Unit (optional)</span>
+              <span className="mb-1 block font-medium text-ink-2">Unit (optional)</span>
               <input className={inputClass} value={d.unit} onChange={(e) => set('unit', e.target.value)} placeholder="signups" />
             </label>
           ) : null}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          <fieldset className="rounded-lg border border-gray-200 p-3">
-            <legend className="px-1 text-sm font-medium text-gray-700">Whole projects</legend>
-            <p className="mb-2 text-xs text-gray-500">Every top-level task in these projects counts, including tasks added later.</p>
+          <fieldset className="rounded-lg border border-line p-3">
+            <legend className="px-1 text-sm font-medium text-ink-2">Whole projects</legend>
+            <p className="mb-2 text-xs text-ink-2">Every top-level task in these projects counts, including tasks added later.</p>
             <div className="max-h-44 space-y-1 overflow-y-auto">
               {projects.map((p) => (
-                <label key={p.id} className="flex items-center gap-2 text-sm text-gray-800">
+                <label key={p.id} className="flex items-center gap-2 text-sm text-ink">
                   <input type="checkbox" checked={d.projectIds.includes(p.id)} onChange={() => toggleProject(p.id)} />
                   <span className="truncate">{p.name}</span>
                 </label>
               ))}
-              {!projects.length ? <p className="text-xs text-gray-400">No projects you can see.</p> : null}
+              {!projects.length ? <p className="text-xs text-ink-3">No projects you can see.</p> : null}
             </div>
           </fieldset>
-          <fieldset className="rounded-lg border border-gray-200 p-3">
-            <legend className="px-1 text-sm font-medium text-gray-700">Individual tasks</legend>
+          <fieldset className="rounded-lg border border-line p-3">
+            <legend className="px-1 text-sm font-medium text-ink-2">Individual tasks</legend>
             <select className={`${inputClass} mb-2`} value={pickProject} onChange={(e) => setPickProject(e.target.value)} aria-label="Pick tasks from project">
               <option value="">Pick tasks from a project…</option>
               {projects.map((p) => (
@@ -133,24 +133,24 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
               ))}
             </select>
             <div className="max-h-36 space-y-1 overflow-y-auto">
-              {projectTasks === undefined ? <p className="text-xs text-gray-400">Loading tasks…</p> : null}
+              {projectTasks === undefined ? <p className="text-xs text-ink-3">Loading tasks…</p> : null}
               {(projectTasks || []).map((t) => (
-                <label key={t.id} className="flex items-center gap-2 text-sm text-gray-800">
+                <label key={t.id} className="flex items-center gap-2 text-sm text-ink">
                   <input type="checkbox" checked={taskIds.has(t.id)} onChange={() => toggleTask(t)} />
                   <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                  <span className="text-xs text-gray-400">{STATUS_LABEL[t.status] || t.status}</span>
+                  <span className="text-xs text-ink-3">{STATUS_LABEL[t.status] || t.status}</span>
                 </label>
               ))}
-              {projectTasks && !projectTasks.length ? <p className="text-xs text-gray-400">No tasks in this project.</p> : null}
+              {projectTasks && !projectTasks.length ? <p className="text-xs text-ink-3">No tasks in this project.</p> : null}
             </div>
             {d.tasks.length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-gray-100 pt-2">
+              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-line pt-2">
                 {d.tasks.map((t) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => toggleTask(t)}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-800 hover:bg-orange-100"
+                    className="inline-flex max-w-full items-center gap-1 rounded-full bg-sand-soft px-2 py-0.5 text-xs text-orange-800 hover:bg-sand-soft"
                     aria-label={`Unlink ${t.name}`}
                   >
                     <span className="truncate">{t.name}</span>

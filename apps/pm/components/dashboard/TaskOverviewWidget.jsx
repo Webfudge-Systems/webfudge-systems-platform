@@ -74,8 +74,8 @@ function TaskDonutChart({ stats }) {
             : null}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-bold tabular-nums leading-none text-gray-900">{total}</span>
-          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wide text-gray-500">
+          <span className="text-xl font-bold tabular-nums leading-none text-ink">{total}</span>
+          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wide text-ink-2">
             tasks
           </span>
         </div>
@@ -90,11 +90,11 @@ function TaskDonutChart({ stats }) {
                 style={{ backgroundColor: arc.color }}
                 aria-hidden
               />
-              <span className="font-medium text-gray-700">{arc.label}</span>
+              <span className="font-medium text-ink-2">{arc.label}</span>
             </span>
-            <span className="shrink-0 tabular-nums text-gray-600">
-              <span className="font-semibold text-gray-900">{arc.value}</span>
-              <span className="text-gray-400"> ({arc.percent}%)</span>
+            <span className="shrink-0 tabular-nums text-ink-2">
+              <span className="font-semibold text-ink">{arc.value}</span>
+              <span className="text-ink-3"> ({arc.percent}%)</span>
             </span>
           </li>
         ))}

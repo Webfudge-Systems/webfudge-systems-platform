@@ -18,23 +18,23 @@ export default function DevPipelineShowcase({
   const currentIndex = pipelineStageIndex(currentStage);
 
   return (
-    <div className={`rounded-xl border border-gray-200 bg-gradient-to-b from-white to-gray-50/80 p-5 ${className}`}>
+    <div className={`rounded-card border border-line bg-white p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Delivery pipeline</h3>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <h3 className="text-sm font-semibold text-ink">Delivery pipeline</h3>
+          <p className="mt-0.5 text-xs text-ink-2">
             {canEdit ? 'Click a stage to update status across the workflow.' : 'Current position in the dev workflow.'}
           </p>
         </div>
-        <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+        <span className="rounded-full bg-sky-soft px-2.5 py-1 text-xs font-semibold text-sky-ink">
           {DEV_PIPELINE_STAGES.find((s) => s.key === currentStage)?.label || currentStage}
         </span>
       </div>
 
       <div className="relative hidden sm:block">
-        <div className="absolute left-0 right-0 top-5 h-0.5 bg-gray-200" aria-hidden />
+        <div className="absolute left-0 right-0 top-5 h-0.5 bg-canvas-2" aria-hidden />
         <div
-          className="absolute left-0 top-5 h-0.5 bg-gradient-to-r from-violet-500 to-orange-500 transition-all duration-500"
+          className="absolute left-0 top-5 h-0.5 bg-ink transition-all duration-500"
           style={{
             width: currentIndex <= 0 ? '0%' : `${(currentIndex / (DEV_PIPELINE_STAGES.length - 1)) * 100}%`,
           }}
@@ -55,10 +55,10 @@ export default function DevPipelineShowcase({
                   onClick={() => clickable && onStageChange?.(stage.key)}
                   className={`group relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-bold transition-all ${
                     isComplete
-                      ? 'border-violet-500 bg-violet-500 text-white shadow-md shadow-violet-200'
+                      ? 'border-line bg-sky-ink text-white shadow-card shadow-violet-200'
                       : isCurrent
-                        ? 'border-orange-500 bg-white text-orange-600 shadow-md ring-4 ring-orange-100'
-                        : 'border-gray-200 bg-white text-gray-400'
+                        ? 'border-accent bg-white text-accent shadow-card ring-4 ring-accent-soft'
+                        : 'border-line bg-white text-ink-3'
                   } ${clickable ? 'cursor-pointer hover:scale-105' : 'cursor-default'}`}
                   title={stage.label}
                   aria-current={isCurrent ? 'step' : undefined}
@@ -67,7 +67,7 @@ export default function DevPipelineShowcase({
                 </button>
                 <span
                   className={`mt-2 max-w-[4.5rem] text-center text-[10px] font-semibold uppercase tracking-wide ${
-                    isCurrent ? 'text-orange-600' : isComplete ? 'text-violet-700' : isUpcoming ? 'text-gray-400' : 'text-gray-500'
+                    isCurrent ? 'text-accent' : isComplete ? 'text-sky-ink' : isUpcoming ? 'text-ink-3' : 'text-ink-2'
                   }`}
                 >
                   {stage.shortLabel}
@@ -92,24 +92,24 @@ export default function DevPipelineShowcase({
                 onClick={() => clickable && onStageChange?.(stage.key)}
                 className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition ${
                   isCurrent
-                    ? 'border-orange-200 bg-orange-50'
+                    ? 'border-accent-soft bg-accent-soft'
                     : isComplete
-                      ? 'border-violet-100 bg-violet-50/50'
-                      : 'border-gray-100 bg-white'
+                      ? 'border-sky-soft bg-sky-soft/50'
+                      : 'border-line bg-white'
                 } ${clickable ? 'active:scale-[0.99]' : ''}`}
               >
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     isComplete
-                      ? 'bg-violet-500 text-white'
+                      ? 'bg-sky-ink text-white'
                       : isCurrent
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-gray-100 text-gray-500'
+                        ? 'bg-accent text-white'
+                        : 'bg-canvas text-ink-2'
                   }`}
                 >
                   {isComplete ? <Check className="h-3.5 w-3.5" /> : index + 1}
                 </span>
-                <span className={`text-sm font-medium ${isCurrent ? 'text-orange-900' : 'text-gray-800'}`}>
+                <span className={`text-sm font-medium ${isCurrent ? 'text-accent' : 'text-ink'}`}>
                   {stage.label}
                 </span>
               </button>

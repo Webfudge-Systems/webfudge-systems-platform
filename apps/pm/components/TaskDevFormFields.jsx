@@ -158,7 +158,7 @@ export default function TaskDevFormFields({
           </Button>
         </div>
         {meta.acceptanceCriteria.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-3 text-xs text-gray-500">
+          <p className="rounded-lg border border-dashed border-line bg-white px-3 py-3 text-xs text-ink-2">
             No criteria yet. Add items that define when this task is done.
           </p>
         ) : (
@@ -167,7 +167,7 @@ export default function TaskDevFormFields({
               <li key={item.id} className="flex items-start gap-2">
                 <input
                   type="checkbox"
-                  className="mt-2.5 h-4 w-4 shrink-0 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                  className="mt-2.5 h-4 w-4 shrink-0 rounded border-line text-accent focus:ring-accent"
                   checked={Boolean(item.done)}
                   onChange={(e) => updateCriterion(item.id, { done: e.target.checked })}
                   disabled={disabled}
@@ -184,7 +184,7 @@ export default function TaskDevFormFields({
                   type="button"
                   onClick={() => removeCriterion(item.id)}
                   disabled={disabled}
-                  className="mt-1 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                  className="mt-1 rounded-lg p-2 text-ink-3 hover:bg-rose-soft hover:text-rose-ink disabled:opacity-50"
                   aria-label="Remove criterion"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -203,10 +203,10 @@ export default function TaskDevFormFields({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+    <section className="space-y-4 rounded-xl border border-line bg-canvas/60 p-4">
       <div>
-        <h3 className="text-sm font-semibold text-gray-900">Development details</h3>
-        <p className="mt-0.5 text-xs text-gray-500">Classification, delivery links, and acceptance criteria.</p>
+        <h3 className="text-sm font-semibold text-ink">Development details</h3>
+        <p className="mt-0.5 text-xs text-ink-2">Classification, delivery links, and acceptance criteria.</p>
       </div>
       {fields}
     </section>

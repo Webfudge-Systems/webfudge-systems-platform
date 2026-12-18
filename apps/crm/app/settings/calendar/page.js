@@ -26,8 +26,8 @@ function Toggle({ checked, onChange, disabled, label, hint }) {
     <label className="flex cursor-pointer items-start gap-3 text-sm">
       <input type="checkbox" className="mt-1" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        <span className="font-medium text-gray-900">{label}</span>
-        <span className="block text-xs text-gray-500">{hint}</span>
+        <span className="font-medium text-ink">{label}</span>
+        <span className="block text-xs text-ink-2">{hint}</span>
       </span>
     </label>
   );
@@ -68,7 +68,7 @@ export default function CalendarSettingsPage() {
     <div className="space-y-6">
       <CRMPageHeader title="Calendar" subtitle="Connect Google Calendar or Outlook so meetings with your leads stay in step and your booking page only offers times you are free." breadcrumb={BREADCRUMB} />
       {message ? (
-        <div className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`} role={message.tone === 'error' ? 'alert' : 'status'}>
+        <div className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink'}`} role={message.tone === 'error' ? 'alert' : 'status'}>
           {message.text}
         </div>
       ) : null}
@@ -76,20 +76,20 @@ export default function CalendarSettingsPage() {
         <div className="flex justify-center py-10"><LoadingSpinner /></div>
       ) : (
         <>
-          <Card className="space-y-4 border border-gray-200 p-5">
-            <h2 className="text-base font-semibold text-gray-900">Your calendar</h2>
-            <p className="text-sm text-gray-600">
+          <Card className="space-y-4 border border-line p-5">
+            <h2 className="text-base font-semibold text-ink">Your calendar</h2>
+            <p className="text-sm text-ink-2">
               Only calendar events that include a lead or contact from Grow are saved as meetings. Everything else on your calendar is ignored, and only busy/free times are read for your booking page. Each person connects their own calendar.
             </p>
             {status.accounts.map((a) => (
-              <div key={a.id} className="space-y-3 rounded-lg border border-gray-200 px-4 py-3 text-sm">
+              <div key={a.id} className="space-y-3 rounded-lg border border-line px-4 py-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-medium text-gray-900">{PROVIDER_LABEL[a.provider]} · {a.email}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-medium text-ink">{PROVIDER_LABEL[a.provider]} · {a.email}</p>
+                    <p className="text-xs text-ink-2">
                       {a.status === 'reconnect' ? 'Needs reconnecting' : a.lastSyncAt ? `Last synced ${new Date(a.lastSyncAt).toLocaleString('en-IN')}` : 'Not synced yet'} · {a.eventsPulled} brought in · {a.eventsPushed} sent out
                     </p>
-                    {a.lastError ? <p className="text-xs text-red-600">{a.lastError}</p> : null}
+                    {a.lastError ? <p className="text-xs text-rose-ink">{a.lastError}</p> : null}
                   </div>
                   <div className="flex gap-2">
                     {a.status === 'reconnect' ? (
@@ -115,9 +115,9 @@ export default function CalendarSettingsPage() {
                 </Button>
               ))}
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-2">
               Set your weekly hours, meeting length and buffer on your{' '}
-              <Link href="/meetings/booking-page" className="font-medium text-orange-600 hover:underline">booking page</Link>.
+              <Link href="/meetings/booking-page" className="font-medium text-accent hover:underline">booking page</Link>.
             </p>
           </Card>
         </>

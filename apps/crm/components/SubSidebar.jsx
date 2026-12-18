@@ -28,14 +28,17 @@ export default function SubSidebar({
         key={item.id}
         href={item.href}
         onClick={() => onNavigate(item.href)}
-        className={`flex items-center gap-3 p-3 rounded-lg transition-colors duration-150 ${
-          isItemActive
-            ? 'bg-blue-50 text-blue-700 border border-blue-200'
-            : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+        className={`group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors ${
+          isItemActive ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'
         }`}
       >
-        {item.icon && <item.icon className="w-4 h-4" />}
-        <span className="text-sm font-medium">{item.label}</span>
+        {item.icon && (
+          <item.icon
+            className={`h-[18px] w-[18px] ${isItemActive ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`}
+            strokeWidth={1.75}
+          />
+        )}
+        <span>{item.label}</span>
       </Link>
     )
   }
@@ -46,87 +49,55 @@ export default function SubSidebar({
 
   if (!sectionData) return null
 
+  const panel = (
+    <>
+      <div className="flex items-center justify-between px-5 pb-3 pt-5">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas text-ink-2 transition-colors hover:text-ink"
+            aria-label="Back"
+          >
+            <ChevronLeft className="h-[18px] w-[18px]" />
+          </button>
+          <div>
+            <h2 className="text-base font-semibold capitalize text-ink">{sectionData.label}</h2>
+            <p className="text-xs text-ink-3">Navigation</p>
+          </div>
+        </div>
+        <button
+          onClick={onClose}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas text-ink-2 transition-colors hover:text-ink"
+          aria-label="Close"
+        >
+          <X className="h-[18px] w-[18px]" />
+        </button>
+      </div>
+      <div className="max-h-[calc(100vh-110px)] space-y-0.5 overflow-y-auto px-3 pb-4">
+        {sectionData.children?.map((item) => renderNavigationItem(item))}
+      </div>
+    </>
+  )
+
   return (
     <>
       {/* Mobile Overlay */}
       <div className="fixed inset-0 z-40 lg:hidden">
-        {/* Backdrop */}
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
-          onClick={onClose}
-        />
-
-        {/* Mobile Sub Sidebar */}
-        <div className="fixed right-4 top-4 bottom-4 w-80 bg-white shadow-xl rounded-xl transform transition-transform duration-300 ease-in-out">
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={onClose}
-                className="p-1 hover:bg-gray-200 rounded-lg transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5 text-gray-600" />
-              </button>
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900 capitalize">
-                  {sectionData.label}
-                </h2>
-                <p className="text-sm text-gray-600">Navigation</p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              <X className="w-5 h-5 text-gray-600" />
-            </button>
-          </div>
-
-          {/* Navigation Content */}
-          <div className="p-4 space-y-2 max-h-[calc(100vh-80px)] overflow-y-auto">
-            {sectionData.children?.map((item) => renderNavigationItem(item))}
-          </div>
+        <div className="fixed inset-0 bg-ink/30 transition-opacity" onClick={onClose} />
+        <div className="fixed bottom-4 right-4 top-4 w-80 transform rounded-card bg-white shadow-card transition-transform duration-300 ease-in-out">
+          {panel}
         </div>
       </div>
 
       {/* Desktop Sub Sidebar */}
       <div className="hidden lg:block">
-        {/* Desktop Backdrop */}
-        {isOpen && <div className="fixed inset-0 bg-black bg-opacity-25 z-50" onClick={onClose} />}
-
+        {isOpen && <div className="fixed inset-0 z-50 bg-ink/20" onClick={onClose} />}
         <div
-          className={`fixed right-4 top-4 bottom-4 w-80 bg-white overflow-hidden shadow-xl rounded-2xl transform transition-transform duration-300 ease-in-out z-[60] ${
+          className={`fixed bottom-4 right-4 top-4 z-[60] w-80 transform overflow-hidden rounded-card bg-white shadow-card transition-transform duration-300 ease-in-out ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={onClose}
-                className="p-1 hover:bg-gray-200 rounded-lg transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5 text-gray-600" />
-              </button>
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900 capitalize">
-                  {sectionData.label}
-                </h2>
-                <p className="text-sm text-gray-600">Navigation</p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              <X className="w-5 h-5 text-gray-600" />
-            </button>
-          </div>
-
-          {/* Navigation Content */}
-          <div className="p-4 space-y-2 max-h-[calc(100vh-80px)] overflow-y-auto">
-            {sectionData.children?.map((item) => renderNavigationItem(item))}
-          </div>
+          {panel}
         </div>
       </div>
     </>

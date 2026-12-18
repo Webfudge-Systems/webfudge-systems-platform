@@ -1,29 +1,30 @@
-/** Shared color tokens for dashboard stacked bar charts */
+/** Shared color tokens for dashboard stacked bar charts (Fudge Minimal UI: one accent, soft sage, hatched remainder) */
 
 export const STACK_SERIES = {
   overdue: {
     key: 'overdue',
     label: 'Overdue',
-    color: '#ef4444',
-    dot: 'bg-red-500',
-    text: 'text-red-700',
-    pill: 'bg-red-50 text-red-800 ring-red-200/80',
+    color: '#F5630F',
+    dot: 'bg-accent',
+    text: 'text-accent',
+    pill: 'bg-accent-soft text-accent ring-transparent',
   },
   pending: {
     key: 'pending',
     label: 'Pending',
-    color: '#ea580c',
-    dot: 'bg-orange-500',
-    text: 'text-orange-700',
-    pill: 'bg-orange-50 text-orange-800 ring-orange-200/80',
+    // Rendered with a hatch pattern in the stacked bar; this is the flat fallback.
+    color: '#CFCDC2',
+    dot: 'bg-ink-3',
+    text: 'text-ink-2',
+    pill: 'bg-canvas-2 text-ink-2 ring-transparent',
   },
   completed: {
     key: 'completed',
     label: 'Completed',
-    color: '#22c55e',
-    dot: 'bg-emerald-500',
-    text: 'text-emerald-700',
-    pill: 'bg-emerald-50 text-emerald-800 ring-emerald-200/80',
+    color: '#C3DDAA',
+    dot: 'bg-sage-ink',
+    text: 'text-sage-ink',
+    pill: 'bg-sage text-sage-ink ring-transparent',
   },
 }
 

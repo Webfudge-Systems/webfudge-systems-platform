@@ -6,7 +6,7 @@ const COLOR_SWATCH = {
   blue: 'bg-blue-500',
   violet: 'bg-violet-500',
   amber: 'bg-amber-500',
-  orange: 'bg-orange-500',
+  orange: 'bg-accent',
   emerald: 'bg-emerald-500',
   red: 'bg-red-500',
   teal: 'bg-teal-500',
@@ -25,7 +25,7 @@ const FIELD_LABELS = {
 };
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+ 'w-full rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
 
 /**
  * Editable, ordered list of stages (deal pipeline) or statuses (lead list).
@@ -62,7 +62,7 @@ export default function StagesEditor({
 
   return (
     <div className="space-y-2">
-      <div className="hidden grid-cols-12 gap-2 px-2 text-xs font-semibold uppercase tracking-wide text-gray-500 md:grid">
+      <div className="hidden grid-cols-12 gap-2 px-2 text-xs font-semibold uppercase tracking-wide text-ink-2 md:grid">
         <span className="col-span-4">Name</span>
         <span className="col-span-2">Type</span>
         <span className="col-span-2">Colour</span>
@@ -72,7 +72,7 @@ export default function StagesEditor({
       {stages.map((stage, index) => {
         const locked = stage.key && lockedKeys.includes(stage.key);
         return (
-          <div key={stage.key || `new-${index}`} className="rounded-xl border border-gray-200 bg-white p-2.5">
+          <div key={stage.key || `new-${index}`} className="rounded-xl border border-line bg-white p-2.5">
             <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-12">
               <input
                 className={`${inputClass} col-span-2 md:col-span-4`}
@@ -121,14 +121,14 @@ export default function StagesEditor({
                   disabled={disabled}
                 />
               ) : (
-                <span className="text-xs text-gray-400 md:col-span-2">{locked ? 'System status' : ''}</span>
+                <span className="text-xs text-ink-3 md:col-span-2">{locked ? 'System status' : ''}</span>
               )}
               <div className="col-span-2 flex items-center justify-end gap-1 md:col-span-2">
                 <button
                   type="button"
                   onClick={() => move(index, -1)}
                   disabled={disabled || index === 0}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30"
+                  className="rounded-lg p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30"
                   aria-label="Move up"
                 >
                   <ArrowUp className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function StagesEditor({
                   type="button"
                   onClick={() => move(index, 1)}
                   disabled={disabled || index === stages.length - 1}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30"
+                  className="rounded-lg p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30"
                   aria-label="Move down"
                 >
                   <ArrowDown className="h-4 w-4" />
@@ -146,7 +146,7 @@ export default function StagesEditor({
                   type="button"
                   onClick={() => remove(index)}
                   disabled={disabled || locked}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                  className="rounded-lg p-1.5 text-ink-2 hover:bg-rose-soft hover:text-rose-ink disabled:opacity-30"
                   aria-label="Remove"
                   title={locked ? 'System statuses can be renamed but not removed' : 'Remove'}
                 >
@@ -155,8 +155,8 @@ export default function StagesEditor({
               </div>
             </div>
             {entity === 'deal' && requiredFieldOptions.length ? (
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-gray-600">
-                <span className="font-medium text-gray-500">Required to enter:</span>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-ink-2">
+                <span className="font-medium text-ink-2">Required to enter:</span>
                 {requiredFieldOptions.map((f) => {
                   const checked = (stage.requiredFields || []).includes(f);
                   return (
@@ -186,7 +186,7 @@ export default function StagesEditor({
         <button
           type="button"
           onClick={add}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-400 hover:text-orange-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-2 text-sm font-medium text-ink-2 hover:border-accent hover:text-accent"
         >
           <Plus className="h-4 w-4" aria-hidden />
           {entity === 'deal' ? 'Add stage' : 'Add status'}

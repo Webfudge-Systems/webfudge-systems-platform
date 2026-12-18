@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import strapiClient from '../../../lib/strapiClient';
 
-const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100';
+const input = 'w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-100';
 
 function Field({ f, value, error, onChange }) {
   const common = { id: `f-${f.key}`, name: f.key, required: f.required, value: value || '', onChange: (e) => onChange(e.target.value), className: input };
@@ -29,7 +29,7 @@ function Field({ f, value, error, onChange }) {
   else control = <input type={{ phone: 'tel' }[f.type] || f.type} {...common} />;
   return (
     <div className="space-y-1">
-      <label htmlFor={`f-${f.key}`} className="text-sm font-medium text-gray-800">
+      <label htmlFor={`f-${f.key}`} className="text-sm font-medium text-ink">
         {f.label}
         {f.required ? <span className="text-rose-600"> *</span> : null}
       </label>
@@ -87,23 +87,23 @@ export default function IntakeFormPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="mx-auto max-w-xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="min-h-screen bg-canvas px-4 py-10">
+      <div className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8">
         {loadError ? (
-          <p className="text-sm text-gray-700">{loadError}</p>
+          <p className="text-sm text-ink-2">{loadError}</p>
         ) : !form ? (
-          <p className="text-sm text-gray-500">Loading…</p>
+          <p className="text-sm text-ink-2">Loading…</p>
         ) : done ? (
           <div className="space-y-2">
-            <h1 className="text-xl font-semibold text-gray-900">Request sent</h1>
-            <p className="text-sm text-gray-700">{done}</p>
+            <h1 className="text-xl font-semibold text-ink">Request sent</h1>
+            <p className="text-sm text-ink-2">{done}</p>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
             <div>
-              <p className="text-xs font-medium text-orange-700">{form.projectName}</p>
-              <h1 className="text-xl font-semibold text-gray-900">{form.name}</h1>
-              {form.intro ? <p className="mt-2 whitespace-pre-line text-sm text-gray-600">{form.intro}</p> : null}
+              <p className="text-xs font-medium text-accent">{form.projectName}</p>
+              <h1 className="text-xl font-semibold text-ink">{form.name}</h1>
+              {form.intro ? <p className="mt-2 whitespace-pre-line text-sm text-ink-2">{form.intro}</p> : null}
             </div>
             <Field f={{ key: 'name', label: 'Your name', type: 'text', required: true }} value={values.name} error={errors.name} onChange={(v) => setValues({ ...values, name: v })} />
             <Field f={{ key: 'email', label: 'Your email', type: 'email', required: true }} value={values.email} error={errors.email} onChange={(v) => setValues({ ...values, email: v })} />
@@ -115,7 +115,7 @@ export default function IntakeFormPage() {
               <input id="website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => setValues({ ...values, website: e.target.value })} />
             </div>
             {message ? <p className="text-sm text-rose-700">{message}</p> : null}
-            <button type="submit" disabled={sending} className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60">
+            <button type="submit" disabled={sending} className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">
               {sending ? 'Sending…' : 'Send request'}
             </button>
           </form>

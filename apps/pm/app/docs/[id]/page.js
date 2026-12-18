@@ -18,10 +18,10 @@ const AUTOSAVE_MS = 1200;
 const EMPTY_DOC = { type: 'doc', content: [{ type: 'paragraph' }] };
 
 const STATUS_CHIP = {
-  COMPLETED: 'bg-emerald-50 text-emerald-700',
+  COMPLETED: 'bg-sage text-sage-ink',
   IN_PROGRESS: 'bg-sky-50 text-sky-700',
-  INTERNAL_REVIEW: 'bg-violet-50 text-violet-700',
-  CANCELLED: 'bg-gray-100 text-gray-500',
+  INTERNAL_REVIEW: 'bg-sky-soft text-sky-ink',
+  CANCELLED: 'bg-canvas text-ink-2',
 };
 const statusLabel = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
 
@@ -341,7 +341,7 @@ export default function DocPage() {
     return (
       <div className="space-y-6 p-4 md:p-6">
         <PMPageHeader title="Doc" breadcrumb={[{ label: 'Dashboard', href: '/' }, { label: 'Docs', href: '/docs' }]} />
-        <Card className="p-6 text-sm text-gray-700">{loadError || 'Doc not found'}</Card>
+        <Card className="p-6 text-sm text-ink-2">{loadError || 'Doc not found'}</Card>
       </div>
     );
   }
@@ -375,7 +375,7 @@ export default function DocPage() {
       />
 
       {conflict ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-amber-300 bg-sand-soft px-4 py-3 text-sm text-amber-900" role="alert">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span className="flex-1">{conflict.message} Your edits are paused.</span>
           <Button size="sm" variant="outline" onClick={() => resolveConflict(false)}>Load their version</Button>
@@ -383,7 +383,7 @@ export default function DocPage() {
         </div>
       ) : null}
       {notice ? (
-        <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-sm text-orange-900" role="status">
+        <div className="flex items-center gap-2 rounded-card border border-accent-soft bg-sand-soft px-4 py-2.5 text-sm text-orange-900" role="status">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span className="flex-1">{notice}</span>
           <button type="button" className="text-xs font-medium underline" onClick={() => setNotice('')}>Dismiss</button>
@@ -400,9 +400,9 @@ export default function DocPage() {
               placeholder="Untitled doc"
               aria-label="Doc title"
               maxLength={200}
-              className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-gray-900 placeholder:text-gray-300 focus:outline-none disabled:text-gray-900"
+              className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-ink placeholder:text-ink-3 focus:outline-none disabled:text-ink"
             />
-            <span className={`text-xs ${saveState === 'error' || saveState === 'conflict' ? 'text-red-600' : 'text-gray-400'}`} aria-live="polite">
+            <span className={`text-xs ${saveState === 'error' || saveState === 'conflict' ? 'text-rose-ink' : 'text-ink-3'}`} aria-live="polite">
               {saveLabel}
             </span>
             {canEdit ? (
@@ -418,7 +418,7 @@ export default function DocPage() {
                   }
                 }}
                 aria-label="Doc type"
-                className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
+                className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink-2"
               >
                 {DOC_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
@@ -429,7 +429,7 @@ export default function DocPage() {
               <History className="mr-1.5 h-4 w-4" /> History{doc.versionCount ? ` (${doc.versionCount})` : ''}
             </Button>
             {meta.canDelete ? (
-              <button type="button" onClick={() => setDeleteOpen(true)} className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Delete doc" title="Delete doc">
+              <button type="button" onClick={() => setDeleteOpen(true)} className="rounded-lg p-2 text-ink-3 hover:bg-rose-soft hover:text-rose-ink" aria-label="Delete doc" title="Delete doc">
                 <Trash2 className="h-4 w-4" />
               </button>
             ) : null}
@@ -446,15 +446,15 @@ export default function DocPage() {
               />
             </div>
           ) : (
-            <p className="text-xs text-gray-500">You can read this doc. Ask a project editor for write access to change it.</p>
+            <p className="text-xs text-ink-2">You can read this doc. Ask a project editor for write access to change it.</p>
           )}
 
-          <div className="wf-doc-editor min-h-[60vh] rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm md:px-10 md:py-8" onClick={onEditorClick}>
+          <div className="wf-doc-editor min-h-[60vh] rounded-card border border-line bg-white px-6 py-5 shadow-card md:px-10 md:py-8" onClick={onEditorClick}>
             <EditorContent editor={editor} />
           </div>
           {canEdit ? (
-            <p className="text-xs text-gray-400">
-              Type <kbd className="rounded bg-gray-100 px-1">@</kbd> to mention someone (they get notified), <kbd className="rounded bg-gray-100 px-1">#</kbd> to link a task.
+            <p className="text-xs text-ink-3">
+              Type <kbd className="rounded bg-canvas px-1">@</kbd> to mention someone (they get notified), <kbd className="rounded bg-canvas px-1">#</kbd> to link a task.
               Ctrl/⌘-click a task link to open it.
             </p>
           ) : null}
@@ -476,11 +476,11 @@ export default function DocPage() {
             </div>
           ) : null}
           <Card className="space-y-3 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-              <ListTodo className="h-4 w-4 text-orange-600" /> Linked tasks
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <ListTodo className="h-4 w-4 text-accent" /> Linked tasks
             </h2>
             {linkedTasks.length === 0 ? (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-2">
                 {doc.project
                   ? 'Put the cursor on a line and press “Line → task”, or type # to link an existing task.'
                   : 'Type # to link an existing task.'}
@@ -489,9 +489,9 @@ export default function DocPage() {
               <ul className="space-y-1.5">
                 {linkedTasks.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/tasks/${t.id}`} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50">
-                      <span className={`truncate ${t.status === 'COMPLETED' ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{t.name}</span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_CHIP[t.status] || 'bg-orange-50 text-orange-700'}`}>
+                    <Link href={`/tasks/${t.id}`} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-canvas">
+                      <span className={`truncate ${t.status === 'COMPLETED' ? 'text-ink-3 line-through' : 'text-ink'}`}>{t.name}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${STATUS_CHIP[t.status] || 'bg-sand-soft text-accent'}`}>
                         {statusLabel(t.status)}
                       </span>
                     </Link>
@@ -500,13 +500,13 @@ export default function DocPage() {
               </ul>
             )}
           </Card>
-          <Card className="space-y-2 p-4 text-xs text-gray-600">
+          <Card className="space-y-2 p-4 text-xs text-ink-2">
             {doc.project ? (
-              <Link href={`/projects/${doc.project.id}?tab=docs`} className="flex items-center gap-2 font-medium text-gray-900 hover:text-orange-700">
-                <FolderKanban className="h-4 w-4 text-orange-600" /> {doc.project.name}
+              <Link href={`/projects/${doc.project.id}?tab=docs`} className="flex items-center gap-2 font-medium text-ink hover:text-accent">
+                <FolderKanban className="h-4 w-4 text-accent" /> {doc.project.name}
               </Link>
             ) : doc.workspace ? (
-              <p className="font-medium text-gray-900">{doc.workspace.name} workspace</p>
+              <p className="font-medium text-ink">{doc.workspace.name} workspace</p>
             ) : null}
             {doc.author?.name ? <p>Created by {doc.author.name}</p> : null}
             {doc.lastEditedBy?.name ? (
@@ -521,8 +521,8 @@ export default function DocPage() {
 
       <Modal isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete doc" size="sm">
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{doc.title || 'Untitled doc'}</span> and its version history? Tasks created from it stay.
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{doc.title || 'Untitled doc'}</span> and its version history? Tasks created from it stay.
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancel</Button>

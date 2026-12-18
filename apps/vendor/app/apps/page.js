@@ -11,49 +11,49 @@ import { appColor, formatINR, formatINRCompact, formatNumber } from '../../lib/f
 function PlanRow({ plan }) {
   const yearly = plan.pricePerUserMonthly * (1 - (plan.yearlyDiscountPercent ?? 15) / 100)
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4">
+    <div className="rounded-card border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
             {plan.name}
             {plan.isPopular ? <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-label="Popular" /> : null}
-            {!plan.isActive ? <Pill className="border-gray-200 bg-gray-100 text-gray-500">Hidden</Pill> : null}
+            {!plan.isActive ? <Pill className="border-line bg-canvas text-ink-2">Hidden</Pill> : null}
           </p>
-          <p className="mt-0.5 text-xs text-gray-500">{plan.description || plan.code}</p>
+          <p className="mt-0.5 text-xs text-ink-2">{plan.description || plan.code}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-sm font-bold tabular-nums text-gray-900">
+          <p className="text-sm font-bold tabular-nums text-ink">
             {plan.pricePerUserMonthly ? formatINR(plan.pricePerUserMonthly) : 'Free'}
-            {plan.pricePerUserMonthly ? <span className="text-xs font-normal text-gray-500"> /user/mo</span> : null}
+            {plan.pricePerUserMonthly ? <span className="text-xs font-normal text-ink-2"> /user/mo</span> : null}
           </p>
           {plan.pricePerUserMonthly ? (
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-ink-2">
               {formatINR(yearly)} yearly ({plan.yearlyDiscountPercent}% off)
             </p>
           ) : plan.maxUsers ? (
-            <p className="text-[11px] text-gray-500">Up to {plan.maxUsers} users</p>
+            <p className="text-[11px] text-ink-2">Up to {plan.maxUsers} users</p>
           ) : null}
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-gray-50 px-3 py-2 text-center">
+      <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-canvas px-3 py-2 text-center">
         <div>
-          <p className="text-[11px] text-gray-500">Subscribers</p>
-          <p className="text-sm font-bold tabular-nums text-gray-900">{formatNumber(plan.subscribers)}</p>
+          <p className="text-[11px] text-ink-2">Subscribers</p>
+          <p className="text-sm font-bold tabular-nums text-ink">{formatNumber(plan.subscribers)}</p>
         </div>
         <div>
-          <p className="text-[11px] text-gray-500">Seats</p>
-          <p className="text-sm font-bold tabular-nums text-gray-900">{formatNumber(plan.seats)}</p>
+          <p className="text-[11px] text-ink-2">Seats</p>
+          <p className="text-sm font-bold tabular-nums text-ink">{formatNumber(plan.seats)}</p>
         </div>
         <div>
-          <p className="text-[11px] text-gray-500">MRR</p>
-          <p className="text-sm font-bold tabular-nums text-gray-900">{formatINRCompact(plan.mrr)}</p>
+          <p className="text-[11px] text-ink-2">MRR</p>
+          <p className="text-sm font-bold tabular-nums text-ink">{formatINRCompact(plan.mrr)}</p>
         </div>
       </div>
       {plan.features?.length ? (
         <ul className="mt-3 space-y-1">
           {plan.features.slice(0, 4).map((f) => (
-            <li key={f} className="flex items-start gap-1.5 text-xs text-gray-600">
-              <Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />
+            <li key={f} className="flex items-start gap-1.5 text-xs text-ink-2">
+              <Check className="mt-0.5 h-3 w-3 shrink-0 text-sage-ink" />
               {f}
             </li>
           ))}
@@ -108,23 +108,23 @@ export default function AppsPage() {
           ) : (
             <div className="space-y-6">
               {apps.map((app) => (
-                <section key={app.slug} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md">
+                <section key={app.slug} className="overflow-hidden rounded-card border border-line bg-white shadow-card">
                   <div
-                    className="flex flex-wrap items-center gap-4 border-b border-gray-200 px-5 py-4"
+                    className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4"
                     style={{ background: `linear-gradient(90deg, ${appColor(app)}14, transparent 60%)` }}
                   >
                     <AppIcon app={app} size={40} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-semibold text-gray-900">{app.name}</h2>
+                        <h2 className="text-lg font-semibold text-ink">{app.name}</h2>
                         {app.availability === 'coming_soon' ? (
-                          <Pill className="border-gray-200 bg-white text-gray-600">Coming soon</Pill>
+                          <Pill className="border-line bg-white text-ink-2">Coming soon</Pill>
                         ) : (
-                          <Pill className="border-emerald-200 bg-emerald-50 text-emerald-700">Available</Pill>
+                          <Pill className="border-sage bg-sage text-sage-ink">Available</Pill>
                         )}
-                        {!app.isActive ? <Pill className="border-red-200 bg-red-50 text-red-700">Inactive</Pill> : null}
+                        {!app.isActive ? <Pill className="border-rose-soft bg-rose-soft text-rose-ink">Inactive</Pill> : null}
                       </div>
-                      <p className="mt-0.5 text-sm text-gray-600">{app.tagline}</p>
+                      <p className="mt-0.5 text-sm text-ink-2">{app.tagline}</p>
                     </div>
                     <dl className="grid grid-cols-4 gap-5 text-right">
                       {[
@@ -134,8 +134,8 @@ export default function AppsPage() {
                         ['MRR', formatINRCompact(app.stats.mrr)],
                       ].map(([label, value]) => (
                         <div key={label}>
-                          <dt className="text-[11px] font-medium text-gray-500">{label}</dt>
-                          <dd className="text-base font-bold tabular-nums text-gray-900">{value}</dd>
+                          <dt className="text-[11px] font-medium text-ink-2">{label}</dt>
+                          <dd className="text-base font-bold tabular-nums text-ink">{value}</dd>
                         </div>
                       ))}
                     </dl>
@@ -155,7 +155,7 @@ export default function AppsPage() {
               ))}
             </div>
           )}
-          <p className="text-center text-xs text-gray-400">Prices exclude GST. Edit plans in the Strapi admin under Content Manager → Plan.</p>
+          <p className="text-center text-xs text-ink-3">Prices exclude GST. Edit plans in the Strapi admin under Content Manager → Plan.</p>
         </>
       )}
     </div>

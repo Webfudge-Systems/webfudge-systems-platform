@@ -210,11 +210,11 @@ export function WorkspaceHeader({
 
   const resolvedActionClass =
     actionButtonClassName ||
-    'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg'
+    'p-2.5 bg-white rounded-full text-ink-2 hover:text-ink hover:bg-canvas-2 transition-colors duration-200'
 
   const resolvedSearchClass =
     searchInputClassName ||
-    'w-64 pl-10 pr-4 py-2.5 bg-white border border-orange-500/40 rounded-full text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 transition-all duration-300 placeholder:text-gray-400 text-gray-800'
+    'w-64 pl-10 pr-4 py-2.5 bg-white border border-line rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/60 transition-colors duration-200 placeholder:text-ink-3 text-ink'
 
   const hasDefaultActionButtons = !!(onImportClick || onExportClick || onShareImageClick)
   const activeRole =
@@ -229,14 +229,14 @@ export function WorkspaceHeader({
     .replace(/\b\w/g, (c) => c.toUpperCase())
   const profileEmail = (user?.attributes || user)?.email || user?.email || ''
   const premiumAvatarClass =
-    'bg-gradient-to-br from-orange-500 to-orange-600 border-2 border-white shadow-lg text-white font-bold'
+    'bg-accent-soft text-accent font-semibold'
   const profileMenuItemClass =
     'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-brand-foreground transition-colors hover:bg-brand-hover'
   const profileMenuIconClass = 'h-[18px] w-[18px] shrink-0 text-brand-text-light stroke-[2.2]'
   const handleBack = onBack ?? (() => router.back())
 
   return (
-    <Card glass className="relative z-[40]">
+    <Card variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
       <div className="flex items-center justify-between">
         <div className="flex-1">
           {showBack ? (
@@ -268,7 +268,7 @@ export function WorkspaceHeader({
           <h1
             className={
               titleClassName ||
-              'text-xl sm:text-4xl font-normal text-brand-foreground mb-0.5 tracking-tight leading-snug'
+              'text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
             }
           >
             {title}
@@ -280,7 +280,7 @@ export function WorkspaceHeader({
           <div className="flex items-center gap-4 ml-4">
             {showSearch && (
               <div className="relative hidden md:block">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-3" />
                 <input
                   type="text"
                   placeholder={searchPlaceholder || 'Search... (⌘K)'}
@@ -357,18 +357,18 @@ export function WorkspaceHeader({
             <div className="relative" ref={notificationDropdownRef}>
               <button
                 onClick={() => setShowNotificationDropdown(!showNotificationDropdown)}
-                className="relative p-2.5 rounded-xl hover:bg-white/10 hover:backdrop-blur-md transition-all duration-300"
+                className="relative p-2.5 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200"
                 title="Notifications"
               >
                 <Bell className="w-5 h-5 text-brand-text-light" />
                 {unreadCount > 0 ? (
-                  <span className="absolute top-1.5 right-1.5 min-w-[1.25rem] h-5 px-1 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center border-2 border-white/95 shadow-sm">
+                  <span className="absolute top-1.5 right-1.5 min-w-[1.25rem] h-5 px-1 bg-accent text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 ) : null}
                 {notifications.some((n) => !n.isRead && n.isUrgent) ? (
                   <span
-                    className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-amber-400 border border-white animate-pulse"
+                    className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-accent border border-white"
                     aria-hidden
                   />
                 ) : null}
@@ -380,9 +380,9 @@ export function WorkspaceHeader({
                     onClick={() => setShowNotificationDropdown(false)}
                   />
                   <div
-                    className={`fixed right-6 top-20 w-96 bg-white/95 backdrop-blur-xl rounded-xl shadow-2xl border border-white/30 z-[99999] max-h-[600px] flex flex-col ${notificationDropdownClassName || ''}`}
+                    className={`fixed right-6 top-20 w-96 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] max-h-[600px] flex flex-col ${notificationDropdownClassName || ''}`}
                   >
-                    <div className="p-4 border-b border-white/20 flex items-center justify-between">
+                    <div className="p-4 border-b border-line flex items-center justify-between">
                       <h3 className="font-semibold text-brand-foreground">Notifications</h3>
                       {unreadCount > 0 ? (
                         <button
@@ -405,16 +405,16 @@ export function WorkspaceHeader({
                           <p className="text-sm">No notifications</p>
                         </div>
                       ) : (
-                        <div className="divide-y divide-gray-100">
+                        <div className="divide-y divide-line">
                           {notifications.map((notification) => (
                             <button
                               key={notification.id}
                               onClick={() => handleNotificationClick(notification)}
                               className={`w-full text-left p-4 hover:bg-brand-hover transition-colors ${
                                 notification.isUrgent && !notification.isRead
-                                  ? 'bg-amber-50/80 border-l-4 border-amber-500'
+                                  ? 'bg-sand-soft/70'
                                   : !notification.isRead
-                                    ? 'bg-blue-50/50'
+                                    ? 'bg-canvas/70'
                                     : ''
                               }`}
                             >
@@ -423,7 +423,7 @@ export function WorkspaceHeader({
                                   <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                                 ) : (
                                   <div
-                                    className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${!notification.isRead ? 'bg-blue-500' : 'bg-transparent'}`}
+                                    className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${!notification.isRead ? 'bg-accent' : 'bg-transparent'}`}
                                   />
                                 )}
                                 <div className="flex-1 min-w-0">
@@ -434,7 +434,7 @@ export function WorkspaceHeader({
                                       {notification.title}
                                     </p>
                                     {notification.isUrgent && !notification.isRead ? (
-                                      <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                                      <span className="text-[10px] font-medium text-sand-ink bg-sand-soft px-1.5 py-0.5 rounded-full">
                                         Urgent
                                       </span>
                                     ) : null}
@@ -447,7 +447,7 @@ export function WorkspaceHeader({
                                   </p>
                                 </div>
                                 {!notification.isRead ? (
-                                  <Check className="w-4 h-4 text-blue-500 flex-shrink-0 mt-1" />
+                                  <Check className="w-4 h-4 text-accent flex-shrink-0 mt-1" />
                                 ) : null}
                               </div>
                             </button>
@@ -466,7 +466,7 @@ export function WorkspaceHeader({
                 onMouseEnter={openProfileDropdown}
                 onMouseLeave={scheduleCloseProfileDropdown}
               >
-                <button className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 hover:backdrop-blur-md transition-all duration-300">
+                <button className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200">
                   <div className="flex items-center gap-3">
                     <Avatar
                       fallback={resolveUserInitials(user)}
@@ -494,7 +494,7 @@ export function WorkspaceHeader({
                       onClick={() => setShowProfileDropdown(false)}
                     />
                     <div
-                      className={`fixed right-6 top-20 w-80 bg-white/95 backdrop-blur-xl rounded-xl shadow-2xl border border-white/30 z-[99999] ${profileDropdownClassName || ''}`}
+                      className={`fixed right-6 top-20 w-80 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] ${profileDropdownClassName || ''}`}
                     >
                       <div className="p-4">
                         <div className="flex items-center gap-3">
@@ -510,7 +510,7 @@ export function WorkspaceHeader({
                             </p>
                             <p className="truncate text-xs text-brand-text-light">{profileEmail}</p>
                             <p
-                              className="mt-2 truncate text-xs font-medium text-orange-700"
+                              className="mt-2 truncate text-xs font-medium text-accent"
                               title={`${activeRoleLabel} • ${activeOrgName}`}
                             >
                               {activeRoleLabel} • {activeOrgName}
@@ -521,7 +521,7 @@ export function WorkspaceHeader({
                           </div>
                         </div>
                       </div>
-                      <div className="mx-4 border-t border-neutral-200/60" />
+                      <div className="mx-4 border-t border-line" />
                       <div className="p-2">
                         <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-brand-text-light">
                           Account Actions
@@ -538,14 +538,14 @@ export function WorkspaceHeader({
                           <span>View Profile</span>
                         </button>
                       </div>
-                      <div className="mx-4 border-t border-neutral-200/60" />
+                      <div className="mx-4 border-t border-line" />
                       <div className="p-2">
                         <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-brand-text-light">
                           Danger Zone
                         </p>
                         <button
                           onClick={logout}
-                          className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+                          className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-rose-ink transition-colors hover:bg-rose-soft"
                         >
                           <LogOut className="h-[18px] w-[18px] shrink-0 stroke-[2.2]" />
                           <span>Sign Out</span>

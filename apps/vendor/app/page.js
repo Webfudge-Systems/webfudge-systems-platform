@@ -64,7 +64,7 @@ function ListRow({ href, children }) {
     <li>
       <Link href={href} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-white">
         {children}
-        <ChevronRight className="h-4 w-4 shrink-0 text-gray-300 transition-colors group-hover:text-orange-500" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-ink-3 transition-colors group-hover:text-accent" />
       </Link>
     </li>
   )
@@ -72,7 +72,7 @@ function ListRow({ href, children }) {
 
 function ViewAll({ href, label = 'View all' }) {
   return (
-    <Link href={href} className="text-sm font-semibold text-orange-600 hover:text-orange-700">
+    <Link href={href} className="text-sm font-semibold text-accent hover:text-accent">
       {label}
     </Link>
   )
@@ -160,15 +160,15 @@ export default function VendorDashboard() {
                 <Link
                   key={s.label}
                   href={s.href}
-                  className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm transition-shadow hover:shadow-md"
+                  className="flex items-center gap-3 rounded-card border border-line bg-white px-4 py-3 shadow-card transition-shadow hover:shadow-card"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10">
                     <Icon className="h-5 w-5 text-brand-primary" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-medium text-gray-500">{s.label}</span>
-                    <span className="block text-xl font-bold tabular-nums text-gray-900">{s.value}</span>
-                    <span className="block truncate text-[11px] text-gray-500">{s.hint}</span>
+                    <span className="block text-xs font-medium text-ink-2">{s.label}</span>
+                    <span className="block text-xl font-bold tabular-nums text-ink">{s.value}</span>
+                    <span className="block truncate text-[11px] text-ink-2">{s.hint}</span>
                   </span>
                 </Link>
               )
@@ -206,18 +206,18 @@ export default function VendorDashboard() {
                     return (
                       <li key={a.slug}>
                         <div className="mb-1.5 flex items-center justify-between gap-3">
-                          <span className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                          <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                             <AppIcon app={a} size={20} />
                             {a.name}
                             {a.availability === 'coming_soon' ? (
-                              <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-500">Soon</span>
+                              <span className="rounded bg-canvas px-1.5 py-0.5 text-[10px] font-semibold uppercase text-ink-2">Soon</span>
                             ) : null}
                           </span>
-                          <span className="text-xs tabular-nums text-gray-500">
+                          <span className="text-xs tabular-nums text-ink-2">
                             {a.total} subs · {formatINRCompact(a.mrr)}/mo
                           </span>
                         </div>
-                        <div className="flex h-2.5 overflow-hidden rounded-full bg-gray-100">
+                        <div className="flex h-2.5 overflow-hidden rounded-full bg-canvas">
                           {a.total > 0 &&
                             parts.map((p) =>
                               p.value ? (
@@ -229,7 +229,7 @@ export default function VendorDashboard() {
                               ) : null
                             )}
                         </div>
-                        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-500">
+                        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-2">
                           {parts.filter((p) => p.value).map((p) => (
                             <span key={p.key} className="inline-flex items-center gap-1">
                               <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.color }} />
@@ -260,19 +260,19 @@ export default function VendorDashboard() {
               {data.trialsEndingSoon.length === 0 ? (
                 <EmptyLine>No trials end in the next 7 days.</EmptyLine>
               ) : (
-                <ul className="-mx-2 divide-y divide-gray-100 rounded-lg border border-gray-100 bg-gray-50/60 p-1">
+                <ul className="-mx-2 divide-y divide-line rounded-lg border border-line bg-canvas/60 p-1">
                   {data.trialsEndingSoon.map((s) => (
                     <ListRow key={s.id} href={`/organizations/${s.organization.id}`}>
                       <OrgAvatar name={s.organization.name} id={s.organization.id} size="sm" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-gray-900">{s.organization.name}</span>
-                        <span className="block text-xs text-gray-500">
+                        <span className="block truncate text-sm font-semibold text-ink">{s.organization.name}</span>
+                        <span className="block text-xs text-ink-2">
                           <AppChip app={s.app} />
                         </span>
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
-                          s.daysLeft <= 2 ? 'bg-red-50 text-red-700' : 'bg-orange-50 text-orange-700'
+                          s.daysLeft <= 2 ? 'bg-rose-soft text-rose-ink' : 'bg-accent-soft text-accent'
                         }`}
                       >
                         {s.daysLeft === 0 ? 'Ends today' : `${s.daysLeft}d left`}
@@ -286,13 +286,13 @@ export default function VendorDashboard() {
               {data.attention.length === 0 ? (
                 <EmptyLine>Nothing needs attention right now.</EmptyLine>
               ) : (
-                <ul className="-mx-2 divide-y divide-gray-100 rounded-lg border border-gray-100 bg-gray-50/60 p-1">
+                <ul className="-mx-2 divide-y divide-line rounded-lg border border-line bg-canvas/60 p-1">
                   {data.attention.map((s) => (
                     <ListRow key={s.id} href={`/organizations/${s.organization.id}`}>
                       <OrgAvatar name={s.organization.name} id={s.organization.id} size="sm" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-gray-900">{s.organization.name}</span>
-                        <span className="block truncate text-xs text-gray-500">
+                        <span className="block truncate text-sm font-semibold text-ink">{s.organization.name}</span>
+                        <span className="block truncate text-xs text-ink-2">
                           {s.app?.name} ·{' '}
                           {s.cancelAtPeriodEnd && s.access === 'full'
                             ? `cancels ${formatDate(s.endsAt)}`
@@ -314,13 +314,13 @@ export default function VendorDashboard() {
               {data.recentOrganizations.length === 0 ? (
                 <EmptyLine>No organizations have signed up yet.</EmptyLine>
               ) : (
-                <ul className="-mx-2 divide-y divide-gray-100 rounded-lg border border-gray-100 bg-gray-50/60 p-1">
+                <ul className="-mx-2 divide-y divide-line rounded-lg border border-line bg-canvas/60 p-1">
                   {data.recentOrganizations.map((o) => (
                     <ListRow key={o.id} href={`/organizations/${o.id}`}>
                       <OrgAvatar name={o.name} id={o.id} size="sm" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-gray-900">{o.name}</span>
-                        <span className="block truncate text-xs text-gray-500">
+                        <span className="block truncate text-sm font-semibold text-ink">{o.name}</span>
+                        <span className="block truncate text-xs text-ink-2">
                           {o.owner?.email || 'No owner'} · joined {formatRelative(o.createdAt)}
                         </span>
                       </span>
@@ -337,18 +337,18 @@ export default function VendorDashboard() {
               {data.recentPayments.length === 0 ? (
                 <EmptyLine>No payments yet.</EmptyLine>
               ) : (
-                <ul className="-mx-2 divide-y divide-gray-100 rounded-lg border border-gray-100 bg-gray-50/60 p-1">
+                <ul className="-mx-2 divide-y divide-line rounded-lg border border-line bg-canvas/60 p-1">
                   {data.recentPayments.map((p) => (
                     <ListRow key={p.id} href={`/organizations/${p.organization.id}`}>
                       <AppIcon app={p.app} size={28} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-gray-900">{p.organization.name}</span>
-                        <span className="block truncate text-xs text-gray-500">
+                        <span className="block truncate text-sm font-semibold text-ink">{p.organization.name}</span>
+                        <span className="block truncate text-xs text-ink-2">
                           {p.invoiceNumber || `Order #${p.id}`} · {formatRelative(p.paidAt || p.createdAt)}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block text-sm font-bold tabular-nums text-gray-900">{formatINR(p.total)}</span>
+                        <span className="block text-sm font-bold tabular-nums text-ink">{formatINR(p.total)}</span>
                         <PaymentBadge status={p.status} />
                       </span>
                     </ListRow>
@@ -357,7 +357,7 @@ export default function VendorDashboard() {
               )}
             </Panel>
           </div>
-          <p className="pb-2 text-center text-xs text-gray-400">
+          <p className="pb-2 text-center text-xs text-ink-3">
             Updated {formatRelative(data.generatedAt)} · amounts in INR, revenue and MRR exclude GST
           </p>
         </>

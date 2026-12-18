@@ -65,7 +65,7 @@ function ResetForm() {
       <form onSubmit={submit} noValidate className="space-y-5">
         <CodeInput value={code} onChange={setCode} disabled={submitting} error={Boolean(error)} />
         <PasswordInput label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldError} hint="At least 8 characters, with letters and numbers." />
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Save password and sign in
         </Button>
       </form>

@@ -95,8 +95,8 @@ export default function MyDayPage() {
 
   if (!IS_SAAS_PLATFORM) {
     return (
-      <div className="p-6 text-sm text-gray-600">
-        My Day is available in Fudge Work SaaS. <Link className="text-orange-600" href="/my-tasks">Back to My Tasks</Link>
+      <div className="p-6 text-sm text-ink-2">
+        My Day is available in Fudge Work SaaS. <Link className="text-accent" href="/my-tasks">Back to My Tasks</Link>
       </div>
     );
   }
@@ -113,52 +113,52 @@ export default function MyDayPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="rounded-xl border border-gray-200 bg-white p-4" aria-label="Planned day">
+        <section className="rounded-card border border-line bg-white p-4" aria-label="Planned day">
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <button type="button" aria-label="Previous day" onClick={() => setDate((d) => shiftDay(d, -1))} className="rounded-lg border border-gray-200 p-2 hover:bg-gray-50">
+            <button type="button" aria-label="Previous day" onClick={() => setDate((d) => shiftDay(d, -1))} className="rounded-lg border border-line p-2 hover:bg-canvas">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Day" className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm" />
-            <button type="button" aria-label="Next day" onClick={() => setDate((d) => shiftDay(d, 1))} className="rounded-lg border border-gray-200 p-2 hover:bg-gray-50">
+            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Day" className="rounded-lg border border-line px-3 py-1.5 text-sm" />
+            <button type="button" aria-label="Next day" onClick={() => setDate((d) => shiftDay(d, 1))} className="rounded-lg border border-line p-2 hover:bg-canvas">
               <ChevronRight className="h-4 w-4" />
             </button>
             {date !== localToday() && (
-              <button type="button" onClick={() => setDate(localToday())} className="text-sm text-orange-600 hover:underline">
+              <button type="button" onClick={() => setDate(localToday())} className="text-sm text-accent hover:underline">
                 Today
               </button>
             )}
             <div className="ml-auto flex gap-2">
-              <button type="button" disabled={saving || loading} onClick={() => replan({ reset: true })} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50" title="Drop your changes and plan from scratch">
+              <button type="button" disabled={saving || loading} onClick={() => replan({ reset: true })} className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2 hover:bg-canvas disabled:opacity-50" title="Drop your changes and plan from scratch">
                 <RotateCcw className="h-4 w-4" /> Reset
               </button>
-              <button type="button" disabled={saving || loading} onClick={() => replan({})} className="inline-flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50" title="Plan again with your latest tasks, keeping your changes">
+              <button type="button" disabled={saving || loading} onClick={() => replan({})} className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50" title="Plan again with your latest tasks, keeping your changes">
                 <RefreshCw className={`h-4 w-4 ${saving ? 'animate-spin' : ''}`} /> Re-plan
               </button>
             </div>
           </div>
 
           {s && (
-            <p className="mb-4 text-xs text-gray-500">
+            <p className="mb-4 text-xs text-ink-2">
               {s.scheduledTasks} task{s.scheduledTasks === 1 ? '' : 's'} · {hours(s.taskMinutes)} of {hours(s.capacityMinutes)} capacity · {hours(s.meetingMinutes)} in meetings · work hours {hhmm(day.workStart)}–{hhmm(day.workEnd)}
             </p>
           )}
-          {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+          {error && <p className="mb-3 text-sm text-rose-ink">{error}</p>}
 
           {loading ? (
             <div className="flex justify-center py-12">
               <LoadingSpinner size="md" message="Planning your day…" />
             </div>
           ) : (day?.blocks || []).length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500">
-              <CalendarDays className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+            <div className="py-12 text-center text-sm text-ink-2">
+              <CalendarDays className="mx-auto mb-2 h-6 w-6 text-ink-3" />
               Nothing planned. Open tasks assigned to you will show here.
             </div>
           ) : (
             <ol className="space-y-2">
               {day.blocks.map((b) =>
                 b.kind === 'meeting' ? (
-                  <li key={`m${b.id}`} className="flex items-center gap-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm">
-                    <span className="w-24 shrink-0 tabular-nums text-blue-700">{hhmm(b.start)}–{hhmm(b.end)}</span>
+                  <li key={`m${b.id}`} className="flex items-center gap-3 rounded-lg border border-blue-100 bg-sky-soft px-3 py-2 text-sm">
+                    <span className="w-24 shrink-0 tabular-nums text-sky-ink">{hhmm(b.start)}–{hhmm(b.end)}</span>
                     <Users className="h-4 w-4 text-blue-500" aria-hidden />
                     <span className="truncate text-blue-900">{b.title}</span>
                   </li>
@@ -169,32 +169,32 @@ export default function MyDayPage() {
                     onDragStart={() => setDragId(b.id)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropOn(b.id)}
-                    className={`group flex items-center gap-3 rounded-lg border px-3 py-2 text-sm ${b.done ? 'border-green-100 bg-green-50 opacity-70' : 'border-gray-200 bg-white'} ${dragId === b.id ? 'opacity-50' : ''}`}
+                    className={`group flex items-center gap-3 rounded-lg border px-3 py-2 text-sm ${b.done ? 'border-sage bg-sage opacity-70' : 'border-line bg-white'} ${dragId === b.id ? 'opacity-50' : ''}`}
                   >
-                    <GripVertical className={`h-4 w-4 shrink-0 ${b.pinned ? 'text-gray-200' : 'cursor-grab text-gray-400'}`} aria-hidden />
-                    <span className="w-24 shrink-0 tabular-nums text-gray-600">{hhmm(b.start)}–{hhmm(b.end)}</span>
+                    <GripVertical className={`h-4 w-4 shrink-0 ${b.pinned ? 'text-gray-200' : 'cursor-grab text-ink-3'}`} aria-hidden />
+                    <span className="w-24 shrink-0 tabular-nums text-ink-2">{hhmm(b.start)}–{hhmm(b.end)}</span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/tasks/${b.id}`} className={`block truncate font-medium text-gray-900 hover:text-orange-600 ${b.done ? 'line-through' : ''}`}>
+                      <Link href={`/tasks/${b.id}`} className={`block truncate font-medium text-ink hover:text-accent ${b.done ? 'line-through' : ''}`}>
                         {b.name}
                       </Link>
-                      <div className="flex flex-wrap gap-x-2 text-xs text-gray-500">
+                      <div className="flex flex-wrap gap-x-2 text-xs text-ink-2">
                         {b.projectName && <span>{b.projectName}</span>}
-                        {b.dueDate && <span className={b.overdue ? 'font-medium text-red-600' : ''}>{b.overdue ? 'Overdue · ' : 'Due '}{b.dueDate}</span>}
-                        {b.priority === 'high' && <span className="text-orange-600">High priority</span>}
+                        {b.dueDate && <span className={b.overdue ? 'font-medium text-rose-ink' : ''}>{b.overdue ? 'Overdue · ' : 'Due '}{b.dueDate}</span>}
+                        {b.priority === 'high' && <span className="text-accent">High priority</span>}
                         {!b.estimated && <span>No estimate (1 h assumed)</span>}
                         {b.partial && <span>Part of it today</span>}
                       </div>
                     </div>
                     <div className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => togglePin(b)} disabled={saving} aria-label={b.pinned ? 'Unpin' : 'Pin to this time'} title={b.pinned ? 'Unpin' : 'Pin to this time'} className={`rounded p-1.5 hover:bg-gray-100 ${b.pinned ? 'text-orange-600' : 'text-gray-400'}`}>
+                      <button type="button" onClick={() => togglePin(b)} disabled={saving} aria-label={b.pinned ? 'Unpin' : 'Pin to this time'} title={b.pinned ? 'Unpin' : 'Pin to this time'} className={`rounded p-1.5 hover:bg-canvas ${b.pinned ? 'text-accent' : 'text-ink-3'}`}>
                         <Pin className="h-4 w-4" />
                       </button>
                       {!b.done && (
-                        <button type="button" onClick={() => markDone(b.id)} disabled={saving} aria-label="Mark done" title="Mark done" className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-green-600">
+                        <button type="button" onClick={() => markDone(b.id)} disabled={saving} aria-label="Mark done" title="Mark done" className="rounded p-1.5 text-ink-3 hover:bg-canvas hover:text-sage-ink">
                           <Check className="h-4 w-4" />
                         </button>
                       )}
-                      <button type="button" onClick={() => removeTask(b.id)} disabled={saving} aria-label="Remove from today" title="Remove from today" className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-red-600">
+                      <button type="button" onClick={() => removeTask(b.id)} disabled={saving} aria-label="Remove from today" title="Remove from today" className="rounded p-1.5 text-ink-3 hover:bg-canvas hover:text-rose-ink">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
@@ -206,17 +206,17 @@ export default function MyDayPage() {
 
           {!loading && unscheduled.length > 0 && (
             <div className="mt-6">
-              <h3 className="mb-2 text-xs font-semibold uppercase text-gray-500">Not planned today</h3>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-ink-2">Not planned today</h3>
               <ul className="space-y-1">
                 {unscheduled.map((u) => (
-                  <li key={u.id} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2 text-sm">
-                    <Link href={`/tasks/${u.id}`} className="truncate text-gray-800 hover:text-orange-600">
+                  <li key={u.id} className="flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-sm">
+                    <Link href={`/tasks/${u.id}`} className="truncate text-ink hover:text-accent">
                       {u.name || `Task #${u.id}`}
                     </Link>
-                    <span className="flex shrink-0 items-center gap-2 text-xs text-gray-500">
+                    <span className="flex shrink-0 items-center gap-2 text-xs text-ink-2">
                       {REASON[u.reason] || u.reason}
                       {u.reason === 'excluded' && (
-                        <button type="button" onClick={() => restoreTask(u.id)} disabled={saving} className="text-orange-600 hover:underline">
+                        <button type="button" onClick={() => restoreTask(u.id)} disabled={saving} className="text-accent hover:underline">
                           Add back
                         </button>
                       )}
@@ -226,7 +226,7 @@ export default function MyDayPage() {
               </ul>
             </div>
           )}
-          <p className="mt-4 text-xs text-gray-400">Drag tasks to reorder, pin one to keep its time, then Re-plan to fit the rest around it.</p>
+          <p className="mt-4 text-xs text-ink-3">Drag tasks to reorder, pin one to keep its time, then Re-plan to fit the rest around it.</p>
         </section>
 
         <AskWorkPanel />

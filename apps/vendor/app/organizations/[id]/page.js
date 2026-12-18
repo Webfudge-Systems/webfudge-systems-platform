@@ -53,10 +53,10 @@ import {
 function InfoRow({ icon: Icon, label, children }) {
   return (
     <div className="flex items-start gap-3 py-2.5">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-        <div className="truncate text-sm text-gray-900">{children || <span className="text-gray-400">—</span>}</div>
+        <p className="text-xs font-medium text-ink-2">{label}</p>
+        <div className="truncate text-sm text-ink">{children || <span className="text-ink-3">—</span>}</div>
       </div>
     </div>
   )
@@ -65,11 +65,11 @@ function InfoRow({ icon: Icon, label, children }) {
 function SubscriptionCard({ sub, onExtend }) {
   const canExtend = sub.planCode !== 'free' && !(sub.status === 'active' && sub.currentPeriodEnd) && sub.status !== 'suspended'
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-card border border-line bg-white p-4 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <AppChip app={sub.app} />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-ink-2">
             {sub.planName || '—'} · {cycleLabel(sub.billingCycle)} · {sub.users} seat{sub.users === 1 ? '' : 's'}
           </p>
         </div>
@@ -77,37 +77,37 @@ function SubscriptionCard({ sub, onExtend }) {
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-xs text-gray-500">MRR</dt>
-          <dd className="font-semibold tabular-nums text-gray-900">{sub.mrr ? formatINR(sub.mrr) : '—'}</dd>
+          <dt className="text-xs text-ink-2">MRR</dt>
+          <dd className="font-semibold tabular-nums text-ink">{sub.mrr ? formatINR(sub.mrr) : '—'}</dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">Access</dt>
+          <dt className="text-xs text-ink-2">Access</dt>
           <dd>
             <AccessDot access={sub.access} />
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">{sub.state === 'trial' ? 'Trial ends' : 'Period ends'}</dt>
-          <dd className="text-gray-900">
+          <dt className="text-xs text-ink-2">{sub.state === 'trial' ? 'Trial ends' : 'Period ends'}</dt>
+          <dd className="text-ink">
             {formatDate(sub.endsAt || sub.currentPeriodEnd || sub.trialEndsAt)}
             {sub.daysLeft != null && sub.access === 'full' ? (
-              <span className="ml-1 text-xs text-gray-500">({sub.daysLeft}d)</span>
+              <span className="ml-1 text-xs text-ink-2">({sub.daysLeft}d)</span>
             ) : null}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">{sub.lockAt && sub.access !== 'locked' ? 'Locks on' : 'Started'}</dt>
-          <dd className="text-gray-900">{formatDate(sub.lockAt && sub.access !== 'locked' ? sub.lockAt : sub.startDate)}</dd>
+          <dt className="text-xs text-ink-2">{sub.lockAt && sub.access !== 'locked' ? 'Locks on' : 'Started'}</dt>
+          <dd className="text-ink">{formatDate(sub.lockAt && sub.access !== 'locked' ? sub.lockAt : sub.startDate)}</dd>
         </div>
       </dl>
       {sub.cancelAtPeriodEnd ? (
-        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">Set to cancel at the end of this period</p>
+        <p className="mt-3 rounded-lg bg-sand-soft px-3 py-2 text-xs font-medium text-sand-ink">Set to cancel at the end of this period</p>
       ) : null}
       {canExtend ? (
         <button
           type="button"
           onClick={() => onExtend(sub)}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-700 transition-colors hover:bg-orange-100"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-accent-soft bg-sand-soft px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-sand-soft"
         >
           <CalendarPlus className="h-4 w-4" />
           Extend trial
@@ -163,30 +163,30 @@ export default function OrganizationDetailPage() {
         <div className="flex items-center gap-3">
           <OrgAvatar name={m.name || m.email} id={m.id} size="sm" />
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-gray-900">
+            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
               {m.name || m.email}
               {m.isOwner ? <Crown className="h-3.5 w-3.5 text-amber-500" aria-label="Owner" /> : null}
             </p>
-            <p className="truncate text-xs text-gray-500">{m.email}</p>
+            <p className="truncate text-xs text-ink-2">{m.email}</p>
           </div>
         </div>
       ),
     },
-    { key: 'role', label: 'Role', render: (v, m) => <span className="text-gray-700">{m.isOwner ? 'Owner' : v || 'Member'}</span> },
+    { key: 'role', label: 'Role', render: (v, m) => <span className="text-ink-2">{m.isOwner ? 'Owner' : v || 'Member'}</span> },
     {
       key: 'isActive',
       label: 'Status',
       render: (_, m) =>
         m.blocked ? (
-          <Pill className="border-red-200 bg-red-50 text-red-700">Blocked</Pill>
+          <Pill className="border-rose-soft bg-rose-soft text-rose-ink">Blocked</Pill>
         ) : m.isActive ? (
-          <Pill className="border-emerald-200 bg-emerald-50 text-emerald-700">Active</Pill>
+          <Pill className="border-sage bg-sage text-sage-ink">Active</Pill>
         ) : (
-          <Pill className="border-gray-200 bg-gray-100 text-gray-600">Removed</Pill>
+          <Pill className="border-line bg-canvas text-ink-2">Removed</Pill>
         ),
     },
-    { key: 'joinedAt', label: 'Joined', render: (v) => <span className="text-gray-600">{formatDate(v)}</span> },
-    { key: 'lastAccessAt', label: 'Last active', render: (v) => <span className="text-gray-600">{formatRelative(v)}</span> },
+    { key: 'joinedAt', label: 'Joined', render: (v) => <span className="text-ink-2">{formatDate(v)}</span> },
+    { key: 'lastAccessAt', label: 'Last active', render: (v) => <span className="text-ink-2">{formatRelative(v)}</span> },
   ]
 
   const paymentColumns = [
@@ -195,8 +195,8 @@ export default function OrganizationDetailPage() {
       label: 'Invoice',
       render: (v, p) => (
         <div>
-          <p className="text-sm font-semibold text-gray-900">{v || `Order #${p.id}`}</p>
-          <p className="text-xs text-gray-500">{formatDateTime(p.paidAt || p.createdAt)}</p>
+          <p className="text-sm font-semibold text-ink">{v || `Order #${p.id}`}</p>
+          <p className="text-xs text-ink-2">{formatDateTime(p.paidAt || p.createdAt)}</p>
         </div>
       ),
     },
@@ -205,22 +205,22 @@ export default function OrganizationDetailPage() {
       key: 'kind',
       label: 'Type',
       render: (v, p) => (
-        <span className="text-gray-700">
+        <span className="text-ink-2">
           {PAYMENT_KIND[v] || v} · {cycleLabel(p.billingCycle)} · {p.users} seats
         </span>
       ),
     },
-    { key: 'subtotal', label: 'Net', render: (v) => <span className="tabular-nums text-gray-700">{formatINR(v, { precise: true })}</span> },
-    { key: 'total', label: 'Total', render: (v) => <span className="font-semibold tabular-nums text-gray-900">{formatINR(v, { precise: true })}</span> },
+    { key: 'subtotal', label: 'Net', render: (v) => <span className="tabular-nums text-ink-2">{formatINR(v, { precise: true })}</span> },
+    { key: 'total', label: 'Total', render: (v) => <span className="font-semibold tabular-nums text-ink">{formatINR(v, { precise: true })}</span> },
     { key: 'status', label: 'Status', render: (v) => <PaymentBadge status={v} /> },
   ]
 
   const inviteColumns = [
-    { key: 'email', label: 'Email', render: (v) => <span className="font-medium text-gray-900">{v}</span> },
-    { key: 'role', label: 'Role', render: (v) => <span className="capitalize text-gray-700">{v || 'Member'}</span> },
-    { key: 'status', label: 'Status', render: (v) => <span className="capitalize text-gray-700">{v}</span> },
-    { key: 'createdAt', label: 'Sent', render: (v) => <span className="text-gray-600">{formatDate(v)}</span> },
-    { key: 'expiresAt', label: 'Expires', render: (v) => <span className="text-gray-600">{formatDate(v)}</span> },
+    { key: 'email', label: 'Email', render: (v) => <span className="font-medium text-ink">{v}</span> },
+    { key: 'role', label: 'Role', render: (v) => <span className="capitalize text-ink-2">{v || 'Member'}</span> },
+    { key: 'status', label: 'Status', render: (v) => <span className="capitalize text-ink-2">{v}</span> },
+    { key: 'createdAt', label: 'Sent', render: (v) => <span className="text-ink-2">{formatDate(v)}</span> },
+    { key: 'expiresAt', label: 'Expires', render: (v) => <span className="text-ink-2">{formatDate(v)}</span> },
   ]
 
   return (
@@ -240,7 +240,7 @@ export default function OrganizationDetailPage() {
               <button
                 type="button"
                 onClick={() => setConfirm('reactivate')}
-                className="flex items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                className="flex items-center gap-2 whitespace-nowrap rounded-card bg-accent px-3.5 py-2.5 text-sm font-semibold text-white shadow-card hover:bg-accent"
               >
                 <PlayCircle className="h-4 w-4" />
                 Reactivate
@@ -249,7 +249,7 @@ export default function OrganizationDetailPage() {
               <button
                 type="button"
                 onClick={() => setConfirm('suspend')}
-                className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-red-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-red-600 shadow-sm hover:bg-red-50"
+                className="flex items-center gap-2 whitespace-nowrap rounded-card border border-rose-soft bg-white px-3.5 py-2.5 text-sm font-semibold text-rose-ink shadow-card hover:bg-rose-soft"
               >
                 <Ban className="h-4 w-4" />
                 Suspend
@@ -259,16 +259,16 @@ export default function OrganizationDetailPage() {
         }
       />
 
-      <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-gradient-to-br from-white to-orange-50/40 p-5 shadow-md sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4 rounded-card border border-line bg-gradient-to-br from-white to-orange-50/40 p-5 shadow-card sm:flex-row sm:items-center">
         <OrgAvatar name={org.name} id={org.id} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-xl font-semibold text-gray-900">{org.name}</h2>
+            <h2 className="truncate text-xl font-semibold text-ink">{org.name}</h2>
             <StageBadge stage={org.stage} />
-            {org.atRisk ? <Pill className="border-amber-200 bg-amber-50 text-amber-800">Needs attention</Pill> : null}
-            {!org.onboardingCompleted ? <Pill className="border-gray-200 bg-white text-gray-600">Onboarding not finished</Pill> : null}
+            {org.atRisk ? <Pill className="border-sand-soft bg-sand-soft text-sand-ink">Needs attention</Pill> : null}
+            {!org.onboardingCompleted ? <Pill className="border-line bg-white text-ink-2">Onboarding not finished</Pill> : null}
           </div>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-ink-2">
             {industryLabel(org.industry)} · {sizeLabel(org.size)} · joined {formatDate(org.createdAt)} · last active {formatRelative(org.lastActiveAt)}
           </p>
         </div>
@@ -298,21 +298,21 @@ export default function OrganizationDetailPage() {
           ) : null}
 
           {tab === 'members' ? (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
               <Table columns={memberColumns} data={members} keyField="id" variant="modernEmbedded" />
               {members.length === 0 ? <div className="p-6"><EmptyLine>No members.</EmptyLine></div> : null}
             </div>
           ) : null}
 
           {tab === 'payments' ? (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
               <Table columns={paymentColumns} data={payments} keyField="id" variant="modernEmbedded" />
               {payments.length === 0 ? <div className="p-6"><EmptyLine>No payments yet.</EmptyLine></div> : null}
             </div>
           ) : null}
 
           {tab === 'invitations' ? (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
               <Table columns={inviteColumns} data={invitations} keyField="id" variant="modernEmbedded" />
               {invitations.length === 0 ? <div className="p-6"><EmptyLine>No invitations sent.</EmptyLine></div> : null}
             </div>
@@ -320,16 +320,16 @@ export default function OrganizationDetailPage() {
         </div>
 
         <div className="space-y-4">
-          <Panel title="Company" bodyClassName="divide-y divide-gray-100">
+          <Panel title="Company" bodyClassName="divide-y divide-line">
             <InfoRow icon={UserRound} label="Owner">
               {org.owner ? (
-                <Link href={`/users?q=${encodeURIComponent(org.owner.email)}`} className="hover:text-orange-600">
+                <Link href={`/users?q=${encodeURIComponent(org.owner.email)}`} className="hover:text-accent">
                   {org.owner.name} · {org.owner.email}
                 </Link>
               ) : null}
             </InfoRow>
             <InfoRow icon={Mail} label="Company email">
-              {org.companyEmail ? <a href={`mailto:${org.companyEmail}`} className="hover:text-orange-600">{org.companyEmail}</a> : null}
+              {org.companyEmail ? <a href={`mailto:${org.companyEmail}`} className="hover:text-accent">{org.companyEmail}</a> : null}
             </InfoRow>
             <InfoRow icon={Phone} label="Phone">{org.companyPhone}</InfoRow>
             <InfoRow icon={Globe} label="Website">
@@ -338,7 +338,7 @@ export default function OrganizationDetailPage() {
                   href={/^https?:\/\//.test(org.website) ? org.website : `https://${org.website}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-orange-600"
+                  className="inline-flex items-center gap-1 hover:text-accent"
                 >
                   {org.website}
                   <ExternalLink className="h-3 w-3" />
@@ -358,8 +358,8 @@ export default function OrganizationDetailPage() {
                   .filter(([, v]) => v && typeof v !== 'object')
                   .map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-3">
-                      <dt className="capitalize text-gray-500">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</dt>
-                      <dd className="truncate text-right font-medium text-gray-900">{String(v)}</dd>
+                      <dt className="capitalize text-ink-2">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</dt>
+                      <dd className="truncate text-right font-medium text-ink">{String(v)}</dd>
                     </div>
                   ))}
               </dl>
@@ -386,7 +386,7 @@ export default function OrganizationDetailPage() {
               type="button"
               onClick={() => setExtendDays(d)}
               className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                extendDays === d ? 'border-orange-500 bg-orange-500 text-white' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                extendDays === d ? 'border-accent-soft bg-accent text-white' : 'border-line bg-white text-ink-2 hover:bg-canvas'
               }`}
             >
               {d} days
@@ -408,13 +408,13 @@ export default function OrganizationDetailPage() {
           await refresh()
         }}
       >
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-ink-2">
           Reason (kept in the API log)
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            className="mt-1.5 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-orange-500/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="mt-1.5 w-full rounded-card border border-line px-3 py-2 text-sm focus:border-accent-soft/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
             placeholder="e.g. Payment dispute, abuse report"
           />
         </label>

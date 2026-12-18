@@ -53,7 +53,7 @@ const COLUMNS = [
     label: 'MRR',
     sortValue: (o) => o.mrr,
     render: (_, o) => (
-      <span className={`tabular-nums ${o.mrr ? 'font-semibold text-gray-900' : 'text-gray-400'}`}>{o.mrr ? formatINR(o.mrr) : '—'}</span>
+      <span className={`tabular-nums ${o.mrr ? 'font-semibold text-ink' : 'text-ink-3'}`}>{o.mrr ? formatINR(o.mrr) : '—'}</span>
     ),
   },
   {
@@ -61,9 +61,9 @@ const COLUMNS = [
     label: 'Members',
     sortValue: (o) => o.memberCount,
     render: (_, o) => (
-      <span className="tabular-nums text-gray-700">
+      <span className="tabular-nums text-ink-2">
         {o.memberCount}
-        {o.seats ? <span className="text-gray-400"> / {o.seats} paid</span> : null}
+        {o.seats ? <span className="text-ink-3"> / {o.seats} paid</span> : null}
       </span>
     ),
   },
@@ -71,19 +71,19 @@ const COLUMNS = [
     key: 'lifetimeRevenue',
     label: 'Lifetime revenue',
     sortValue: (o) => o.lifetimeRevenue,
-    render: (_, o) => <span className="tabular-nums text-gray-700">{o.lifetimeRevenue ? formatINRCompact(o.lifetimeRevenue) : '—'}</span>,
+    render: (_, o) => <span className="tabular-nums text-ink-2">{o.lifetimeRevenue ? formatINRCompact(o.lifetimeRevenue) : '—'}</span>,
   },
   {
     key: 'lastActiveAt',
     label: 'Last active',
     sortValue: (o) => time(o.lastActiveAt),
-    render: (_, o) => <span className="whitespace-nowrap text-gray-600">{formatRelative(o.lastActiveAt)}</span>,
+    render: (_, o) => <span className="whitespace-nowrap text-ink-2">{formatRelative(o.lastActiveAt)}</span>,
   },
   {
     key: 'createdAt',
     label: 'Joined',
     sortValue: (o) => time(o.createdAt),
-    render: (_, o) => <span className="whitespace-nowrap text-gray-600">{formatDate(o.createdAt)}</span>,
+    render: (_, o) => <span className="whitespace-nowrap text-ink-2">{formatDate(o.createdAt)}</span>,
   },
 ]
 

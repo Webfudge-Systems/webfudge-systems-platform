@@ -12,7 +12,7 @@ export function userDisplayName(user) {
     user.username ||
     [user.firstName, user.lastName].filter(Boolean).join(' ').trim() ||
     user.email ||
-    `User ${user.id ?? user.documentId ?? ''}`.trim()
+ `User ${user.id ?? user.documentId ?? ''}`.trim()
   );
 }
 
@@ -99,7 +99,7 @@ function MemberSectionHeader({ section, expanded, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white px-4 py-3 text-left transition hover:border-orange-200 hover:from-orange-50/40 hover:to-white"
+      className="flex w-full items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left transition hover:border-accent-soft hover:from-orange-50/40 hover:to-white"
     >
       <Avatar
         fallback={initials}
@@ -108,16 +108,16 @@ function MemberSectionHeader({ section, expanded, onToggle }) {
         className="flex-shrink-0"
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-gray-900">{section.label}</p>
-        <p className="text-xs text-gray-500">
+        <p className="truncate text-sm font-semibold text-ink">{section.label}</p>
+        <p className="text-xs text-ink-2">
           {section.leads.length} lead{section.leads.length === 1 ? '' : 's'}
         </p>
       </div>
-      <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-bold text-gray-700">
+      <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs font-bold text-ink-2">
         {section.leads.length}
       </span>
       <ChevronDown
-        className={`h-5 w-5 flex-shrink-0 text-gray-400 transition-transform duration-200 ${
+        className={`h-5 w-5 flex-shrink-0 text-ink-3 transition-transform duration-200 ${
           expanded ? 'rotate-180' : ''
         }`}
         aria-hidden
@@ -152,9 +152,9 @@ export function LeadsByMembersView({
   if (!sections.length) {
     return (
       <div className="p-12 text-center">
-        <Users className="mx-auto mb-3 h-12 w-12 text-gray-400 opacity-50" />
-        <h3 className="mb-2 text-lg font-semibold text-gray-700">No team members found</h3>
-        <p className="text-sm text-gray-500">{emptyMessage || 'No users are available to group leads by.'}</p>
+        <Users className="mx-auto mb-3 h-12 w-12 text-ink-3 opacity-50" />
+        <h3 className="mb-2 text-lg font-semibold text-ink-2">No team members found</h3>
+        <p className="text-sm text-ink-2">{emptyMessage || 'No users are available to group leads by.'}</p>
       </div>
     );
   }
@@ -164,8 +164,8 @@ export function LeadsByMembersView({
       {sections.map((section) => {
         const expanded = !collapsedKeys.has(section.key);
         return (
-          <section key={section.key} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-100 p-3">
+          <section key={section.key} className="overflow-hidden rounded-card bg-white shadow-card">
+            <div className="border-b border-line p-3">
               <MemberSectionHeader
                 section={section}
                 expanded={expanded}
@@ -184,7 +184,7 @@ export function LeadsByMembersView({
                   {...tableResizeProps}
                 />
               ) : (
-                <div className="border-t border-gray-100 px-4 py-8 text-center text-sm text-gray-500">
+                <div className="border-t border-line px-4 py-8 text-center text-sm text-ink-2">
                   No leads assigned to this member
                 </div>
               )

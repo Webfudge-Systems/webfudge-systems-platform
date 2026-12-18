@@ -23,42 +23,42 @@ export const KPI_GRID = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
 
 /** Page wrapper — same spacing as CRM / PM list pages. */
 export function Page({ children }) {
-  return <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">{children}</div>
+  return <div className="p-4 md:p-6 space-y-6 min-h-full">{children}</div>
 }
 
 /** Card shell matching DashboardChartPanel (CRM / PM dashboards). */
 export function Panel({ title, subtitle, icon: Icon, action, children, className, bodyClassName }) {
   return (
-    <section className={clsx('rounded-xl border border-gray-200 bg-gradient-to-br from-white to-gray-50/60 p-5 shadow-md', className)}>
+    <section className={clsx('rounded-card border border-line bg-white p-5 shadow-card', className)}>
       {title ? (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-            {subtitle ? <p className="mt-0.5 text-sm text-gray-600">{subtitle}</p> : null}
+            <h3 className="text-lg font-semibold text-ink">{title}</h3>
+            {subtitle ? <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p> : null}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {action}
             {Icon ? (
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-orange-200 bg-orange-50">
-                <Icon className="h-5 w-5 text-orange-600" aria-hidden />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-canvas">
+                <Icon className="h-5 w-5 text-accent" aria-hidden />
               </div>
             ) : null}
           </div>
         </div>
       ) : null}
-      <div className={clsx('rounded-xl border border-gray-100 bg-white p-3', bodyClassName)}>{children}</div>
+      <div className={clsx('rounded-card border border-line bg-white p-3', bodyClassName)}>{children}</div>
     </section>
   )
 }
 
 /** Gain/loss value: colour plus sign and arrow, so it never relies on colour alone. */
 export function Gain({ value, pct, compact = false, className }) {
-  if (value == null || !Number.isFinite(Number(value))) return <span className="text-gray-400">—</span>
+  if (value == null || !Number.isFinite(Number(value))) return <span className="text-ink-3">—</span>
   const v = Number(value)
   const up = v > 0
   const down = v < 0
   const Icon = up ? ArrowUpRight : down ? ArrowDownRight : null
-  const tone = clsx(up && 'text-emerald-700', down && 'text-red-600', !up && !down && 'text-gray-600')
+  const tone = clsx(up && 'text-sage-ink', down && 'text-rose-ink', !up && !down && 'text-ink-2')
   if (compact) {
     return (
       <span className={clsx('inline-flex flex-col items-end tabular-nums font-medium leading-tight', tone, className)}>
@@ -80,9 +80,9 @@ export function Gain({ value, pct, compact = false, className }) {
 }
 
 export function PctText({ value }) {
-  if (value == null || !Number.isFinite(Number(value))) return <span className="text-gray-400">—</span>
+  if (value == null || !Number.isFinite(Number(value))) return <span className="text-ink-3">—</span>
   const v = Number(value)
-  return <span className={clsx('tabular-nums font-medium', v > 0 && 'text-emerald-700', v < 0 && 'text-red-600')}>{formatPct(v)}</span>
+  return <span className={clsx('tabular-nums font-medium', v > 0 && 'text-sage-ink', v < 0 && 'text-rose-ink')}>{formatPct(v)}</span>
 }
 
 /** Plain-text change for KPI subtitles ("▲ +0.44%"); the arrow carries direction without colour. */
@@ -94,7 +94,7 @@ export function changeLabel(pct, suffix = '') {
 
 export function KindBadge({ kind }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
+    <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
       <span className="h-2 w-2 rounded-full" style={{ background: KIND_COLORS[kind] || KIND_COLORS.other }} aria-hidden />
       {KIND_LABELS[kind] || kind}
     </span>
@@ -111,14 +111,14 @@ export function TypeBadge({ type }) {
 export function PriceStatus() {
   const { lastPriceAt, refreshing, refreshPrices, priceErrors, providers } = useInvest()
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-600 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink-2 shadow-sm">
       <div className="flex flex-wrap items-center gap-3">
         <span title={providers ? `Funds: ${providers.mutualFunds?.join(' → ')} · Stocks: ${providers.stocks}` : undefined}>
-          Prices updated <span className="font-medium text-gray-900">{relativeAge(lastPriceAt)}</span>
-          {providers ? <span className="text-gray-500"> · {providers.stocks} · AMFI NAV</span> : null}
+          Prices updated <span className="font-medium text-ink">{relativeAge(lastPriceAt)}</span>
+          {providers ? <span className="text-ink-2"> · {providers.stocks} · AMFI NAV</span> : null}
         </span>
         {priceErrors.length ? (
-          <span className="inline-flex items-center gap-1 text-amber-700" title={priceErrors.map((e) => `${e.name}: ${e.error}`).join('\n')}>
+          <span className="inline-flex items-center gap-1 text-sand-ink" title={priceErrors.map((e) => `${e.name}: ${e.error}`).join('\n')}>
             <AlertTriangle className="h-4 w-4" /> {priceErrors.length} price{priceErrors.length > 1 ? 's' : ''} failed
           </span>
         ) : null}
@@ -142,13 +142,13 @@ export function LoadingBlock({ message = 'Loading portfolio...' }) {
 export function ErrorBanner({ message }) {
   if (!message) return null
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+    <div className="rounded-xl border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink" role="alert">
       {message}
     </div>
   )
 }
 
-const ACTION = 'inline-flex rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300'
+const ACTION = 'inline-flex rounded-md p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft'
 
 /** View / edit / delete icons — same look as TableCellCrmRowActions, plus delete. */
 export function RowActions({ onView, onEdit, onDelete, extra }) {
@@ -156,17 +156,17 @@ export function RowActions({ onView, onEdit, onDelete, extra }) {
     <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
       {extra}
       {onView ? (
-        <button type="button" className={`${ACTION} text-orange-600 hover:bg-orange-50`} title="View" aria-label="View" onClick={onView}>
+        <button type="button" className={`${ACTION} text-accent hover:bg-accent-soft`} title="View" aria-label="View" onClick={onView}>
           <Eye className="h-4 w-4" />
         </button>
       ) : null}
       {onEdit ? (
-        <button type="button" className={`${ACTION} text-emerald-600 hover:bg-emerald-50`} title="Edit" aria-label="Edit" onClick={onEdit}>
+        <button type="button" className={`${ACTION} text-sage-ink hover:bg-sage`} title="Edit" aria-label="Edit" onClick={onEdit}>
           <Pencil className="h-4 w-4" />
         </button>
       ) : null}
       {onDelete ? (
-        <button type="button" className={`${ACTION} text-red-600 hover:bg-red-50`} title="Delete" aria-label="Delete" onClick={onDelete}>
+        <button type="button" className={`${ACTION} text-rose-ink hover:bg-rose-soft`} title="Delete" aria-label="Delete" onClick={onDelete}>
           <Trash2 className="h-4 w-4" />
         </button>
       ) : null}
@@ -255,7 +255,7 @@ export function ListView({
 
       <TableResultsCount count={rows.length} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <LoadingBlock />
         ) : (
@@ -270,7 +270,7 @@ export function ListView({
             {pageRows.length === 0 && empty ? <TableEmptyBelow {...empty} /> : null}
             {footer && pageRows.length ? footer : null}
             {totalPages > 1 ? (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination currentPage={page} totalPages={totalPages} totalItems={rows.length} itemsPerPage={pageSize} onPageChange={setPage} />
               </div>
             ) : null}
@@ -303,16 +303,16 @@ export function ConfirmDeleteModal({ isOpen, title, message, confirmLabel = 'Del
   return (
     <Modal isOpen={isOpen} onClose={() => !busy && onClose()} title={title} size="md" closeOnBackdrop={!busy}>
       <div className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-          <p className="text-sm text-red-900">
+        <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+          <p className="text-sm text-rose-ink">
             <span className="font-semibold">This action cannot be undone</span>
           </p>
         </div>
-        <p className="text-sm text-gray-700">{message}</p>
+        <p className="text-sm text-ink-2">{message}</p>
         <ErrorBanner message={error} />
-        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" variant="muted" disabled={busy} onClick={onClose} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
+        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <Button type="button" variant="muted" disabled={busy} onClick={onClose} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
           <Button type="button" variant="danger" disabled={busy} onClick={confirm} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
@@ -325,7 +325,7 @@ export function ConfirmDeleteModal({ isOpen, title, message, confirmLabel = 'Del
 }
 
 const SELECT_CLASS =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20'
+ 'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20'
 
 /** Filter modal — same layout as the CRM "Filter …" modals (draft → Apply / Clear). */
 export function FilterModal({ isOpen, onClose, title, description, fields, value, onApply }) {
@@ -336,11 +336,11 @@ export function FilterModal({ isOpen, onClose, title, description, fields, value
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="xl">
       <div className="space-y-5">
-        {description ? <p className="text-sm text-gray-600">{description}</p> : null}
+        {description ? <p className="text-sm text-ink-2">{description}</p> : null}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {fields.map((f) => (
             <label key={f.key} className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">{f.label}</span>
+              <span className="text-sm font-medium text-ink-2">{f.label}</span>
               {f.type === 'date' ? (
                 <input type="date" className={SELECT_CLASS} value={draft[f.key] || ''} onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))} />
               ) : (
@@ -356,7 +356,7 @@ export function FilterModal({ isOpen, onClose, title, description, fields, value
             </label>
           ))}
         </div>
-        <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="muted"
@@ -364,7 +364,7 @@ export function FilterModal({ isOpen, onClose, title, description, fields, value
               onApply({})
               onClose()
             }}
-            className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+            className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto"
           >
             Clear filters
           </Button>

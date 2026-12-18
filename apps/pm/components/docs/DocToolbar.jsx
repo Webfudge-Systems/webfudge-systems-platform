@@ -31,7 +31,7 @@ function Btn({ onClick, active, disabled, title, children }) {
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={`inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg px-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        active ? 'bg-orange-100 text-orange-800' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+        active ? 'bg-sand-soft text-orange-800' : 'text-ink-2 hover:bg-canvas hover:text-ink'
       }`}
     >
       {children}
@@ -39,7 +39,7 @@ function Btn({ onClick, active, disabled, title, children }) {
   );
 }
 
-const Sep = () => <span className="mx-1 h-5 w-px bg-gray-200" aria-hidden />;
+const Sep = () => <span className="mx-1 h-5 w-px bg-canvas-2" aria-hidden />;
 
 /**
  * Formatting toolbar for the doc editor.
@@ -59,7 +59,7 @@ export default function DocToolbar({ editor, onCreateTasks, canCreateTasks, crea
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 rounded-xl border border-gray-200 bg-white px-2 py-1.5 shadow-sm">
+    <div className="flex flex-wrap items-center gap-0.5 rounded-card border border-line bg-white px-2 py-1.5 shadow-card">
       <Btn title="Bold (Ctrl+B)" active={is('bold')} onClick={() => c().toggleBold().run()}><Bold className="h-4 w-4" /></Btn>
       <Btn title="Italic (Ctrl+I)" active={is('italic')} onClick={() => c().toggleItalic().run()}><Italic className="h-4 w-4" /></Btn>
       <Btn title="Strikethrough" active={is('strike')} onClick={() => c().toggleStrike().run()}><Strikethrough className="h-4 w-4" /></Btn>
@@ -87,7 +87,7 @@ export default function DocToolbar({ editor, onCreateTasks, canCreateTasks, crea
         onClick={onCreateTasks}
         disabled={!canCreateTasks || creatingTasks}
         title={createTasksHint || 'Create a task from the current line, or one task per selected line'}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 text-xs font-semibold text-orange-800 transition-colors hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent-soft bg-sand-soft px-2.5 text-xs font-semibold text-orange-800 transition-colors hover:bg-sand-soft disabled:cursor-not-allowed disabled:opacity-50"
       >
         <ListPlus className="h-4 w-4" />
         {creatingTasks ? 'Creating…' : 'Line → task'}

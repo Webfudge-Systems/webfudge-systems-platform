@@ -10,7 +10,7 @@ const DAYS = [
   ['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday'],
 ];
 const DEFAULT_HOURS = ['10:00', '17:00'];
-const inputCls = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none';
+const inputCls = 'w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent-soft focus:outline-none';
 
 export default function BookingPageSettings() {
   const canWrite = canWriteCRM('meetings');
@@ -42,8 +42,8 @@ export default function BookingPageSettings() {
       .catch((e) => setMsg(e.message));
   }, []);
 
-  if (!IS_SAAS_PLATFORM) return <div className="p-6 text-sm text-gray-500">Booking pages are available in Fudge Grow.</div>;
-  if (!form) return <div className="p-6 text-sm text-gray-500">{msg || 'Loading…'}</div>;
+  if (!IS_SAAS_PLATFORM) return <div className="p-6 text-sm text-ink-2">Booking pages are available in Fudge Grow.</div>;
+  if (!form) return <div className="p-6 text-sm text-ink-2">{msg || 'Loading…'}</div>;
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setDay = (day, win) => set({ availability: { ...(form.availability || {}), [day]: win ? [win] : [] } });
@@ -64,7 +64,7 @@ export default function BookingPageSettings() {
   }
 
   const num = (k, label, min, max) => (
-    <label className="block text-xs text-gray-600">
+    <label className="block text-xs text-ink-2">
       {label}
       <input type="number" min={min} max={max} className={inputCls} value={form[k] ?? ''} onChange={(e) => set({ [k]: Number(e.target.value) })} disabled={!canWrite} />
     </label>
@@ -77,26 +77,26 @@ export default function BookingPageSettings() {
         subtitle="A public link where leads pick a free time on your calendar. Bookings become CRM meetings on the lead."
         breadcrumb={[{ label: 'Meetings', href: '/meetings' }, { label: 'Booking page', href: '/meetings/booking-page' }]}
       />
-      <Card className="rounded-xl p-4 space-y-4">
+      <Card className="rounded-card p-4 space-y-4">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={Boolean(form.enabled)} onChange={(e) => set({ enabled: e.target.checked })} disabled={!canWrite} />
           Page is live
         </label>
-        <label className="block text-xs text-gray-600">
+        <label className="block text-xs text-ink-2">
           Link name
           <input className={inputCls} value={form.slug} onChange={(e) => set({ slug: e.target.value.toLowerCase() })} disabled={!canWrite} />
         </label>
         {link && form.enabled && (
-          <p className="text-xs text-gray-600">
-            Share: <a href={link} target="_blank" rel="noreferrer" className="text-orange-600 hover:underline break-all">{link}</a>
+          <p className="text-xs text-ink-2">
+            Share: <a href={link} target="_blank" rel="noreferrer" className="text-accent hover:underline break-all">{link}</a>
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs text-gray-600">
+          <label className="block text-xs text-ink-2">
             Meeting title
             <input className={inputCls} value={form.title || ''} onChange={(e) => set({ title: e.target.value })} disabled={!canWrite} />
           </label>
-          <label className="block text-xs text-gray-600">
+          <label className="block text-xs text-ink-2">
             Location or video link
             <input className={inputCls} value={form.location || ''} onChange={(e) => set({ location: e.target.value })} disabled={!canWrite} />
           </label>
@@ -104,7 +104,7 @@ export default function BookingPageSettings() {
           {num('bufferMinutes', 'Gap between meetings (minutes)', 0, 240)}
           {num('minNoticeMinutes', 'Minimum notice (minutes)', 0, 43200)}
           {num('daysAhead', 'Bookable days ahead', 1, 60)}
-          <label className="block text-xs text-gray-600 sm:col-span-2">
+          <label className="block text-xs text-ink-2 sm:col-span-2">
             Timezone
             <input className={inputCls} value={form.timezone || ''} onChange={(e) => set({ timezone: e.target.value })} disabled={!canWrite} />
           </label>
@@ -113,11 +113,11 @@ export default function BookingPageSettings() {
           <input type="checkbox" className="mt-1" checked={Boolean(form.addVideoLink)} onChange={(e) => set({ addVideoLink: e.target.checked })} disabled={!canWrite} />
           <span>
             Add a Google Meet / Teams link to each booking
-            <span className="block text-xs text-gray-500">Needs a connected calendar. Leave the location above empty to use the generated link.</span>
+            <span className="block text-xs text-ink-2">Needs a connected calendar. Leave the location above empty to use the generated link.</span>
           </span>
         </label>
         <div>
-          <p className="text-xs font-semibold text-gray-700 mb-2">Weekly hours</p>
+          <p className="text-xs font-semibold text-ink-2 mb-2">Weekly hours</p>
           <div className="space-y-2">
             {DAYS.map(([key, label]) => {
               const win = form.availability?.[key]?.[0];
@@ -129,9 +129,9 @@ export default function BookingPageSettings() {
                   </label>
                   {win && (
                     <>
-                      <input type="time" value={win[0]} onChange={(e) => setDay(key, [e.target.value, win[1]])} className="rounded-lg border border-gray-200 px-2 py-1 text-sm" disabled={!canWrite} aria-label={`${label} start`} />
-                      <span className="text-gray-400">to</span>
-                      <input type="time" value={win[1]} onChange={(e) => setDay(key, [win[0], e.target.value])} className="rounded-lg border border-gray-200 px-2 py-1 text-sm" disabled={!canWrite} aria-label={`${label} end`} />
+                      <input type="time" value={win[0]} onChange={(e) => setDay(key, [e.target.value, win[1]])} className="rounded-lg border border-line px-2 py-1 text-sm" disabled={!canWrite} aria-label={`${label} start`} />
+                      <span className="text-ink-3">to</span>
+                      <input type="time" value={win[1]} onChange={(e) => setDay(key, [win[0], e.target.value])} className="rounded-lg border border-line px-2 py-1 text-sm" disabled={!canWrite} aria-label={`${label} end`} />
                     </>
                   )}
                 </div>
@@ -139,9 +139,9 @@ export default function BookingPageSettings() {
             })}
           </div>
         </div>
-        <p className="text-xs text-gray-500">Times that clash with your CRM meetings are hidden automatically. <a href="/settings/calendar" className="text-orange-600 hover:underline">Connect Google or Outlook</a> to hide your other busy times and put each booking on your calendar.</p>
+        <p className="text-xs text-ink-2">Times that clash with your CRM meetings are hidden automatically. <a href="/settings/calendar" className="text-accent hover:underline">Connect Google or Outlook</a> to hide your other busy times and put each booking on your calendar.</p>
         {canWrite && <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>}
-        {msg && <p className="text-sm text-gray-600">{msg}</p>}
+        {msg && <p className="text-sm text-ink-2">{msg}</p>}
       </Card>
     </div>
   );

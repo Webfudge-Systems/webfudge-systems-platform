@@ -39,21 +39,21 @@ export default function AskGrowPanel({ question, onNavigate }) {
 
   const d = state.data;
   return (
-    <div className="border-b border-gray-100 px-4 py-3">
+    <div className="border-b border-line px-4 py-3">
       <button
         type="button"
         onClick={ask}
-        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-orange-50"
+        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-sand-soft"
       >
-        <Sparkles className="h-4 w-4 shrink-0 text-orange-500" aria-hidden />
-        <span className="min-w-0 flex-1 truncate text-sm text-gray-800">
+        <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-sm text-ink">
           Ask Fudge AI: <span className="font-medium">“{question}”</span>
         </span>
-        <kbd className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 font-sans text-[11px] text-gray-500">Ctrl ↵</kbd>
+        <kbd className="rounded-md border border-line bg-white px-1.5 py-0.5 font-sans text-[11px] text-ink-2">Ctrl ↵</kbd>
       </button>
 
       {state.status === 'loading' && (
-        <div className="flex items-center gap-2 px-2 py-2 text-sm text-gray-500">
+        <div className="flex items-center gap-2 px-2 py-2 text-sm text-ink-2">
           <LoadingSpinner size="sm" /> Finding leads…
         </div>
       )}
@@ -62,34 +62,34 @@ export default function AskGrowPanel({ question, onNavigate }) {
         (state.plan ? (
           <div className="px-2 py-2"><UpgradePrompt {...state.plan} /></div>
         ) : (
-          <p className="px-2 py-2 text-sm text-red-600">{state.message}</p>
+          <p className="px-2 py-2 text-sm text-rose-ink">{state.message}</p>
         ))}
 
       {state.status === 'done' && d && (
         <div className="space-y-2 px-2 py-2">
           {d.error === 'not_allowed' ? (
-            <p className="text-sm text-gray-600">You don’t have access to leads.</p>
+            <p className="text-sm text-ink-2">You don’t have access to leads.</p>
           ) : (
             <>
               <div className="flex flex-wrap gap-1.5">
                 {(d.chips || []).map((c) => (
-                  <span key={c} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{c}</span>
+                  <span key={c} className="rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-2">{c}</span>
                 ))}
-                {!d.chips?.length && <span className="text-xs text-gray-500">No filters found in that question — showing all leads.</span>}
+                {!d.chips?.length && <span className="text-xs text-ink-2">No filters found in that question — showing all leads.</span>}
               </div>
-              {d.ignored?.includes('score') && <p className="text-xs text-amber-700">Lead scores aren’t available yet, so the score part was skipped.</p>}
-              {d.ignored?.includes('status') && <p className="text-xs text-amber-700">That status isn’t in your pipeline, so it was skipped.</p>}
-              <ul className="divide-y divide-gray-100">
+              {d.ignored?.includes('score') && <p className="text-xs text-sand-ink">Lead scores aren’t available yet, so the score part was skipped.</p>}
+              {d.ignored?.includes('status') && <p className="text-xs text-sand-ink">That status isn’t in your pipeline, so it was skipped.</p>}
+              <ul className="divide-y divide-line">
                 {(d.rows || []).slice(0, 5).map((r) => (
                   <li key={r.id}>
                     <button
                       type="button"
                       onClick={() => onNavigate(`/sales/lead-companies/${r.id}`)}
-                      className="flex w-full items-center gap-2 py-1.5 text-left text-sm hover:text-orange-600"
+                      className="flex w-full items-center gap-2 py-1.5 text-left text-sm hover:text-accent"
                     >
-                      <Building2 className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                      <Building2 className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                       <span className="flex-1 truncate">{r.companyName}</span>
-                      <span className="text-xs text-gray-500">{[r.city, r.score != null ? `score ${r.score}` : null].filter(Boolean).join(' · ')}</span>
+                      <span className="text-xs text-ink-2">{[r.city, r.score != null ? `score ${r.score}` : null].filter(Boolean).join(' · ')}</span>
                     </button>
                   </li>
                 ))}
@@ -97,7 +97,7 @@ export default function AskGrowPanel({ question, onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate(leadsHrefForFilter(d.filter, question))}
-                className="inline-flex items-center gap-1 text-sm font-medium text-orange-600 hover:text-orange-700"
+                className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent"
               >
                 Open {d.total} lead{d.total === 1 ? '' : 's'} in the list <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </button>

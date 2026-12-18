@@ -9,26 +9,24 @@ const cell = {
   created: {
     wrap: 'min-w-[130px]',
     wrapCenter: 'text-center',
-    date: 'whitespace-nowrap text-sm font-semibold text-gray-900',
-    relative: 'text-sm font-normal text-gray-500',
+    date: 'whitespace-nowrap text-sm font-semibold text-ink',
+    relative: 'text-sm font-normal text-ink-2',
   },
   owner: {
     row: 'flex min-w-[180px] items-center gap-2',
-    label: 'min-w-0 flex-1 truncate font-semibold text-gray-900',
-    icon: 'h-4 w-4 flex-shrink-0 text-gray-400',
+    label: 'min-w-0 flex-1 truncate font-semibold text-ink',
+    icon: 'h-4 w-4 flex-shrink-0 text-ink-3',
   },
   status: {
     pill: (active) =>
       clsx(
-        'inline-flex rounded-lg border px-3 py-1 text-xs font-semibold uppercase tracking-wide',
-        active
-          ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-          : 'border-gray-300 bg-gray-50 text-gray-700'
+        'inline-flex rounded-pill px-2.5 py-1 text-xs font-medium capitalize',
+        active ? 'bg-sage text-sage-ink' : 'bg-canvas-2 text-ink-2'
       ),
   },
   role: {
     secondary:
-      'inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-gray-700',
+      'inline-flex rounded-pill bg-canvas-2 px-2.5 py-1 text-xs font-medium text-ink-2',
   },
 };
 
@@ -55,10 +53,10 @@ export function TableCellText({
     <span
       className={clsx(
         'inline-block text-sm',
-        emphasized && 'whitespace-nowrap font-semibold text-gray-900',
-        !emphasized && nowrap && 'whitespace-nowrap text-gray-600',
+        emphasized && 'whitespace-nowrap font-semibold text-ink',
+        !emphasized && nowrap && 'whitespace-nowrap text-ink-2',
         !emphasized && !nowrap && maxWidthClass,
-        !emphasized && !nowrap && 'truncate whitespace-nowrap text-gray-600',
+        !emphasized && !nowrap && 'truncate whitespace-nowrap text-ink-2',
         capitalize && 'capitalize',
         className
       )}
@@ -76,7 +74,7 @@ export function TableCellOrangePill({ value, emptyLabel = '—', className }) {
   const raw = value != null && String(value).trim() !== '' ? String(value).replace(/_/g, ' ').trim() : '';
   if (!raw) {
     return (
-      <span className={clsx('text-sm text-gray-400', className)}>
+      <span className={clsx('text-sm text-ink-3', className)}>
         {emptyLabel}
       </span>
     );
@@ -84,7 +82,7 @@ export function TableCellOrangePill({ value, emptyLabel = '—', className }) {
   return (
     <span
       className={clsx(
-        'inline-flex rounded-lg border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-orange-800',
+        'inline-flex rounded-pill bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent',
         className
       )}
     >
@@ -99,7 +97,7 @@ export function TableCellOrangePill({ value, emptyLabel = '—', className }) {
 export function TableCellSource({ value, className }) {
   const s = value ? String(value).replace(/_/g, ' ') : '';
   return (
-    <span className={clsx('whitespace-nowrap text-sm capitalize text-gray-600', className)}>
+    <span className={clsx('whitespace-nowrap text-sm capitalize text-ink-2', className)}>
       {s || 'N/A'}
     </span>
   );
@@ -117,11 +115,11 @@ export function TableCellMultiline({
   const t = text == null || text === '' ? '' : String(text).replace(/\s+/g, ' ').trim();
   const display = t ? truncateClamped(t, maxChars) : '';
   if (!t) {
-    return <span className={clsx('text-sm text-gray-400', className)}>—</span>;
+    return <span className={clsx('text-sm text-ink-3', className)}>—</span>;
   }
   return (
     <span
-      className={clsx('inline-block line-clamp-2 text-sm text-gray-600', maxWidthClass, className)}
+      className={clsx('inline-block line-clamp-2 text-sm text-ink-2', maxWidthClass, className)}
       title={t}
     >
       {display}
@@ -135,12 +133,12 @@ export function TableCellMultiline({
 export function TableCellPrimaryContact({ email, phone, className }) {
   return (
     <div className={clsx('min-w-[200px] space-y-1', className)}>
-      <div className="flex items-center gap-2 text-sm text-gray-900">
-        <Mail className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+      <div className="flex items-center gap-2 text-sm text-ink">
+        <Mail className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
         <span className="truncate">{email || 'No email'}</span>
       </div>
-      <div className="flex items-center gap-2 text-sm text-gray-500">
-        <Phone className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden />
+      <div className="flex items-center gap-2 text-sm text-ink-2">
+        <Phone className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden />
         <span className="truncate">{phone || 'No contact'}</span>
       </div>
     </div>
@@ -155,9 +153,9 @@ export function TableCellTitleSubtitle({ title, subtitle, subtitleTitle, classNa
     subtitle != null && String(subtitle).trim() !== '' ? String(subtitle).trim() : '—';
   return (
     <div className={clsx('min-w-0 flex-1', className)}>
-      <div className="truncate font-medium text-gray-900">{title || '—'}</div>
+      <div className="truncate font-medium text-ink">{title || '—'}</div>
       <div
-        className="truncate text-sm text-gray-500"
+        className="truncate text-sm text-ink-2"
         title={subtitleTitle ?? (typeof subtitle === 'string' ? subtitle : undefined)}
       >
         {sub}
@@ -173,10 +171,10 @@ export function TableCellProbability({ value, className }) {
   const p = Math.min(100, Math.max(0, Number(value) || 0));
   return (
     <div className={clsx('flex min-w-[120px] items-center gap-2', className)}>
-      <div className="h-1.5 min-w-[56px] flex-1 overflow-hidden rounded-full bg-gray-200">
-        <div className="h-full rounded-full bg-orange-500 transition-all" style={{ width: `${p}%` }} />
+      <div className="h-1.5 min-w-[56px] flex-1 overflow-hidden rounded-full bg-canvas-2">
+        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${p}%` }} />
       </div>
-      <span className="whitespace-nowrap text-sm font-medium text-gray-700">{p}%</span>
+      <span className="whitespace-nowrap text-sm font-medium text-ink-2">{p}%</span>
     </div>
   );
 }
@@ -214,7 +212,7 @@ export function TableCellCreated({
  */
 export function TableCellDateOnly({ dateString, className }) {
   return (
-    <div className={clsx('min-w-[120px] whitespace-nowrap text-sm text-gray-600', className)}>
+    <div className={clsx('min-w-[120px] whitespace-nowrap text-sm text-ink-2', className)}>
       {formatTableDate(dateString)}
     </div>
   );
@@ -240,7 +238,7 @@ export function TableCellOwner({
         fallback={avatarFallback}
         alt={label}
         size="sm"
-        className={clsx('flex-shrink-0 bg-gray-600 text-white', avatarClassName)}
+        className={clsx('flex-shrink-0', avatarClassName)}
       />
       <span className={cell.owner.label}>{label}</span>
       {showIcon ? <User className={cell.owner.icon} aria-hidden /> : null}
@@ -249,14 +247,14 @@ export function TableCellOwner({
 }
 
 const STATUS_PILL_CLASS = {
-  ACTIVE: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  LEAD: 'border-blue-200 bg-blue-50 text-blue-800',
-  ONBOARDING: 'border-sky-200 bg-sky-50 text-sky-800',
-  AT_RISK: 'border-amber-200 bg-amber-50 text-amber-800',
-  PAUSED: 'border-violet-200 bg-violet-50 text-violet-800',
-  COMPLETED: 'border-green-200 bg-green-50 text-green-800',
-  INACTIVE: 'border-gray-300 bg-gray-50 text-gray-700',
-  CHURNED: 'border-red-200 bg-red-50 text-red-800',
+  ACTIVE: 'bg-sage text-sage-ink',
+  LEAD: 'bg-sky-soft text-sky-ink',
+  ONBOARDING: 'bg-sky-soft text-sky-ink',
+  AT_RISK: 'bg-sand-soft text-sand-ink',
+  PAUSED: 'bg-canvas-2 text-ink-2',
+  COMPLETED: 'bg-sage text-sage-ink',
+  INACTIVE: 'bg-canvas-2 text-ink-2',
+  CHURNED: 'bg-rose-soft text-rose-ink',
 };
 
 /**
@@ -268,12 +266,12 @@ export function TableCellStatusPill({ status, className }) {
   return (
     <span
       className={clsx(
-        'inline-flex rounded-lg border px-3 py-1 text-xs font-semibold uppercase tracking-wide',
+        'inline-flex rounded-pill px-2.5 py-1 text-xs font-medium capitalize',
         tone,
         className
       )}
     >
-      {s.replace(/_/g, ' ')}
+      {s.replace(/_/g, ' ').toLowerCase()}
     </span>
   );
 }
@@ -296,7 +294,7 @@ export function TableCellRole({ isPrimaryContact, roleLabel, className }) {
       <span className={clsx(cell.role.secondary, className)}>{roleLabel.trim()}</span>
     );
   }
-  return <span className={clsx('text-sm text-gray-400', className)}>—</span>;
+  return <span className={clsx('text-sm text-ink-3', className)}>—</span>;
 }
 
 const leadStatusConfig = {
@@ -348,7 +346,7 @@ const nextConnectBadgeVariant = {
 export function TableCellNextConnect({ date, className }) {
   const flagVariant = getNextConnectFlagVariant(date);
   if (!flagVariant) {
-    return <span className={clsx('text-sm text-gray-400', className)}>—</span>;
+    return <span className={clsx('text-sm text-ink-3', className)}>—</span>;
   }
   const label = getNextConnectFlagLabel(date);
   return (

@@ -66,7 +66,7 @@ export function Field({ label, hint, error, optional, children, id }) {
 }
 
 const INPUT =
-  'w-full min-h-[48px] rounded-xl border bg-white px-3.5 text-[15px] text-[#0F0F0F] placeholder:text-[#9A9A9A] outline-none transition focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 disabled:bg-[#F4F4F2]'
+  'w-full min-h-[48px] rounded-card border bg-white px-3.5 text-[15px] text-[#0F0F0F] placeholder:text-[#9A9A9A] outline-none transition focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 disabled:bg-[#F4F4F2]'
 
 export function TextInput({ label, hint, error, optional, className, ...props }) {
   const id = useId()
@@ -180,7 +180,7 @@ export function CodeInput({ value, onChange, onComplete, disabled, error }) {
             autoComplete={i === 0 ? 'one-time-code' : 'off'}
             aria-label={`Digit ${i + 1}`}
             className={cx(
-              'h-14 w-full rounded-xl border bg-white text-center text-2xl font-semibold outline-none transition focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 sm:h-16',
+              'h-14 w-full rounded-card border bg-white text-center text-2xl font-semibold outline-none transition focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 sm:h-16',
               error ? 'border-[#E5484D]' : 'border-[#DCDCD8]'
             )}
             onChange={(e) => {
@@ -224,7 +224,7 @@ export function Alert({ tone = 'error', children, className }) {
   }
   const Icon = tone === 'success' ? CheckCircle2 : AlertCircle
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-xl px-4 py-3 text-sm leading-relaxed', tones[tone], className)}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-card px-4 py-3 text-sm leading-relaxed', tones[tone], className)}>
       <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
       <div>{children}</div>
     </div>

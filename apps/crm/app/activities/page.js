@@ -62,15 +62,15 @@ export default function ActivitiesLogPage() {
         breadcrumb={[{ label: 'Activity log', href: '/activities' }]}
       />
 
-      <Card className="border border-gray-200 overflow-hidden">
-        <div className="flex flex-col gap-1 border-b border-gray-200 bg-gray-50/90 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-            <Activity className="h-5 w-5 text-brand-primary" aria-hidden />
+      <Card className="border border-line overflow-hidden">
+        <div className="flex flex-col gap-1 border-b border-line bg-canvas/90 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Activity className="h-5 w-5 text-accent" aria-hidden />
             All activities
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {!loading && total > 0 && (
-              <span className="text-xs text-gray-600 tabular-nums">
+              <span className="text-xs text-ink-2 tabular-nums">
                 {from}–{to} of {total}
               </span>
             )}
@@ -90,7 +90,7 @@ export default function ActivitiesLogPage() {
         </div>
 
         {totalPages > 1 && !loading && !error && (
-          <div className="border-t border-gray-200 bg-gray-50 px-4 py-4 md:px-6">
+          <div className="border-t border-line bg-canvas px-4 py-4 md:px-6">
             <Pagination
               currentPage={page}
               totalPages={totalPages}

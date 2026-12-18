@@ -28,8 +28,8 @@ const INVOICE_FILTER_INITIAL = {
 
 const INVOICE_AMOUNT_RANGES = {
   lt10k: { max: 10000 },
-  '10k_1l': { min: 10000, max: 100000 },
-  '1l_10l': { min: 100000, max: 1000000 },
+ '10k_1l': { min: 10000, max: 100000 },
+ '1l_10l': { min: 100000, max: 1000000 },
   gt10l: { min: 1000000 },
 };
 
@@ -142,8 +142,8 @@ export default function InvoicesPage() {
     setError('');
     try {
       const params = {
-        'pagination[page]': currentPage,
-        'pagination[pageSize]': itemsPerPage,
+ 'pagination[page]': currentPage,
+ 'pagination[pageSize]': itemsPerPage,
         sort: 'createdAt:desc',
         populate: ['assignedTo', 'leadCompany', 'clientAccount'],
       };
@@ -238,8 +238,8 @@ export default function InvoicesPage() {
         fixed: true,
         render: (_, inv) => (
           <div className="flex items-center gap-3 min-w-[200px]">
-            <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Receipt className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 bg-sky-soft rounded-xl flex items-center justify-center flex-shrink-0">
+              <Receipt className="w-5 h-5 text-sky-ink" />
             </div>
             <TableCellTitleSubtitle title={inv.invoiceNumber} subtitle={inv.documentType || 'INVOICE'} />
           </div>
@@ -298,7 +298,7 @@ export default function InvoicesPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More options"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -316,7 +316,7 @@ export default function InvoicesPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit invoice"
               onClick={(e) => {
                 e.stopPropagation();
@@ -328,7 +328,7 @@ export default function InvoicesPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!inv.billToEmail}
               onClick={(e) => {
@@ -341,7 +341,7 @@ export default function InvoicesPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete invoice"
               onClick={(e) => {
                 e.stopPropagation();
@@ -457,20 +457,20 @@ export default function InvoicesPage() {
         />
       </div>
 
-      <div className="text-sm text-gray-600">
-        Showing <span className="font-semibold text-gray-900">{filtered.length}</span> result{filtered.length !== 1 ? 's' : ''}
+      <div className="text-sm text-ink-2">
+        Showing <span className="font-semibold text-ink">{filtered.length}</span> result{filtered.length !== 1 ? 's' : ''}
         {searchQuery && ` for "${searchQuery}"`}
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+        <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700 text-sm">{error}</p>
+          <p className="text-rose-ink text-sm">{error}</p>
           <Button size="sm" variant="outline" onClick={fetchInvoices} className="ml-auto">Retry</Button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center">
             <LoadingSpinner size="lg" message="Loading invoices..." />
@@ -497,7 +497,7 @@ export default function InvoicesPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination currentPage={currentPage} totalPages={totalPages}
                   totalItems={totalItems} itemsPerPage={itemsPerPage} onPageChange={setCurrentPage} />
               </div>
@@ -521,47 +521,47 @@ export default function InvoicesPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   router.push(`/clients/invoices/${row.id}`);
                 }}
               >
-                <Eye className="h-4 w-4 shrink-0 text-teal-600" />
+                <Eye className="h-4 w-4 shrink-0 text-sage-ink" />
                 View invoice
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   router.push(`/clients/invoices/${row.id}/edit`);
                 }}
               >
-                <Pencil className="h-4 w-4 shrink-0 text-teal-600" />
+                <Pencil className="h-4 w-4 shrink-0 text-sage-ink" />
                 Edit invoice
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!row.billToEmail}
                 onClick={() => {
                   setActionMenu(null);
                   if (row.billToEmail) window.location.href = `mailto:${row.billToEmail}`;
                 }}
               >
-                <Mail className="h-4 w-4 shrink-0 text-teal-600" />
+                <Mail className="h-4 w-4 shrink-0 text-sage-ink" />
                 Email client
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setActionMenu(null);
                   navigator.clipboard.writeText(`${window.location.origin}/clients/invoices/${row.id}`);
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy URL
               </button>
             </TableRowActionMenuPortal>
@@ -580,14 +580,14 @@ export default function InvoicesPage() {
       closeOnBackdrop={!deletingId}
     >
       <div className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-          <p className="text-sm text-red-900">
+        <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+          <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+          <p className="text-sm text-rose-ink">
             <span className="font-semibold">This action cannot be undone</span>
           </p>
         </div>
-        <p className="text-sm text-gray-700">Are you sure you want to delete this invoice?</p>
-        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-2">Are you sure you want to delete this invoice?</p>
+        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="muted"
@@ -611,14 +611,14 @@ export default function InvoicesPage() {
     </Modal>
     <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter Invoices" size="lg">
       <div className="space-y-5">
-        <p className="text-sm text-gray-600">Refine invoices by status, client, amount, and dates</p>
+        <p className="text-sm text-ink-2">Refine invoices by status, client, amount, and dates</p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Status</span>
+            <span className="text-sm font-medium text-ink-2">Status</span>
             <select
               value={draftFilters.status}
               onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any status</option>
               {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
@@ -629,11 +629,11 @@ export default function InvoicesPage() {
             </select>
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Amount</span>
+            <span className="text-sm font-medium text-ink-2">Amount</span>
             <select
               value={draftFilters.amountRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, amountRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any amount</option>
               <option value="lt10k">Under ₹10,000</option>
@@ -643,20 +643,20 @@ export default function InvoicesPage() {
             </select>
           </label>
           <label className="space-y-1.5 md:col-span-2">
-            <span className="text-sm font-medium text-gray-700">Bill to contains</span>
+            <span className="text-sm font-medium text-ink-2">Bill to contains</span>
             <input
               value={draftFilters.clientQuery}
               onChange={(e) => setDraftFilters((p) => ({ ...p, clientQuery: e.target.value }))}
               placeholder="Filter by client name or company…"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Invoice date</span>
+            <span className="text-sm font-medium text-ink-2">Invoice date</span>
             <select
               value={draftFilters.invoiceDateRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, invoiceDateRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any time</option>
               <option value="last7">Last 7 days</option>
@@ -666,11 +666,11 @@ export default function InvoicesPage() {
             </select>
           </label>
           <label className="space-y-1.5">
-            <span className="text-sm font-medium text-gray-700">Due date</span>
+            <span className="text-sm font-medium text-ink-2">Due date</span>
             <select
               value={draftFilters.dueDateRange}
               onChange={(e) => setDraftFilters((p) => ({ ...p, dueDateRange: e.target.value }))}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             >
               <option value="">Any time</option>
               <option value="overdue">Overdue</option>
@@ -681,7 +681,7 @@ export default function InvoicesPage() {
             </select>
           </label>
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+        <div className="flex items-center justify-between border-t border-line pt-4">
           <Button type="button" variant="outline" onClick={clearAllFilters}>
             Clear all
           </Button>
@@ -694,7 +694,7 @@ export default function InvoicesPage() {
             </Button>
           </div>
         </div>
-        {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+        {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
       </div>
     </Modal>
     </>

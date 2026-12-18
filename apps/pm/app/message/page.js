@@ -53,7 +53,7 @@ function getListDisplayName(u) {
     memberDisplayName(u) ||
     (u.email ? u.email.split('@')[0] : '') ||
     u.username ||
-    'User'
+ 'User'
   ).trim()
 }
 
@@ -211,10 +211,10 @@ function MessagesPageContent() {
   })
 
   const listAvatarClass =
-    'bg-gradient-to-br from-orange-500 to-pink-500 text-white border-0 shadow-sm ring-0 font-semibold'
+ 'bg-accent text-white border-0 shadow-sm ring-0 font-semibold'
 
   return (
-    <div className="min-h-full space-y-6 bg-gray-50/80 p-4 md:p-6">
+    <div className="min-h-full space-y-6 bg-canvas/80 p-4 md:p-6">
       <PMPageHeader
         title="Messages"
         subtitle="Direct messages with people in your workspace — updates every few seconds while a chat is open."
@@ -260,25 +260,25 @@ function MessagesPageContent() {
         <Card
           variant="elevated"
           padding={false}
-          className="flex w-full flex-col overflow-hidden rounded-xl border border-gray-100 shadow-md lg:w-[min(100%,380px)] lg:min-w-[300px] lg:max-w-md"
+          className="flex w-full flex-col overflow-hidden rounded-xl border border-line shadow-card lg:w-[min(100%,380px)] lg:min-w-[300px] lg:max-w-md"
         >
-          <div className="border-b border-gray-100 bg-white px-4 py-3">
-            <h2 className="text-sm font-semibold text-gray-900">Contacts</h2>
-            <p className="text-xs text-gray-500">Organization directory + assignable users</p>
+          <div className="border-b border-line bg-white px-4 py-3">
+            <h2 className="text-sm font-semibold text-ink">Contacts</h2>
+            <p className="text-xs text-ink-2">Organization directory + assignable users</p>
           </div>
-          <div className="border-b border-gray-100 p-3">
+          <div className="border-b border-line p-3">
             <Input
               icon={Search}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or email..."
-              className="rounded-lg border-gray-200 text-sm"
+              className="rounded-lg border-line text-sm"
               containerClassName="mb-0"
             />
           </div>
 
-          <div className="min-h-[280px] flex-1 overflow-y-auto bg-gray-50/30">
+          <div className="min-h-[280px] flex-1 overflow-y-auto bg-canvas/30">
             {loading ? (
               <div className="flex h-48 items-center justify-center">
                 <LoadingSpinner size="sm" message="Loading contacts..." />
@@ -306,7 +306,7 @@ function MessagesPageContent() {
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-line">
                 {filteredUsers.map((u) => {
                   const active = selectedUser?.id === u.id
                   const subtitle = u.email && u.email !== getListDisplayName(u) ? u.email : null
@@ -320,7 +320,7 @@ function MessagesPageContent() {
                         }}
                         className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors ${
                           active
-                            ? 'bg-orange-50 border-l-[3px] border-l-orange-500'
+                            ? 'bg-accent-soft border-l-[3px] border-l-orange-500'
                             : 'border-l-[3px] border-l-transparent hover:bg-white'
                         }`}
                       >
@@ -331,8 +331,8 @@ function MessagesPageContent() {
                           className={listAvatarClass}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-gray-900">{getListDisplayName(u)}</p>
-                          <p className="truncate text-xs text-gray-500">{subtitle || 'Team member'}</p>
+                          <p className="truncate text-sm font-semibold text-ink">{getListDisplayName(u)}</p>
+                          <p className="truncate text-xs text-ink-2">{subtitle || 'Team member'}</p>
                         </div>
                       </button>
                     </li>
@@ -346,7 +346,7 @@ function MessagesPageContent() {
         <Card
           variant="elevated"
           padding={false}
-          className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-100 shadow-md"
+          className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line shadow-card"
         >
           {!selectedUser ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-16">
@@ -359,7 +359,7 @@ function MessagesPageContent() {
             </div>
           ) : (
             <>
-              <div className="flex flex-shrink-0 items-center gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/90 to-white px-5 py-4">
+              <div className="flex flex-shrink-0 items-center gap-3 border-b border-line bg-accent-soft px-5 py-4">
                 <Avatar
                   fallback={getListUserInitials(selectedUser)}
                   alt={getListDisplayName(selectedUser)}
@@ -367,19 +367,19 @@ function MessagesPageContent() {
                   className={listAvatarClass}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-gray-900">{getListDisplayName(selectedUser)}</p>
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="truncate font-semibold text-ink">{getListDisplayName(selectedUser)}</p>
+                  <p className="truncate text-xs text-ink-2">
                     {selectedUser.email || 'Direct message · organization-scoped'}
                   </p>
                 </div>
-                <span className="hidden shrink-0 rounded-full bg-orange-100 px-2.5 py-1 text-xs font-medium text-orange-800 sm:inline-flex">
+                <span className="hidden shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent sm:inline-flex">
                   Live sync ~8s
                 </span>
               </div>
 
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-gray-50/80 to-white p-4 md:p-5">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white p-4 md:p-5">
                 {messagesError ? (
-                  <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50/80 px-3 py-2 text-sm text-red-800">
+                  <div className="flex items-start gap-2 rounded-xl border border-rose-soft bg-rose-soft/80 px-3 py-2 text-sm text-rose-ink">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span>{messagesError}</span>
                   </div>
@@ -416,16 +416,16 @@ function MessagesPageContent() {
                           size="sm"
                           className={
                             isOwn
-                              ? 'bg-gray-200 text-gray-800'
-                              : 'bg-gradient-to-br from-orange-500 to-pink-500 text-white'
+                              ? 'bg-canvas-2 text-ink'
+                              : 'bg-accent text-white'
                           }
                         />
                         <div className={`flex max-w-[min(100%,28rem)] flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
                           <div
                             className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
                               isOwn
-                                ? 'rounded-tr-sm bg-gradient-to-r from-orange-500 to-pink-500 text-white'
-                                : 'rounded-tl-sm border border-gray-100 bg-white text-gray-800'
+                                ? 'rounded-tr-sm bg-accent text-white'
+                                : 'rounded-tl-sm border border-line bg-white text-ink'
                             }`}
                           >
                             <ChatMessageText
@@ -433,16 +433,16 @@ function MessagesPageContent() {
                               linkClassName={
                                 isOwn
                                   ? 'break-all text-white underline decoration-white/50 underline-offset-2 hover:text-white'
-                                  : 'break-all text-blue-600 underline decoration-blue-600/40 underline-offset-2 hover:text-blue-700'
+                                  : 'break-all text-sky-ink underline decoration-blue-600/40 underline-offset-2 hover:text-sky-ink'
                               }
                               mentionClassName={
                                 isOwn
                                   ? 'font-semibold text-white bg-white/20 rounded px-0.5'
-                                  : 'font-semibold text-orange-700 bg-orange-50/90 rounded px-0.5'
+                                  : 'font-semibold text-accent bg-accent-soft/90 rounded px-0.5'
                               }
                             />
                           </div>
-                          <span className="mt-1.5 text-[11px] text-gray-400">{timeAgo(msg.createdAt)}</span>
+                          <span className="mt-1.5 text-[11px] text-ink-3">{timeAgo(msg.createdAt)}</span>
                         </div>
                       </div>
                     )
@@ -451,12 +451,12 @@ function MessagesPageContent() {
                 <div ref={messagesEndRef} />
               </div>
 
-              <div className="flex flex-shrink-0 flex-col gap-2 border-t border-gray-100 bg-white p-4">
+              <div className="flex flex-shrink-0 flex-col gap-2 border-t border-line bg-white p-4">
                 {sendError ? (
-                  <p className="text-xs text-red-600">{sendError}</p>
+                  <p className="text-xs text-rose-ink">{sendError}</p>
                 ) : null}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                  <div className="min-h-[44px] flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 focus-within:border-orange-300 focus-within:ring-2 focus-within:ring-orange-100">
+                  <div className="min-h-[44px] flex-1 rounded-xl border border-line bg-white px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft">
                     <MentionComposer
                       textareaRef={composerRef}
                       value={newMessage}
@@ -470,7 +470,7 @@ function MessagesPageContent() {
                       mentionUsers={dmMentionUsers}
                       disabled={sending}
                       placeholder={`Message ${getListDisplayName(selectedUser)}… (@ to mention)`}
-                      textareaClassName="w-full resize-none bg-transparent text-sm text-gray-800 placeholder-gray-400 outline-none"
+                      textareaClassName="w-full resize-none bg-transparent text-sm text-ink placeholder-gray-400 outline-none"
                       minHeightPx={44}
                       maxHeightPx={120}
                     />
@@ -486,7 +486,7 @@ function MessagesPageContent() {
                     Send
                   </Button>
                 </div>
-                <p className="text-[11px] text-gray-400">Enter to send · type @ to mention · Shift+Enter for a new line</p>
+                <p className="text-[11px] text-ink-3">Enter to send · type @ to mention · Shift+Enter for a new line</p>
               </div>
             </>
           )}
@@ -500,7 +500,7 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[50vh] items-center justify-center bg-gray-50 p-8">
+        <div className="flex min-h-[50vh] items-center justify-center bg-canvas p-8">
           <LoadingSpinner message="Loading messages…" />
         </div>
       }

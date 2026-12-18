@@ -11,7 +11,7 @@ import { LoadingSpinner, Modal } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const input =
-  'rounded-lg border border-gray-300 py-1.5 pl-3 text-sm tabular-nums focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'rounded-lg border border-line py-1.5 pl-3 text-sm tabular-nums focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50';
 
 function RateRow({ member, onSaved }) {
@@ -35,10 +35,10 @@ function RateRow({ member, onSaved }) {
   };
 
   return (
-    <tr className="border-b border-gray-100 last:border-0">
+    <tr className="border-b border-line last:border-0">
       <td className="py-2 pr-3">
-        <p className="text-sm font-medium text-gray-900">{member.name}</p>
-        <p className="text-xs text-gray-500">{[member.jobRole, member.role].filter(Boolean).join(' · ') || member.email}</p>
+        <p className="text-sm font-medium text-ink">{member.name}</p>
+        <p className="text-xs text-ink-2">{[member.jobRole, member.role].filter(Boolean).join(' · ') || member.email}</p>
       </td>
       <td className="py-2">
         <form
@@ -52,7 +52,7 @@ function RateRow({ member, onSaved }) {
             Hourly cost for {member.name}
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-2.5 top-1.5 text-sm text-gray-400">₹</span>
+            <span className="pointer-events-none absolute left-2.5 top-1.5 text-sm text-ink-3">₹</span>
             <input
               id={`rate-${member.userId}`}
               type="number"
@@ -68,13 +68,13 @@ function RateRow({ member, onSaved }) {
               onBlur={save}
               className={`${input} w-28 pl-6 pr-8`}
             />
-            <span className="pointer-events-none absolute right-2.5 top-1.5 text-xs text-gray-400">/h</span>
+            <span className="pointer-events-none absolute right-2.5 top-1.5 text-xs text-ink-3">/h</span>
           </div>
           <span className="w-4" aria-live="polite">
-            {state === 'saving' ? <LoadingSpinner size="sm" /> : state === 'saved' && !dirty ? <Check className="h-4 w-4 text-emerald-600" aria-label="Saved" /> : null}
+            {state === 'saving' ? <LoadingSpinner size="sm" /> : state === 'saved' && !dirty ? <Check className="h-4 w-4 text-sage-ink" aria-label="Saved" /> : null}
           </span>
         </form>
-        {error ? <p className="mt-1 text-right text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="mt-1 text-right text-xs text-rose-ink">{error}</p> : null}
       </td>
     </tr>
   );
@@ -119,7 +119,7 @@ export default function CostRatesModal({ isOpen, onClose, onChanged }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Cost rates & targets" subtitle="Used to work out each project's real margin" size="lg">
       {error ? (
-        <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <p className="mb-3 rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -129,11 +129,11 @@ export default function CostRatesModal({ isOpen, onClose, onChanged }) {
         </div>
       ) : (
         <div className="space-y-5">
-          <form onSubmit={saveTarget} className="rounded-xl border border-gray-200 p-4">
-            <label htmlFor="org-target" className="text-sm font-semibold text-gray-900">
+          <form onSubmit={saveTarget} className="rounded-card border border-line p-4">
+            <label htmlFor="org-target" className="text-sm font-semibold text-ink">
               Default target margin
             </label>
-            <p className="mt-0.5 text-xs text-gray-500">Projects without their own target use this. Below it, admins and the project manager get an alert (once a month).</p>
+            <p className="mt-0.5 text-xs text-ink-2">Projects without their own target use this. Below it, admins and the project manager get an alert (once a month).</p>
             <div className="mt-2 flex items-center gap-2">
               <div className="relative">
                 <input
@@ -149,17 +149,17 @@ export default function CostRatesModal({ isOpen, onClose, onChanged }) {
                   }}
                   className={`${input} w-24 pr-7`}
                 />
-                <span className="pointer-events-none absolute right-2.5 top-1.5 text-sm text-gray-400">%</span>
+                <span className="pointer-events-none absolute right-2.5 top-1.5 text-sm text-ink-3">%</span>
               </div>
-              <button type="submit" disabled={targetState === 'saving' || target === ''} className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}>
+              <button type="submit" disabled={targetState === 'saving' || target === ''} className={`${btn} bg-accent text-white hover:opacity-90`}>
                 Save
               </button>
-              {targetState === 'saved' ? <Check className="h-4 w-4 text-emerald-600" aria-label="Saved" /> : null}
+              {targetState === 'saved' ? <Check className="h-4 w-4 text-sage-ink" aria-label="Saved" /> : null}
             </div>
           </form>
 
           <div>
-            <div className="flex items-start gap-2 text-xs text-gray-500">
+            <div className="flex items-start gap-2 text-xs text-ink-2">
               <Lock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
               <span>
                 Hourly cost is what a person costs the business (salary and overheads per hour). Only admins can see these numbers. Cost = approved timesheet hours × rate.

@@ -48,10 +48,10 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
   if (!fields.length) {
     if (!canManageCRM('settings')) return null;
     return (
-      <Card className="border border-dashed border-gray-300 p-4">
-        <p className="text-sm text-gray-600">
+      <Card className="border border-dashed border-line p-4">
+        <p className="text-sm text-ink-2">
           Track extra details here with custom fields.{' '}
-          <Link href="/settings/custom-fields" className="font-medium text-orange-600 hover:underline">
+          <Link href="/settings/custom-fields" className="font-medium text-accent hover:underline">
             Add custom fields
           </Link>
         </p>
@@ -88,17 +88,17 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
   };
 
   return (
-    <Card className="border border-gray-200 p-5">
+    <Card className="border border-line p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-5 w-5 text-orange-500" aria-hidden />
-          <h2 className="text-base font-semibold text-gray-900">Custom fields</h2>
+          <SlidersHorizontal className="h-5 w-5 text-accent" aria-hidden />
+          <h2 className="text-base font-semibold text-ink">Custom fields</h2>
         </div>
         {canEdit && !editing ? (
           <button
             type="button"
             onClick={start}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-orange-600 hover:bg-orange-50"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
           >
             <Pencil className="h-4 w-4" aria-hidden />
             Edit
@@ -112,7 +112,7 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
             {fields.map((f) => (
               <div key={f.id} className={f.type === 'multiselect' ? 'sm:col-span-2' : ''}>
                 {f.type !== 'checkbox' ? (
-                  <label id={`cf-${f.key}-label`} htmlFor={`cf-${f.key}`} className="mb-1 block text-sm font-medium text-gray-700">
+                  <label id={`cf-${f.key}-label`} htmlFor={`cf-${f.key}`} className="mb-1 block text-sm font-medium text-ink-2">
                     {f.label}
                     {f.required ? <span className="text-red-500"> *</span> : null}
                   </label>
@@ -122,7 +122,7 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
             ))}
           </div>
           {error ? (
-            <p className="text-sm text-red-600" role="alert">
+            <p className="text-sm text-rose-ink" role="alert">
               {error}
             </p>
           ) : null}
@@ -141,18 +141,18 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
             const text = formatCustomFieldValue(f, current[f.key], users);
             return (
               <div key={f.id} className="min-w-0">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{f.label}</dt>
-                <dd className="mt-0.5 truncate text-sm text-gray-900">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-2">{f.label}</dt>
+                <dd className="mt-0.5 truncate text-sm text-ink">
                   {text ? (
                     f.type === 'url' ? (
-                      <a href={current[f.key]} target="_blank" rel="noopener noreferrer" className="text-orange-600 hover:underline">
+                      <a href={current[f.key]} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                         {text}
                       </a>
                     ) : (
                       text
                     )
                   ) : (
-                    <span className="text-gray-400">—</span>
+                    <span className="text-ink-3">—</span>
                   )}
                 </dd>
               </div>

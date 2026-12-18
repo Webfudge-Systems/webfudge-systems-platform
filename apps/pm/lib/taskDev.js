@@ -55,11 +55,11 @@ export const DEV_SEVERITY_OPTIONS = [
 
 /** Team roles on a major development task */
 export const DEV_ROLE_DEFINITIONS = [
-  { key: 'developer', label: 'Developer', color: 'bg-violet-600' },
-  { key: 'ba', label: 'Business Analyst', color: 'bg-sky-600' },
-  { key: 'qa', label: 'QA Engineer', color: 'bg-amber-600' },
-  { key: 'tester', label: 'Tester', color: 'bg-emerald-600' },
-  { key: 'techLead', label: 'Tech Lead', color: 'bg-slate-700' },
+  { key: 'developer', label: 'Developer', color: 'bg-sky-ink' },
+  { key: 'ba', label: 'Business Analyst', color: 'bg-sky-ink' },
+  { key: 'qa', label: 'QA Engineer', color: 'bg-sand-ink' },
+  { key: 'tester', label: 'Tester', color: 'bg-sage-ink' },
+  { key: 'techLead', label: 'Tech Lead', color: 'bg-ink-3' },
 ];
 
 export const DEV_PIPELINE_STAGES = [

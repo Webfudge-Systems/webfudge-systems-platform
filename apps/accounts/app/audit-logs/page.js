@@ -177,18 +177,18 @@ function actionIconFor(action) {
 /** Matches ActivitiesTimeline badge styling (CREATE / UPDATE / DELETE / COMMENT). */
 function actionBadgeClasses(action) {
   const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
-  if (a === 'delete') return 'bg-red-50 text-red-800 ring-red-200/80'
-  if (a === 'comment') return 'bg-blue-50 text-blue-800 ring-blue-200/80'
-  return 'bg-slate-100 text-slate-800 ring-slate-200/90'
+  if (a === 'create') return 'bg-sage text-sage-ink ring-sage/80'
+  if (a === 'delete') return 'bg-rose-soft text-rose-ink ring-rose-soft/80'
+  if (a === 'comment') return 'bg-sky-soft text-sky-ink ring-sky-soft/80'
+  return 'bg-canvas text-ink ring-line/90'
 }
 
 function actionIconBoxClasses(action) {
   const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
-  if (a === 'delete') return 'bg-red-50 text-red-700 ring-red-200/80'
-  if (a === 'comment') return 'bg-blue-50 text-blue-700 ring-blue-200/80'
-  return 'bg-slate-50 text-slate-700 ring-slate-200/90'
+  if (a === 'create') return 'bg-sage text-sage-ink ring-sage/80'
+  if (a === 'delete') return 'bg-rose-soft text-rose-ink ring-rose-soft/80'
+  if (a === 'comment') return 'bg-sky-soft text-sky-ink ring-sky-soft/80'
+  return 'bg-canvas text-ink-2 ring-line/90'
 }
 
 function formatAuditTimeStack(dateString) {
@@ -249,7 +249,7 @@ function normalizeAuditRows(rows = []) {
       row?.createdBy?.username ||
       row?.createdBy?.email ||
       row?.user?.email ||
-      'System'
+ 'System'
 
     const sid = row?.subjectId
     const subjectId =
@@ -295,8 +295,8 @@ function AuditTableCellTime({ dateString }) {
   }
   return (
     <div className="min-w-[108px]">
-      <div className="whitespace-nowrap text-sm font-semibold text-gray-900">{time}</div>
-      <div className="whitespace-nowrap text-sm text-gray-500">{date}</div>
+      <div className="whitespace-nowrap text-sm font-semibold text-ink">{time}</div>
+      <div className="whitespace-nowrap text-sm text-ink-2">{date}</div>
     </div>
   )
 }
@@ -344,13 +344,13 @@ function AuditTableCellActor({ log }) {
 
   return (
     <div className="flex min-w-[200px] items-start gap-2">
-      <Avatar fallback={avatarFallback} alt={primary} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+      <Avatar fallback={avatarFallback} alt={primary} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold text-gray-900" title={primary}>
+        <div className="truncate text-sm font-semibold text-ink" title={primary}>
           {primary}
         </div>
         {secondary ? (
-          <div className="truncate text-sm text-gray-500" title={secondary}>
+          <div className="truncate text-sm text-ink-2" title={secondary}>
             {secondary}
           </div>
         ) : null}
@@ -372,21 +372,21 @@ function AuditTableCellEntity({ log, onOpenEntity }) {
         e.stopPropagation()
         onOpenEntity()
       }}
-      className="group flex w-full min-w-[160px] max-w-[280px] items-start gap-2 rounded-lg text-left outline-none transition-colors hover:bg-orange-50/70 focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-1"
+      className="group flex w-full min-w-[160px] max-w-[280px] items-start gap-2 rounded-lg text-left outline-none transition-colors hover:bg-accent-soft/70 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
     >
       <ChevronRight
-        className="mt-1 h-4 w-4 shrink-0 text-orange-500 opacity-60 transition-opacity group-hover:opacity-100"
+        className="mt-1 h-4 w-4 shrink-0 text-accent opacity-60 transition-opacity group-hover:opacity-100"
         aria-hidden
       />
       <div className="min-w-0 flex-1 py-0.5">
-        <div className="truncate text-sm font-semibold text-orange-700 group-hover:underline">{log.entityName}</div>
-        <div className="mt-0.5 truncate text-xs font-medium text-gray-500">
+        <div className="truncate text-sm font-semibold text-accent group-hover:underline">{log.entityName}</div>
+        <div className="mt-0.5 truncate text-xs font-medium text-ink-2">
           {subtitle}
           {log.subjectId != null ? (
-            <span className="text-gray-400"> · #{log.subjectId}</span>
+            <span className="text-ink-3"> · #{log.subjectId}</span>
           ) : null}
         </div>
-        <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wide text-orange-600/90">
+        <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wide text-accent/90">
           Full history
         </span>
       </div>
@@ -420,30 +420,30 @@ function AuditTableCellAction({ log }) {
           >
             {String(log.action || 'update').toUpperCase()}
           </span>
-          <span className="text-sm font-semibold leading-snug text-gray-900">{title}</span>
+          <span className="text-sm font-semibold leading-snug text-ink">{title}</span>
         </div>
 
         {changes.length > 0 ? (
           <ul className="space-y-1.5" aria-label="Field changes">
             {changes.slice(0, 2).map((c) => (
-              <li key={c.key || `${c.label}-${c.before}`} className="text-xs leading-snug text-gray-600">
-                <span className="font-medium text-gray-800">{c.label}:</span>{' '}
-                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-white px-1.5 py-0.5 text-gray-700 shadow-sm ring-1 ring-gray-200/80">
+              <li key={c.key || `${c.label}-${c.before}`} className="text-xs leading-snug text-ink-2">
+                <span className="font-medium text-ink">{c.label}:</span>{' '}
+                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-white px-1.5 py-0.5 text-ink-2 shadow-sm ring-1 ring-line/80">
                   {c.before}
                 </span>
-                <span className="mx-1 font-medium text-gray-400">→</span>
-                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-900 shadow-sm ring-1 ring-emerald-200/70">
+                <span className="mx-1 font-medium text-ink-3">→</span>
+                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-sage px-1.5 py-0.5 font-medium text-sage-ink shadow-sm ring-1 ring-sage/70">
                   {c.after}
                 </span>
               </li>
             ))}
           </ul>
         ) : summaryFallback ? (
-          <p className="line-clamp-2 text-xs leading-snug text-gray-500">{summaryFallback}</p>
+          <p className="line-clamp-2 text-xs leading-snug text-ink-2">{summaryFallback}</p>
         ) : null}
 
         {changes.length > 2 ? (
-          <p className="text-[11px] font-medium text-gray-400">+{changes.length - 2} more fields</p>
+          <p className="text-[11px] font-medium text-ink-3">+{changes.length - 2} more fields</p>
         ) : null}
       </div>
     </div>
@@ -453,16 +453,16 @@ function AuditTableCellAction({ log }) {
 function badgeClass(value, kind = 'category') {
   const v = String(value || '').toLowerCase()
   if (kind === 'severity') {
-    if (v === 'critical') return 'bg-red-100 text-red-700 border-red-200'
-    if (v === 'high') return 'bg-orange-100 text-orange-700 border-orange-200'
-    if (v === 'medium') return 'bg-amber-100 text-amber-700 border-amber-200'
-    return 'bg-emerald-100 text-emerald-700 border-emerald-200'
+    if (v === 'critical') return 'bg-rose-soft text-rose-ink border-rose-soft'
+    if (v === 'high') return 'bg-accent-soft text-accent border-accent-soft'
+    if (v === 'medium') return 'bg-sand-soft text-sand-ink border-sand-soft'
+    return 'bg-sage text-sage-ink border-sage'
   }
 
-  if (v === 'authentication') return 'bg-blue-100 text-blue-700 border-blue-200'
-  if (v === 'access') return 'bg-violet-100 text-violet-700 border-violet-200'
-  if (v === 'data-change') return 'bg-orange-100 text-orange-700 border-orange-200'
-  return 'bg-gray-100 text-gray-700 border-gray-200'
+  if (v === 'authentication') return 'bg-sky-soft text-sky-ink border-sky-soft'
+  if (v === 'access') return 'bg-sky-soft text-sky-ink border-sky-soft'
+  if (v === 'data-change') return 'bg-accent-soft text-accent border-accent-soft'
+  return 'bg-canvas text-ink-2 border-line'
 }
 
 function isWithinDateRange(createdAt, dateRange) {
@@ -494,14 +494,14 @@ function csvEscapeCell(value) {
 function FilterField({ label, children }) {
   return (
     <div className="space-y-1.5 min-w-0">
-      <label className="block text-xs font-medium text-gray-600">{label}</label>
+      <label className="block text-xs font-medium text-ink-2">{label}</label>
       {children}
     </div>
   )
 }
 
 const selectClassName =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500/30'
+ 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30'
 
 const AUDIT_VIEW_STORAGE_KEY = 'accounts.auditLogs.viewMode'
 const AUDIT_VIEW_MODES = ['table', 'timeline']
@@ -826,16 +826,16 @@ export default function AuditLogsPage() {
 
   const handleExportAuditLogs = useCallback(() => {
     const headers = [
-      'Time',
-      'User',
-      'Action',
-      'Module',
-      'Entity',
-      'Entity type',
-      'Severity',
-      'Event type',
-      'Summary',
-      'Subject ID',
+ 'Time',
+ 'User',
+ 'Action',
+ 'Module',
+ 'Entity',
+ 'Entity type',
+ 'Severity',
+ 'Event type',
+ 'Summary',
+ 'Subject ID',
     ]
     const rows = filteredLogs.map((log) => {
       const ts = formatAuditTimeStack(log.createdAt)
@@ -955,7 +955,7 @@ export default function AuditLogsPage() {
   }, [columns, columnVisibility, columnOrder])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Audit Logs"
         subtitle="Organization-wide trail for CRM, PM, Accounts and all critical system activities."
@@ -971,14 +971,14 @@ export default function AuditLogsPage() {
         <KPICard title="High Risk" value={counts.highRisk} subtitle="Critical and high severity actions" icon={AlertTriangle} colorScheme="orange" />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-gray-50/90 shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-gray-200 bg-white/80">
-          <p className="text-sm font-semibold text-gray-900">Filters</p>
-          <p className="text-xs text-gray-500 mt-0.5">Primary = timeframe & scope · Secondary = people & record details</p>
+      <div className="rounded-xl border border-line bg-canvas/90 shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-line bg-white/80">
+          <p className="text-sm font-semibold text-ink">Filters</p>
+          <p className="text-xs text-ink-2 mt-0.5">Primary = timeframe & scope · Secondary = people & record details</p>
         </div>
         <div className="p-4 space-y-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-3">Primary filters</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Primary filters</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <FilterField label="Date range">
                 <select value={dateRange} onChange={(e) => setDateRange(e.target.value)} className={selectClassName}>
@@ -1019,8 +1019,8 @@ export default function AuditLogsPage() {
             </div>
           </div>
 
-          <div className="border-t border-gray-200 pt-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-3">Secondary filters</p>
+          <div className="border-t border-line pt-5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Secondary filters</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <FilterField label="User">
                 <select value={actorFilter} onChange={(e) => setActorFilter(e.target.value)} className={selectClassName}>
@@ -1066,9 +1066,9 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
-      <div className="relative flex items-center justify-between text-sm text-gray-600" ref={toolbarRef}>
+      <div className="relative flex items-center justify-between text-sm text-ink-2" ref={toolbarRef}>
         <p>
-          Showing <span className="font-semibold text-gray-900">{filteredLogs.length}</span> event
+          Showing <span className="font-semibold text-ink">{filteredLogs.length}</span> event
           {filteredLogs.length !== 1 ? 's' : ''}
         </p>
         <div className="flex items-center gap-3">
@@ -1084,7 +1084,7 @@ export default function AuditLogsPage() {
             <button
               type="button"
               onClick={() => setColumnPickerOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-gray-50"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-line hover:bg-canvas"
               title="Show, hide, or reorder columns"
             >
               <Eye className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -1113,12 +1113,12 @@ export default function AuditLogsPage() {
       </div>
 
       {loadError ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">
           {loadError}
         </div>
       ) : null}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center">
             <LoadingSpinner size="lg" message="Loading organization audit logs..." />
@@ -1153,7 +1153,7 @@ export default function AuditLogsPage() {
               </div>
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -1176,52 +1176,52 @@ export default function AuditLogsPage() {
         {selectedLog ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs text-gray-500">Who</p>
-                <p className="font-semibold text-gray-900">{selectedLog.actor}</p>
+              <div className="rounded-lg border border-line bg-canvas p-3">
+                <p className="text-xs text-ink-2">Who</p>
+                <p className="font-semibold text-ink">{selectedLog.actor}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs text-gray-500">When</p>
-                <p className="font-semibold text-gray-900">{formatDate(selectedLog.createdAt)}</p>
+              <div className="rounded-lg border border-line bg-canvas p-3">
+                <p className="text-xs text-ink-2">When</p>
+                <p className="font-semibold text-ink">{formatDate(selectedLog.createdAt)}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs text-gray-500">Where</p>
-                <p className="font-semibold text-gray-900 uppercase">{selectedLog.module}</p>
+              <div className="rounded-lg border border-line bg-canvas p-3">
+                <p className="text-xs text-ink-2">Where</p>
+                <p className="font-semibold text-ink uppercase">{selectedLog.module}</p>
               </div>
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs text-gray-500">Entity</p>
-                <p className="font-semibold text-gray-900">
-                  {selectedLog.entityName} <span className="text-gray-500">({selectedLog.entityType})</span>
+              <div className="rounded-lg border border-line bg-canvas p-3">
+                <p className="text-xs text-ink-2">Entity</p>
+                <p className="font-semibold text-ink">
+                  {selectedLog.entityName} <span className="text-ink-2">({selectedLog.entityType})</span>
                 </p>
               </div>
             </div>
 
-            <div className="rounded-lg border border-gray-200 p-3">
-              <p className="text-xs text-gray-500 mb-1">Action detail</p>
-              <p className="text-sm text-gray-800">{selectedLog.description || selectedLog.action}</p>
+            <div className="rounded-lg border border-line p-3">
+              <p className="text-xs text-ink-2 mb-1">Action detail</p>
+              <p className="text-sm text-ink">{selectedLog.description || selectedLog.action}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-lg border border-gray-200 overflow-hidden">
-                <div className="px-3 py-2 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700">
+              <div className="rounded-lg border border-line overflow-hidden">
+                <div className="px-3 py-2 border-b border-line bg-canvas text-xs font-semibold text-ink-2">
                   Before JSON
                 </div>
-                <pre className="p-3 text-xs text-gray-800 overflow-auto max-h-56">{safeJson(selectedLog.before)}</pre>
+                <pre className="p-3 text-xs text-ink overflow-auto max-h-56">{safeJson(selectedLog.before)}</pre>
               </div>
-              <div className="rounded-lg border border-gray-200 overflow-hidden">
-                <div className="px-3 py-2 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700">
+              <div className="rounded-lg border border-line overflow-hidden">
+                <div className="px-3 py-2 border-b border-line bg-canvas text-xs font-semibold text-ink-2">
                   After JSON
                 </div>
-                <pre className="p-3 text-xs text-gray-800 overflow-auto max-h-56">{safeJson(selectedLog.after)}</pre>
+                <pre className="p-3 text-xs text-ink overflow-auto max-h-56">{safeJson(selectedLog.after)}</pre>
               </div>
             </div>
 
-            <div className="rounded-lg border border-gray-200 p-3 text-sm text-gray-700 space-y-1">
+            <div className="rounded-lg border border-line p-3 text-sm text-ink-2 space-y-1">
               <p>
-                <span className="font-medium text-gray-900">IP / Device:</span> {selectedLog.ipAddress} / {selectedLog.device}
+                <span className="font-medium text-ink">IP / Device:</span> {selectedLog.ipAddress} / {selectedLog.device}
               </p>
               <p>
-                <span className="font-medium text-gray-900">Related records:</span>{' '}
+                <span className="font-medium text-ink">Related records:</span>{' '}
                 {Array.isArray(selectedLog.relatedRecords) && selectedLog.relatedRecords.length
                   ? safeJson(selectedLog.relatedRecords)
                   : '—'}
@@ -1236,22 +1236,22 @@ export default function AuditLogsPage() {
             <>
               <button
                 type="button"
-                className="fixed top-0 left-0 right-0 bottom-0 z-[100] bg-slate-900/40 backdrop-blur-[2px]"
+                className="fixed top-0 left-0 right-0 bottom-0 z-[100] bg-ink/40 backdrop-blur-[2px]"
                 aria-label="Close entity panel"
                 onClick={closeEntityDrawer}
               />
               <aside
-                className="fixed top-0 right-0 bottom-0 z-[101] flex w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-2xl md:max-w-2xl animate-in slide-in-from-right duration-200"
+                className="fixed top-0 right-0 bottom-0 z-[101] flex w-full max-w-xl flex-col border-l border-line bg-white shadow-card md:max-w-2xl animate-in slide-in-from-right duration-200"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="entity-drawer-title"
               >
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
               <div className="min-w-0 flex-1">
-                <h2 id="entity-drawer-title" className="truncate text-lg font-bold text-gray-900">
+                <h2 id="entity-drawer-title" className="truncate text-lg font-bold text-ink">
                   {entityDrawer.entityName}
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-ink-2">
                   {subjectTypeLabel(entityDrawer.entityType)}
                   {entityDrawer.subjectId != null ? ` · ID ${entityDrawer.subjectId}` : ''}
                 </p>
@@ -1260,7 +1260,7 @@ export default function AuditLogsPage() {
                     href={entityRecordExternalHref(entityDrawer.entityType, entityDrawer.subjectId)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                   >
                     Open in CRM
                     <ExternalLink className="h-3 w-3" aria-hidden />
@@ -1270,7 +1270,7 @@ export default function AuditLogsPage() {
               <button
                 type="button"
                 onClick={closeEntityDrawer}
-                className="shrink-0 rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+                className="shrink-0 rounded-full p-2 text-ink-3 transition-colors hover:bg-canvas hover:text-ink-2"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -1279,9 +1279,9 @@ export default function AuditLogsPage() {
 
             <div className="flex-1 overflow-y-auto px-5 py-5 space-y-8">
               <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Full history</h3>
-                <p className="mt-1 text-xs text-gray-500">Select an entry to inspect before/after and metadata below.</p>
-                <div className="mt-3 rounded-xl border border-gray-100 bg-gray-50/50 p-3">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Full history</h3>
+                <p className="mt-1 text-xs text-ink-2">Select an entry to inspect before/after and metadata below.</p>
+                <div className="mt-3 rounded-xl border border-line bg-canvas/50 p-3">
                   <ActivitiesTimeline
                     items={entityTimelineItems}
                     loading={entityTimelineLoading}
@@ -1293,34 +1293,34 @@ export default function AuditLogsPage() {
               </section>
 
               <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Before / after</h3>
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Before / after</h3>
                 {entityDrawerSelectedNormalized ? (
                   <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div className="overflow-hidden rounded-lg border border-gray-200">
-                      <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700">
+                    <div className="overflow-hidden rounded-lg border border-line">
+                      <div className="border-b border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink-2">
                         Before
                       </div>
-                      <pre className="max-h-52 overflow-auto p-3 text-xs text-gray-800">
+                      <pre className="max-h-52 overflow-auto p-3 text-xs text-ink">
                         {safeJson(entityDrawerSelectedNormalized.before)}
                       </pre>
                     </div>
-                    <div className="overflow-hidden rounded-lg border border-gray-200">
-                      <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700">
+                    <div className="overflow-hidden rounded-lg border border-line">
+                      <div className="border-b border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink-2">
                         After
                       </div>
-                      <pre className="max-h-52 overflow-auto p-3 text-xs text-gray-800">
+                      <pre className="max-h-52 overflow-auto p-3 text-xs text-ink">
                         {safeJson(entityDrawerSelectedNormalized.after)}
                       </pre>
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-gray-500">Select an activity in the timeline above.</p>
+                  <p className="mt-3 text-sm text-ink-2">Select an activity in the timeline above.</p>
                 )}
               </section>
 
               <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Metadata</h3>
-                <pre className="mt-3 max-h-56 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Metadata</h3>
+                <pre className="mt-3 max-h-56 overflow-auto rounded-lg border border-line bg-canvas p-3 text-xs text-ink">
                   {entityDrawerSelectedRaw
                     ? safeJson({
                         id: entityDrawerSelectedRaw.id,
@@ -1336,12 +1336,12 @@ export default function AuditLogsPage() {
               </section>
 
               <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Related logs</h3>
-                <p className="mt-1 text-xs text-gray-500">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Related logs</h3>
+                <p className="mt-1 text-xs text-ink-2">
                   Same record in the current audit feed ({entityRelatedPageLogs.length}).
                 </p>
                 {entityRelatedPageLogs.length === 0 ? (
-                  <p className="mt-3 text-sm text-gray-500">No other matching rows in this view.</p>
+                  <p className="mt-3 text-sm text-ink-2">No other matching rows in this view.</p>
                 ) : (
                   <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
                     {entityRelatedPageLogs.map((l) => (
@@ -1349,13 +1349,13 @@ export default function AuditLogsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedLog(l)}
-                          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50"
+                          className="w-full rounded-lg border border-line bg-white px-3 py-2 text-left text-sm transition-colors hover:border-accent-soft hover:bg-accent-soft/50"
                         >
-                          <span className="font-semibold text-gray-900">{l.action}</span>
-                          <span className="mt-0.5 block text-xs text-gray-500 line-clamp-2">
+                          <span className="font-semibold text-ink">{l.action}</span>
+                          <span className="mt-0.5 block text-xs text-ink-2 line-clamp-2">
                             {l.description || l.entityName}
                           </span>
-                          <span className="mt-1 block text-[10px] font-medium tabular-nums text-gray-400">
+                          <span className="mt-1 block text-[10px] font-medium tabular-nums text-ink-3">
                             {(() => {
                               const st = formatAuditTimeStack(l.createdAt)
                               return `${st.time} · ${st.date}`

@@ -22,19 +22,19 @@ function Toast({ message, type = 'success', onDismiss }) {
   }, [onDismiss]);
 
   const styles = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800',
+    success: 'bg-sage border-sage text-sage-ink',
+    error: 'bg-rose-soft border-rose-soft text-rose-ink',
+    info: 'bg-sky-soft border-sky-soft text-sky-ink',
   };
 
   const icons = {
-    success: <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />,
-    error: <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />,
+    success: <CheckCircle2 className="w-4 h-4 text-sage-ink flex-shrink-0" />,
+    error: <AlertTriangle className="w-4 h-4 text-rose-ink flex-shrink-0" />,
     info: <Loader2 className="w-4 h-4 text-blue-500 flex-shrink-0 animate-spin" />,
   };
 
   return (
-    <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium animate-in slide-in-from-top-2 duration-200 ${styles[type]}`}>
+    <div className={`flex items-center gap-2 px-4 py-3 rounded-card border shadow-card text-sm font-medium animate-in slide-in-from-top-2 duration-200 ${styles[type]}`}>
       {icons[type]}
       {message}
     </div>
@@ -49,16 +49,16 @@ function TestRunModal({ isOpen, onClose, result, isRunning }) {
       {isRunning ? (
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <LoadingSpinner />
-          <p className="text-sm text-gray-500">Running test workflow…</p>
+          <p className="text-sm text-ink-2">Running test workflow…</p>
         </div>
       ) : result ? (
         <div className="space-y-4">
-          <div className={`flex items-center gap-2 p-3 rounded-xl border ${result.status === 'succeeded' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          <div className={`flex items-center gap-2 p-3 rounded-card border ${result.status === 'succeeded' ? 'bg-sage border-sage' : 'bg-rose-soft border-rose-soft'}`}>
             {result.status === 'succeeded'
-              ? <CheckCircle2 className="w-5 h-5 text-green-600" />
-              : <AlertTriangle className="w-5 h-5 text-red-600" />
+              ? <CheckCircle2 className="w-5 h-5 text-sage-ink" />
+              : <AlertTriangle className="w-5 h-5 text-rose-ink" />
             }
-            <span className={`text-sm font-semibold ${result.status === 'succeeded' ? 'text-green-800' : 'text-red-800'}`}>
+            <span className={`text-sm font-semibold ${result.status === 'succeeded' ? 'text-sage-ink' : 'text-rose-ink'}`}>
               {result.error
                 ? result.error
                 : result.status === 'succeeded'
@@ -68,21 +68,21 @@ function TestRunModal({ isOpen, onClose, result, isRunning }) {
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">What each step would do</p>
+            <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider">What each step would do</p>
             {(result.steps || []).map((n) => (
-              <div key={n.nodeId} className="p-2.5 bg-gray-50 rounded-lg border border-gray-100">
+              <div key={n.nodeId} className="p-2.5 bg-canvas rounded-lg border border-line">
                 <div className="flex items-center gap-2">
                   {n.status === 'would_fail'
-                    ? <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
-                    : <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />}
-                  <span className="text-sm text-gray-700">{n.label}</span>
+                    ? <AlertTriangle className="w-3.5 h-3.5 text-rose-ink" />
+                    : <CheckCircle2 className="w-3.5 h-3.5 text-sage-ink" />}
+                  <span className="text-sm text-ink-2">{n.label}</span>
                 </div>
-                {n.error && <p className="text-xs text-red-600 mt-1 ml-5">{n.error}</p>}
-                {n.output && <p className="text-xs text-gray-500 mt-1 ml-5 font-mono break-all">{JSON.stringify(n.output)}</p>}
+                {n.error && <p className="text-xs text-rose-ink mt-1 ml-5">{n.error}</p>}
+                {n.output && <p className="text-xs text-ink-2 mt-1 ml-5 font-mono break-all">{JSON.stringify(n.output)}</p>}
               </div>
             ))}
             {result.samplePayload && (
-              <p className="text-[11px] text-gray-400">Tested with a sample {Object.keys(result.samplePayload)[0]} record.</p>
+              <p className="text-[11px] text-ink-3">Tested with a sample {Object.keys(result.samplePayload)[0]} record.</p>
             )}
           </div>
         </div>
@@ -236,7 +236,7 @@ export default function AutomationBuilderPage({ workflowId }) {
   }
 
   return (
-    <div className="flex flex-col bg-gray-50" style={{ minHeight: 'calc(100vh - 0px)' }}>
+    <div className="flex flex-col bg-canvas" style={{ minHeight: 'calc(100vh - 0px)' }}>
       {/* Toast */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
@@ -245,7 +245,7 @@ export default function AutomationBuilderPage({ workflowId }) {
       )}
 
       {/* Header */}
-      <div className="flex-shrink-0 border-b border-gray-200 bg-white shadow-sm" id="automation-builder-header">
+      <div className="flex-shrink-0 border-b border-line bg-white shadow-card" id="automation-builder-header">
         <CRMPageHeader
           breadcrumb={breadcrumb}
           showProfile
@@ -254,19 +254,19 @@ export default function AutomationBuilderPage({ workflowId }) {
             {/* Back */}
             <button
               onClick={() => router.push('/automations')}
-              className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 transition-colors flex-shrink-0"
+              className="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors flex-shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
 
-            <div className="w-px h-5 bg-gray-200" />
+            <div className="w-px h-5 bg-canvas-2" />
 
             {/* Editable workflow name */}
             <input
               value={workflow.name}
               onChange={(e) => setWorkflowMeta({ name: e.target.value })}
-              className="flex-1 min-w-0 text-sm font-semibold text-gray-900 bg-transparent border-0 border-b border-transparent hover:border-gray-300 focus:border-orange-500 focus:outline-none px-1 py-0.5 transition-colors"
+              className="flex-1 min-w-0 text-sm font-semibold text-ink bg-transparent border-0 border-b border-transparent hover:border-line focus:border-accent focus:outline-none px-1 py-0.5 transition-colors"
               placeholder="Workflow name…"
             />
 
@@ -275,11 +275,11 @@ export default function AutomationBuilderPage({ workflowId }) {
 
             {/* Dirty indicator */}
             {isDirty && !saving && (
-              <span className="text-[11px] text-gray-400 flex-shrink-0">Unsaved changes</span>
+              <span className="text-[11px] text-ink-3 flex-shrink-0">Unsaved changes</span>
             )}
 
             <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
-              {meta && !canEdit && <span className="text-[11px] text-gray-400">Read-only: only admins and managers can edit</span>}
+              {meta && !canEdit && <span className="text-[11px] text-ink-3">Read-only: only admins and managers can edit</span>}
               {meta?.aiEnabled && canEdit && (
                 <Button variant="outline" size="sm" onClick={() => setAiModal({ open: true, prompt: '', busy: false, error: '' })} disabled={saving}>
                   <Sparkles className="w-3.5 h-3.5 mr-1" />
@@ -384,10 +384,10 @@ export default function AutomationBuilderPage({ workflowId }) {
             rows={4}
             maxLength={2000}
             placeholder="When a deal is won, create a project in Work and email the owner."
-            className="w-full text-sm border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-orange-500"
+            className="w-full text-sm border border-line rounded-card p-3 focus:outline-none focus:border-accent-soft"
           />
-          {aiModal.error && <p className="text-xs text-red-600">{aiModal.error}</p>}
-          <p className="text-xs text-gray-400">Uses Fudge AI credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
+          {aiModal.error && <p className="text-xs text-rose-ink">{aiModal.error}</p>}
+          <p className="text-xs text-ink-3">Uses Fudge AI credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={handleGenerate} disabled={aiModal.busy || !aiModal.prompt.trim()}>
               {aiModal.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}

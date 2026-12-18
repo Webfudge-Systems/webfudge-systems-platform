@@ -8,7 +8,7 @@ import callingService, { errorMessage } from '../lib/api/callingService';
 import CallCoach from './CallCoach'; // G18 (renders nothing off SaaS)
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 export const when = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 export const duration = (s) => {
   const n = Number(s) || 0;
@@ -16,19 +16,19 @@ export const duration = (s) => {
 };
 export const STATUS_LABEL = { initiated: 'Dialling', ringing: 'Ringing', in_progress: 'On call', completed: 'Completed', no_answer: 'No answer', busy: 'Busy', failed: 'Failed', canceled: 'Cancelled', missed: 'Missed' };
 export const STATUS_TONE = {
-  completed: 'bg-emerald-50 text-emerald-700',
+  completed: 'bg-sage text-sage-ink',
   initiated: 'bg-sky-50 text-sky-700',
   ringing: 'bg-sky-50 text-sky-700',
   in_progress: 'bg-sky-50 text-sky-700',
-  missed: 'bg-red-50 text-red-700',
-  failed: 'bg-red-50 text-red-700',
+  missed: 'bg-rose-soft text-rose-ink',
+  failed: 'bg-rose-soft text-rose-ink',
 };
 const LIVE = ['initiated', 'ringing', 'in_progress'];
 
 export function CallIcon({ call, className = 'h-4 w-4 shrink-0' }) {
-  if (call.status === 'missed') return <PhoneMissed className={`${className} text-red-600`} aria-label="Missed" />;
-  if (call.direction === 'inbound') return <PhoneIncoming className={`${className} text-emerald-600`} aria-label="Incoming" />;
-  return <PhoneOutgoing className={`${className} text-orange-600`} aria-label="Outgoing" />;
+  if (call.status === 'missed') return <PhoneMissed className={`${className} text-rose-ink`} aria-label="Missed" />;
+  if (call.direction === 'inbound') return <PhoneIncoming className={`${className} text-sage-ink`} aria-label="Incoming" />;
+  return <PhoneOutgoing className={`${className} text-accent`} aria-label="Outgoing" />;
 }
 
 /** Recording player + outcome form for one call. */
@@ -60,11 +60,11 @@ export function CallDetails({ call, outcomes, canEdit, onSaved }) {
           <a href={call.recordingUrl}>Download the recording</a>
         </audio>
       ) : null}
-      {call.error ? <p className="text-xs text-red-600">{call.error}</p> : null}
+      {call.error ? <p className="text-xs text-rose-ink">{call.error}</p> : null}
       <CallCoach call={call} canEdit={canEdit} onChanged={onSaved} />
       {editing ? (
-        <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
-          <label className="block text-xs font-medium text-gray-700">
+        <div className="space-y-2 rounded-lg border border-line bg-canvas p-3">
+          <label className="block text-xs font-medium text-ink-2">
             Outcome
             <select className={`${inputClass} mt-1`} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
               <option value="">Not set</option>
@@ -73,23 +73,23 @@ export function CallDetails({ call, outcomes, canEdit, onSaved }) {
               ))}
             </select>
           </label>
-          <label className="block text-xs font-medium text-gray-700">
+          <label className="block text-xs font-medium text-ink-2">
             Notes
             <textarea className={`${inputClass} mt-1`} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What was agreed, what to do next" />
           </label>
-          {outcome === 'do_not_call' ? <p className="text-xs text-amber-700">This marks the lead and contact as do-not-call. Nobody will be able to ring them from Grow.</p> : null}
-          {error ? <p className="text-xs text-red-600">{error}</p> : null}
+          {outcome === 'do_not_call' ? <p className="text-xs text-sand-ink">This marks the lead and contact as do-not-call. Nobody will be able to ring them from Grow.</p> : null}
+          {error ? <p className="text-xs text-rose-ink">{error}</p> : null}
           <div className="flex gap-2">
             <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
             <Button variant="outline" onClick={() => setEditing(false)} disabled={busy}>Cancel</Button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
-          {call.outcome ? <span className="font-medium text-gray-800">{(outcomes || []).find((o) => o.value === call.outcome)?.label || call.outcome}</span> : null}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2">
+          {call.outcome ? <span className="font-medium text-ink">{(outcomes || []).find((o) => o.value === call.outcome)?.label || call.outcome}</span> : null}
           {call.notes ? <span className="whitespace-pre-wrap">{call.notes}</span> : null}
           {canEdit && !LIVE.includes(call.status) ? (
-            <button type="button" className="font-medium text-orange-600 hover:underline" onClick={() => setEditing(true)}>
+            <button type="button" className="font-medium text-accent hover:underline" onClick={() => setEditing(true)}>
               {call.outcome || call.notes ? 'Edit outcome' : 'Log outcome'}
             </button>
           ) : null}
@@ -169,11 +169,11 @@ export default function CallPanel({ leadId, contactId, dealId, canEdit, doNotCal
   const ready = settings?.enabled && settings?.myPhone;
 
   return (
-    <Card variant="elevated" className="rounded-xl">
+    <Card variant="elevated" className="rounded-card">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Calls</h2>
-          <p className="mt-1 text-sm text-gray-500">Calls with {label}, logged with duration and recording.</p>
+          <h2 className="text-xl font-semibold text-ink">Calls</h2>
+          <p className="mt-1 text-sm text-ink-2">Calls with {label}, logged with duration and recording.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canEdit && !dealId ? (
@@ -190,37 +190,37 @@ export default function CallPanel({ leadId, contactId, dealId, canEdit, doNotCal
           ) : null}
         </div>
       </div>
-      {dnc ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">Marked do-not-call. Calling is switched off for this record.</p> : null}
+      {dnc ? <p className="mb-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">Marked do-not-call. Calling is switched off for this record.</p> : null}
       {settings && !settings.enabled ? (
-        <p className="mb-3 text-sm text-gray-600">
+        <p className="mb-3 text-sm text-ink-2">
           Calling is not set up yet.{' '}
           {settings.canManage ? (
-            <Link href="/settings/calling" className="font-medium text-orange-600 hover:underline">Connect Exotel or Knowlarity</Link>
+            <Link href="/settings/calling" className="font-medium text-accent hover:underline">Connect Exotel or Knowlarity</Link>
           ) : (
             'Ask an admin to turn it on in Settings.'
           )}
         </p>
       ) : null}
       {settings?.enabled && !settings.myPhone ? (
-        <p className="mb-3 text-sm text-gray-600">
+        <p className="mb-3 text-sm text-ink-2">
           Add the phone that should ring first.{' '}
-          <Link href="/settings/calling" className="font-medium text-orange-600 hover:underline">Set my number</Link>
+          <Link href="/settings/calling" className="font-medium text-accent hover:underline">Set my number</Link>
         </p>
       ) : null}
-      {message ? <p className={`mb-3 text-sm ${message.tone === 'ok' ? 'text-emerald-700' : 'text-red-600'}`} role="status">{message.text}</p> : null}
+      {message ? <p className={`mb-3 text-sm ${message.tone === 'ok' ? 'text-sage-ink' : 'text-rose-ink'}`} role="status">{message.text}</p> : null}
       {calls.length ? (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-line">
           {calls.map((c) => (
             <li key={c.id} className="py-3">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5"><CallIcon call={c} /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-ink">
                     {c.direction === 'inbound' ? 'Incoming' : 'Outgoing'}
                     {c.status === 'completed' ? ` · ${duration(c.durationSec)}` : ''}
-                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[c.status] || 'bg-gray-100 text-gray-700'}`}>{STATUS_LABEL[c.status] || c.status}</span>
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[c.status] || 'bg-canvas text-ink-2'}`}>{STATUS_LABEL[c.status] || c.status}</span>
                   </p>
-                  <p className="text-xs text-gray-500">{when(c.startedAt)}{c.agent ? ` · ${c.agent.name}` : ''}</p>
+                  <p className="text-xs text-ink-2">{when(c.startedAt)}{c.agent ? ` · ${c.agent.name}` : ''}</p>
                   <CallDetails call={c} outcomes={settings?.outcomes} canEdit={canEdit} onSaved={load} />
                 </div>
               </div>
@@ -228,7 +228,7 @@ export default function CallPanel({ leadId, contactId, dealId, canEdit, doNotCal
           ))}
         </ul>
       ) : settings ? (
-        <p className="text-sm text-gray-500">No calls yet.</p>
+        <p className="text-sm text-ink-2">No calls yet.</p>
       ) : null}
     </Card>
   );

@@ -52,9 +52,9 @@ export default function TransferUserSelect({
         searchable
         options={options}
       />
-      {helperText ? <p className="text-xs text-gray-500">{helperText}</p> : null}
+      {helperText ? <p className="text-xs text-ink-2">{helperText}</p> : null}
       {options.length === 0 ? (
-        <p className="text-xs text-amber-700">No other active users are available to receive assignments.</p>
+        <p className="text-xs text-sand-ink">No other active users are available to receive assignments.</p>
       ) : null}
     </div>
   )

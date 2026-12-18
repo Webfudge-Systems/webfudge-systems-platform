@@ -8,21 +8,21 @@ import taskService from '../../lib/api/taskService';
 import timesheetService, { addDays, downloadCsv, mondayOf, ymd } from '../../lib/api/timesheetService';
 
 const inputClass =
-  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const cellClass =
-  'w-16 rounded-md border border-gray-300 px-2 py-1.5 text-right text-sm tabular-nums focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:border-transparent disabled:bg-transparent';
+ 'w-16 rounded-md border border-line px-2 py-1.5 text-right text-sm tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:border-transparent disabled:bg-transparent';
 
 const STATUS = {
-  draft: { label: 'Draft', cls: 'bg-gray-100 text-gray-700' },
-  submitted: { label: 'Submitted, waiting for approval', cls: 'bg-amber-50 text-amber-800' },
-  approved: { label: 'Approved', cls: 'bg-emerald-50 text-emerald-800' },
-  rejected: { label: 'Sent back', cls: 'bg-red-50 text-red-700' },
+  draft: { label: 'Draft', cls: 'bg-canvas text-ink-2' },
+  submitted: { label: 'Submitted, waiting for approval', cls: 'bg-sand-soft text-sand-ink' },
+  approved: { label: 'Approved', cls: 'bg-sage text-sage-ink' },
+  rejected: { label: 'Sent back', cls: 'bg-rose-soft text-rose-ink' },
 };
 const fmtH = (h) => (Number(h) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const dayLabel = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
 
 function Banner({ tone = 'error', children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -157,7 +157,7 @@ function WeekTab({ initialWeek }) {
 
   const exportWeek = () =>
     downloadCsv(
-      `timesheet_${weekStart}.csv`,
+ `timesheet_${weekStart}.csv`,
       rows,
       [
         { label: 'Task', key: 'name' },
@@ -183,7 +183,7 @@ function WeekTab({ initialWeek }) {
           <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="min-w-[11rem] text-center text-sm font-medium text-gray-900">
+          <span className="min-w-[11rem] text-center text-sm font-medium text-ink">
             {new Date(`${weekStart}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} –{' '}
             {new Date(`${addDays(weekStart, 6)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
@@ -225,10 +225,10 @@ function WeekTab({ initialWeek }) {
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="overflow-x-auto border border-gray-200 p-0">
+        <Card className="overflow-x-auto border border-line p-0">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
                 <th className="px-3 py-2 font-medium">Task</th>
                 <th className="px-2 py-2 font-medium">Billable</th>
                 {days.map((d) => (
@@ -243,10 +243,10 @@ function WeekTab({ initialWeek }) {
               {rows.map((r) => {
                 const rowTotal = Object.values(r.hours).reduce((a, b) => a + b, 0);
                 return (
-                  <tr key={r.taskId} className="border-b border-gray-100">
+                  <tr key={r.taskId} className="border-b border-line">
                     <td className="px-3 py-2">
-                      <p className="font-medium text-gray-900">{r.name}</p>
-                      {r.project ? <p className="text-xs text-gray-500">{r.project}</p> : null}
+                      <p className="font-medium text-ink">{r.name}</p>
+                      {r.project ? <p className="text-xs text-ink-2">{r.project}</p> : null}
                     </td>
                     <td className="px-2 py-2">
                       <input
@@ -275,22 +275,22 @@ function WeekTab({ initialWeek }) {
                         </td>
                       );
                     })}
-                    <td className="px-3 py-2 text-right font-medium tabular-nums text-gray-900">{fmtH(rowTotal)}</td>
+                    <td className="px-3 py-2 text-right font-medium tabular-nums text-ink">{fmtH(rowTotal)}</td>
                   </tr>
                 );
               })}
               {!rows.length ? (
                 <tr>
-                  <td colSpan={days.length + 3} className="px-3 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={days.length + 3} className="px-3 py-8 text-center text-sm text-ink-2">
                     No time this week yet. {canEdit ? 'Add a task below, or start a timer on any task.' : ''}
                   </td>
                 </tr>
               ) : null}
             </tbody>
             <tfoot>
-              <tr className="bg-gray-50 font-medium text-gray-900">
+              <tr className="bg-canvas font-medium text-ink">
                 <td className="px-3 py-2" colSpan={2}>
-                  Total <span className="ml-2 text-xs font-normal text-gray-500">{fmtH(billable)} h billable</span>
+                  Total <span className="ml-2 text-xs font-normal text-ink-2">{fmtH(billable)} h billable</span>
                 </td>
                 {dayTotals.map((t, i) => (
                   <td key={days[i]} className="px-2 py-2 text-right tabular-nums">
@@ -367,7 +367,7 @@ function ApprovalsTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <label className="text-sm text-gray-700" htmlFor="ts-status">
+        <label className="text-sm text-ink-2" htmlFor="ts-status">
           Show
         </label>
         <select id="ts-status" className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -384,14 +384,14 @@ function ApprovalsTab() {
           <LoadingSpinner />
         </div>
       ) : !rows.length ? (
-        <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Nothing here.</p>
+        <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-ink-2">Nothing here.</p>
       ) : (
-        <Card className="divide-y divide-gray-100 border border-gray-200 p-0">
+        <Card className="divide-y divide-line border border-line p-0">
           {rows.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-gray-900">{s.user?.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className="font-medium text-ink">{s.user?.name}</p>
+                <p className="text-xs text-ink-2">
                   Week of {new Date(`${s.weekStart}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} ·{' '}
                   {fmtH(s.totalHours)} h ({fmtH(s.billableHours)} billable)
                   {s.decisionNote ? ` · "${s.decisionNote}"` : ''}
@@ -475,17 +475,17 @@ function ReportTab({ isApprover }) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-wrap items-end gap-3 border border-gray-200 p-4">
+      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">From</span>
+          <span className="mb-1 block font-medium text-ink-2">From</span>
           <input type="date" className={inputClass} value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">To</span>
+          <span className="mb-1 block font-medium text-ink-2">To</span>
           <input type="date" className={inputClass} value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Group by</span>
+          <span className="mb-1 block font-medium text-ink-2">Group by</span>
           <select className={inputClass} value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
             <option value="client">Client</option>
             <option value="project">Project</option>
@@ -493,7 +493,7 @@ function ReportTab({ isApprover }) {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Hours</span>
+          <span className="mb-1 block font-medium text-ink-2">Hours</span>
           <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="approved">Approved only</option>
             <option value="all">All (incl. not yet approved)</option>
@@ -506,13 +506,13 @@ function ReportTab({ isApprover }) {
           </Button>
         </div>
       </Card>
-      {!isApprover ? <p className="text-sm text-gray-500">Showing your own hours. Managers see the whole team.</p> : null}
+      {!isApprover ? <p className="text-sm text-ink-2">Showing your own hours. Managers see the whole team.</p> : null}
       {error ? <Banner>{error}</Banner> : null}
       {report ? (
-        <Card className="overflow-x-auto border border-gray-200 p-0">
+        <Card className="overflow-x-auto border border-line p-0">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
                 <th className="px-3 py-2 font-medium">{label}</th>
                 <th className="px-3 py-2 text-right font-medium">Hours</th>
                 <th className="px-3 py-2 text-right font-medium">Billable</th>
@@ -522,8 +522,8 @@ function ReportTab({ isApprover }) {
             </thead>
             <tbody>
               {report.rows.map((r) => (
-                <tr key={r.key} className="border-b border-gray-100">
-                  <td className="px-3 py-2 text-gray-900">{r.label}</td>
+                <tr key={r.key} className="border-b border-line">
+                  <td className="px-3 py-2 text-ink">{r.label}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.hours)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.billableHours)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.nonBillableHours)}</td>
@@ -532,14 +532,14 @@ function ReportTab({ isApprover }) {
               ))}
               {!report.rows.length ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={5} className="px-3 py-8 text-center text-ink-2">
                     {status === 'approved' ? 'No approved hours in this period.' : 'No hours in this period.'}
                   </td>
                 </tr>
               ) : null}
             </tbody>
             <tfoot>
-              <tr className="bg-gray-50 font-medium text-gray-900">
+              <tr className="bg-canvas font-medium text-ink">
                 <td className="px-3 py-2">Total</td>
                 <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.hours)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.billableHours)}</td>
@@ -589,7 +589,7 @@ export default function TimesheetsPage() {
           { label: 'Timesheets', href: '/timesheets' },
         ]}
       />
-      <div className="flex gap-1 border-b border-gray-200" role="tablist">
+      <div className="flex gap-1 border-b border-line" role="tablist">
         {tabs.map(([k, l]) => (
           <button
             key={k}
@@ -597,7 +597,7 @@ export default function TimesheetsPage() {
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? 'border-orange-500 text-orange-700' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? 'border-accent text-accent' : 'border-transparent text-ink-2 hover:text-ink'}`}
           >
             {l}
           </button>

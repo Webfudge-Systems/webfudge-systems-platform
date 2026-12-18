@@ -157,8 +157,8 @@ export default function EditClientAccountPage() {
         const pageSize = 100;
         while (hasMore && !cancelled) {
           const queryParams = {
-            'pagination[page]': page,
-            'pagination[pageSize]': pageSize,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': pageSize,
             populate: 'primaryRole,userRoles',
           };
           const response = await strapiClient.getOrganizationUsers(queryParams);
@@ -345,17 +345,17 @@ export default function EditClientAccountPage() {
   };
 
   const headerUpdateButtonClassName =
-    'min-w-[200px] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60';
+ 'min-w-[200px] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60';
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="text-center">
-          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Client account updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting…</p>
+          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-sage-ink" />
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Client account updated successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
     );
@@ -377,8 +377,8 @@ export default function EditClientAccountPage() {
           showActions={false}
         />
         <Card variant="elevated" className="rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold text-gray-900">You can view this client account, but cannot edit it.</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+          <h2 className="text-xl font-semibold text-ink">You can view this client account, but cannot edit it.</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
             Client account updates require CRM client account write access. Members keep read-only access by default.
           </p>
           <Link href={id ? `/clients/accounts/${id}` : '/clients/accounts'} className="mt-6 inline-flex">
@@ -413,7 +413,7 @@ export default function EditClientAccountPage() {
               <Button
                 type="button"
                 variant="secondary"
-                className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700"
+                className="rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Cancel
@@ -438,7 +438,7 @@ export default function EditClientAccountPage() {
         ) : (
           <div className="mt-6 space-y-6">
             {submitError ? (
-              <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-600">
+              <p className="rounded-xl border border-rose-soft bg-rose-soft p-4 text-center text-sm text-rose-ink">
                 {submitError}
               </p>
             ) : null}
@@ -448,7 +448,7 @@ export default function EditClientAccountPage() {
               title="Company Information"
               description="Basic information about the client company"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -544,7 +544,7 @@ export default function EditClientAccountPage() {
               title="Address Information"
               description="Primary location on file"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -576,7 +576,7 @@ export default function EditClientAccountPage() {
               title="Account Details"
               description="Status, ownership, and commercial fields"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -631,7 +631,7 @@ export default function EditClientAccountPage() {
               title="Contract &amp; billing"
               description="Dates and billing preferences"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -683,7 +683,7 @@ export default function EditClientAccountPage() {
               title="Social &amp; additional information"
               description="Social profiles and notes"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -719,7 +719,7 @@ export default function EditClientAccountPage() {
                 <Button
                   type="button"
                   variant="secondary"
-                  className="w-full rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700 md:w-auto"
+                  className="w-full rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2 md:w-auto"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancel

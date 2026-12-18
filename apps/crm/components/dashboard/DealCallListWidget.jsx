@@ -12,9 +12,9 @@ import { AlertTriangle, PhoneCall, RefreshCw, Sparkles } from 'lucide-react';
 import strapiClient from '../../lib/strapiClient';
 
 const LEVEL = {
-  high: { label: 'At risk', cls: 'bg-red-50 text-red-700 ring-red-200' },
-  medium: { label: 'Needs attention', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  low: { label: 'On track', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  high: { label: 'At risk', cls: 'bg-rose-soft text-rose-ink ring-red-200' },
+  medium: { label: 'Needs attention', cls: 'bg-sand-soft text-sand-ink ring-amber-200' },
+  low: { label: 'On track', cls: 'bg-sage text-sage-ink ring-accent' },
 };
 
 const money = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
@@ -55,14 +55,14 @@ export default function DealCallListWidget({ className = '' }) {
     <Card glass className={`flex flex-col ${className}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-            <PhoneCall className="h-4 w-4 text-orange-500" aria-hidden />
+          <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
+            <PhoneCall className="h-4 w-4 text-accent" aria-hidden />
             Who to call today
           </h3>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-ink-2">
             Ranked by risk, deal value and close date.
             {state.data?.aiUsed ? (
-              <span className="ml-1 inline-flex items-center gap-1 text-violet-600">
+              <span className="ml-1 inline-flex items-center gap-1 text-sky-ink">
                 <Sparkles className="h-3 w-3" aria-hidden /> Notes read by Fudge AI
               </span>
             ) : null}
@@ -78,33 +78,33 @@ export default function DealCallListWidget({ className = '' }) {
           <LoadingSpinner />
         </div>
       ) : state.error && !items.length ? (
-        <p className="py-6 text-center text-sm text-gray-500">{state.error}</p>
+        <p className="py-6 text-center text-sm text-ink-2">{state.error}</p>
       ) : !items.length ? (
-        <p className="py-6 text-center text-sm text-gray-500">No deals need a call today. Nice work.</p>
+        <p className="py-6 text-center text-sm text-ink-2">No deals need a call today. Nice work.</p>
       ) : (
-        <ol className="divide-y divide-gray-100">
+        <ol className="divide-y divide-line">
           {items.map((item) => {
             const lv = LEVEL[item.level] || LEVEL.low;
             return (
               <li key={item.dealId} className="py-3">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-700 tabular-nums">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold text-ink-2 tabular-nums">
                     {item.rank}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/sales/deals/${item.dealId}`} className="truncate text-sm font-medium text-gray-900 hover:underline">
+                      <Link href={`/sales/deals/${item.dealId}`} className="truncate text-sm font-medium text-ink hover:underline">
                         {item.name}
                       </Link>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${lv.cls}`}>{lv.label}</span>
-                      <span className="text-xs text-gray-500 tabular-nums">
+                      <span className="text-xs text-ink-2 tabular-nums">
                         {money(item.value)} · {item.stage}
                       </span>
                     </div>
                     {item.reasons?.length ? (
                       <ul className="mt-1 space-y-0.5">
                         {item.reasons.slice(0, 3).map((r) => (
-                          <li key={r.code} className="flex items-center gap-1.5 text-xs text-gray-600">
+                          <li key={r.code} className="flex items-center gap-1.5 text-xs text-ink-2">
                             <AlertTriangle className="h-3 w-3 shrink-0 text-amber-500" aria-hidden />
                             {r.text}
                           </li>
@@ -112,8 +112,8 @@ export default function DealCallListWidget({ className = '' }) {
                       </ul>
                     ) : null}
                     {item.whatToSay ? (
-                      <p className="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-1.5 text-xs text-gray-700">
-                        <span className="font-medium text-gray-900">Say: </span>
+                      <p className="mt-1.5 rounded-lg bg-canvas px-2.5 py-1.5 text-xs text-ink-2">
+                        <span className="font-medium text-ink">Say: </span>
                         {item.whatToSay}
                       </p>
                     ) : null}

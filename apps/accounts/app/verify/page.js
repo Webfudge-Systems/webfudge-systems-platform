@@ -90,7 +90,7 @@ function VerifyForm() {
         }}
       >
         <CodeInput value={code} onChange={(v) => { setCode(v); setError('') }} onComplete={verify} disabled={submitting} error={Boolean(error)} />
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="mt-6 w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="mt-6 w-full !rounded-card">
           Verify email
         </Button>
       </form>

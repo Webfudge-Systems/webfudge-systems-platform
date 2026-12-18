@@ -8,7 +8,7 @@ import customFieldService, { CUSTOM_FIELD_ENTITIES, CUSTOM_FIELD_TYPES } from '.
 import { canManageCRM } from '../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
 
 const typeLabel = (t) => CUSTOM_FIELD_TYPES.find((x) => x.value === t)?.label || t;
 const hasOptions = (t) => t === 'select' || t === 'multiselect';
@@ -19,7 +19,7 @@ const parseOptions = (text) =>
     .filter(Boolean);
 
 function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -149,7 +149,7 @@ export default function CustomFieldsSettingsPage() {
                 setEditingId(null);
               }}
               className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                e.value === entity ? 'border-orange-500 bg-orange-500 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-orange-300'
+                e.value === entity ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink-2 hover:border-accent-soft'
               }`}
             >
               {e.label} <span className="opacity-75">({count})</span>
@@ -159,11 +159,11 @@ export default function CustomFieldsSettingsPage() {
       </div>
 
       {canEdit ? (
-        <Card className="border border-gray-200 p-5">
-          <h2 className="mb-3 text-base font-semibold text-gray-900">Add a field</h2>
+        <Card className="border border-line p-5">
+          <h2 className="mb-3 text-base font-semibold text-ink">Add a field</h2>
           <form onSubmit={addField} className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
             <div className="md:col-span-4">
-              <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="cf-new-label">
+              <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="cf-new-label">
                 Name
               </label>
               <input
@@ -175,7 +175,7 @@ export default function CustomFieldsSettingsPage() {
               />
             </div>
             <div className="md:col-span-3">
-              <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="cf-new-type">
+              <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="cf-new-type">
                 Type
               </label>
               <select id="cf-new-type" className={inputClass} value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))}>
@@ -187,11 +187,11 @@ export default function CustomFieldsSettingsPage() {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-4 md:col-span-3">
-              <label className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+              <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
                 <input type="checkbox" className="h-4 w-4 accent-orange-500" checked={draft.required} onChange={(e) => setDraft((d) => ({ ...d, required: e.target.checked }))} />
                 Required
               </label>
-              <label className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+              <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
                 <input type="checkbox" className="h-4 w-4 accent-orange-500" checked={draft.showInTable} onChange={(e) => setDraft((d) => ({ ...d, showInTable: e.target.checked }))} />
                 Show in list
               </label>
@@ -204,7 +204,7 @@ export default function CustomFieldsSettingsPage() {
             </div>
             {hasOptions(draft.type) ? (
               <div className="md:col-span-12">
-                <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="cf-new-options">
+                <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="cf-new-options">
                   Options (one per line or comma-separated)
                 </label>
                 <textarea
@@ -221,8 +221,8 @@ export default function CustomFieldsSettingsPage() {
         </Card>
       ) : null}
 
-      <Card className="border border-gray-200 p-5">
-        <h2 className="mb-3 text-base font-semibold text-gray-900">
+      <Card className="border border-line p-5">
+        <h2 className="mb-3 text-base font-semibold text-ink">
           {CUSTOM_FIELD_ENTITIES.find((x) => x.value === entity)?.label} fields
         </h2>
         {loading ? (
@@ -230,24 +230,24 @@ export default function CustomFieldsSettingsPage() {
             <LoadingSpinner message="Loading fields…" />
           </div>
         ) : entityFields.length === 0 ? (
-          <p className="py-4 text-sm text-gray-500">No custom fields yet.</p>
+          <p className="py-4 text-sm text-ink-2">No custom fields yet.</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-line">
             {entityFields.map((f, index) => (
               <li key={f.id} className="py-3">
                 {editingId === f.id && editDraft ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
                       <div className="md:col-span-5">
-                        <label className="mb-1 block text-xs font-medium text-gray-600">Name</label>
+                        <label className="mb-1 block text-xs font-medium text-ink-2">Name</label>
                         <input className={inputClass} value={editDraft.label} onChange={(e) => setEditDraft((d) => ({ ...d, label: e.target.value }))} />
                       </div>
                       <div className="flex items-center gap-4 md:col-span-5">
-                        <label className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+                        <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
                           <input type="checkbox" className="h-4 w-4 accent-orange-500" checked={editDraft.required} onChange={(e) => setEditDraft((d) => ({ ...d, required: e.target.checked }))} />
                           Required
                         </label>
-                        <label className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+                        <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
                           <input type="checkbox" className="h-4 w-4 accent-orange-500" checked={editDraft.showInTable} onChange={(e) => setEditDraft((d) => ({ ...d, showInTable: e.target.checked }))} />
                           Show in list
                         </label>
@@ -268,11 +268,11 @@ export default function CustomFieldsSettingsPage() {
                 ) : (
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-gray-900">
+                      <p className="text-sm font-semibold text-ink">
                         {f.label}
                         {f.required ? <span className="ml-1 text-red-500">*</span> : null}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-ink-2">
                         {typeLabel(f.type)}
                         {hasOptions(f.type) ? ` · ${(f.options || []).join(', ')}` : ''}
                         {f.showInTable ? ' · Shown in list' : ''}
@@ -280,16 +280,16 @@ export default function CustomFieldsSettingsPage() {
                     </div>
                     {canEdit ? (
                       <div className="flex items-center gap-1">
-                        <button type="button" onClick={() => move(index, -1)} disabled={busy || index === 0} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30" aria-label="Move up">
+                        <button type="button" onClick={() => move(index, -1)} disabled={busy || index === 0} className="rounded-lg p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30" aria-label="Move up">
                           <ArrowUp className="h-4 w-4" />
                         </button>
-                        <button type="button" onClick={() => move(index, 1)} disabled={busy || index === entityFields.length - 1} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30" aria-label="Move down">
+                        <button type="button" onClick={() => move(index, 1)} disabled={busy || index === entityFields.length - 1} className="rounded-lg p-1.5 text-ink-2 hover:bg-canvas disabled:opacity-30" aria-label="Move down">
                           <ArrowDown className="h-4 w-4" />
                         </button>
-                        <button type="button" onClick={() => startEdit(f)} disabled={busy} className="rounded-lg px-2 py-1 text-sm font-medium text-orange-600 hover:bg-orange-50">
+                        <button type="button" onClick={() => startEdit(f)} disabled={busy} className="rounded-lg px-2 py-1 text-sm font-medium text-accent hover:bg-accent-soft">
                           Edit
                         </button>
-                        <button type="button" onClick={() => removeField(f)} disabled={busy} className="rounded-lg p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600" aria-label={`Delete ${f.label}`}>
+                        <button type="button" onClick={() => removeField(f)} disabled={busy} className="rounded-lg p-1.5 text-ink-2 hover:bg-rose-soft hover:text-rose-ink" aria-label={`Delete ${f.label}`}>
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>

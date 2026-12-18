@@ -26,9 +26,9 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
       placeholder="Search users, roles, departments…"
       inputRef={inputRef}
       footer={
-        <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-ink-2">
           <span>
-            <kbd className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 font-sans text-[11px]">Esc</kbd>{' '}
+            <kbd className="rounded-md border border-line bg-white px-1.5 py-0.5 font-sans text-[11px]">Esc</kbd>{' '}
             to close
           </span>
         </div>

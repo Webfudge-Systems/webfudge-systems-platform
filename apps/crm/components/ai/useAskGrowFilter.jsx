@@ -55,13 +55,13 @@ export function withAskGrowIds(params, ids) {
 export function AskGrowFilterBanner({ filter }) {
   if (!filter?.ids) return null;
   return (
-    <div className="flex max-w-full items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs text-orange-800">
+    <div className="flex max-w-full items-center gap-2 rounded-full border border-accent-soft bg-sand-soft px-3 py-1 text-xs text-orange-800">
       <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="truncate" title={filter.question}>
         AI filter: {filter.chips.join(' · ') || 'all leads'}
         {filter.total > filter.ids.length ? ` (first ${filter.ids.length} of ${filter.total})` : ''}
       </span>
-      <button type="button" onClick={filter.clear} className="rounded-full p-0.5 hover:bg-orange-100" aria-label="Clear AI filter">
+      <button type="button" onClick={filter.clear} className="rounded-full p-0.5 hover:bg-sand-soft" aria-label="Clear AI filter">
         <X className="h-3.5 w-3.5" />
       </button>
     </div>

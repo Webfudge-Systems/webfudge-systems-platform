@@ -78,7 +78,7 @@ function LoginForm() {
             </Link>
           </p>
         </div>
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Sign in
         </Button>
       </form>

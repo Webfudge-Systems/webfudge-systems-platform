@@ -30,7 +30,7 @@ export function computeTeamWorkload(people, tasks, limit = 5) {
         id,
         name: person?.name || 'Unknown',
         initials: person?.initials || '?',
-        color: person?.color || 'bg-gray-500',
+        color: person?.color || 'bg-ink-3',
         avatar: person?.avatar,
         openCount: count,
       };
@@ -60,7 +60,7 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
         ) : null
       }
       subtitle="Relative load by assignee"
-      panelClassName="divide-y divide-gray-100/90"
+      panelClassName="divide-y divide-line/90"
     >
       {workload.length === 0 ? (
         <EmptyState

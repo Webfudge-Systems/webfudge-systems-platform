@@ -12,10 +12,10 @@ import { CRM_SITE } from '../lib/site'
 const PUBLIC_PATHS = ['/login', '/unauthorized', '/coming-soon']
 
 const MODULE_LABELS = {
-  client_invoices:  'Client invoices',
-  proposals:        'Proposals',
-  client_accounts:  'Client accounts',
-  deals:            'Deals',
+  client_invoices: 'Client invoices',
+  proposals: 'Proposals',
+  client_accounts: 'Client accounts',
+  deals: 'Deals',
 }
 
 export default function LayoutContent({ children }) {

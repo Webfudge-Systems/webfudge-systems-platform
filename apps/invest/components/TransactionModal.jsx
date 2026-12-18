@@ -116,8 +116,8 @@ export default function TransactionModal({ isOpen, onClose, transaction, default
               <Input label={form.type === 'sip' ? 'NAV / price (₹)' : 'Price per unit (₹)'} type="number" step="any" min="0" value={form.price} onChange={set('price')} />
               <Input label="Amount (₹)" type="number" step="any" min="0" value={form.amount} onChange={set('amount')} />
             </div>
-            <p className="-mt-2 text-xs text-gray-500">
-              Fill any two; the third is worked out.{derived ? <span className="ml-1 font-medium text-gray-700">{derived}</span> : null}
+            <p className="-mt-2 text-xs text-ink-2">
+              Fill any two; the third is worked out.{derived ? <span className="ml-1 font-medium text-ink-2">{derived}</span> : null}
               {form.type === 'sell' && held ? <span className="ml-2">You hold {formatUnits(held.units)} units.</span> : null}
             </p>
           </>
@@ -133,8 +133,8 @@ export default function TransactionModal({ isOpen, onClose, transaction, default
           <Select label="Part of SIP" options={sipOptions} value={form.sip} onChange={set('sip')} placeholder="Not linked to a SIP" />
         ) : null}
         <Textarea label="Notes" rows={2} value={form.notes} onChange={set('notes')} />
-        <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto">
+        <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={saving || !picked} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">

@@ -187,7 +187,7 @@ export default function EditLeadCompanyPage() {
       let contactsList = [];
       try {
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate: ['assignedTo', 'leadCompany'],
           filters: {
@@ -197,7 +197,7 @@ export default function EditLeadCompanyPage() {
         contactsList = Array.isArray(contactsRes.data) ? contactsRes.data : [];
       } catch (filterErr) {
         const contactsRes = await contactService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate: ['assignedTo', 'leadCompany'],
         });
@@ -436,8 +436,8 @@ export default function EditLeadCompanyPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0">
-              <div className="font-semibold text-gray-900 truncate">{contactDisplayName(contact)}</div>
-              <div className="text-sm text-gray-500 truncate">
+              <div className="font-semibold text-ink truncate">{contactDisplayName(contact)}</div>
+              <div className="text-sm text-ink-2 truncate">
                 {contact.jobTitle || (contact.contactRole ? contact.contactRole.replace(/_/g, ' ') : '') || '—'}
               </div>
             </div>
@@ -448,7 +448,7 @@ export default function EditLeadCompanyPage() {
         key: 'phone',
         label: 'PHONE',
         render: (_, contact) => (
-          <div className="min-w-[160px] text-sm text-gray-600 truncate">{contact.phone || '—'}</div>
+          <div className="min-w-[160px] text-sm text-ink-2 truncate">{contact.phone || '—'}</div>
         ),
       },
       {
@@ -464,12 +464,12 @@ export default function EditLeadCompanyPage() {
           }
           if (contact.contactRole?.trim()) {
             return (
-              <span className="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-gray-700">
+              <span className="inline-flex rounded-md bg-canvas px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-2">
                 {contact.contactRole.trim().replace(/_/g, ' ')}
               </span>
             );
           }
-          return <span className="text-sm text-gray-400">—</span>;
+          return <span className="text-sm text-ink-3">—</span>;
         },
       },
       {
@@ -481,7 +481,7 @@ export default function EditLeadCompanyPage() {
           return (
             <span
               className={`inline-flex rounded-lg border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
-                isActive ? 'border-emerald-500 text-emerald-700 bg-emerald-50' : 'border-gray-300 text-gray-700 bg-gray-50'
+                isActive ? 'border-emerald-500 text-sage-ink bg-sage' : 'border-line text-ink-2 bg-canvas'
               }`}
             >
               {s}
@@ -497,7 +497,7 @@ export default function EditLeadCompanyPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-slate-700 hover:bg-slate-100"
+              className="p-2 text-ink-2 hover:bg-canvas"
               title="View"
               onClick={() => router.push(`/sales/contacts/${contact.id}`)}
             >
@@ -506,7 +506,7 @@ export default function EditLeadCompanyPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={() => router.push(`/sales/contacts/${contact.id}/edit`)}
             >
@@ -515,7 +515,7 @@ export default function EditLeadCompanyPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete"
               onClick={() => deleteContact(contact.id)}
             >
@@ -529,17 +529,17 @@ export default function EditLeadCompanyPage() {
   );
 
   const submitButtonClassName =
-    'min-w-[180px] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60';
+ 'min-w-[180px] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60';
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Lead company updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting…</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Lead company updated successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
     );
@@ -560,10 +560,10 @@ export default function EditLeadCompanyPage() {
           ]}
         />
         <Card variant="elevated" className="rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold text-gray-900">
+          <h2 className="text-xl font-semibold text-ink">
             You can view this lead company, but cannot edit it.
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
             Members can edit only lead companies assigned to them. Managers and admins can manage leads across the team.
           </p>
           <Link href={`/sales/lead-companies/${id}`} className="mt-6 inline-flex">
@@ -593,7 +593,7 @@ export default function EditLeadCompanyPage() {
         >
           <div className="flex items-center justify-end gap-3">
             <Link href={`/sales/lead-companies/${id}`}>
-              <Button type="button" variant="secondary" className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700">
+              <Button type="button" variant="secondary" className="rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
@@ -621,7 +621,7 @@ export default function EditLeadCompanyPage() {
               title="Company Information"
               description="Update company details and contact info"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -703,7 +703,7 @@ export default function EditLeadCompanyPage() {
               title="Address Information"
               description="Primary location on file"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -731,7 +731,7 @@ export default function EditLeadCompanyPage() {
               title="Lead Information"
               description="Status, value, and timing"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -774,7 +774,7 @@ export default function EditLeadCompanyPage() {
               title="Social & Additional Information"
               description="Social profiles and notes"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -812,7 +812,7 @@ export default function EditLeadCompanyPage() {
             </FormSectionCard>
 
             {submitError ? (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4 text-center">
+              <p className="text-sm text-rose-ink bg-rose-soft border border-rose-soft rounded-xl p-4 text-center">
                 {submitError}
               </p>
             ) : null}
@@ -822,14 +822,14 @@ export default function EditLeadCompanyPage() {
               title="Contacts"
               description="Manage contacts linked to this lead company"
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
               <div className="mb-4 flex items-start justify-between gap-4">
                 <div />
                 <Button
                   type="button"
                   variant="primary"
-                  className="shrink-0 rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 px-5 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60"
+                  className="shrink-0 rounded-xl border-0 bg-accent px-5 py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60"
                   onClick={() => {
                     setAddContactForm({
                       firstName: '',
@@ -849,13 +849,13 @@ export default function EditLeadCompanyPage() {
                 </Button>
               </div>
 
-              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className="bg-white rounded-xl border border-line overflow-hidden">
                 {contactsLoading ? (
                   <div className="p-12 flex justify-center">
                     <LoadingSpinner size="lg" message="Loading contacts..." />
                   </div>
                 ) : linkedContacts.length === 0 ? (
-                  <div className="p-6 text-center text-gray-500">
+                  <div className="p-6 text-center text-ink-2">
                     No contacts linked yet.
                   </div>
                 ) : (
@@ -941,10 +941,10 @@ export default function EditLeadCompanyPage() {
           </div>
 
           {addContactErrors.submit ? (
-            <p className="text-sm text-red-600 text-center">{addContactErrors.submit}</p>
+            <p className="text-sm text-rose-ink text-center">{addContactErrors.submit}</p>
           ) : null}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
@@ -962,7 +962,7 @@ export default function EditLeadCompanyPage() {
             <Button
               type="submit"
               disabled={addContactSubmitting}
-              className="w-full sm:w-auto min-w-[10rem] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 px-5 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60"
+              className="w-full sm:w-auto min-w-[10rem] rounded-xl border-0 bg-accent px-5 py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60"
             >
               {addContactSubmitting ? 'Adding…' : 'Add Contact'}
             </Button>
@@ -981,14 +981,14 @@ export default function EditLeadCompanyPage() {
         closeOnBackdrop={!deleteContactSubmitting}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">Are you sure you want to delete this contact?</p>
-          <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">Are you sure you want to delete this contact?</p>
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"

@@ -23,24 +23,24 @@ export function Tabs({
 
   const variants = {
     default: {
-      tabs: "border-b border-gray-200",
-      tab: "border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700",
-      activeTab: "border-orange-500 text-orange-600",
+      tabs: "border-b border-line",
+      tab: "border-b-2 border-transparent hover:text-ink",
+      activeTab: "border-accent text-ink",
     },
     pills: {
       tabs: "",
-      tab: "rounded-lg hover:bg-gray-100",
-      activeTab: "bg-orange-100 text-orange-700",
+      tab: "rounded-pill px-3 hover:bg-canvas-2",
+      activeTab: "bg-white text-ink shadow-card",
     },
     modern: {
       tabs: "gap-2",
-      tab: "bg-white/80 backdrop-blur-sm text-gray-700 hover:bg-white/90 border border-white/40 shadow-md hover:shadow-lg",
-      activeTab: "bg-orange-500 text-white shadow-lg border-transparent",
+      tab: "bg-white text-ink-2 hover:text-ink",
+      activeTab: "bg-ink text-white",
     },
     glass: {
-      tabs: "gap-2 bg-white/70 backdrop-blur-xl border border-white/40 rounded-lg shadow-xl p-3",
-      tab: "bg-white/80 backdrop-blur-sm text-gray-700 hover:bg-white/90 border border-white/40 shadow-md",
-      activeTab: "bg-orange-500 text-white shadow-lg border-transparent",
+      tabs: "gap-2 bg-canvas-2 rounded-pill p-1.5",
+      tab: "bg-transparent text-ink-2 hover:text-ink",
+      activeTab: "bg-white text-ink shadow-card",
     },
   };
 
@@ -57,7 +57,7 @@ export function Tabs({
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               className={clsx(
-                "flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 whitespace-nowrap",
+                "flex items-center px-4 py-2.5 rounded-pill text-sm font-medium transition-colors duration-200 whitespace-nowrap",
                 currentVariant.tab,
                 activeTab === tab.id ? currentVariant.activeTab : ""
               )}
@@ -66,10 +66,10 @@ export function Tabs({
               {showBadges && tab.badge !== undefined && (
                 <span
                   className={clsx(
-                    "ml-2 px-2 py-0.5 text-xs font-bold rounded-full transition-all duration-300",
+                    "ml-2 px-2 py-0.5 text-xs font-medium rounded-full transition-all duration-300",
                     activeTab === tab.id
-                      ? "bg-white/30 text-white"
-                      : "bg-gray-100 text-gray-700"
+                      ? "bg-white/20 text-current"
+                      : "bg-canvas-2 text-ink-2"
                   )}
                 >
                   {tab.badge}
@@ -103,12 +103,12 @@ export function Tabs({
             className={clsx(
               "py-2 px-1 text-sm font-medium transition-colors duration-200",
               currentVariant.tab,
-              activeTab === tab.id ? currentVariant.activeTab : "text-gray-500"
+              activeTab === tab.id ? currentVariant.activeTab : "text-ink-2"
             )}
           >
             {tab.label}
             {showBadges && tab.badge !== undefined && (
-              <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+              <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-canvas-2 text-ink-2">
                 {tab.badge}
               </span>
             )}

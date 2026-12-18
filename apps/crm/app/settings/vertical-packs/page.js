@@ -27,14 +27,14 @@ function SummaryList({ summary }) {
         if (!added.length && !kept.length) return null;
         return (
           <div key={key}>
-            <p className="font-semibold text-gray-900">{label}</p>
-            {added.length > 0 && <p className="text-gray-700">Adds: {added.join(', ')}</p>}
-            {kept.length > 0 && <p className="text-gray-500">Already there, kept as is: {kept.join(', ')}</p>}
+            <p className="font-semibold text-ink">{label}</p>
+            {added.length > 0 && <p className="text-ink-2">Adds: {added.join(', ')}</p>}
+            {kept.length > 0 && <p className="text-ink-2">Already there, kept as is: {kept.join(', ')}</p>}
           </div>
         );
       })}
       {summary.pending.map((p) => (
-        <div key={p.type} className="flex gap-2 rounded-lg bg-gray-50 p-3 text-gray-600">
+        <div key={p.type} className="flex gap-2 rounded-lg bg-canvas p-3 text-ink-2">
           <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>
             {p.type === 'cadences' ? 'Cadences' : 'WhatsApp templates'} ({p.items.join(', ')}): {p.note}
@@ -107,11 +107,11 @@ export default function VerticalPacksPage() {
         breadcrumb={BREADCRUMB}
       />
       {!IS_SAAS_PLATFORM ? (
-        <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">Vertical packs are available on Webfudge SaaS.</p>
+        <p className="rounded-card border border-line bg-white p-6 text-sm text-ink-2">Vertical packs are available on Webfudge SaaS.</p>
       ) : (
         <>
-          {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <p className="text-sm text-gray-600">
+          {error && <p className="rounded-lg border border-rose-soft bg-rose-soft p-3 text-sm text-rose-ink">{error}</p>}
+          <p className="text-sm text-ink-2">
             Packs only add things. Anything with the same name already in your Grow is kept as it is, and applying a pack twice changes nothing.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -119,17 +119,17 @@ export default function VerticalPacksPage() {
               const isApplied = (applied?.history || []).includes(p.key);
               return (
                 <button key={p.key} type="button" onClick={() => choose(p.key)} className="text-left">
-                  <Card className={`h-full p-5 transition hover:border-orange-300 ${selected === p.key ? 'border-orange-400 ring-2 ring-orange-100' : ''}`}>
+                  <Card className={`h-full p-5 transition hover:border-accent-soft ${selected === p.key ? 'border-accent-soft ring-2 ring-orange-100' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-gray-900">{p.label}</h3>
+                      <h3 className="font-semibold text-ink">{p.label}</h3>
                       {isApplied && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-sage-ink">
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Applied
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm text-gray-600">{p.description}</p>
-                    <p className="mt-3 text-xs text-gray-500">
+                    <p className="mt-1 text-sm text-ink-2">{p.description}</p>
+                    <p className="mt-3 text-xs text-ink-2">
                       {p.counts.pipelines} pipeline · {p.counts.leadStatuses} statuses · {p.counts.customFields} fields · {p.counts.views} views
                     </p>
                   </Card>
@@ -140,13 +140,13 @@ export default function VerticalPacksPage() {
 
           {preview && (
             <Card className="space-y-4 p-5">
-              <h2 className="text-lg font-semibold text-gray-900">Preview: {preview.pack.label}</h2>
+              <h2 className="text-lg font-semibold text-ink">Preview: {preview.pack.label}</h2>
               <SummaryList summary={preview} />
               <button
                 type="button"
                 onClick={apply}
                 disabled={busy || nothingToAdd}
-                className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
                 {nothingToAdd ? 'Everything is already set up' : busy ? 'Applying…' : `Apply ${preview.pack.label} pack`}
               </button>
@@ -155,8 +155,8 @@ export default function VerticalPacksPage() {
 
           {result && (
             <Card className="space-y-4 p-5">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden /> {result.pack.label} pack applied
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+                <CheckCircle2 className="h-5 w-5 text-sage-ink" aria-hidden /> {result.pack.label} pack applied
               </h2>
               <SummaryList summary={result} />
             </Card>

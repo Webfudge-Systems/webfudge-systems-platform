@@ -3,12 +3,12 @@
 /** Small shared pieces for Goals / OKRs (W12). */
 
 export const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 
 export const HEALTH = {
-  on_track: { label: 'On track', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200', bar: 'bg-emerald-500' },
-  at_risk: { label: 'At risk', chip: 'bg-amber-50 text-amber-800 ring-amber-200', bar: 'bg-amber-500' },
-  off_track: { label: 'Off track', chip: 'bg-red-50 text-red-700 ring-red-200', bar: 'bg-red-500' },
+  on_track: { label: 'On track', chip: 'bg-sage text-sage-ink ring-accent', bar: 'bg-emerald-500' },
+  at_risk: { label: 'At risk', chip: 'bg-sand-soft text-sand-ink ring-amber-200', bar: 'bg-amber-500' },
+  off_track: { label: 'Off track', chip: 'bg-rose-soft text-rose-ink ring-red-200', bar: 'bg-red-500' },
 };
 
 export const METRIC_LABEL = { number: 'Number', percent: 'Percent', tasks: 'Linked tasks' };
@@ -25,7 +25,7 @@ export function ProgressBar({ value, health = 'on_track', size = 'md' }) {
   const h = HEALTH[health] || HEALTH.on_track;
   const height = size === 'sm' ? 'h-1.5' : 'h-2.5';
   return (
-    <div className={`${height} w-full rounded-full bg-gray-100`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`${height} w-full rounded-full bg-canvas`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className={`${height} rounded-full ${h.bar} transition-[width] duration-300`} style={{ width: `${pct}%` }} />
     </div>
   );

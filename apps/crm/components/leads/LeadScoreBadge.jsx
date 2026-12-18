@@ -3,8 +3,8 @@
 /** G11: computed lead score pill (hot / warm / cold). Hover shows the top reasons. */
 
 const TONES = {
-  hot: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  warm: 'bg-amber-50 text-amber-700 ring-amber-200',
+  hot: 'bg-sage text-sage-ink ring-accent',
+  warm: 'bg-sand-soft text-sand-ink ring-amber-200',
   cold: 'bg-slate-100 text-slate-600 ring-slate-200',
 };
 
@@ -22,7 +22,7 @@ export function scoreReasons(lead) {
 
 export default function LeadScoreBadge({ lead, size = 'sm' }) {
   const score = lead?.aiScore;
-  if (score == null) return <span className="text-sm text-gray-400">—</span>;
+  if (score == null) return <span className="text-sm text-ink-3">—</span>;
   const label = lead.aiScoreLabel || scoreLabel(score);
   const reasons = scoreReasons(lead);
   const big = size === 'lg';

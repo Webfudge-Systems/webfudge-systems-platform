@@ -13,6 +13,7 @@ import {
   ClipboardList,
   Settings,
   Grid3X3,
+  FileText,
   PanelLeftClose,
   Home,
   CreditCard,
@@ -20,6 +21,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { SidebarProductBranding } from '@webfudge/ui'
+import { getAppUrl } from '@webfudge/utils'
 import { ACCOUNTS_SITE } from '../lib/site'
 import { IS_SAAS } from '../lib/saas'
 import { SidebarOrgSwitcher } from './saas/HubShell'
@@ -34,6 +36,7 @@ const adminItems = [
   { label: 'Audit Logs', href: '/audit-logs', icon: ClipboardList },
   { label: 'Organization', href: '/settings', icon: Settings },
   { label: 'App Access', href: '/app-access', icon: Grid3X3 },
+  { label: 'Invoice', href: getAppUrl('invoice'), icon: FileText },
 ]
 
 // SaaS: Home and billing sit above the admin tools; Profile (edit details, password) at the end.
@@ -53,7 +56,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
     <div
       className={`${
         collapsed ? 'w-16' : 'w-64'
-      } h-full min-h-0 bg-white border border-gray-200/90 flex flex-col shadow-[0_8px_24px_rgba(15,23,42,0.08)] overflow-hidden transition-[width] duration-300`}
+      } h-full min-h-0 bg-white border-r border-line flex flex-col overflow-hidden transition-[width] duration-300`}
     >
       <div className="shrink-0 px-4 pt-4 pb-3">
         <div
@@ -95,15 +98,15 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
           <button
             type="button"
             onClick={onToggle}
-            className="shrink-0 rounded-lg p-2 transition-colors hover:bg-gray-50"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white transition-colors hover:bg-canvas"
             aria-label="Hide sidebar"
           >
-            <PanelLeftClose className="w-5 h-5 text-brand-foreground" strokeWidth={1.75} />
+            <PanelLeftClose className="h-4 w-4 text-ink-2" strokeWidth={1.75} />
           </button>
         </div>
         {!collapsed ? (
           <div
-            className="mt-3 h-px w-full bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
+            className="mt-3 h-px w-full bg-line"
             aria-hidden
           />
         ) : null}
@@ -114,7 +117,7 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
         ) : null}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-4 pt-2 space-y-0.5">
         {items.map((item) => {
           const Icon = item.icon
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
@@ -122,25 +125,20 @@ export default function AccountsSidebar({ collapsed = false, onToggle }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 border transition-colors ${
-                active
-                  ? 'bg-brand-primary text-white border-brand-primary/30'
-                  : item.comingSoon
-                    ? 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-              }`}
+              className={`group flex items-center rounded-full text-sm font-medium transition-colors ${
+                collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
+              } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`}
               title={collapsed ? (item.comingSoon ? `${item.label} (coming soon)` : item.label) : undefined}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              <Icon
+                className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`}
+                strokeWidth={1.75}
+              />
               {!collapsed && (
                 <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="truncate text-sm font-medium">{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                   {item.comingSoon ? (
-                    <span
-                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                        active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'
-                      }`}
-                    >
+                    <span className="shrink-0 rounded-pill bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-3">
                       Soon
                     </span>
                   ) : null}
