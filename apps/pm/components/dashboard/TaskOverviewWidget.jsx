@@ -2,20 +2,20 @@
 
 import { EmptyState } from '@webfudge/ui';
 import { CheckSquare } from 'lucide-react';
-import { DashboardInsightShell, InsightCountBadge } from '@webfudge/ui';
+import { DashboardInsightShell, InsightCountBadge, CHART } from '@webfudge/ui';
 import TaskActivityAreaChart from './TaskActivityAreaChart';
 
 const SEGMENTS = [
-  { key: 'todo', label: 'To Do', color: '#FF7A00' },
-  { key: 'inProgress', label: 'In Progress', color: '#3B82F6' },
-  { key: 'done', label: 'Completed', color: '#10B981' },
-  { key: 'overdue', label: 'Overdue', color: '#EF4444' },
+  { key: 'todo', label: 'To Do', color: CHART.accent, pill: 'bg-accent-soft text-accent' },
+  { key: 'inProgress', label: 'In Progress', color: CHART.skyInk, pill: 'bg-sky-soft text-sky-ink' },
+  { key: 'done', label: 'Completed', color: CHART.sageInk, pill: 'bg-sage text-sage-ink' },
+  { key: 'overdue', label: 'Overdue', color: CHART.roseInk, pill: 'bg-rose-soft text-rose-ink' },
 ];
 
 const RADIUS = 34;
 const STROKE = 9;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const DONUT_SIZE = 108;
+const DONUT_SIZE = 112;
 
 function TaskDonutChart({ stats }) {
   const values = {
@@ -29,12 +29,11 @@ function TaskDonutChart({ stats }) {
   let offset = 0;
   const arcs = SEGMENTS.map((seg) => {
     const value = values[seg.key] || 0;
-    const fraction = total > 0 ? value / total : 0;
-    const length = fraction * CIRCUMFERENCE;
+    const length = total > 0 ? (value / total) * CIRCUMFERENCE : 0;
     const arc = {
       ...seg,
       value,
-      percent: total > 0 ? ((value / total) * 100).toFixed(1).replace(/\.0$/, '') : '0',
+      percent: total > 0 ? Math.round((value / total) * 100) : 0,
       strokeDasharray: `${length} ${CIRCUMFERENCE - length}`,
       strokeDashoffset: -offset,
     };
@@ -43,58 +42,42 @@ function TaskDonutChart({ stats }) {
   });
 
   return (
-    <div className="flex items-center gap-4 px-3 py-2.5">
+    <div className="flex items-center gap-5">
       <div className="relative shrink-0" style={{ width: DONUT_SIZE, height: DONUT_SIZE }}>
-        <svg
-          width={DONUT_SIZE}
-          height={DONUT_SIZE}
-          viewBox="0 0 120 120"
-          className="block"
-          aria-hidden
-        >
-          <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="#E5E7EB" strokeWidth={STROKE} />
-          {total > 0
-            ? arcs.map((arc) =>
-                arc.value > 0 ? (
-                  <circle
-                    key={arc.key}
-                    cx="60"
-                    cy="60"
-                    r={RADIUS}
-                    fill="none"
-                    stroke={arc.color}
-                    strokeWidth={STROKE}
-                    strokeLinecap="round"
-                    strokeDasharray={arc.strokeDasharray}
-                    strokeDashoffset={arc.strokeDashoffset}
-                    transform="rotate(-90 60 60)"
-                  />
-                ) : null
-              )
-            : null}
+        <svg width={DONUT_SIZE} height={DONUT_SIZE} viewBox="0 0 120 120" className="block" aria-hidden>
+          <circle cx="60" cy="60" r={RADIUS} fill="none" stroke={CHART.canvas2} strokeWidth={STROKE} />
+          {arcs.map((arc) =>
+            arc.value > 0 ? (
+              <circle
+                key={arc.key}
+                cx="60"
+                cy="60"
+                r={RADIUS}
+                fill="none"
+                stroke={arc.color}
+                strokeWidth={STROKE}
+                strokeDasharray={arc.strokeDasharray}
+                strokeDashoffset={arc.strokeDashoffset}
+                transform="rotate(-90 60 60)"
+              />
+            ) : null
+          )}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-bold tabular-nums leading-none text-ink">{total}</span>
-          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-wide text-ink-2">
-            tasks
-          </span>
+          <span className="text-2xl font-semibold tabular-nums leading-none text-ink">{total}</span>
+          <span className="mt-1 text-xs text-ink-3">tasks</span>
         </div>
       </div>
 
-      <ul className="min-w-0 flex-1 space-y-1">
+      <ul className="min-w-0 flex-1 space-y-1.5">
         {arcs.map((arc) => (
-          <li key={arc.key} className="flex items-center justify-between gap-2 text-xs">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: arc.color }}
-                aria-hidden
-              />
-              <span className="font-medium text-ink-2">{arc.label}</span>
+          <li key={arc.key} className="flex items-center justify-between gap-2 text-sm">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: arc.color }} aria-hidden />
+              <span className="truncate text-ink-2">{arc.label}</span>
             </span>
-            <span className="shrink-0 tabular-nums text-ink-2">
-              <span className="font-semibold text-ink">{arc.value}</span>
-              <span className="text-ink-3"> ({arc.percent}%)</span>
+            <span className={`shrink-0 rounded-pill px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${arc.pill}`}>
+              {arc.value} · {arc.percent}%
             </span>
           </li>
         ))}
@@ -122,9 +105,9 @@ export default function TaskOverviewWidget({ stats, tasks = [], className = '' }
           className="py-5"
         />
       ) : (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-5">
           <TaskDonutChart stats={stats} />
-          <TaskActivityAreaChart tasks={tasks} days={7} className="pb-1" />
+          <TaskActivityAreaChart tasks={tasks} days={7} />
         </div>
       )}
     </DashboardInsightShell>

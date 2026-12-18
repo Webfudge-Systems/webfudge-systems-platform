@@ -4,8 +4,6 @@ import { EmptyState } from '@webfudge/ui';
 import { Users } from 'lucide-react';
 import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow } from '@webfudge/ui';
 
-const BAR_PALETTE = ['orange', 'green', 'blue', 'purple', 'teal', 'pink', 'indigo'];
-
 /**
  * Workload % = share of open (non-completed) tasks for that member vs the busiest member.
  */
@@ -42,7 +40,7 @@ export function computeTeamWorkload(people, tasks, limit = 5) {
   return entries.slice(0, limit).map((entry, index) => ({
     ...entry,
     percent: maxOpen > 0 ? Math.round((entry.openCount / maxOpen) * 100) : 0,
-    barColor: BAR_PALETTE[index % BAR_PALETTE.length],
+    highlight: index === 0 && entries.length > 1,
   }));
 }
 
@@ -56,11 +54,11 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
       title="Team Workload"
       badge={
         workload.length > 0 ? (
-          <InsightCountBadge tone="blue">{totalOpen} open</InsightCountBadge>
+          <InsightCountBadge tone="violet">{totalOpen} open</InsightCountBadge>
         ) : null
       }
       subtitle="Relative load by assignee"
-      panelClassName="divide-y divide-line/90"
+      panelClassName="divide-y divide-line"
     >
       {workload.length === 0 ? (
         <EmptyState
@@ -71,15 +69,15 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
         />
       ) : (
         workload.map((member) => (
-          <div key={member.id} className="px-3 py-2">
+          <div key={member.id} className="py-3 first:pt-0 last:pb-0">
             <DashboardProgressRow
               label={member.name}
               meta={member.openCount === 1 ? '1 task' : `${member.openCount} tasks`}
+              pill={`${member.percent}%`}
               percent={member.percent}
               avatarFallback={member.initials}
-              avatarClassName={`${member.color} text-white`}
               avatarSrc={member.avatar}
-              barColor={member.barColor}
+              highlight={member.highlight}
             />
           </div>
         ))

@@ -4,9 +4,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Play, Plus, Flag, CheckCircle2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, CHART, CHART_AXIS } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const inputClass =
@@ -231,13 +231,12 @@ export default function ProjectSprintsPanel({ projectId }) {
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={sprint.burndown.days} margin={{ left: 0, right: 16, top: 8, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tickFormatter={fmt} tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                    <Tooltip labelFormatter={fmt} />
-                    <Legend />
-                    <Line type="linear" dataKey="ideal" name="Ideal" stroke="#9ca3af" strokeDasharray="5 5" dot={false} />
-                    <Line type="stepAfter" dataKey="actual" name="Remaining" stroke="#f97316" strokeWidth={2} dot={{ r: 2 }} connectNulls={false} />
+                    <XAxis dataKey="date" tickFormatter={fmt} {...CHART_AXIS} />
+                    <YAxis {...CHART_AXIS} allowDecimals={false} />
+                    <Tooltip labelFormatter={fmt} contentStyle={{ border: 'none', borderRadius: 12, background: CHART.ink, color: '#fff', fontSize: 12 }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#fff' }} />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: CHART.ink2 }} />
+                    <Line type="linear" dataKey="ideal" name="Ideal" stroke={CHART.ink3} strokeDasharray="4 4" dot={false} />
+                    <Line type="stepAfter" dataKey="actual" name="Remaining" stroke={CHART.accent} strokeWidth={1.6} dot={false} connectNulls={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -321,13 +320,12 @@ export default function ProjectSprintsPanel({ projectId }) {
                 <div className="h-48">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.velocity} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                      <Tooltip />
-                      <Legend />
-                      <Bar dataKey="committed" name="Committed" fill="#d1d5db" />
-                      <Bar dataKey="completed" name="Completed" fill="#f97316" />
+                      <XAxis dataKey="name" {...CHART_AXIS} />
+                      <YAxis {...CHART_AXIS} allowDecimals={false} />
+                      <Tooltip cursor={{ fill: CHART.canvas }} contentStyle={{ border: 'none', borderRadius: 12, background: CHART.ink, color: '#fff', fontSize: 12 }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#fff' }} />
+                      <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: CHART.ink2 }} />
+                      <Bar dataKey="committed" name="Committed" fill={CHART.hatch} radius={[8, 8, 0, 0]} barSize={14} />
+                      <Bar dataKey="completed" name="Completed" fill={CHART.accent} radius={[8, 8, 0, 0]} barSize={14} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

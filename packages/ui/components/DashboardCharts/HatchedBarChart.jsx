@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useMemo, useState } from 'react'
+import { CHART } from './chartTokens'
 
 /**
  * Fudge Minimal bar chart: every bar is a hatched track with a soft sage fill, the active bar is
@@ -10,6 +11,7 @@ import { useId, useMemo, useState } from 'react'
  * @param {(v:number)=>string} [formatValue] - label inside the tooltip and Y ticks
  * @param {number} [height]
  * @param {number} [defaultActiveIndex] - defaults to the tallest bar
+ * Each datum may carry `tip` (string) to override the tooltip text.
  */
 export default function HatchedBarChart({
   data = [],
@@ -50,7 +52,7 @@ export default function HatchedBarChart({
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1="0" y1="0" x2="0" y2="5" stroke="#CFCDC2" strokeWidth="1" />
+          <line x1="0" y1="0" x2="0" y2="5" stroke={CHART.hatch} strokeWidth="1" />
         </pattern>
       </defs>
       {[0, 0.5, 1].map((f) => (
@@ -58,7 +60,7 @@ export default function HatchedBarChart({
           key={f}
           x={0}
           y={top + plotH * (1 - f) + 4}
-          fill="#A19F94"
+          fill={CHART.ink3}
           fontSize="11"
           fontFamily="inherit"
         >
@@ -70,7 +72,8 @@ export default function HatchedBarChart({
         const bh = (plotH * d.value) / niceMax
         const on = i === active
         const cx = x + barW / 2
-        const tipW = Math.max(44, formatValue(d.value).length * 7 + 18)
+        const tipText = d.tip || formatValue(d.value)
+        const tipW = Math.max(44, tipText.length * 6.6 + 18)
         return (
           <g key={d.name + i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
             <rect x={x} y={top} width={barW} height={plotH} rx="11" fill={`url(#hatch-${uid})`} />
@@ -81,7 +84,7 @@ export default function HatchedBarChart({
                 width={barW}
                 height={Math.max(bh, 8)}
                 rx="11"
-                fill={on ? '#F5630F' : '#E1EFD6'}
+                fill={on ? CHART.accent : CHART.sage}
               />
             ) : null}
             <rect x={left + i * slot} y={0} width={slot} height={H} fill="transparent" />
@@ -89,7 +92,7 @@ export default function HatchedBarChart({
               x={cx}
               y={H - 8}
               textAnchor="middle"
-              fill={on ? '#15140F' : '#6B6A62'}
+              fill={on ? CHART.ink : CHART.ink2}
               fontSize="12"
               fontWeight={on ? 600 : 400}
               fontFamily="inherit"
@@ -104,13 +107,13 @@ export default function HatchedBarChart({
                   width={tipW}
                   height="22"
                   rx="11"
-                  fill="#15140F"
+                  fill={CHART.ink}
                 />
                 <path
                   d={`M${cx - 5},${Math.max(top + plotH - bh - 30, 0) + 21} L${cx},${
                     Math.max(top + plotH - bh - 30, 0) + 27
                   } L${cx + 5},${Math.max(top + plotH - bh - 30, 0) + 21}Z`}
-                  fill="#15140F"
+                  fill={CHART.ink}
                 />
                 <text
                   x={Math.min(Math.max(cx - tipW / 2, 0), W - tipW) + tipW / 2}
@@ -121,7 +124,7 @@ export default function HatchedBarChart({
                   fontWeight="500"
                   fontFamily="inherit"
                 >
-                  {formatValue(d.value)}
+                  {tipText}
                 </text>
               </g>
             ) : null}

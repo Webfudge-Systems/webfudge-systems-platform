@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { CHART } from './chartTokens'
 
 /**
  * Fudge Minimal trend chart: hairline "barcode" texture under a thin orange smoothed line with an
@@ -75,13 +76,13 @@ export default function PinnedLineChart({
           x2={t.x}
           y1={H - bottom}
           y2={H - bottom - Math.max(t.h, 2)}
-          stroke="#E3E0D4"
+          stroke={CHART.barcode}
           strokeWidth="1"
         />
       ))}
-      <path d={path} fill="none" stroke="#F5630F" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx={px} cy={py} r="4.5" fill="#fff" stroke="#F5630F" strokeWidth="2" />
-      <rect x={pillX} y={Math.max(py - 34, 0)} width={pillW} height="22" rx="11" fill="#F5630F" />
+      <path d={path} fill="none" stroke={CHART.accent} strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx={px} cy={py} r="4.5" fill="#fff" stroke={CHART.accent} strokeWidth="2" />
+      <rect x={pillX} y={Math.max(py - 34, 0)} width={pillW} height="22" rx="11" fill={CHART.accent} />
       <text
         x={pillX + pillW / 2}
         y={Math.max(py - 34, 0) + 15}
@@ -99,7 +100,7 @@ export default function PinnedLineChart({
           x={pts[i][0]}
           y={H - 6}
           textAnchor="middle"
-          fill="#6B6A62"
+          fill={CHART.ink2}
           fontSize="12"
           fontFamily="inherit"
         >
