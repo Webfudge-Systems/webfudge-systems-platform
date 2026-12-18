@@ -79,35 +79,35 @@ export default function FlowEditor() {
   const patchFlow = (p) => { setFlow((f) => ({ ...f, ...p })); setDirty(true) }
 
   if (role && !ok) return <main className="p-6"><p className="text-sm">Only managers and admins can build chatbot flows.</p></main>
-  if (!flow) return <main className="p-6 text-sm text-gray-500">{msg.text || 'Loading…'}</main>
+  if (!flow) return <main className="p-6 text-sm text-ink-2">{msg.text || 'Loading…'}</main>
   const live = flow.status === 'active'
   const sess = flow.sessions || {}
 
   return (
     <main className="flex h-[calc(100vh-1px)] flex-col p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <Link href="/flows" className="rounded p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800" aria-label="Back to flows"><ChevronLeft className="h-5 w-5" /></Link>
-        <input aria-label="Flow name" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-semibold hover:border-gray-300 focus:border-gray-300 dark:hover:border-neutral-700" value={flow.name} onChange={(e) => patchFlow({ name: e.target.value })} />
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${live ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-300'}`}>{live ? `Live · v${flow.publishedVersion}` : flow.status === 'paused' ? 'Paused' : 'Draft'}</span>
-        <span className="text-xs text-gray-500 dark:text-neutral-400">{sess.total || 0} chats · {sess.running || 0} running</span>
-        <button onClick={save} disabled={busy || !dirty} className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-neutral-700"><Save className="h-4 w-4" /> Save</button>
-        {live && <button onClick={unpublish} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-neutral-700"><Pause className="h-4 w-4" /> Pause</button>}
-        <button onClick={publish} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"><Rocket className="h-4 w-4" /> {live ? 'Publish changes' : 'Publish'}</button>
+        <Link href="/flows" className="rounded p-1 text-ink-2 hover:bg-canvas dark:hover:bg-neutral-800" aria-label="Back to flows"><ChevronLeft className="h-5 w-5" /></Link>
+        <input aria-label="Flow name" className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-semibold hover:border-line focus:border-accent dark:hover:border-neutral-700" value={flow.name} onChange={(e) => patchFlow({ name: e.target.value })} />
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${live ? 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300' : 'bg-canvas text-ink-2 dark:bg-neutral-800 dark:text-neutral-300'}`}>{live ? `Live · v${flow.publishedVersion}` : flow.status === 'paused' ? 'Paused' : 'Draft'}</span>
+        <span className="text-xs text-ink-2 dark:text-neutral-400">{sess.total || 0} chats · {sess.running || 0} running</span>
+        <button onClick={save} disabled={busy || !dirty} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm disabled:opacity-50 dark:border-neutral-700"><Save className="h-4 w-4" /> Save</button>
+        {live && <button onClick={unpublish} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm dark:border-neutral-700"><Pause className="h-4 w-4" /> Pause</button>}
+        <button onClick={publish} disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60"><Rocket className="h-4 w-4" /> {live ? 'Publish changes' : 'Publish'}</button>
       </div>
-      {msg.text && <p role={msg.type === 'error' ? 'alert' : 'status'} className={`mb-2 rounded-lg px-3 py-1.5 text-sm ${msg.type === 'error' ? 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}`}>{msg.text}</p>}
+      {msg.text && <p role={msg.type === 'error' ? 'alert' : 'status'} className={`mb-2 rounded-lg px-3 py-1.5 text-sm ${msg.type === 'error' ? 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300' : 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300'}`}>{msg.text}</p>}
       {problems.length > 0 && (
-        <ul className="mb-2 list-disc rounded-lg bg-amber-50 py-1.5 pl-7 pr-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200" aria-label="Problems">
+        <ul className="mb-2 list-disc rounded-lg bg-sand-soft py-1.5 pl-7 pr-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200" aria-label="Problems">
           {problems.slice(0, 5).map((p, i) => <li key={i}><button className="underline" onClick={() => p.nodeId && setSelected(p.nodeId)}>{p.nodeId ? `${NODE_META[graph.nodes.find((n) => n.id === p.nodeId)?.type]?.label || 'Step'}: ` : ''}{p.message}</button></li>)}
           {problems.length > 5 && <li>and {problems.length - 5} more</li>}
         </ul>
       )}
-      {connecting && <p className="mb-2 text-xs text-orange-700">Now click the step this should lead to. <button className="underline" onClick={() => setConnecting(null)}>Cancel</button></p>}
+      {connecting && <p className="mb-2 text-xs text-accent">Now click the step this should lead to. <button className="underline" onClick={() => setConnecting(null)}>Cancel</button></p>}
 
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_320px]">
         <div className="flex min-h-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-1.5" aria-label="Add a step">
-            <span className="text-xs text-gray-500">Add:</span>
-            {ADDABLE.map((t) => <button key={t} onClick={() => addNode(t)} className="flex items-center gap-1 rounded-full border border-gray-300 px-2.5 py-1 text-xs hover:border-orange-400 dark:border-neutral-700"><Plus className="h-3 w-3" />{NODE_META[t].label}</button>)}
+            <span className="text-xs text-ink-2">Add:</span>
+            {ADDABLE.map((t) => <button key={t} onClick={() => addNode(t)} className="flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs hover:border-accent-soft dark:border-neutral-700"><Plus className="h-3 w-3" />{NODE_META[t].label}</button>)}
           </div>
           <div className="min-h-0 flex-1">
             <FlowCanvas graph={graph} selectedId={selected} problems={problems} connecting={connecting}
@@ -121,12 +121,12 @@ export default function FlowEditor() {
         <aside className="flex min-h-0 flex-col gap-2">
           <div className="flex gap-1 text-sm" role="tablist">
             {[['test', 'Test chat'], ['step', node ? NODE_META[node.type].label : 'Step'], ['trigger', 'Trigger']].map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1 ${tab === k ? 'bg-orange-100 font-semibold text-orange-800 dark:bg-orange-950 dark:text-orange-200' : 'text-gray-600 dark:text-neutral-400'}`}>{l}</button>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1 ${tab === k ? 'bg-sand-soft font-semibold text-orange-800 dark:bg-orange-950 dark:text-orange-200' : 'text-ink-2 dark:text-neutral-400'}`}>{l}</button>
             ))}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-gray-200 p-3 dark:border-neutral-800" hidden={tab === 'test'}>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-line p-3 dark:border-neutral-800" hidden={tab === 'test'}>
             {tab === 'trigger' && <TriggerConfig flow={flow} onChange={patchFlow} />}
-            {tab === 'step' && (node && node.type !== 'start' ? <NodeConfig key={node.id} node={node} graph={graph} fields={fields} agents={agents} onChange={setConfig} onDelete={() => removeNode(node.id)} /> : <p className="text-sm text-gray-500">{node?.type === 'start' ? 'Set how the flow starts on the Trigger tab.' : 'Click a step on the canvas to edit it.'}</p>)}
+            {tab === 'step' && (node && node.type !== 'start' ? <NodeConfig key={node.id} node={node} graph={graph} fields={fields} agents={agents} onChange={setConfig} onDelete={() => removeNode(node.id)} /> : <p className="text-sm text-ink-2">{node?.type === 'start' ? 'Set how the flow starts on the Trigger tab.' : 'Click a step on the canvas to edit it.'}</p>)}
           </div>
           <div className="min-h-0 flex-1" hidden={tab !== 'test'}><TestChat graph={graph} /></div>
         </aside>

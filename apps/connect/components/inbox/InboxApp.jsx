@@ -133,8 +133,8 @@ export default function InboxApp() {
   const tags = useMemo(() => [...new Set(items.flatMap((c) => c.tags || []))].sort(), [items])
   const colBase = 'h-full min-h-0'
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[28rem] grid-cols-1 overflow-hidden border-t border-gray-200 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem] dark:border-neutral-800">
-      <div className={`${colBase} border-r border-gray-200 dark:border-neutral-800 ${pane === 'list' ? 'block' : 'hidden'} lg:block`}>
+    <div className="grid h-[calc(100dvh-4rem)] min-h-[28rem] grid-cols-1 overflow-hidden border-t border-line lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem] dark:border-neutral-800">
+      <div className={`${colBase} border-r border-line dark:border-neutral-800 ${pane === 'list' ? 'block' : 'hidden'} lg:block`}>
         <ConversationList items={items} loading={loading} activeId={activeId} onSelect={select} filters={filters} setFilters={setFilters} channels={channels} tags={tags} counts={counts} now={now} role={role} status={streamStatus} />
       </div>
       <div className={`${colBase} ${pane === 'thread' ? 'block' : 'hidden'} lg:block`}>
@@ -142,13 +142,13 @@ export default function InboxApp() {
           <Thread conv={active} messages={messages} notes={notes} agents={agents} canned={canned} me={me} role={role} presence={presence} now={now} assignOpen={assignOpen} setAssignOpen={setAssignOpen}
             composerRef={composerRef} onBack={() => setPane('list')} onInfo={() => setPane('info')} onSend={onSend} onSendTemplate={onSendTemplate} onNote={onNote} onAssign={onAssign} onStatus={onStatus} error={error} hasMore={hasMore} onMore={more} />
         ) : (
-          <div className="flex h-full items-center justify-center bg-gray-50 p-6 text-center text-sm text-gray-500 dark:bg-neutral-900">{error || 'Pick a conversation. Use j / k to move through the list.'}</div>
+          <div className="flex h-full items-center justify-center bg-canvas p-6 text-center text-sm text-ink-2 dark:bg-neutral-900">{error || 'Pick a conversation. Use j / k to move through the list.'}</div>
         )}
       </div>
-      <div className={`${colBase} border-l border-gray-200 dark:border-neutral-800 ${pane === 'info' ? 'block' : 'hidden'} xl:block`}>
+      <div className={`${colBase} border-l border-line dark:border-neutral-800 ${pane === 'info' ? 'block' : 'hidden'} xl:block`}>
         {active ? (
           <div className="h-full">
-            <button onClick={() => setPane('thread')} className="m-2 rounded px-2 py-1 text-xs text-emerald-700 xl:hidden dark:text-emerald-400">← Back to thread</button>
+            <button onClick={() => setPane('thread')} className="m-2 rounded px-2 py-1 text-xs text-sage-ink xl:hidden dark:text-emerald-400">← Back to thread</button>
             <SidePanel conv={active} onTags={onTags} />
           </div>
         ) : null}

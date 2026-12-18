@@ -51,10 +51,10 @@ function TeamForm() {
       </p>
       {error && <Alert className="mb-5">{error}</Alert>}
       <InviteRows rows={rows} setRows={setRows} disabled={Boolean(busy)} />
-      <Button type="button" onClick={send} variant="primary" size="lg" loading={busy === 'send'} disabled={Boolean(busy)} className="mt-6 w-full !rounded-xl">
+      <Button type="button" onClick={send} variant="primary" size="lg" loading={busy === 'send'} disabled={Boolean(busy)} className="mt-6 w-full !rounded-card">
         Send invites and open Webfudge
       </Button>
-      <Button type="button" variant="ghost" onClick={() => { setBusy('skip'); finish() }} loading={busy === 'skip'} disabled={Boolean(busy)} className="mt-2 w-full !rounded-xl text-[#5C5C5C]">
+      <Button type="button" variant="ghost" onClick={() => { setBusy('skip'); finish() }} loading={busy === 'skip'} disabled={Boolean(busy)} className="mt-2 w-full !rounded-card text-[#5C5C5C]">
         Skip for now
       </Button>
     </AuthLayout>

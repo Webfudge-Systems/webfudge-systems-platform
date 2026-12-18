@@ -51,37 +51,37 @@ export default function DuplicateReportPage() {
     <div className="space-y-4 p-4">
       <CRMPageHeader title="Probable duplicates" subtitle="Scanned every night. Nothing is merged until you do it." />
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-ink-2">
           {report ? `Last scan ${report.runDate}: ${report.scanned} companies, ${report.groupCount} group(s) to review.` : loading ? 'Loading…' : 'No scan has run yet.'}
         </p>
-        <button type="button" onClick={scan} disabled={busy} className="rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-600 disabled:opacity-50">
+        <button type="button" onClick={scan} disabled={busy} className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-50">
           {busy ? 'Scanning…' : 'Scan now'}
         </button>
       </div>
-      {plan ? <UpgradePrompt {...plan} /> : error ? <p className="text-sm text-red-600">{error.message}</p> : null}
+      {plan ? <UpgradePrompt {...plan} /> : error ? <p className="text-sm text-rose-ink">{error.message}</p> : null}
       {(report?.groups || []).map((g) => (
-        <Card key={g.id} variant="elevated" className="rounded-xl">
+        <Card key={g.id} variant="elevated" className="rounded-card">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-medium uppercase text-gray-500">
+              <p className="text-xs font-medium uppercase text-ink-2">
                 {g.confidence === 'high' ? 'Very likely the same' : 'Possibly the same'} · {g.reasons.join(', ')}
               </p>
               <ul className="mt-2 space-y-1">
                 {g.records.map((r) => (
-                  <li key={r.id} className="text-sm text-gray-900">
+                  <li key={r.id} className="text-sm text-ink">
                     <Link href={`/sales/lead-companies/${r.id}`} className="font-medium hover:underline">{r.companyName}</Link>
-                    {r.id === g.keepId && <span className="ml-2 rounded bg-green-50 px-1.5 py-0.5 text-xs text-green-700">keep</span>}
-                    <span className="ml-2 text-xs text-gray-500">{[r.email, r.phone, r.city].filter(Boolean).join(' · ')}</span>
+                    {r.id === g.keepId && <span className="ml-2 rounded bg-sage px-1.5 py-0.5 text-xs text-sage-ink">keep</span>}
+                    <span className="ml-2 text-xs text-ink-2">{[r.email, r.phone, r.city].filter(Boolean).join(' · ')}</span>
                   </li>
                 ))}
               </ul>
               {Object.keys(g.fill || {}).length > 0 && (
-                <p className="mt-2 text-xs text-gray-500">Merging also fills in: {Object.keys(g.fill).join(', ')}.</p>
+                <p className="mt-2 text-xs text-ink-2">Merging also fills in: {Object.keys(g.fill).join(', ')}.</p>
               )}
             </div>
             <div className="flex shrink-0 gap-2">
               <Link href={g.mergeUrl} className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700">Review merge</Link>
-              <button type="button" onClick={() => dismiss(g.id)} className="rounded-lg px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100">Not duplicates</button>
+              <button type="button" onClick={() => dismiss(g.id)} className="rounded-lg px-3 py-1.5 text-xs text-ink-2 hover:bg-canvas">Not duplicates</button>
             </div>
           </div>
         </Card>

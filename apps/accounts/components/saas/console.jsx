@@ -27,11 +27,11 @@ export function PageFrame({ title, subtitle, breadcrumb, actions, children, show
 }
 
 const BUTTON = {
-  primary: 'bg-orange-500 text-white shadow-md hover:bg-orange-600',
-  dark: 'bg-orange-500 text-white shadow-md hover:bg-orange-600',
-  outline: 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50',
-  ghost: 'text-orange-600 hover:bg-orange-50',
-  danger: 'border border-red-200 bg-white text-red-600 hover:bg-red-50',
+  primary: 'bg-accent text-white shadow-card hover:bg-accent',
+  dark: 'bg-accent text-white shadow-card hover:bg-accent',
+  outline: 'border border-line bg-white text-ink hover:bg-canvas',
+  ghost: 'text-accent hover:bg-sand-soft',
+  danger: 'border border-rose-soft bg-white text-rose-ink hover:bg-rose-soft',
 }
 
 export function Button({ variant = 'primary', size = 'md', loading = false, className, children, disabled, ...props }) {
@@ -73,16 +73,16 @@ export function Badge({ tone = 'neutral', children }) {
 }
 
 const ALERT = {
-  error: ['border-red-200 bg-red-50 text-red-800', AlertCircle],
-  success: ['border-green-200 bg-green-50 text-green-800', CheckCircle2],
-  info: ['border-gray-200 bg-gray-50 text-gray-700', Info],
-  warn: ['border-orange-200 bg-orange-50 text-orange-800', AlertCircle],
+  error: ['border-rose-soft bg-rose-soft text-rose-ink', AlertCircle],
+  success: ['border-sage bg-sage text-sage-ink', CheckCircle2],
+  info: ['border-line bg-canvas text-ink-2', Info],
+  warn: ['border-accent-soft bg-sand-soft text-orange-800', AlertCircle],
 }
 
 export function Alert({ tone = 'error', children, className }) {
   const [style, Icon] = ALERT[tone] || ALERT.error
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-xl border px-4 py-3 text-sm leading-relaxed', style, className)}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-card border px-4 py-3 text-sm leading-relaxed', style, className)}>
       <Icon className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
       <div>{children}</div>
     </div>
@@ -92,7 +92,7 @@ export function Alert({ tone = 'error', children, className }) {
 export function LoadingBlock() {
   return (
     <div className="flex justify-center py-20" role="status" aria-label="Loading">
-      <Spinner className="h-6 w-6 text-orange-500" />
+      <Spinner className="h-6 w-6 text-accent" />
     </div>
   )
 }

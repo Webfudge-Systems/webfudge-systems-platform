@@ -30,17 +30,17 @@ export default function PortalAuth() {
 
   return (
     <PortalShell>
-      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:mt-16">
+      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-card sm:mt-16">
         {error ? (
           <>
             <h1 className="text-xl font-semibold">We could not sign you in</h1>
-            <p className="mt-2 text-sm text-gray-600">{error}</p>
+            <p className="mt-2 text-sm text-ink-2">{error}</p>
             <Link href="/portal" className="mt-6 inline-flex rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">
               Get a new link
             </Link>
           </>
         ) : (
-          <p className="text-sm text-gray-600">Signing you in…</p>
+          <p className="text-sm text-ink-2">Signing you in…</p>
         )}
       </div>
     </PortalShell>

@@ -38,7 +38,7 @@ function ForgotForm() {
       {error && <Alert className="mb-5">{error}</Alert>}
       <form onSubmit={submit} noValidate className="space-y-4">
         <TextInput label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" autoFocus />
-        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-xl">
+        <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Send code
         </Button>
       </form>

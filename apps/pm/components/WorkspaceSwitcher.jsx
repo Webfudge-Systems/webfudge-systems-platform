@@ -53,15 +53,15 @@ export default function WorkspaceSwitcher({ ws }) {
           <span className="block text-[11px] font-medium text-ink-3">Workspace</span>
           <span className="flex items-center gap-1 truncate text-sm font-semibold text-ink">
             <span className="truncate">{label}</span>
-            {active?.membersMode === 'restricted' ? <Lock className="h-3 w-3 shrink-0 text-gray-500" /> : null}
+            {active?.membersMode === 'restricted' ? <Lock className="h-3 w-3 shrink-0 text-ink-2" /> : null}
           </span>
         </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-ink-2 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open ? (
         <div
-          className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl"
+          className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-card border border-line bg-white shadow-xl"
           role="listbox"
         >
           <ul className="max-h-72 overflow-y-auto py-1">
@@ -75,16 +75,16 @@ export default function WorkspaceSwitcher({ ws }) {
                     aria-selected={selected}
                     onClick={() => pick(w.id)}
                     className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm ${
-                      selected ? 'font-semibold text-orange-700' : 'text-gray-800 hover:bg-gray-50'
+                      selected ? 'font-semibold text-accent' : 'text-ink hover:bg-canvas'
                     }`}
                   >
                     <span className="flex w-4 shrink-0 justify-center">
                       {selected ? <Check className="h-4 w-4" /> : null}
                     </span>
                     <span className="truncate">{w.name}</span>
-                    {w.membersMode === 'restricted' ? <Lock className="h-3 w-3 shrink-0 text-gray-400" /> : null}
+                    {w.membersMode === 'restricted' ? <Lock className="h-3 w-3 shrink-0 text-ink-3" /> : null}
                     {w.id !== 'all' ? (
-                      <span className="ml-auto shrink-0 text-[11px] text-gray-400">{w.projectCount ?? 0}</span>
+                      <span className="ml-auto shrink-0 text-[11px] text-ink-3">{w.projectCount ?? 0}</span>
                     ) : null}
                   </button>
                   {w.canManage ? (
@@ -94,7 +94,7 @@ export default function WorkspaceSwitcher({ ws }) {
                         setOpen(false)
                         setModal({ open: true, workspace: w })
                       }}
-                      className="mr-1 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                      className="mr-1 rounded-md p-1.5 text-ink-3 hover:bg-canvas hover:text-ink-2"
                       aria-label={`${w.name} settings`}
                       title="Workspace settings"
                     >
@@ -112,7 +112,7 @@ export default function WorkspaceSwitcher({ ws }) {
                 setOpen(false)
                 setModal({ open: true, workspace: null })
               }}
-              className="flex w-full items-center gap-2 border-t border-gray-100 px-3 py-2.5 text-sm font-semibold text-orange-700 hover:bg-orange-50"
+              className="flex w-full items-center gap-2 border-t border-line px-3 py-2.5 text-sm font-semibold text-accent hover:bg-sand-soft"
             >
               <Plus className="h-4 w-4" />
               New workspace

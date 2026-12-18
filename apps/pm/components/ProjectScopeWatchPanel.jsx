@@ -14,21 +14,21 @@ import { listEntityAttachments } from '../lib/api/entityAttachmentService';
 
 const VERDICT = {
   out_of_scope: { label: 'Out of scope', cls: 'bg-rose-50 text-rose-700 ring-rose-200' },
-  unclear: { label: 'Unclear', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  in_scope: { label: 'In scope', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  unclear: { label: 'Unclear', cls: 'bg-sand-soft text-sand-ink ring-amber-200' },
+  in_scope: { label: 'In scope', cls: 'bg-sage text-sage-ink ring-accent' },
 };
 const ORDER_STATUS = {
-  pending_approval: { label: 'Change order waiting for approval', cls: 'text-amber-700' },
-  executed: { label: 'Change order approved', cls: 'text-emerald-700' },
-  rejected: { label: 'Change order rejected', cls: 'text-gray-500' },
+  pending_approval: { label: 'Change order waiting for approval', cls: 'text-sand-ink' },
+  executed: { label: 'Change order approved', cls: 'text-sage-ink' },
+  rejected: { label: 'Change order rejected', cls: 'text-ink-2' },
   failed: { label: 'Change order failed to send', cls: 'text-rose-700' },
 };
 const SOURCE = { client_request: 'Client request', change_request: 'Client comment', task: 'Task' };
 
-const card = 'rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5';
+const card = 'rounded-card border border-line bg-white p-4 shadow-card sm:p-5';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50';
-const btnPrimary = `${btn} bg-orange-600 text-white hover:bg-orange-700`;
-const btnGhost = `${btn} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50`;
+const btnPrimary = `${btn} bg-accent text-white hover:opacity-90`;
+const btnGhost = `${btn} border border-line bg-white text-ink-2 hover:bg-canvas`;
 const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 function VerdictBadge({ verdict }) {
@@ -66,29 +66,29 @@ function SowEditor({ projectId, sow, onSaved }) {
   };
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+    <div className="mt-3 space-y-3 rounded-lg border border-line bg-canvas p-3">
       <div role="radiogroup" aria-label="Where the SOW comes from" className="flex gap-2">
         {[
           ['text', 'Paste the text'],
           ['file', 'Use a project file'],
         ].map(([key, label]) => (
-          <button key={key} type="button" role="radio" aria-checked={mode === key} onClick={() => setMode(key)} className={`${btn} ${mode === key ? 'bg-gray-900 text-white' : 'border border-gray-200 bg-white text-gray-700'}`}>
+          <button key={key} type="button" role="radio" aria-checked={mode === key} onClick={() => setMode(key)} className={`${btn} ${mode === key ? 'bg-gray-900 text-white' : 'border border-line bg-white text-ink-2'}`}>
             {label}
           </button>
         ))}
       </div>
       {mode === 'text' ? (
         <textarea
-          className="min-h-[160px] w-full rounded-lg border border-gray-300 bg-white p-2 text-sm"
+          className="min-h-[160px] w-full rounded-lg border border-line bg-white p-2 text-sm"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste the statement of work: deliverables, quantities, revision rounds, exclusions…"
           aria-label="Statement of work text"
         />
       ) : files === null ? (
-        <p className="text-sm text-gray-500">Loading project files…</p>
+        <p className="text-sm text-ink-2">Loading project files…</p>
       ) : files.length ? (
-        <select className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm" value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label="SOW file">
+        <select className="w-full rounded-lg border border-line bg-white px-2 py-2 text-sm" value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label="SOW file">
           <option value="">Choose a file…</option>
           {files.map((f) => (
             <option key={f.id} value={f.id}>
@@ -97,10 +97,10 @@ function SowEditor({ projectId, sow, onSaved }) {
           ))}
         </select>
       ) : (
-        <p className="text-sm text-gray-500">No files on this project yet. Upload the SOW in the Files tab (PDF or text), then pick it here.</p>
+        <p className="text-sm text-ink-2">No files on this project yet. Upload the SOW in the Files tab (PDF or text), then pick it here.</p>
       )}
-      {mode === 'file' ? <p className="text-xs text-gray-500">Fudge AI reads PDF and text files. For Word files, paste the text instead.</p> : null}
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {mode === 'file' ? <p className="text-xs text-ink-2">Fudge AI reads PDF and text files. For Word files, paste the text instead.</p> : null}
+      {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
       <button type="button" className={btnPrimary} onClick={save} disabled={saving || (mode === 'text' ? !text.trim() : !fileId)}>
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
         Save SOW
@@ -114,21 +114,21 @@ function CheckRow({ c, canEdit, busy, onDecide, onDismiss }) {
   const status = order ? ORDER_STATUS[order.status] : null;
   const [open, setOpen] = useState(order?.status === 'pending_approval');
   return (
-    <li className="rounded-lg border border-gray-200 p-3">
+    <li className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <VerdictBadge verdict={c.verdict} />
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-ink-2">
               {SOURCE[c.sourceType] || 'Request'}
               {c.requestedBy ? ` from ${c.requestedBy.name}` : ''} · checked {when(c.checkedAt)}
             </span>
           </div>
-          <p className="mt-1 text-sm font-medium text-gray-900">{c.title}</p>
-          {c.text ? <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-xs text-gray-600">{c.text}</p> : null}
-          <p className="mt-1.5 text-sm text-gray-700">{c.reason}</p>
-          {c.sowReference ? <p className="mt-0.5 text-xs text-gray-500">SOW: {c.sowReference}</p> : null}
-          {c.estimateHours ? <p className="mt-0.5 text-xs text-gray-500">Estimated extra effort: {c.estimateHours} h</p> : null}
+          <p className="mt-1 text-sm font-medium text-ink">{c.title}</p>
+          {c.text ? <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-xs text-ink-2">{c.text}</p> : null}
+          <p className="mt-1.5 text-sm text-ink-2">{c.reason}</p>
+          {c.sowReference ? <p className="mt-0.5 text-xs text-ink-2">SOW: {c.sowReference}</p> : null}
+          {c.estimateHours ? <p className="mt-0.5 text-xs text-ink-2">Estimated extra effort: {c.estimateHours} h</p> : null}
         </div>
         {canEdit && c.verdict !== 'in_scope' && order?.status !== 'pending_approval' ? (
           <button type="button" className={btnGhost} onClick={() => onDismiss(c)} disabled={Boolean(busy)}>
@@ -137,19 +137,19 @@ function CheckRow({ c, canEdit, busy, onDecide, onDismiss }) {
         ) : null}
       </div>
       {order ? (
-        <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50">
+        <div className="mt-2 rounded-lg border border-line bg-canvas">
           <button type="button" className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-xs font-semibold" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
             {open ? <ChevronDown className="h-3.5 w-3.5" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
-            <Mail className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+            <Mail className="h-3.5 w-3.5 text-ink-3" aria-hidden />
             <span className={status?.cls}>{status?.label || order.status}</span>
-            {order.decidedBy ? <span className="font-normal text-gray-500">by {order.decidedBy.name}</span> : null}
-            {order.status === 'executed' && order.delivered === false ? <span className="font-normal text-gray-500">· not emailed (no client email or email not set up)</span> : null}
+            {order.decidedBy ? <span className="font-normal text-ink-2">by {order.decidedBy.name}</span> : null}
+            {order.status === 'executed' && order.delivered === false ? <span className="font-normal text-ink-2">· not emailed (no client email or email not set up)</span> : null}
           </button>
           {open ? (
-            <div className="border-t border-gray-200 px-3 py-2 text-sm">
-              <p className="text-xs text-gray-500">To: {order.to || 'no client email on file — approving records it without sending'}</p>
-              <p className="mt-1 font-semibold text-gray-900">{order.subject}</p>
-              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-gray-700">{order.body}</p>
+            <div className="border-t border-line px-3 py-2 text-sm">
+              <p className="text-xs text-ink-2">To: {order.to || 'no client email on file — approving records it without sending'}</p>
+              <p className="mt-1 font-semibold text-ink">{order.subject}</p>
+              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-ink-2">{order.body}</p>
               {order.status === 'pending_approval' && canEdit ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className={btnPrimary} disabled={Boolean(busy)} onClick={() => onDecide(order, 'approve')}>
@@ -263,21 +263,21 @@ export default function ProjectScopeWatchPanel({ projectId }) {
       </div>
     );
   }
-  if (!data) return <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>;
+  if (!data) return <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink">{error}</p>;
 
   const { sow } = data;
   const canEdit = Boolean(meta.canEdit);
   return (
     <section className={card} aria-labelledby="scope-watch-title">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+        <span className="flex h-9 w-9 items-center justify-center rounded-card bg-sand-soft text-accent">
           <ShieldAlert className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="scope-watch-title" className="text-base font-semibold text-gray-900">
+          <h2 id="scope-watch-title" className="text-base font-semibold text-ink">
             Scope-creep watcher
           </h2>
-          <p className="mt-0.5 text-sm text-gray-500">Fudge AI compares client requests with the statement of work and drafts a change order for anything outside it. Nothing is sent until someone approves.</p>
+          <p className="mt-0.5 text-sm text-ink-2">Fudge AI compares client requests with the statement of work and drafts a change order for anything outside it. Nothing is sent until someone approves.</p>
         </div>
         {meta.aiEnabled && canEdit && sow.configured ? (
           <button type="button" className={btnPrimary} onClick={runCheck} disabled={busy === 'check'}>
@@ -287,17 +287,17 @@ export default function ProjectScopeWatchPanel({ projectId }) {
         ) : null}
       </div>
 
-      {!meta.aiEnabled ? <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">Fudge AI is not switched on for this workspace yet, so requests cannot be checked.</p> : null}
-      {error ? <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p> : null}
+      {!meta.aiEnabled ? <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink-2">Fudge AI is not switched on for this workspace yet, so requests cannot be checked.</p> : null}
+      {error ? <p className="mt-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error}</p> : null}
+      {notice ? <p className="mt-3 rounded-lg bg-sage px-3 py-2 text-sm text-sage-ink">{notice}</p> : null}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5">
-        <FileText className="h-4 w-4 text-gray-400" aria-hidden />
-        <p className="min-w-0 flex-1 text-sm text-gray-700">
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-line px-3 py-2.5">
+        <FileText className="h-4 w-4 text-ink-3" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm text-ink-2">
           {sow.configured ? (
             <>
-              <span className="font-medium text-gray-900">SOW:</span> {sow.source === 'file' ? sow.file?.name : `pasted text (${sow.text.length.toLocaleString()} characters)`}
-              {sow.lastCheckedAt ? <span className="text-gray-500"> · last checked {when(sow.lastCheckedAt)}</span> : null}
+              <span className="font-medium text-ink">SOW:</span> {sow.source === 'file' ? sow.file?.name : `pasted text (${sow.text.length.toLocaleString()} characters)`}
+              {sow.lastCheckedAt ? <span className="text-ink-2"> · last checked {when(sow.lastCheckedAt)}</span> : null}
             </>
           ) : sow.file?.missing ? (
             'The SOW file was removed from the project. Pick another file or paste the text.'
@@ -324,7 +324,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
       ) : null}
 
       <div className="mt-5">
-        <h3 className="text-sm font-semibold text-gray-900">Needs a decision</h3>
+        <h3 className="text-sm font-semibold text-ink">Needs a decision</h3>
         {groups.open.length ? (
           <ul className="mt-2 space-y-2">
             {groups.open.map((c) => (
@@ -332,7 +332,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-2 rounded-lg bg-gray-50 px-3 py-4 text-center text-sm text-gray-500">
+          <p className="mt-2 rounded-lg bg-canvas px-3 py-4 text-center text-sm text-ink-2">
             {data.checks.length ? 'No open scope flags.' : data.unchecked ? `${data.unchecked} client request${data.unchecked === 1 ? '' : 's'} not checked yet.` : 'No client requests yet.'}
           </p>
         )}
@@ -340,7 +340,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
 
       {groups.rest.length ? (
         <div className="mt-4">
-          <button type="button" className="flex items-center gap-1 text-xs font-semibold text-gray-600" onClick={() => setShowResolved((v) => !v)} aria-expanded={showResolved}>
+          <button type="button" className="flex items-center gap-1 text-xs font-semibold text-ink-2" onClick={() => setShowResolved((v) => !v)} aria-expanded={showResolved}>
             {showResolved ? <ChevronDown className="h-3.5 w-3.5" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden />}
             In scope and resolved ({groups.rest.length})
           </button>

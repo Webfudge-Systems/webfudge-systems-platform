@@ -37,25 +37,25 @@ export default function AiCaptureSettings() {
   const Row = ({ k, title, help }) => (
     <label className="flex items-start justify-between gap-4 py-3">
       <span>
-        <span className="block text-sm font-medium text-gray-900">{title}</span>
-        <span className="block text-xs text-gray-500">{help}</span>
+        <span className="block text-sm font-medium text-ink">{title}</span>
+        <span className="block text-xs text-ink-2">{help}</span>
       </span>
       <input type="checkbox" className="mt-1 h-4 w-4 accent-orange-500" checked={Boolean(settings[k])} disabled={!canManage || saving} onChange={(e) => save({ [k]: e.target.checked })} />
     </label>
   );
 
   return (
-    <Card variant="elevated" className="rounded-xl">
-      <h2 className="text-sm font-semibold text-gray-900">AI auto-capture</h2>
-      <p className="mt-1 text-xs text-gray-500">
+    <Card variant="elevated" className="rounded-card">
+      <h2 className="text-sm font-semibold text-ink">AI auto-capture</h2>
+      <p className="mt-1 text-xs text-ink-2">
         Fudge AI reads comments, call and meeting notes and emails on leads and deals (English, Hindi or Hinglish) and proposes budget, timeline, requirement, next step and stage.
       </p>
-      <div className="mt-2 divide-y divide-gray-100">
+      <div className="mt-2 divide-y divide-line">
         <Row k="autoRun" title="Read new conversations automatically" help="Runs a minute or two after a new comment or meeting note. Uses AI credits." />
         <Row k="autoApply" title="Apply suggestions automatically" help="Off: reps accept, edit or dismiss each suggestion. On: applied right away. Every change is logged and can be undone." />
       </div>
-      {!canManage && <p className="mt-2 text-xs text-gray-400">Only people who manage CRM settings can change this.</p>}
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      {!canManage && <p className="mt-2 text-xs text-ink-3">Only people who manage CRM settings can change this.</p>}
+      {error && <p className="mt-2 text-xs text-rose-ink">{error}</p>}
     </Card>
   );
 }

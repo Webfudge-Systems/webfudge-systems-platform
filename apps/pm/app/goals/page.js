@@ -31,19 +31,19 @@ function ObjectiveForm({ initial, users, busy, onSave, onCancel }) {
       }}
     >
       <label className="text-sm md:col-span-4">
-        <span className="mb-1 block font-medium text-gray-700">Objective</span>
+        <span className="mb-1 block font-medium text-ink-2">Objective</span>
         <input className={inputClass} value={d.title} onChange={(e) => set('title', e.target.value)} required placeholder="Launch the new website" autoFocus />
       </label>
       <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-gray-700">Period</span>
+        <span className="mb-1 block font-medium text-ink-2">Period</span>
         <input className={inputClass} value={d.periodLabel} onChange={(e) => set('periodLabel', e.target.value)} placeholder="Q4 2026" />
       </label>
       <label className="text-sm md:col-span-6">
-        <span className="mb-1 block font-medium text-gray-700">Why it matters (optional)</span>
+        <span className="mb-1 block font-medium text-ink-2">Why it matters (optional)</span>
         <textarea className={inputClass} rows={2} value={d.description} onChange={(e) => set('description', e.target.value)} />
       </label>
       <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-gray-700">Owner</span>
+        <span className="mb-1 block font-medium text-ink-2">Owner</span>
         <select className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
           <option value="">{initial ? 'Nobody' : 'Me'}</option>
           {users.map((u) => (
@@ -54,15 +54,15 @@ function ObjectiveForm({ initial, users, busy, onSave, onCancel }) {
         </select>
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Starts</span>
+        <span className="mb-1 block font-medium text-ink-2">Starts</span>
         <input type="date" className={inputClass} value={d.startDate} onChange={(e) => set('startDate', e.target.value)} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Ends</span>
+        <span className="mb-1 block font-medium text-ink-2">Ends</span>
         <input type="date" className={inputClass} value={d.endDate} onChange={(e) => set('endDate', e.target.value)} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Visible to</span>
+        <span className="mb-1 block font-medium text-ink-2">Visible to</span>
         <select className={inputClass} value={d.visibility} onChange={(e) => set('visibility', e.target.value)}>
           <option value="organization">Everyone</option>
           <option value="private">Owner and admins</option>
@@ -70,7 +70,7 @@ function ObjectiveForm({ initial, users, busy, onSave, onCancel }) {
       </label>
       {initial ? (
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Status</span>
+          <span className="mb-1 block font-medium text-ink-2">Status</span>
           <select className={inputClass} value={d.status} onChange={(e) => set('status', e.target.value)}>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
@@ -130,27 +130,27 @@ function ObjectiveCard({ objective, users, projects, onChanged, onDeleted }) {
 
   const krCount = o.keyResults?.length || 0;
   return (
-    <Card className={`border p-0 ${o.status === 'active' ? 'border-gray-200' : 'border-dashed border-gray-300'}`}>
+    <Card className={`border p-0 ${o.status === 'active' ? 'border-line' : 'border-dashed border-line'}`}>
       {mode === 'edit' ? (
         <div className="p-4">
           <ObjectiveForm initial={o} users={users} busy={busy} onCancel={() => setMode(null)} onSave={(d) => run(() => goalService.updateObjective(o.id, d))} />
-          {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
+          {error ? <p className="mt-2 text-sm text-rose-ink">{error}</p> : null}
         </div>
       ) : (
         <button type="button" className="flex w-full items-start gap-3 p-4 text-left" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-          {open ? <ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" aria-hidden /> : <ChevronRight className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" aria-hidden />}
+          {open ? <ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-ink-3" aria-hidden /> : <ChevronRight className="mt-0.5 h-5 w-5 shrink-0 text-ink-3" aria-hidden />}
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-semibold text-gray-900">{o.title}</h2>
-                <p className="text-xs text-gray-500">
+                <h2 className="text-base font-semibold text-ink">{o.title}</h2>
+                <p className="text-xs text-ink-2">
                   {[o.periodLabel, o.owner?.name, `${krCount} key result${krCount === 1 ? '' : 's'}`, o.status !== 'active' ? o.status : null, o.visibility === 'private' ? 'private' : null]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
               </div>
               {krCount ? <HealthChip value={o.health} /> : null}
-              <span className="w-12 text-right text-lg font-semibold tabular-nums text-gray-900">{Math.round(o.progress)}%</span>
+              <span className="w-12 text-right text-lg font-semibold tabular-nums text-ink">{Math.round(o.progress)}%</span>
             </div>
             <ProgressBar value={o.progress} health={o.health} />
           </div>
@@ -158,8 +158,8 @@ function ObjectiveCard({ objective, users, projects, onChanged, onDeleted }) {
       )}
 
       {open && mode !== 'edit' ? (
-        <div className="space-y-3 border-t border-gray-100 bg-gray-50/60 p-4">
-          {o.description ? <p className="text-sm text-gray-600">{o.description}</p> : null}
+        <div className="space-y-3 border-t border-line bg-canvas/60 p-4">
+          {o.description ? <p className="text-sm text-ink-2">{o.description}</p> : null}
           {!detail ? (
             <div className="flex justify-center py-4">
               <LoadingSpinner size="sm" />
@@ -169,15 +169,15 @@ function ObjectiveCard({ objective, users, projects, onChanged, onDeleted }) {
               {detail.keyResults.map((kr) => (
                 <KeyResultRow key={kr.id} kr={kr} canEdit={detail.canEdit} canCheckIn={kr.canCheckIn} users={users} projects={projects} onChanged={applied} />
               ))}
-              {!detail.keyResults.length ? <li className="text-sm text-gray-500">No key results yet. Add two to five measurable results.</li> : null}
+              {!detail.keyResults.length ? <li className="text-sm text-ink-2">No key results yet. Add two to five measurable results.</li> : null}
             </ul>
           )}
           {mode === 'add-kr' ? (
-            <div className="rounded-lg border border-orange-200 bg-white p-3">
+            <div className="rounded-lg border border-accent-soft bg-white p-3">
               <KeyResultForm users={users} projects={projects} busy={busy} onCancel={() => setMode(null)} onSave={(d) => run(() => goalService.createKeyResult(o.id, d))} />
             </div>
           ) : null}
-          {error && mode !== 'edit' ? <p className="text-sm text-red-600">{error}</p> : null}
+          {error && mode !== 'edit' ? <p className="text-sm text-rose-ink">{error}</p> : null}
           {o.canEdit && mode !== 'add-kr' ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setMode('add-kr')}>
@@ -185,12 +185,12 @@ function ObjectiveCard({ objective, users, projects, onChanged, onDeleted }) {
                 Key result
               </Button>
               <div className="ml-auto flex gap-1">
-                <button type="button" className="rounded p-1.5 text-gray-500 hover:bg-gray-100" onClick={() => setMode('edit')} aria-label={`Edit ${o.title}`}>
+                <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas" onClick={() => setMode('edit')} aria-label={`Edit ${o.title}`}>
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                  className="rounded p-1.5 text-rose-ink hover:bg-rose-soft"
                   onClick={async () => {
                     if (!window.confirm(`Delete "${o.title}" with its key results and check-ins?`)) return;
                     try {
@@ -279,7 +279,7 @@ export default function GoalsPage() {
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Period</span>
+          <span className="mb-1 block font-medium text-ink-2">Period</span>
           <select className={inputClass} value={period} onChange={(e) => setPeriod(e.target.value)}>
             <option value="">All periods</option>
             {periods.map((p) => (
@@ -290,7 +290,7 @@ export default function GoalsPage() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Status</span>
+          <span className="mb-1 block font-medium text-ink-2">Status</span>
           <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">Active and completed</option>
             <option value="active">Active</option>
@@ -299,7 +299,7 @@ export default function GoalsPage() {
             <option value="all">All</option>
           </select>
         </label>
-        <label className="flex items-center gap-2 pb-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 pb-2 text-sm text-ink-2">
           <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
           Owned by me
         </label>
@@ -312,13 +312,13 @@ export default function GoalsPage() {
       </div>
 
       {message ? (
-        <p className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`} role={message.tone === 'error' ? 'alert' : 'status'}>
+        <p className={`rounded-lg border px-4 py-2.5 text-sm ${message.tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink'}`} role={message.tone === 'error' ? 'alert' : 'status'}>
           {message.text}
         </p>
       ) : null}
 
       {adding ? (
-        <Card className="border border-orange-200 bg-orange-50/40 p-4">
+        <Card className="border border-accent-soft bg-sand-soft/40 p-4">
           <ObjectiveForm
             users={users}
             busy={busy}
@@ -343,17 +343,17 @@ export default function GoalsPage() {
 
       {summary ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Card className="border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500">Objectives</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{rows.length}</p>
+          <Card className="border border-line p-4">
+            <p className="text-xs font-medium text-ink-2">Objectives</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{rows.length}</p>
           </Card>
-          <Card className="border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500">Average progress</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{summary.avg}%</p>
+          <Card className="border border-line p-4">
+            <p className="text-xs font-medium text-ink-2">Average progress</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{summary.avg}%</p>
           </Card>
-          <Card className="border border-gray-200 p-4">
-            <p className="text-xs font-medium text-gray-500">Need attention</p>
-            <p className={`mt-1 text-2xl font-semibold tabular-nums ${summary.atRisk ? 'text-amber-700' : 'text-gray-900'}`}>{summary.atRisk}</p>
+          <Card className="border border-line p-4">
+            <p className="text-xs font-medium text-ink-2">Need attention</p>
+            <p className={`mt-1 text-2xl font-semibold tabular-nums ${summary.atRisk ? 'text-sand-ink' : 'text-ink'}`}>{summary.atRisk}</p>
           </Card>
         </div>
       ) : null}
@@ -363,10 +363,10 @@ export default function GoalsPage() {
           <LoadingSpinner />
         </div>
       ) : !rows.length ? (
-        <div className="rounded-lg border border-dashed border-gray-300 p-10 text-center">
-          <Target className="mx-auto h-8 w-8 text-gray-300" aria-hidden />
-          <p className="mt-2 text-sm text-gray-600">No objectives{period ? ` for ${period}` : ''} yet.</p>
-          <p className="text-sm text-gray-500">Set an objective, add key results, and link the projects or tasks that deliver them.</p>
+        <div className="rounded-lg border border-dashed border-line p-10 text-center">
+          <Target className="mx-auto h-8 w-8 text-ink-3" aria-hidden />
+          <p className="mt-2 text-sm text-ink-2">No objectives{period ? ` for ${period}` : ''} yet.</p>
+          <p className="text-sm text-ink-2">Set an objective, add key results, and link the projects or tasks that deliver them.</p>
         </div>
       ) : (
         <div className="space-y-3">

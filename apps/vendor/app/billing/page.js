@@ -29,8 +29,8 @@ const COLUMNS = [
     sortValue: (p) => time(p.paidAt || p.createdAt),
     render: (v, p) => (
       <div className="whitespace-nowrap">
-        <p className="text-sm font-semibold text-gray-900">{v || `Order #${p.id}`}</p>
-        <p className="text-xs text-gray-500">{formatDateTime(p.paidAt || p.createdAt)}</p>
+        <p className="text-sm font-semibold text-ink">{v || `Order #${p.id}`}</p>
+        <p className="text-xs text-ink-2">{formatDateTime(p.paidAt || p.createdAt)}</p>
       </div>
     ),
   },
@@ -38,7 +38,7 @@ const COLUMNS = [
     key: 'organization',
     label: 'Organization',
     sortValue: (p) => p.organization.name || '',
-    render: (_, p) => <span className="font-medium text-gray-900">{p.organization.name || '—'}</span>,
+    render: (_, p) => <span className="font-medium text-ink">{p.organization.name || '—'}</span>,
   },
   { key: 'app', label: 'App', sortValue: (p) => p.app?.name || '', render: (v) => <AppChip app={v} /> },
   {
@@ -46,28 +46,28 @@ const COLUMNS = [
     label: 'Plan',
     render: (_, p) => (
       <div className="whitespace-nowrap">
-        <p className="text-sm text-gray-800">
+        <p className="text-sm text-ink">
           {planLabel(p.planCode)} · {cycleLabel(p.billingCycle)}
         </p>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-2">
           {PAYMENT_KIND[p.kind] || p.kind} · {p.users} seat{p.users === 1 ? '' : 's'}
         </p>
       </div>
     ),
   },
-  { key: 'subtotal', label: 'Net', sortValue: (p) => p.subtotal, render: (v) => <span className="tabular-nums text-gray-700">{formatINR(v, { precise: true })}</span> },
-  { key: 'tax', label: 'GST', render: (v) => <span className="tabular-nums text-gray-500">{formatINR(v, { precise: true })}</span> },
+  { key: 'subtotal', label: 'Net', sortValue: (p) => p.subtotal, render: (v) => <span className="tabular-nums text-ink-2">{formatINR(v, { precise: true })}</span> },
+  { key: 'tax', label: 'GST', render: (v) => <span className="tabular-nums text-ink-2">{formatINR(v, { precise: true })}</span> },
   {
     key: 'total',
     label: 'Total',
     sortValue: (p) => p.total,
-    render: (v) => <span className="font-semibold tabular-nums text-gray-900">{formatINR(v, { precise: true })}</span>,
+    render: (v) => <span className="font-semibold tabular-nums text-ink">{formatINR(v, { precise: true })}</span>,
   },
   { key: 'status', label: 'Status', render: (v) => <PaymentBadge status={v} /> },
   {
     key: 'razorpayPaymentId',
     label: 'Razorpay ID',
-    render: (v) => <span className="font-mono text-xs text-gray-500">{v || '—'}</span>,
+    render: (v) => <span className="font-mono text-xs text-ink-2">{v || '—'}</span>,
   },
 ]
 

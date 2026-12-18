@@ -66,7 +66,7 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
   return (
     <>
       <Button variant="outline" size="sm" className={className} onClick={() => setOpen(true)}>
-        <Sparkles className="mr-1.5 h-4 w-4 text-orange-500" aria-hidden />
+        <Sparkles className="mr-1.5 h-4 w-4 text-accent" aria-hidden />
         Draft with AI
       </Button>
       <Modal isOpen={open} onClose={() => setOpen(false)} title="Draft with Fudge AI" size="lg">
@@ -76,14 +76,14 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
             <Input label="Anything to mention? (optional)" value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="e.g. mention the site visit on Monday" />
           </div>
 
-          <details className="rounded-lg border border-gray-200 px-3 py-2 text-sm">
-            <summary className="cursor-pointer text-gray-700">Brand tone {tone?.tone ? `· ${tone.tone.slice(0, 60)}` : '· not set'}</summary>
+          <details className="rounded-lg border border-line px-3 py-2 text-sm">
+            <summary className="cursor-pointer text-ink-2">Brand tone {tone?.tone ? `· ${tone.tone.slice(0, 60)}` : '· not set'}</summary>
             <div className="mt-2 space-y-2">
               <Textarea label="How should drafts sound?" rows={2} value={tone?.tone || ''} onChange={(e) => setTone({ ...(tone || {}), tone: e.target.value })} placeholder="Warm, plain English, no jargon. Short sentences." />
               <Input label="Signature" value={tone?.signature || ''} onChange={(e) => setTone({ ...(tone || {}), signature: e.target.value })} placeholder="— Team Acme" />
               <div className="flex items-center gap-3">
                 <Button size="sm" variant="outline" onClick={saveTone}>Save brand tone</Button>
-                {toneMsg && <span className="text-xs text-gray-500">{toneMsg}</span>}
+                {toneMsg && <span className="text-xs text-ink-2">{toneMsg}</span>}
               </div>
             </div>
           </details>
@@ -93,10 +93,10 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
             {draft ? 'Draft again' : 'Draft'}
           </Button>
 
-          {status === 'error' && (error?.plan ? <UpgradePrompt {...error.plan} /> : <p className="text-sm text-red-600">{error?.message}</p>)}
+          {status === 'error' && (error?.plan ? <UpgradePrompt {...error.plan} /> : <p className="text-sm text-rose-ink">{error?.message}</p>)}
 
           {draft && (
-            <div className="space-y-3 border-t border-gray-100 pt-4">
+            <div className="space-y-3 border-t border-line pt-4">
               <Input label="To" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
               <Input label="Subject" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} />
               <Textarea label="Message" rows={9} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />

@@ -37,10 +37,10 @@ export default function TemplatePicker({ conv }) {
             <input key={n} aria-label={`Value for {{${n}}}`} placeholder={`Value for {{${n}}}`} value={vals[n] || ''} onChange={(e) => setVals({ ...vals, [n]: e.target.value })} className="w-full rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />
           ))}
           <Bubble tpl={tpl} values={vars.map((n) => vals[n] || (tpl.examples?.body || [])[n - 1] || '')} />
-          <button onClick={send} disabled={busy || missing} className="rounded bg-emerald-600 px-3 py-1 font-medium text-white disabled:opacity-40">{busy ? 'Sending…' : 'Send template'}</button>
+          <button onClick={send} disabled={busy || missing} className="rounded bg-accent px-3 py-1 font-medium text-white disabled:opacity-40">{busy ? 'Sending…' : 'Send template'}</button>
         </>
       )}
-      {err && <p role="alert" className="text-red-700 dark:text-red-300">{err}</p>}
+      {err && <p role="alert" className="text-rose-ink dark:text-red-300">{err}</p>}
     </div>
   )
 }

@@ -93,7 +93,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
           Thank you! {name} is on the {selected?.name} plan. Invoice {done.invoiceNumber} is in your billing history.
         </Alert>
         <div className="mt-6 flex justify-end gap-2">
-          <a href={`/billing/invoices/${done.id}`} className="inline-flex min-h-[48px] items-center rounded-full border border-gray-300 px-5 font-semibold">View invoice</a>
+          <a href={`/billing/invoices/${done.id}`} className="inline-flex min-h-[48px] items-center rounded-full border border-line px-5 font-semibold">View invoice</a>
           <Button onClick={onClose}>Done</Button>
         </div>
       </Modal>
@@ -102,12 +102,12 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
 
   return (
     <Modal open={open} onClose={onClose} title={`Choose a plan for ${name}`} wide>
-      <div role="group" aria-label="Billing period" className="mb-5 inline-flex rounded-full bg-gray-100 p-1">
+      <div role="group" aria-label="Billing period" className="mb-5 inline-flex rounded-full bg-canvas p-1">
         {[
           ['monthly', 'Monthly'],
           ['annual', 'Yearly · save 15%'],
         ].map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={cycle === value} onClick={() => setCycle(value)} className={`min-h-[40px] rounded-full px-4 text-sm font-semibold ${cycle === value ? 'bg-orange-500 text-white' : 'text-gray-900'}`}>
+          <button key={value} type="button" aria-pressed={cycle === value} onClick={() => setCycle(value)} className={`min-h-[40px] rounded-full px-4 text-sm font-semibold ${cycle === value ? 'bg-accent text-white' : 'text-ink'}`}>
             {label}
           </button>
         ))}
@@ -126,18 +126,18 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
               role="radio"
               aria-checked={on}
               onClick={() => setPlanCode(p.code)}
-              className={`flex flex-col rounded-xl border p-4 text-left transition ${on ? 'border-2 border-orange-500 shadow-[0_0_0_4px_rgba(245,99,15,.12)]' : 'border-gray-300 hover:bg-gray-50'}`}
+              className={`flex flex-col rounded-card border p-4 text-left transition ${on ? 'border-2 border-accent-soft shadow-[0_0_0_4px_rgba(245,99,15,.12)]' : 'border-line hover:bg-canvas'}`}
             >
               <span className="flex items-center justify-between">
                 <span className="font-semibold">{p.name}</span>
-                {p.isPopular && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-[#8F3907]">Popular</span>}
+                {p.isPopular && <span className="rounded-full bg-sand-soft px-2 py-0.5 text-[11px] font-semibold text-[#8F3907]">Popular</span>}
               </span>
               <span className="mt-2 text-2xl font-semibold">{formatINR(monthly)}</span>
-              <span className="text-xs text-gray-500">{isFlat ? `per month · includes ${p.maxUsers} agents` : 'per user / month'}{cycle === 'annual' ? ', billed yearly' : ''}</span>
+              <span className="text-xs text-ink-2">{isFlat ? `per month · includes ${p.maxUsers} agents` : 'per user / month'}{cycle === 'annual' ? ', billed yearly' : ''}</span>
               <ul className="mt-3 space-y-1.5">
                 {p.features.slice(0, 4).map((f) => (
-                  <li key={f} className="flex gap-1.5 text-[13px] text-gray-700">
-                    <Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-orange-500" aria-hidden="true" />
+                  <li key={f} className="flex gap-1.5 text-[13px] text-ink-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-accent" aria-hidden="true" />
                     {f}
                   </li>
                 ))}
@@ -148,18 +148,18 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
       </div>
 
       {flat ? (
-        <div className="mt-5 rounded-xl bg-gray-50 p-4">
+        <div className="mt-5 rounded-card bg-canvas p-4">
           <p className="font-semibold">{selected.maxUsers} agents included</p>
-          <p className="text-[13px] text-gray-500">One price for the whole organization, not per user. Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}.</p>
+          <p className="text-[13px] text-ink-2">One price for the whole organization, not per user. Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}.</p>
         </div>
       ) : (
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-gray-50 p-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card bg-canvas p-4">
         <div>
           <p id="users-label" className="font-semibold">Users</p>
-          <p className="text-[13px] text-gray-500">Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}. Pay for at least that many.</p>
+          <p className="text-[13px] text-ink-2">Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}. Pay for at least that many.</p>
         </div>
         <div className="flex items-center gap-2" role="group" aria-labelledby="users-label">
-          <button type="button" aria-label="Fewer users" disabled={users <= minUsers} onClick={() => setUsers((u) => Math.max(minUsers, u - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white disabled:opacity-40">
+          <button type="button" aria-label="Fewer users" disabled={users <= minUsers} onClick={() => setUsers((u) => Math.max(minUsers, u - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white disabled:opacity-40">
             <Minus className="h-4 w-4" />
           </button>
           <input
@@ -167,23 +167,23 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
             inputMode="numeric"
             value={users}
             onChange={(e) => setUsers(Math.max(1, Math.min(10000, Number(e.target.value.replace(/\D/g, '')) || 1)))}
-            className="h-11 w-16 rounded-xl border border-gray-300 text-center text-lg font-semibold"
+            className="h-11 w-16 rounded-card border border-line text-center text-lg font-semibold"
           />
-          <button type="button" aria-label="More users" onClick={() => setUsers((u) => u + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white">
+          <button type="button" aria-label="More users" onClick={() => setUsers((u) => u + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white">
             <Plus className="h-4 w-4" />
           </button>
         </div>
       </div>
       )}
 
-      <div className="mt-5 rounded-xl border border-gray-200 p-5" aria-live="polite">
+      <div className="mt-5 rounded-card border border-line p-5" aria-live="polite">
         {quoting && !quote ? (
           <div className="flex justify-center py-4"><Spinner /></div>
         ) : quoteError ? (
           <Alert>{quoteError}</Alert>
         ) : quote ? (
           <dl className="space-y-2 text-[15px]">
-            <div className="flex justify-between gap-4 text-[13px] text-gray-500">
+            <div className="flex justify-between gap-4 text-[13px] text-ink-2">
               <dt>{KIND_LABEL[quote.kind]}</dt>
               <dd>
                 {formatDate(quote.periodStart)} – {formatDate(quote.periodEnd)}
@@ -199,11 +199,11 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
                 <dd>−{formatINR(quote.credit, { decimals: 2 })}</dd>
               </div>
             )}
-            <div className="flex justify-between gap-4 text-gray-500">
+            <div className="flex justify-between gap-4 text-ink-2">
               <dt>GST ({Math.round(quote.taxRate * 100)}%)</dt>
               <dd>{formatINR(quote.tax, { decimals: 2 })}</dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-gray-200 pt-3 text-lg font-semibold">
+            <div className="flex justify-between gap-4 border-t border-line pt-3 text-lg font-semibold">
               <dt>Total today</dt>
               <dd>{formatINR(quote.total, { decimals: 2 })}</dd>
             </div>
@@ -219,7 +219,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-[13px] text-gray-500">
+        <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Secure payment by Razorpay · UPI, cards and netbanking
         </p>
         <div className="flex gap-2">

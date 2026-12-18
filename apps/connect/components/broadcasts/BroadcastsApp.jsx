@@ -7,22 +7,22 @@ import { connectCan } from '../../lib/roles'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { STATUS_LABEL, SKIP_LABEL, FIELDS, parseCsv } from '../../lib/broadcasts'
 
-export const card = 'rounded-xl border border-gray-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900'
-const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950'
+export const card = 'rounded-card border border-line bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900'
+const input = 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950'
 const btn = 'rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50'
-const primary = `${btn} bg-emerald-600 text-white hover:bg-emerald-700`
-const ghost = `${btn} border border-gray-300 hover:bg-gray-100 dark:border-neutral-700 dark:hover:bg-neutral-800`
+const primary = `${btn} bg-accent text-white hover:bg-accent`
+const ghost = `${btn} border border-line hover:bg-canvas dark:border-neutral-700 dark:hover:bg-neutral-800`
 const Field = ({ label, children, hint }) => (
   <label className="block">
     <span className="mb-1 block text-sm font-medium">{label}</span>
     {children}
-    {hint && <span className="mt-1 block text-xs text-gray-500 dark:text-neutral-400">{hint}</span>}
+    {hint && <span className="mt-1 block text-xs text-ink-2 dark:text-neutral-400">{hint}</span>}
   </label>
 )
 const SOURCES = ['OTHER', 'WEBSITE', 'REFERRAL', 'WHATSAPP', 'INSTAGRAM', 'MESSENGER', 'ADS', 'EVENT']
 
 export function StatusPill({ status }) {
-  const tone = { sending: 'bg-emerald-100 text-emerald-800', scheduled: 'bg-sky-100 text-sky-800', paused: 'bg-amber-100 text-amber-800', completed: 'bg-gray-200 text-gray-800', cancelled: 'bg-red-100 text-red-800', draft: 'bg-gray-100 text-gray-700' }[status] || 'bg-gray-100 text-gray-700'
+  const tone = { sending: 'bg-sage text-sage-ink', scheduled: 'bg-sky-100 text-sky-800', paused: 'bg-sand-soft text-sand-ink', completed: 'bg-canvas-2 text-ink', cancelled: 'bg-rose-soft text-rose-ink', draft: 'bg-canvas text-ink-2' }[status] || 'bg-canvas text-ink-2'
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{STATUS_LABEL[status] || status}</span>
 }
 
@@ -111,7 +111,7 @@ function Composer({ channels, onCreated, onCancel }) {
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold">Message</legend>
-        <p className="text-xs text-gray-500 dark:text-neutral-400">Broadcasts use an approved WhatsApp template. The template manager arrives with C7, so enter the approved template id from Gupshup for now.</p>
+        <p className="text-xs text-ink-2 dark:text-neutral-400">Broadcasts use an approved WhatsApp template. The template manager arrives with C7, so enter the approved template id from Gupshup for now.</p>
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Template id"><input required className={input} value={f.templateId} onChange={set('templateId')} /></Field>
           <Field label="Template name"><input className={input} value={f.templateName} onChange={set('templateName')} /></Field>
@@ -121,7 +121,7 @@ function Composer({ channels, onCreated, onCancel }) {
         <div className="space-y-2">
           {f.vars.map((v, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-12 text-sm text-gray-500">{`{{${i + 1}}}`}</span>
+              <span className="w-12 text-sm text-ink-2">{`{{${i + 1}}}`}</span>
               <select className={`${input} max-w-[10rem]`} value={v.source} onChange={(e) => setVar(i, { source: e.target.value, value: e.target.value === 'field' ? 'firstName' : '' })}>
                 <option value="field">Contact field</option><option value="static">Fixed text</option>{csvCols.length > 0 && <option value="csv">CSV column</option>}
               </select>
@@ -147,7 +147,7 @@ function Composer({ channels, onCreated, onCancel }) {
         <Field label="Messages per minute" hint="Keep within your number's messaging tier."><input type="number" min="1" max="1000" className={input} value={f.throttle} onChange={set('throttle')} /></Field>
       </fieldset>
 
-      {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+      {err && <p role="alert" className="text-sm text-rose-ink">{err}</p>}
       <div className="flex gap-2">
         <button className={primary} disabled={busy}>{f.when === 'now' ? 'Send broadcast' : f.when === 'later' ? 'Schedule broadcast' : 'Save draft'}</button>
         <button type="button" className={ghost} onClick={onCancel}>Cancel</button>
@@ -171,22 +171,22 @@ export default function BroadcastsApp() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Broadcasts</h1>
-          <p className="text-sm text-gray-500 dark:text-neutral-400">Send a WhatsApp template to a Grow audience. Opted-out contacts are left out automatically and replies land in the Inbox.</p>
+          <p className="text-sm text-ink-2 dark:text-neutral-400">Send a WhatsApp template to a Grow audience. Opted-out contacts are left out automatically and replies land in the Inbox.</p>
         </div>
         {!composing && <button className={primary} onClick={() => setComposing(true)} disabled={!channels.length}>New broadcast</button>}
       </div>
       {!channels.length && <p className={`${card} text-sm`}>Connect a WhatsApp number under Settings, then Channels, to send broadcasts.</p>}
       {composing && <Composer channels={channels} onCancel={() => setComposing(false)} onCreated={() => { setComposing(false); load() }} />}
-      {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+      {err && <p role="alert" className="text-sm text-rose-ink">{err}</p>}
       <div className={`${card} overflow-x-auto p-0`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-neutral-800"><tr><th className="px-4 py-2">Name</th><th>Status</th><th>Recipients</th><th>Schedule</th><th>Number</th></tr></thead>
+          <thead className="border-b border-line text-xs uppercase text-ink-2 dark:border-neutral-800"><tr><th className="px-4 py-2">Name</th><th>Status</th><th>Recipients</th><th>Schedule</th><th>Number</th></tr></thead>
           <tbody>
-            {rows === null && <tr><td className="px-4 py-6 text-gray-500" colSpan={5}>Loading…</td></tr>}
-            {rows?.length === 0 && <tr><td className="px-4 py-6 text-gray-500" colSpan={5}>No broadcasts yet.</td></tr>}
+            {rows === null && <tr><td className="px-4 py-6 text-ink-2" colSpan={5}>Loading…</td></tr>}
+            {rows?.length === 0 && <tr><td className="px-4 py-6 text-ink-2" colSpan={5}>No broadcasts yet.</td></tr>}
             {rows?.map((b) => (
-              <tr key={b.id} className="border-b border-gray-100 last:border-0 dark:border-neutral-800">
-                <td className="px-4 py-2"><Link className="font-medium text-emerald-700 hover:underline dark:text-emerald-400" href={`/campaigns/${b.id}`}>{b.name}</Link></td>
+              <tr key={b.id} className="border-b border-line last:border-0 dark:border-neutral-800">
+                <td className="px-4 py-2"><Link className="font-medium text-sage-ink hover:underline dark:text-emerald-400" href={`/campaigns/${b.id}`}>{b.name}</Link></td>
                 <td><StatusPill status={b.status} /></td>
                 <td>{b.recipientCount || '–'}</td>
                 <td>{b.scheduledAt ? new Date(b.scheduledAt).toLocaleString() : b.startedAt ? new Date(b.startedAt).toLocaleString() : '–'}</td>

@@ -12,15 +12,15 @@ const BREADCRUMB = [
   { label: 'AI SDR on WhatsApp', href: '/settings/ai-sdr' },
 ];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const input = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none disabled:bg-gray-50';
-const label = 'block text-xs font-medium text-gray-600 mb-1';
+const input = 'w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent-soft focus:outline-none disabled:bg-canvas';
+const label = 'block text-xs font-medium text-ink-2 mb-1';
 
 function Field({ title, help, children }) {
   return (
     <label className="block">
       <span className={label}>{title}</span>
       {children}
-      {help && <span className="mt-1 block text-xs text-gray-400">{help}</span>}
+      {help && <span className="mt-1 block text-xs text-ink-3">{help}</span>}
     </label>
   );
 }
@@ -44,7 +44,7 @@ function SdrSettings() {
     load().catch((e) => setMsg(e.message));
   }, [load]);
 
-  if (!s) return <p className="text-sm text-gray-500">{msg || 'Loading…'}</p>;
+  if (!s) return <p className="text-sm text-ink-2">{msg || 'Loading…'}</p>;
   const set = (patch) => setS((cur) => ({ ...cur, ...patch }));
   const setIn = (key, patch) => setS((cur) => ({ ...cur, [key]: { ...cur[key], ...patch } }));
   const setQ = (i, patch) => setS((cur) => ({ ...cur, questions: cur.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) }));
@@ -66,11 +66,11 @@ function SdrSettings() {
 
   return (
     <div className="space-y-6">
-      {!meta.aiEnabled && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Fudge AI is not switched on for this workspace, so the AI SDR cannot run yet.</p>}
+      {!meta.aiEnabled && <p className="rounded-card bg-sand-soft p-3 text-sm text-amber-900">Fudge AI is not switched on for this workspace, so the AI SDR cannot run yet.</p>}
 
       {ov && (
-        <Card variant="elevated" className="rounded-xl p-4">
-          <h2 className="text-sm font-semibold text-gray-900">Last 200 leads</h2>
+        <Card variant="elevated" className="rounded-card p-4">
+          <h2 className="text-sm font-semibold text-ink">Last 200 leads</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
             {[
               ['Working now', ov.totals.active],
@@ -79,16 +79,16 @@ function SdrSettings() {
               ['Waiting for approval', ov.totals.waitingApproval],
               ['Median first reply', ov.medianFirstReplySeconds == null ? 'n/a' : `${ov.medianFirstReplySeconds}s`],
             ].map(([k, v]) => (
-              <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-lg font-semibold text-gray-900">{v}</dd></div>
+              <div key={k}><dt className="text-xs text-ink-2">{k}</dt><dd className="text-lg font-semibold text-ink">{v}</dd></div>
             ))}
           </dl>
-          {ov.within60s != null && <p className="mt-2 text-xs text-gray-500">{ov.within60s}% of first messages went out within 60 seconds.</p>}
+          {ov.within60s != null && <p className="mt-2 text-xs text-ink-2">{ov.within60s}% of first messages went out within 60 seconds.</p>}
           {ov.recent.length > 0 && (
-            <ul className="mt-3 divide-y divide-gray-100 text-xs">
+            <ul className="mt-3 divide-y divide-line text-xs">
               {ov.recent.slice(0, 8).map((r) => (
                 <li key={r.id} className="flex items-center justify-between py-1.5">
-                  <Link href={`/sales/lead-companies/${r.leadCompanyId}`} className="text-orange-600 hover:underline">{r.leadName || `Lead ${r.leadCompanyId}`}</Link>
-                  <span className="text-gray-600">{STATUS_LABELS[r.status] || r.status}{r.reason && ['handed_off', 'stopped', 'skipped'].includes(r.status) ? ` · ${REASON_LABELS[r.reason] || r.reason}` : ''}</span>
+                  <Link href={`/sales/lead-companies/${r.leadCompanyId}`} className="text-accent hover:underline">{r.leadName || `Lead ${r.leadCompanyId}`}</Link>
+                  <span className="text-ink-2">{STATUS_LABELS[r.status] || r.status}{r.reason && ['handed_off', 'stopped', 'skipped'].includes(r.status) ? ` · ${REASON_LABELS[r.reason] || r.reason}` : ''}</span>
                 </li>
               ))}
             </ul>
@@ -96,11 +96,11 @@ function SdrSettings() {
         </Card>
       )}
 
-      <Card variant="elevated" className="rounded-xl p-4 space-y-4">
+      <Card variant="elevated" className="rounded-card p-4 space-y-4">
         <label className="flex items-start justify-between gap-4">
           <span>
-            <span className="block text-sm font-semibold text-gray-900">Turn on the AI SDR</span>
-            <span className="block text-xs text-gray-500">When a new lead arrives (Meta Lead Ads, website form, imports through lead capture) it messages them on WhatsApp, asks your questions and offers meeting times. Uses AI credits.</span>
+            <span className="block text-sm font-semibold text-ink">Turn on the AI SDR</span>
+            <span className="block text-xs text-ink-2">When a new lead arrives (Meta Lead Ads, website form, imports through lead capture) it messages them on WhatsApp, asks your questions and offers meeting times. Uses AI credits.</span>
           </span>
           <input type="checkbox" className="mt-1 h-4 w-4 accent-orange-500" checked={s.enabled} disabled={dis} onChange={(e) => set({ enabled: e.target.checked })} />
         </label>
@@ -126,9 +126,9 @@ function SdrSettings() {
         </Field>
       </Card>
 
-      <Card variant="elevated" className="rounded-xl p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-gray-900">Qualifying questions</h2>
-        <p className="text-xs text-gray-500">Asked one at a time, in this order. Each answer is saved to the lead field you pick, then the lead is scored.</p>
+      <Card variant="elevated" className="rounded-card p-4 space-y-3">
+        <h2 className="text-sm font-semibold text-ink">Qualifying questions</h2>
+        <p className="text-xs text-ink-2">Asked one at a time, in this order. Each answer is saved to the lead field you pick, then the lead is scored.</p>
         {s.questions.map((q, i) => (
           <div key={i} className="grid gap-2 md:grid-cols-[1fr_220px_auto_auto] md:items-center">
             <input className={input} value={q.text} disabled={dis} placeholder="Question to ask" onChange={(e) => setQ(i, { text: e.target.value })} />
@@ -137,7 +137,7 @@ function SdrSettings() {
               {meta.fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
               {q.field?.startsWith('custom:') && <option value={q.field}>Custom field {q.field.slice(7)}</option>}
             </select>
-            <label className="flex items-center gap-1 text-xs text-gray-600"><input type="checkbox" checked={q.required} disabled={dis} onChange={(e) => setQ(i, { required: e.target.checked })} className="accent-orange-500" /> Required</label>
+            <label className="flex items-center gap-1 text-xs text-ink-2"><input type="checkbox" checked={q.required} disabled={dis} onChange={(e) => setQ(i, { required: e.target.checked })} className="accent-orange-500" /> Required</label>
             <Button size="sm" variant="outline" disabled={dis} onClick={() => set({ questions: s.questions.filter((_, j) => j !== i) })}>Remove</Button>
           </div>
         ))}
@@ -146,9 +146,9 @@ function SdrSettings() {
         )}
       </Card>
 
-      <Card variant="elevated" className="rounded-xl p-4 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-900">Working hours</h2>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+      <Card variant="elevated" className="rounded-card p-4 space-y-4">
+        <h2 className="text-sm font-semibold text-ink">Working hours</h2>
+        <label className="flex items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" className="accent-orange-500" checked={s.hours.enabled} disabled={dis} onChange={(e) => setIn('hours', { enabled: e.target.checked })} />
           Only send the first message during these hours (leads that arrive later are messaged when the hours open)
         </label>
@@ -167,16 +167,16 @@ function SdrSettings() {
             </div>
           </div>
         )}
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" className="accent-orange-500" checked={s.repliesOutsideHours} disabled={dis} onChange={(e) => set({ repliesOutsideHours: e.target.checked })} />
           Keep answering a lead who is already chatting after hours
         </label>
       </Card>
 
-      <Card variant="elevated" className="rounded-xl p-4 space-y-4">
-        <h2 className="text-sm font-semibold text-gray-900">Booking and handoff</h2>
+      <Card variant="elevated" className="rounded-card p-4 space-y-4">
+        <h2 className="text-sm font-semibold text-ink">Booking and handoff</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-ink-2">
             <input type="checkbox" className="accent-orange-500" checked={s.booking.enabled} disabled={dis} onChange={(e) => setIn('booking', { enabled: e.target.checked })} />
             Offer meeting times
           </label>
@@ -189,7 +189,7 @@ function SdrSettings() {
           </Field>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-ink-2">
             <input type="checkbox" className="accent-orange-500" checked={s.handoff.onRequest} disabled={dis} onChange={(e) => setIn('handoff', { onRequest: e.target.checked })} />
             Hand off when the lead asks for a person
           </label>
@@ -201,13 +201,13 @@ function SdrSettings() {
         <Field title="Message to the lead when handing off" help="Leave empty for the default. Not sent in approval mode.">
           <input className={input} value={s.handoff.message} disabled={dis} onChange={(e) => setIn('handoff', { message: e.target.value })} />
         </Field>
-        <p className="text-xs text-gray-500">When a person replies in the chat, or hands the chat to the AI themselves, the AI SDR stops. Anyone who writes STOP is never messaged again.</p>
+        <p className="text-xs text-ink-2">When a person replies in the chat, or hands the chat to the AI themselves, the AI SDR stops. Anyone who writes STOP is never messaged again.</p>
       </Card>
 
       <div className="flex items-center gap-3">
         <Button disabled={dis} onClick={save}>{busy ? 'Saving…' : 'Save settings'}</Button>
-        {!canManage && <span className="text-xs text-gray-400">Only people who manage CRM settings can change this.</span>}
-        {msg && <span className="text-xs text-gray-600">{msg}</span>}
+        {!canManage && <span className="text-xs text-ink-3">Only people who manage CRM settings can change this.</span>}
+        {msg && <span className="text-xs text-ink-2">{msg}</span>}
       </div>
     </div>
   );
@@ -222,7 +222,7 @@ export default function AiSdrSettingsPage() {
           <SdrSettings />
         </PlanGate>
       ) : (
-        <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">The AI SDR is available on Webfudge SaaS.</p>
+        <p className="rounded-card border border-line bg-white p-6 text-sm text-ink-2">The AI SDR is available on Webfudge SaaS.</p>
       )}
     </div>
   );

@@ -62,7 +62,7 @@ function CsvButton({ onClick }) {
       type="button"
       onClick={onClick}
       title="Download CSV"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-ink-2 transition-colors hover:border-accent-soft hover:bg-sand-soft hover:text-accent"
     >
       <Download className="h-4 w-4" />
     </button>
@@ -100,22 +100,22 @@ export default function ReportsPage() {
     {
       key: 'rank',
       label: '#',
-      render: (_, r) => <span className="font-semibold tabular-nums text-gray-400">{data.topOrganizations.indexOf(r) + 1}</span>,
+      render: (_, r) => <span className="font-semibold tabular-nums text-ink-3">{data.topOrganizations.indexOf(r) + 1}</span>,
     },
     {
       key: 'name',
       label: 'Organization',
       render: (v, r) => (
-        <Link href={`/organizations/${r.id}`} className="font-semibold text-gray-900 hover:text-orange-600">
+        <Link href={`/organizations/${r.id}`} className="font-semibold text-ink hover:text-accent">
           {v}
         </Link>
       ),
     },
     { key: 'stage', label: 'Stage', render: (v) => (v ? <StageBadge stage={v} /> : '—') },
-    { key: 'apps', label: 'Apps', render: (v) => <span className="text-gray-600">{v.join(', ') || '—'}</span> },
-    { key: 'seats', label: 'Paid seats', render: (v) => <span className="tabular-nums text-gray-700">{v}</span> },
-    { key: 'mrr', label: 'MRR now', render: (v) => <span className="tabular-nums text-gray-700">{v ? formatINR(v) : '—'}</span> },
-    { key: 'revenue', label: `Revenue (${rangeLabel})`, render: (v) => <span className="font-semibold tabular-nums text-gray-900">{formatINR(v)}</span> },
+    { key: 'apps', label: 'Apps', render: (v) => <span className="text-ink-2">{v.join(', ') || '—'}</span> },
+    { key: 'seats', label: 'Paid seats', render: (v) => <span className="tabular-nums text-ink-2">{v}</span> },
+    { key: 'mrr', label: 'MRR now', render: (v) => <span className="tabular-nums text-ink-2">{v ? formatINR(v) : '—'}</span> },
+    { key: 'revenue', label: `Revenue (${rangeLabel})`, render: (v) => <span className="font-semibold tabular-nums text-ink">{formatINR(v)}</span> },
   ]
 
   return (
@@ -135,7 +135,7 @@ export default function ReportsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented options={RANGES} value={range} onChange={setRange} />
         {data ? (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-2">
             {formatDate(data.range.from)} – {formatDate(data.range.to)} · grouped by {data.range.unit}
           </p>
         ) : null}
@@ -192,9 +192,9 @@ export default function ReportsPage() {
               { label: 'Paying organizations', value: formatNumber(t.payingOrganizations) },
               { label: 'Trials started', value: formatNumber(t.trialsStarted) },
             ].map((s) => (
-              <div key={s.label} className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-                <p className="text-xs font-medium text-gray-500">{s.label}</p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-gray-900">{s.value}</p>
+              <div key={s.label} className="rounded-card border border-line bg-white px-4 py-3 shadow-card">
+                <p className="text-xs font-medium text-ink-2">{s.label}</p>
+                <p className="mt-0.5 text-lg font-bold tabular-nums text-ink">{s.value}</p>
               </div>
             ))}
           </div>
@@ -291,17 +291,17 @@ export default function ReportsPage() {
             }
           >
             {data.topOrganizations.length ? (
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+              <div className="overflow-hidden rounded-card border border-line bg-white">
                 <Table columns={topColumns} data={data.topOrganizations} keyField="id" variant="modernEmbedded" />
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-gray-200 bg-gray-50/80 px-4 py-8 text-center text-sm text-gray-500">
+              <p className="rounded-lg border border-dashed border-line bg-canvas/80 px-4 py-8 text-center text-sm text-ink-2">
                 No paid invoices in this period.
               </p>
             )}
           </Panel>
 
-          <p className="pb-2 text-center text-xs text-gray-400">
+          <p className="pb-2 text-center text-xs text-ink-3">
             Revenue counts paid invoices by payment date and excludes GST. Conversions are first payments on a subscription. Churn counts subscriptions that locked in the period.
           </p>
         </div>

@@ -6,7 +6,7 @@ import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import whatsappService, { errorCode, errorMessage } from '../lib/api/whatsappService';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 const when = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const STATUS = { queued: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed' };
 const CONSENT_TEXT = {
@@ -25,17 +25,17 @@ function Bubble({ m }) {
   const text = m.body || (m.type === 'template' ? `Template: ${m.template?.name || m.template?.id || ''}` : m.media ? `[${m.media.kind || m.type}] ${m.media.filename || ''}` : `[${m.type}]`);
   return (
     <li className={`flex ${out ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${out ? 'bg-orange-50 text-gray-900' : 'bg-gray-100 text-gray-900'}`}>
+      <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${out ? 'bg-sand-soft text-ink' : 'bg-canvas text-ink'}`}>
         <p className="whitespace-pre-wrap break-words">{text}</p>
         {m.media?.url && out ? (
-          <a href={m.media.url} target="_blank" rel="noreferrer" className="text-xs text-orange-700 underline">Open attachment</a>
+          <a href={m.media.url} target="_blank" rel="noreferrer" className="text-xs text-accent underline">Open attachment</a>
         ) : null}
-        <p className="mt-1 text-[11px] text-gray-500">
+        <p className="mt-1 text-[11px] text-ink-2">
           {when(m.sentAt || m.createdAt)}
           {out ? ` \u00b7 ${m.sender === 'bot' ? 'Bot' : m.sentBy?.firstName || 'Agent'} \u00b7 ` : ''}
-          {out ? <span className={m.status === 'failed' ? 'text-red-600' : ''}>{STATUS[m.status] || m.status}</span> : null}
+          {out ? <span className={m.status === 'failed' ? 'text-rose-ink' : ''}>{STATUS[m.status] || m.status}</span> : null}
         </p>
-        {m.status === 'failed' && m.errorMessage ? <p className="text-[11px] text-red-600">{m.errorMessage}</p> : null}
+        {m.status === 'failed' && m.errorMessage ? <p className="text-[11px] text-rose-ink">{m.errorMessage}</p> : null}
       </div>
     </li>
   );
@@ -120,24 +120,24 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
   };
 
   return (
-    <Card variant="elevated" className="mb-6 rounded-xl">
+    <Card variant="elevated" className="mb-6 rounded-card">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
-            <MessageCircle className="h-5 w-5 text-emerald-600" aria-hidden /> WhatsApp
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
+            <MessageCircle className="h-5 w-5 text-sage-ink" aria-hidden /> WhatsApp
           </h2>
-          <p className="mt-1.5 text-base text-gray-500">
+          <p className="mt-1.5 text-base text-ink-2">
             {ready && data.record?.phone ? `Chat with ${label} on ${data.record.phone}.` : `Chat with ${label} without leaving Grow.`}
           </p>
         </div>
         {ready ? (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${windowOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${windowOpen ? 'bg-sage text-sage-ink' : 'bg-sand-soft text-sand-ink'}`}>
             {windowOpen ? '24h window open' : 'Template only'}
           </span>
         ) : null}
       </div>
-      {loadError ? <p className="mb-3 text-sm text-red-600" role="alert">{loadError}</p> : null}
-      {data && !ready ? <p className="text-sm text-gray-600">{EMPTY_STATE[data.state] || 'WhatsApp is not available for this record.'}</p> : null}
+      {loadError ? <p className="mb-3 text-sm text-rose-ink" role="alert">{loadError}</p> : null}
+      {data && !ready ? <p className="text-sm text-ink-2">{EMPTY_STATE[data.state] || 'WhatsApp is not available for this record.'}</p> : null}
       {ready ? (
         <>
           {data.messages.length ? (
@@ -145,27 +145,27 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
               {data.messages.map((m) => <Bubble key={m.id} m={m} />)}
             </ul>
           ) : (
-            <p className="mb-4 text-sm text-gray-500">No messages yet. The first message to a customer must be an approved template.</p>
+            <p className="mb-4 text-sm text-ink-2">No messages yet. The first message to a customer must be an approved template.</p>
           )}
-          {consent && !consent.canFreeForm ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{CONSENT_TEXT[consent.reason] || CONSENT_TEXT.opted_out}</p> : null}
-          {consent && consent.canFreeForm && !consent.canTemplate ? <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{CONSENT_TEXT.no_opt_in}</p> : null}
-          {message ? <p className={`mb-3 text-sm ${message.tone === 'ok' ? 'text-emerald-700' : 'text-red-600'}`} role="status">{message.text}</p> : null}
+          {consent && !consent.canFreeForm ? <p className="mb-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{CONSENT_TEXT[consent.reason] || CONSENT_TEXT.opted_out}</p> : null}
+          {consent && consent.canFreeForm && !consent.canTemplate ? <p className="mb-3 rounded-lg bg-sand-soft px-3 py-2 text-sm text-sand-ink">{CONSENT_TEXT.no_opt_in}</p> : null}
+          {message ? <p className={`mb-3 text-sm ${message.tone === 'ok' ? 'text-sage-ink' : 'text-rose-ink'}`} role="status">{message.text}</p> : null}
           {!canEdit || !data.canSend ? (
-            <p className="text-sm text-gray-500">You can read this chat but not reply from here.</p>
+            <p className="text-sm text-ink-2">You can read this chat but not reply from here.</p>
           ) : blockedAll ? null : useTemplate ? (
             <form onSubmit={sendTemplate} className="space-y-2">
-              <p className="text-sm text-gray-600">The customer has not written in the last 24 hours, so only an approved template can be sent.</p>
+              <p className="text-sm text-ink-2">The customer has not written in the last 24 hours, so only an approved template can be sent.</p>
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-gray-700">
+                <label className="block text-xs font-medium text-ink-2">
                   Template ID
                   <input className={`${inputClass} mt-1`} value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} placeholder="Approved template id" required />
                 </label>
-                <label className="block text-xs font-medium text-gray-700">
+                <label className="block text-xs font-medium text-ink-2">
                   Name (optional)
                   <input className={`${inputClass} mt-1`} value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} placeholder="welcome_offer" />
                 </label>
               </div>
-              <label className="block text-xs font-medium text-gray-700">
+              <label className="block text-xs font-medium text-ink-2">
                 Variables (comma separated)
                 <input className={`${inputClass} mt-1`} value={tpl.params} onChange={(e) => setTpl({ ...tpl, params: e.target.value })} placeholder="Asha, Pro plan" />
               </label>

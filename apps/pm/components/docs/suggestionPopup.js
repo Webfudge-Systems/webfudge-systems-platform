@@ -22,7 +22,7 @@ export function suggestionPopup(describe, toAttrs) {
       el.replaceChildren();
       if (!items.length) {
         const empty = document.createElement('div');
-        empty.className = 'px-3 py-2 text-xs text-gray-500';
+        empty.className = 'px-3 py-2 text-xs text-ink-2';
         empty.textContent = 'No matches';
         el.appendChild(empty);
         return;
@@ -32,7 +32,7 @@ export function suggestionPopup(describe, toAttrs) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `flex w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left text-sm ${
-          index === selected ? 'bg-orange-50 text-orange-900' : 'text-gray-800 hover:bg-gray-50'
+          index === selected ? 'bg-sand-soft text-orange-900' : 'text-ink hover:bg-canvas'
         }`;
         const a = document.createElement('span');
         a.className = 'truncate';
@@ -40,7 +40,7 @@ export function suggestionPopup(describe, toAttrs) {
         btn.appendChild(a);
         if (secondary) {
           const b = document.createElement('span');
-          b.className = 'shrink-0 text-xs text-gray-400';
+          b.className = 'shrink-0 text-xs text-ink-3';
           b.textContent = secondary;
           btn.appendChild(b);
         }
@@ -73,7 +73,7 @@ export function suggestionPopup(describe, toAttrs) {
       onStart(props) {
         el = document.createElement('div');
         el.setAttribute('role', 'listbox');
-        el.className = 'fixed z-[1000] w-[280px] max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1 shadow-xl';
+        el.className = 'fixed z-[1000] w-[280px] max-h-64 overflow-y-auto rounded-card border border-line bg-white p-1 shadow-xl';
         document.body.appendChild(el);
         selected = 0;
         sync(props);

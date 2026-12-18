@@ -103,7 +103,7 @@ export function SidebarOrgSwitcher({ collapsed = false }) {
         aria-expanded={open}
         aria-haspopup="menu"
         title={collapsed ? current.name : undefined}
-        className={`flex w-full items-center gap-2.5 rounded-xl border border-gray-200 bg-white text-left transition-colors hover:bg-gray-50 ${
+        className={`flex w-full items-center gap-2.5 rounded-card border border-line bg-white text-left transition-colors hover:bg-canvas ${
           collapsed ? 'justify-center p-1.5' : 'px-2.5 py-2'
         }`}
       >
@@ -111,37 +111,37 @@ export function SidebarOrgSwitcher({ collapsed = false }) {
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-gray-900">{current.name}</span>
-              <span className="block truncate text-xs capitalize text-gray-500">{current.role}</span>
+              <span className="block truncate text-sm font-semibold text-ink">{current.name}</span>
+              <span className="block truncate text-xs capitalize text-ink-2">{current.role}</span>
             </span>
-            <ChevronsUpDown className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
+            <ChevronsUpDown className="h-4 w-4 flex-shrink-0 text-ink-3" aria-hidden="true" />
           </>
         )}
       </button>
       {open && (
-        <div role="menu" className={`absolute z-50 mt-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg ${collapsed ? 'left-0 w-64' : 'left-0 right-0'}`}>
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">Organizations</p>
+        <div role="menu" className={`absolute z-50 mt-2 rounded-card border border-line bg-white p-1.5 shadow-card ${collapsed ? 'left-0 w-64' : 'left-0 right-0'}`}>
+          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-2">Organizations</p>
           {hub.orgs.map((o) => (
             <button
               key={o.id}
               role="menuitem"
               type="button"
               onClick={() => choose(o.id)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-gray-50"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-canvas"
             >
               <OrgBadge org={o} size="h-7 w-7" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-gray-900">{o.name}</span>
-                <span className="block text-xs capitalize text-gray-500">{o.role}</span>
+                <span className="block truncate text-sm font-medium text-ink">{o.name}</span>
+                <span className="block text-xs capitalize text-ink-2">{o.role}</span>
               </span>
-              {o.id === current.id && <Check className="h-4 w-4 text-orange-600" aria-label="Current" />}
+              {o.id === current.id && <Check className="h-4 w-4 text-accent" aria-label="Current" />}
             </button>
           ))}
           <Link
             href="/setup/organization"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="mt-1 flex items-center gap-2.5 rounded-lg border-t border-gray-100 px-2.5 py-2.5 text-sm font-medium text-orange-600 hover:bg-orange-50"
+            className="mt-1 flex items-center gap-2.5 rounded-lg border-t border-line px-2.5 py-2.5 text-sm font-medium text-accent hover:bg-sand-soft"
           >
             <Plus className="h-4 w-4" aria-hidden="true" /> Create organization
           </Link>

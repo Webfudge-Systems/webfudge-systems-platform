@@ -25,13 +25,13 @@ export default function ProjectLinkedGoals({ projectId }) {
   if (!rows || !rows.length) return null;
 
   return (
-    <Card variant="elevated" className="rounded-xl">
+    <Card variant="elevated" className="rounded-card">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
-          <Target className="h-4 w-4 text-gray-400" aria-hidden />
+        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+          <Target className="h-4 w-4 text-ink-3" aria-hidden />
           Linked goals
         </h3>
-        <Link href="/goals" className="text-xs font-medium text-orange-600 hover:text-orange-700">
+        <Link href="/goals" className="text-xs font-medium text-accent hover:text-accent">
           All goals
         </Link>
       </div>
@@ -39,13 +39,13 @@ export default function ProjectLinkedGoals({ projectId }) {
         {rows.map((o) => (
           <li key={o.id} className="space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 text-sm font-medium text-gray-900">{o.title}</p>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-gray-900">{Math.round(o.progress)}%</span>
+              <p className="min-w-0 text-sm font-medium text-ink">{o.title}</p>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{Math.round(o.progress)}%</span>
             </div>
             <ProgressBar value={o.progress} health={o.health} size="sm" />
             <ul className="space-y-1.5 pl-2">
               {o.keyResults.map((kr) => (
-                <li key={kr.id} className="flex items-center gap-2 text-xs text-gray-600">
+                <li key={kr.id} className="flex items-center gap-2 text-xs text-ink-2">
                   <span className="min-w-0 flex-1 truncate" title={kr.title}>
                     {kr.title} · {krValueText(kr)}
                   </span>

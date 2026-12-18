@@ -3,18 +3,32 @@
 import { MessageCircle } from 'lucide-react'
 import { CONNECT_SITE } from '../lib/site'
 
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 12) return 'Good Morning'
+  if (h < 18) return 'Good Afternoon'
+  return 'Good Evening'
+}
+
 export default function HomePage() {
   return (
-    <div className="flex min-h-full items-center justify-center px-6 py-20">
-      <div className="max-w-md text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-          <MessageCircle className="h-7 w-7" aria-hidden="true" />
-        </span>
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">Welcome to {CONNECT_SITE.name}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-gray-600 dark:text-neutral-400">
-          Your trial is active. Connect your WhatsApp number to start a shared inbox with your team.
-          The inbox, templates and campaigns are on the way and will appear in the sidebar as they ship.
-        </p>
+    <div className="min-h-full space-y-4 p-4">
+      <header className="flex items-center justify-between border-b border-line pb-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          {greeting()}
+        </h1>
+      </header>
+      <div className="flex items-center justify-center rounded-card bg-white px-6 py-16 shadow-card">
+        <div className="max-w-md text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <MessageCircle className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h2 className="mt-5 text-lg font-semibold text-ink">Welcome to {CONNECT_SITE.name}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2 dark:text-ink-3">
+            Connect your WhatsApp number to start a shared inbox with your team. Templates, broadcasts and
+            flows appear in the sidebar as you set them up.
+          </p>
+        </div>
       </div>
     </div>
   )

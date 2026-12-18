@@ -9,11 +9,11 @@ import taskService from '../lib/api/taskService'
 import { filterMajorTasks } from '../lib/taskListUtils'
 
 const STATUS_TONE = {
-  COMPLETED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  COMPLETED: 'bg-sage text-sage-ink ring-accent',
   IN_PROGRESS: 'bg-sky-50 text-sky-700 ring-sky-200',
-  INTERNAL_REVIEW: 'bg-violet-50 text-violet-700 ring-violet-200',
-  ON_HOLD: 'bg-amber-50 text-amber-700 ring-amber-200',
-  CANCELLED: 'bg-gray-100 text-gray-500 ring-gray-200',
+  INTERNAL_REVIEW: 'bg-sky-soft text-sky-ink ring-violet-200',
+  ON_HOLD: 'bg-sand-soft text-sand-ink ring-amber-200',
+  CANCELLED: 'bg-canvas text-ink-2 ring-gray-200',
   OVERDUE: 'bg-rose-50 text-rose-700 ring-rose-200',
 }
 
@@ -127,27 +127,27 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
     })
 
   if (loading || tasksLoading) {
-    return <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Loading lists…</p>
+    return <p className="rounded-card border border-line bg-white p-8 text-center text-sm text-ink-2">Loading lists…</p>
   }
 
   const inputClass =
-    'min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-200'
+    'min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-200'
 
   return (
     <div className="space-y-3">
-      {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error}</p> : null}
 
       {lists.map((list, index) => {
         const rows = grouped.get(list.id) || []
         const isCollapsed = Boolean(collapsed[list.id])
         const isRenaming = renaming.id === list.id
         return (
-          <section key={list.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <header className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/80 px-3 py-2">
+          <section key={list.id} className="overflow-hidden rounded-card border border-line bg-white shadow-card">
+            <header className="flex flex-wrap items-center gap-2 border-b border-line bg-canvas/80 px-3 py-2">
               <button
                 type="button"
                 onClick={() => setCollapsed((c) => ({ ...c, [list.id]: !c[list.id] }))}
-                className="rounded-md p-1 text-gray-500 hover:bg-gray-200/60"
+                className="rounded-md p-1 text-ink-2 hover:bg-canvas-2/60"
                 aria-expanded={!isCollapsed}
                 aria-label={isCollapsed ? `Expand ${list.name}` : `Collapse ${list.name}`}
               >
@@ -169,37 +169,37 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
                     autoFocus
                     aria-label="List name"
                   />
-                  <button type="submit" disabled={busy} className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50" aria-label="Save name">
+                  <button type="submit" disabled={busy} className="rounded-md p-1.5 text-sage-ink hover:bg-sage" aria-label="Save name">
                     <Check className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setRenaming({ id: null, name: '' })}
-                    className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100"
+                    className="rounded-md p-1.5 text-ink-2 hover:bg-canvas"
                     aria-label="Cancel rename"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </form>
               ) : (
-                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+                <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                   {list.name}
-                  <span className="ml-2 text-xs font-normal text-gray-500">{rows.length}</span>
+                  <span className="ml-2 text-xs font-normal text-ink-2">{rows.length}</span>
                 </h3>
               )}
               {canEdit && !isRenaming ? (
                 <div className="flex items-center gap-0.5">
-                  <button type="button" disabled={busy || index === 0} onClick={() => move(index, -1)} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-200/60 disabled:opacity-30" aria-label={`Move ${list.name} up`}>
+                  <button type="button" disabled={busy || index === 0} onClick={() => move(index, -1)} className="rounded-md p-1.5 text-ink-2 hover:bg-canvas-2/60 disabled:opacity-30" aria-label={`Move ${list.name} up`}>
                     <ArrowUp className="h-4 w-4" />
                   </button>
-                  <button type="button" disabled={busy || index === lists.length - 1} onClick={() => move(index, 1)} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-200/60 disabled:opacity-30" aria-label={`Move ${list.name} down`}>
+                  <button type="button" disabled={busy || index === lists.length - 1} onClick={() => move(index, 1)} className="rounded-md p-1.5 text-ink-2 hover:bg-canvas-2/60 disabled:opacity-30" aria-label={`Move ${list.name} down`}>
                     <ArrowDown className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setRenaming({ id: list.id, name: list.name })} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-200/60" aria-label={`Rename ${list.name}`}>
+                  <button type="button" onClick={() => setRenaming({ id: list.id, name: list.name })} className="rounded-md p-1.5 text-ink-2 hover:bg-canvas-2/60" aria-label={`Rename ${list.name}`}>
                     <Pencil className="h-4 w-4" />
                   </button>
                   {!list.isDefault ? (
-                    <button type="button" onClick={() => setConfirmDelete(list.id)} className="rounded-md p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600" aria-label={`Delete ${list.name}`}>
+                    <button type="button" onClick={() => setConfirmDelete(list.id)} className="rounded-md p-1.5 text-ink-2 hover:bg-rose-soft hover:text-rose-ink" aria-label={`Delete ${list.name}`}>
                       <Trash2 className="h-4 w-4" />
                     </button>
                   ) : null}
@@ -208,7 +208,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
             </header>
 
             {confirmDelete === list.id ? (
-              <div className="flex flex-wrap items-center gap-2 border-b border-red-100 bg-red-50 px-3 py-2 text-sm text-red-800">
+              <div className="flex flex-wrap items-center gap-2 border-b border-red-100 bg-rose-soft px-3 py-2 text-sm text-rose-ink">
                 <span className="flex-1">Delete “{list.name}”? Its {rows.length} task(s) move to the default list.</span>
                 <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDelete(null)} disabled={busy}>Keep</Button>
                 <Button type="button" size="sm" onClick={() => removeList(list)} disabled={busy} className="!bg-red-600 hover:!bg-red-700">Delete list</Button>
@@ -216,32 +216,32 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
             ) : null}
 
             {!isCollapsed ? (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-line">
                 {rows.length === 0 ? (
-                  <li className="px-4 py-4 text-center text-xs text-gray-500">No tasks in this list</li>
+                  <li className="px-4 py-4 text-center text-xs text-ink-2">No tasks in this list</li>
                 ) : (
                   rows.map((task) => (
                     <li key={task.id} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-3">
                       <Link href={`/tasks/${task.id}`} className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-gray-900 hover:text-orange-700">{task.name}</span>
-                        <span className="block truncate text-xs text-gray-500">
+                        <span className="block truncate text-sm font-medium text-ink hover:text-accent">{task.name}</span>
+                        <span className="block truncate text-xs text-ink-2">
                           {[task.assigneeName, task.formattedDueDate && `Due ${task.formattedDueDate}`, task.subtasks?.length ? `${task.subtasks.length} subtask(s)` : null]
                             .filter(Boolean)
                             .join(' · ') || 'Unassigned'}
                         </span>
                       </Link>
                       <div className="flex items-center gap-2">
-                        <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${STATUS_TONE[task.strapiStatus] || 'bg-gray-50 text-gray-700 ring-gray-200'}`}>
+                        <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${STATUS_TONE[task.strapiStatus] || 'bg-canvas text-ink-2 ring-gray-200'}`}>
                           {task.status}
                         </span>
                         {canEdit && lists.length > 1 ? (
                           <label className="relative flex items-center">
-                            <FolderInput className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-gray-400" />
+                            <FolderInput className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-ink-3" />
                             <select
                               value={list.id}
                               disabled={busy}
                               onChange={(e) => moveTask(task, Number(e.target.value))}
-                              className="max-w-[11rem] rounded-lg border border-gray-200 bg-white py-1 pl-7 pr-2 text-xs text-gray-700 hover:border-gray-300 focus:border-orange-400 focus:outline-none"
+                              className="max-w-[11rem] rounded-lg border border-line bg-white py-1 pl-7 pr-2 text-xs text-ink-2 hover:border-line focus:border-accent-soft focus:outline-none"
                               aria-label={`Move ${task.name} to list`}
                             >
                               {lists.map((l) => (
@@ -275,7 +275,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
                           aria-label="New task name"
                         />
                         <Button type="submit" size="sm" disabled={busy || !newTask.name.trim()}>Add</Button>
-                        <button type="button" onClick={() => setNewTask({ listId: null, name: '' })} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Cancel">
+                        <button type="button" onClick={() => setNewTask({ listId: null, name: '' })} className="rounded-md p-1.5 text-ink-2 hover:bg-canvas" aria-label="Cancel">
                           <X className="h-4 w-4" />
                         </button>
                       </form>
@@ -283,7 +283,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
                       <button
                         type="button"
                         onClick={() => setNewTask({ listId: list.id, name: '' })}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-700 hover:text-orange-800"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-orange-800"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add task
@@ -300,7 +300,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
       {canEdit ? (
         addingList ? (
           <form
-            className="flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white p-3 sm:flex-row sm:items-center"
+            className="flex flex-col gap-2 rounded-card border border-dashed border-line bg-white p-3 sm:flex-row sm:items-center"
             onSubmit={(e) => {
               e.preventDefault()
               createList()
@@ -324,7 +324,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
           <button
             type="button"
             onClick={() => setAddingList(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 text-sm font-semibold text-gray-600 hover:border-orange-300 hover:bg-orange-50/50 hover:text-orange-700"
+            className="flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-line bg-white px-3 py-3 text-sm font-semibold text-ink-2 hover:border-accent-soft hover:bg-sand-soft/50 hover:text-accent"
           >
             <Plus className="h-4 w-4" />
             Add list

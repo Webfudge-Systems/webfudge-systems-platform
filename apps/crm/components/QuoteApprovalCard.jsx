@@ -10,9 +10,9 @@ const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
 const when = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 const STATE_COPY = {
-  pending: { label: 'Waiting for manager approval', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  approved: { label: 'Discount approved', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  rejected: { label: 'Discount rejected', cls: 'bg-red-50 text-red-700 border-red-200' },
+  pending: { label: 'Waiting for manager approval', cls: 'bg-sand-soft text-sand-ink border-sand-soft' },
+  approved: { label: 'Discount approved', cls: 'bg-sage text-sage-ink border-sage' },
+  rejected: { label: 'Discount rejected', cls: 'bg-rose-soft text-rose-ink border-rose-soft' },
 };
 
 /** G27: discount approval, quote versions and e-sign hand-off for a catalogue quote. */
@@ -58,13 +58,13 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
   };
 
   return (
-    <Card variant="elevated" className="space-y-4 rounded-xl p-5">
+    <Card variant="elevated" className="space-y-4 rounded-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-          <ShieldCheck className="h-5 w-5 text-orange-600" aria-hidden />
+        <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
+          <ShieldCheck className="h-5 w-5 text-accent" aria-hidden />
           Approval and signature
         </h3>
-        <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">Version {version}</span>
+        <span className="rounded-md bg-canvas px-2 py-0.5 text-xs font-semibold text-ink-2">Version {version}</span>
       </div>
 
       {copy ? (
@@ -79,7 +79,7 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
           {approval.decidedAt ? <p className="text-xs opacity-80">Decided {when(approval.decidedAt)}{approval.note ? `: ${approval.note}` : ''}</p> : null}
         </div>
       ) : (
-        <p className="text-sm text-gray-600">Discounts are within the limit. No approval needed.</p>
+        <p className="text-sm text-ink-2">Discounts are within the limit. No approval needed.</p>
       )}
 
       {canDecide ? (
@@ -89,10 +89,10 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <Button variant="outline" onClick={onDownloadPdf}>Download PDF</Button>
         {canWriteCRM('proposals') && !proposal.convertedInvoice ? (
-          <a href={`/clients/proposals/quote/new?edit=${proposal.id}`} className="text-sm font-semibold text-orange-700 hover:underline">
+          <a href={`/clients/proposals/quote/new?edit=${proposal.id}`} className="text-sm font-semibold text-accent hover:underline">
             {['SENT', 'ACCEPTED'].includes(proposal.status) || approval.state === 'approved' ? 'Edit lines (new version)' : 'Edit lines'}
           </a>
         ) : null}
@@ -102,17 +102,17 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
             {busy === 'esign' ? 'Sending…' : 'Send for signature'}
           </Button>
         ) : null}
-        {proposal.esign?.state === 'sent' ? <span className="text-sm text-emerald-700">Out for signature</span> : null}
+        {proposal.esign?.state === 'sent' ? <span className="text-sm text-sage-ink">Out for signature</span> : null}
       </div>
-      {esignMsg ? <p className="text-sm text-gray-600">{esignMsg}</p> : null}
-      {error ? <p className="text-sm text-red-600" role="alert">{error}</p> : null}
+      {esignMsg ? <p className="text-sm text-ink-2">{esignMsg}</p> : null}
+      {error ? <p className="text-sm text-rose-ink" role="alert">{error}</p> : null}
 
       {history.length ? (
-        <details className="border-t border-gray-100 pt-3">
-          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+        <details className="border-t border-line pt-3">
+          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-2">
             <History className="h-4 w-4" aria-hidden /> Earlier versions ({history.length})
           </summary>
-          <ul className="mt-2 space-y-1 text-sm text-gray-600">
+          <ul className="mt-2 space-y-1 text-sm text-ink-2">
             {history.map((v) => (
               <li key={v.version} className="flex flex-wrap justify-between gap-2">
                 <span>Version {v.version} · {v.status}{v.approval?.state && v.approval.state !== 'none' ? ` · ${v.approval.state}` : ''}</span>

@@ -7,7 +7,7 @@ import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import emailService from '../lib/api/emailService';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 const when = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 function ComposeModal({ open, onClose, leadId, contactId, defaultTo, mergeFields, onSent }) {
@@ -64,12 +64,12 @@ function ComposeModal({ open, onClose, leadId, contactId, defaultTo, mergeFields
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Send email">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl">
-        <h2 className="text-lg font-semibold text-gray-900">Send email</h2>
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white p-5 shadow-xl">
+        <h2 className="text-lg font-semibold text-ink">Send email</h2>
         <div className="mt-4 space-y-3">
           {templates.length ? (
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Template</span>
+              <span className="mb-1 block font-medium text-ink-2">Template</span>
               <select className={inputClass} defaultValue="" onChange={(e) => apply(e.target.value)}>
                 <option value="">None</option>
                 {templates.map((t) => (
@@ -81,33 +81,33 @@ function ComposeModal({ open, onClose, leadId, contactId, defaultTo, mergeFields
             </label>
           ) : null}
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">To</span>
+            <span className="mb-1 block font-medium text-ink-2">To</span>
             <input className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} placeholder="name@company.com" />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Subject</span>
+            <span className="mb-1 block font-medium text-ink-2">Subject</span>
             <input className={inputClass} value={subject} onChange={(e) => setSubject(e.target.value)} />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Message</span>
+            <span className="mb-1 block font-medium text-ink-2">Message</span>
             <textarea className={inputClass} rows={9} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-2">
             Merge fields: {(mergeFields || []).slice(0, 6).map((f) => `{{${f}}}`).join(', ')}… Add a fallback with {'{{contact.firstName|there}}'}.
           </p>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" className="h-4 w-4 rounded border-gray-300 text-orange-600" checked={track} onChange={(e) => setTrack(e.target.checked)} />
+          <label className="flex items-center gap-2 text-sm text-ink-2">
+            <input type="checkbox" className="h-4 w-4 rounded border-line text-accent" checked={track} onChange={(e) => setTrack(e.target.checked)} />
             Track opens and link clicks
           </label>
           {preview ? (
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
-              <p className="font-medium text-gray-900">{preview.subject}</p>
-              <p className="mt-1 whitespace-pre-wrap text-gray-700">{preview.body}</p>
-              {preview.unresolved?.length ? <p className="mt-2 text-red-600">No value for: {preview.unresolved.join(', ')}</p> : null}
+            <div className="rounded-lg border border-line bg-canvas p-3 text-sm">
+              <p className="font-medium text-ink">{preview.subject}</p>
+              <p className="mt-1 whitespace-pre-wrap text-ink-2">{preview.body}</p>
+              {preview.unresolved?.length ? <p className="mt-2 text-rose-ink">No value for: {preview.unresolved.join(', ')}</p> : null}
             </div>
           ) : null}
           {error ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            <p className="rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink" role="alert">
               {error}
             </p>
           ) : null}
@@ -153,11 +153,11 @@ export default function LeadEmailPanel({ leadId, defaultTo, canEdit, onChanged }
   const connected = (status?.accounts || []).some((a) => a.status === 'active');
 
   return (
-    <Card variant="elevated" className="rounded-xl">
+    <Card variant="elevated" className="rounded-card">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Email</h2>
-          <p className="mt-1 text-sm text-gray-500">Emails with this lead from your connected Gmail or Outlook.</p>
+          <h2 className="text-xl font-semibold text-ink">Email</h2>
+          <p className="mt-1 text-sm text-ink-2">Emails with this lead from your connected Gmail or Outlook.</p>
         </div>
         {canEdit && connected ? (
           <Button onClick={() => setComposing(true)}>
@@ -167,31 +167,31 @@ export default function LeadEmailPanel({ leadId, defaultTo, canEdit, onChanged }
         ) : null}
       </div>
       {status && !connected ? (
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           Connect your mailbox to send from Grow and see emails here.{' '}
-          <Link href="/settings/email" className="font-medium text-orange-600 hover:underline">
+          <Link href="/settings/email" className="font-medium text-accent hover:underline">
             Connect Gmail or Outlook
           </Link>
         </p>
       ) : null}
       {messages.length ? (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-line">
           {messages.map((m) => (
             <li key={m.id} className="flex items-start gap-3 py-3">
               {m.direction === 'inbound' ? (
-                <ArrowDownLeft className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-label="Received" />
+                <ArrowDownLeft className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink" aria-label="Received" />
               ) : (
-                <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" aria-label="Sent" />
+                <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-label="Sent" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-gray-900">{m.subject || '(no subject)'}</p>
-                <p className="truncate text-xs text-gray-500">{m.snippet}</p>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="truncate text-sm font-medium text-ink">{m.subject || '(no subject)'}</p>
+                <p className="truncate text-xs text-ink-2">{m.snippet}</p>
+                <p className="mt-1 text-xs text-ink-3">
                   {m.direction === 'inbound' ? `From ${m.fromAddress}` : `To ${(m.toAddresses || []).join(', ')}`} · {when(m.sentAt)}
                 </p>
               </div>
               {m.direction === 'outbound' && m.tracked ? (
-                <div className="flex shrink-0 gap-3 text-xs text-gray-500">
+                <div className="flex shrink-0 gap-3 text-xs text-ink-2">
                   <span className="inline-flex items-center gap-1" title={m.firstOpenedAt ? `First opened ${when(m.firstOpenedAt)}` : 'Not opened yet'}>
                     <Eye className="h-3.5 w-3.5" aria-hidden /> {m.opens}
                   </span>
@@ -204,7 +204,7 @@ export default function LeadEmailPanel({ leadId, defaultTo, canEdit, onChanged }
           ))}
         </ul>
       ) : connected ? (
-        <p className="text-sm text-gray-500">No emails with this lead yet.</p>
+        <p className="text-sm text-ink-2">No emails with this lead yet.</p>
       ) : null}
       <ComposeModal
         open={composing}

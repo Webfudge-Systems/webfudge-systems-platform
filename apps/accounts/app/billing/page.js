@@ -49,7 +49,7 @@ function BillingDetails({ orgId, initial, onSaved }) {
         <TextInput label="City" value={form.city} onChange={set('city')} />
         <div>
           <label htmlFor="billing-state" className="mb-1.5 block text-sm font-semibold">State</label>
-          <select id="billing-state" value={form.state} onChange={set('state')} className="min-h-[48px] w-full rounded-xl border border-gray-300 bg-white px-3.5 text-[15px] outline-none focus:border-orange-500">
+          <select id="billing-state" value={form.state} onChange={set('state')} className="min-h-[48px] w-full rounded-card border border-line bg-white px-3.5 text-[15px] outline-none focus:border-accent-soft">
             <option value="">Choose a state</option>
             {STATES.map((s) => (
               <option key={s}>{s}</option>
@@ -59,7 +59,7 @@ function BillingDetails({ orgId, initial, onSaved }) {
         <TextInput label="PIN code" inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} />
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <Button type="submit" loading={busy}>Save details</Button>
-          {status && <p className="text-sm text-gray-700" role="status">{status}</p>}
+          {status && <p className="text-sm text-ink-2" role="status">{status}</p>}
         </div>
       </form>
     </Card>
@@ -173,15 +173,15 @@ function BillingContent() {
           const isPaid = sub && sub.status === 'active' && !['free', 'trial'].includes(sub.planCode) && sub.access === 'full'
           const canChooseFree = sub && freePlan && sub.planCode !== 'free' && (!isPaid || sub.cancelAtPeriodEnd) && summary.memberCount <= (freePlan.maxUsers || Infinity)
           return (
-            <article key={app.slug} className={`flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm ${soon ? 'opacity-75' : ''}`}>
+            <article key={app.slug} className={`flex flex-wrap items-center gap-4 rounded-card border border-line bg-white p-4 shadow-card ${soon ? 'opacity-75' : ''}`}>
               <AppIcon src={meta.icon} size={44} tint={meta.tint} />
               <div className="min-w-[200px] flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold text-gray-900">{meta.name || app.name}</h3>
+                  <h3 className="font-semibold text-ink">{meta.name || app.name}</h3>
                   {status && <Badge tone={status.tone}>{status.label}</Badge>}
                   {soon && <Badge>Coming soon</Badge>}
                 </div>
-                <p className="mt-0.5 text-sm text-gray-500">
+                <p className="mt-0.5 text-sm text-ink-2">
                   {sub ? `${PLAN_LABEL[sub.planCode] || 'Plan'}${sub.planCode !== 'trial' && sub.planCode !== 'free' ? ` · ${sub.billingCycle === 'annual' ? 'yearly' : 'monthly'}` : ''} · ${appMeta({ ...sub, slug: app.slug })}` : app.tagline}
                 </p>
               </div>
@@ -237,12 +237,12 @@ function BillingContent() {
 
           <Card title="Payment history" subtitle="Paid and failed payments with GST invoices">
             {summary.history.length === 0 ? (
-              <p className="text-sm text-gray-500">No payments yet.</p>
+              <p className="text-sm text-ink-2">No payments yet.</p>
             ) : (
               <div className="-mx-2 overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead>
-                    <tr className="text-[13px] text-gray-500">
+                    <tr className="text-[13px] text-ink-2">
                       <th className="px-2 pb-2 font-medium">Date</th>
                       <th className="px-2 pb-2 font-medium">App</th>
                       <th className="px-2 pb-2 font-medium">Plan</th>
@@ -253,7 +253,7 @@ function BillingContent() {
                   </thead>
                   <tbody>
                     {summary.history.map((p) => (
-                      <tr key={p.id} className="border-t border-gray-100">
+                      <tr key={p.id} className="border-t border-line">
                         <td className="px-2 py-3">{formatDate(p.paidAt || p.createdAt)}</td>
                         <td className="px-2 py-3">{APP_META[p.app]?.name || p.appName}</td>
                         <td className="px-2 py-3">
@@ -265,7 +265,7 @@ function BillingContent() {
                         </td>
                         <td className="px-2 py-3 text-right">
                           {p.status === 'paid' && (
-                            <Link href={`/billing/invoices/${p.id}`} className="inline-flex items-center gap-1.5 font-semibold text-orange-600 hover:underline">
+                            <Link href={`/billing/invoices/${p.id}`} className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
                               <FileText className="h-4 w-4" aria-hidden="true" /> {p.invoiceNumber}
                             </Link>
                           )}

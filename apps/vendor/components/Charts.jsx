@@ -26,16 +26,16 @@ const GRID = '#F1F1EF'
 function ChartTooltip({ active, payload, label, money }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="min-w-[160px] rounded-xl border border-gray-200 bg-white px-3 py-2.5 shadow-lg">
-      <p className="mb-1.5 text-xs font-semibold text-gray-900">{label}</p>
+    <div className="min-w-[160px] rounded-card border border-line bg-white px-3 py-2.5 shadow-card">
+      <p className="mb-1.5 text-xs font-semibold text-ink">{label}</p>
       <ul className="space-y-1">
         {payload.map((p) => (
           <li key={p.dataKey} className="flex items-center justify-between gap-4 text-xs">
-            <span className="flex items-center gap-1.5 text-gray-600">
+            <span className="flex items-center gap-1.5 text-ink-2">
               <span className="h-2 w-2 rounded-full" style={{ background: p.color || p.payload?.fill }} />
               {p.name}
             </span>
-            <span className="font-semibold tabular-nums text-gray-900">
+            <span className="font-semibold tabular-nums text-ink">
               {money ? formatINR(p.value) : formatNumber(p.value)}
             </span>
           </li>
@@ -163,20 +163,20 @@ export function DonutChart({ rows, height = 220, money = false, centerLabel = 'T
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-bold tabular-nums text-gray-900">{money ? formatINRCompact(total) : formatNumber(total)}</span>
-          <span className="text-[11px] text-gray-500">{centerLabel}</span>
+          <span className="text-xl font-bold tabular-nums text-ink">{money ? formatINRCompact(total) : formatNumber(total)}</span>
+          <span className="text-[11px] text-ink-2">{centerLabel}</span>
         </div>
       </div>
       <ul className="w-full min-w-0 flex-1 space-y-2">
         {rows.map((r, i) => (
           <li key={r.name} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex min-w-0 items-center gap-2 text-gray-700">
+            <span className="flex min-w-0 items-center gap-2 text-ink-2">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.color || palette[i % palette.length] }} />
               <span className="truncate">{r.name}</span>
             </span>
-            <span className="shrink-0 tabular-nums font-semibold text-gray-900">
+            <span className="shrink-0 tabular-nums font-semibold text-ink">
               {money ? formatINR(r.value) : formatNumber(r.value)}
-              <span className="ml-1.5 text-xs font-normal text-gray-500">{Math.round((r.value / total) * 100)}%</span>
+              <span className="ml-1.5 text-xs font-normal text-ink-2">{Math.round((r.value / total) * 100)}%</span>
             </span>
           </li>
         ))}

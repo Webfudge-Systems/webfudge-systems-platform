@@ -7,7 +7,7 @@ import { Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import calendarService from '../lib/api/calendarService';
 
 const PROVIDER = { google: 'Google Calendar', microsoft: 'Outlook' };
-const STATUS_TONE = { scheduled: 'bg-sky-50 text-sky-700', completed: 'bg-emerald-50 text-emerald-700', cancelled: 'bg-gray-100 text-gray-500', no_show: 'bg-amber-50 text-amber-700' };
+const STATUS_TONE = { scheduled: 'bg-sky-50 text-sky-700', completed: 'bg-sage text-sage-ink', cancelled: 'bg-canvas text-ink-2', no_show: 'bg-sand-soft text-sand-ink' };
 const when = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 /** G9: meetings on a lead / contact / deal, with the calendar each one is synced to. SaaS only. */
@@ -28,23 +28,23 @@ export default function CalendarPanel({ leadId, contactId, dealId }) {
 
   if (!IS_SAAS_PLATFORM || items === null) return null;
   return (
-    <Card className="space-y-3 border border-gray-200 p-4">
+    <Card className="space-y-3 border border-line p-4">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900"><CalendarClock className="h-4 w-4" aria-hidden />Meetings &amp; calendar</h3>
-        <Link href="/settings/calendar" className="text-xs font-medium text-orange-600 hover:underline">Calendar settings</Link>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink"><CalendarClock className="h-4 w-4" aria-hidden />Meetings &amp; calendar</h3>
+        <Link href="/settings/calendar" className="text-xs font-medium text-accent hover:underline">Calendar settings</Link>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-500">No meetings yet. Bookings and calendar events with this contact will show up here.</p>
+        <p className="text-sm text-ink-2">No meetings yet. Bookings and calendar events with this contact will show up here.</p>
       ) : (
         <ul className="space-y-2">
           {items.map((m) => (
-            <li key={m.id} className="rounded-lg border border-gray-100 px-3 py-2 text-sm">
+            <li key={m.id} className="rounded-lg border border-line px-3 py-2 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/meetings/${m.id}`} className="font-medium text-gray-900 hover:underline">{m.title}</Link>
+                <Link href={`/meetings/${m.id}`} className="font-medium text-ink hover:underline">{m.title}</Link>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_TONE[m.status] || STATUS_TONE.scheduled}`}>{String(m.status).replace('_', ' ')}</span>
               </div>
-              <p className="text-xs text-gray-500">{when(m.startTime)}{m.host ? ` · ${m.host}` : ''}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500">
+              <p className="text-xs text-ink-2">{when(m.startTime)}{m.host ? ` · ${m.host}` : ''}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-ink-2">
                 {m.calendar ? (
                   <span>
                     {m.calendar.removed ? 'Removed from' : 'Synced with'} {PROVIDER[m.calendar.provider] || 'your calendar'}
@@ -54,7 +54,7 @@ export default function CalendarPanel({ leadId, contactId, dealId }) {
                   <span>Not on a calendar</span>
                 )}
                 {m.calendar?.joinUrl ? (
-                  <a href={m.calendar.joinUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-orange-600 hover:underline"><Video className="h-3 w-3" aria-hidden />Join</a>
+                  <a href={m.calendar.joinUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline"><Video className="h-3 w-3" aria-hidden />Join</a>
                 ) : null}
               </p>
             </li>

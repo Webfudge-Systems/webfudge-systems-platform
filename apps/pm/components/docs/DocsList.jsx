@@ -8,14 +8,14 @@ import { Button, Card, EmptyState, LoadingSpinner, Modal } from '@webfudge/ui';
 import docService, { DOC_TYPES, docTypeLabel, templateFor } from '../../lib/api/docService';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
 
 const TYPE_CHIP = {
-  brief: 'bg-orange-50 text-orange-700',
+  brief: 'bg-sand-soft text-accent',
   sop: 'bg-sky-50 text-sky-700',
-  meeting_notes: 'bg-violet-50 text-violet-700',
-  wiki: 'bg-emerald-50 text-emerald-700',
-  other: 'bg-gray-100 text-gray-600',
+  meeting_notes: 'bg-sky-soft text-sky-ink',
+  wiki: 'bg-sage text-sage-ink',
+  other: 'bg-canvas text-ink-2',
 };
 
 function fmt(ts) {
@@ -94,7 +94,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search docs" aria-label="Search docs" className={`${inputClass} pl-9`} />
         </div>
         <select value={docType} onChange={(e) => setDocType(e.target.value)} aria-label="Filter by type" className={`${inputClass} w-auto`}>
@@ -110,7 +110,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
         ) : null}
       </div>
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
 
       {loading ? (
         <div className="flex justify-center py-10"><LoadingSpinner /></div>
@@ -137,17 +137,17 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {items.map((d) => (
             <Link key={d.id} href={`/docs/${d.id}`} className="group">
-              <Card className="h-full space-y-2 border border-gray-200 p-4 transition-shadow group-hover:shadow-md">
+              <Card className="h-full space-y-2 border border-line p-4 transition-shadow group-hover:shadow-card">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="line-clamp-2 font-semibold text-gray-900 group-hover:text-orange-700">{d.title}</h3>
+                  <h3 className="line-clamp-2 font-semibold text-ink group-hover:text-accent">{d.title}</h3>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${TYPE_CHIP[d.docType] || TYPE_CHIP.other}`}>
                     {docTypeLabel(d.docType)}
                   </span>
                 </div>
-                {d.excerpt ? <p className="line-clamp-3 text-sm text-gray-500">{d.excerpt}</p> : <p className="text-sm italic text-gray-400">Empty</p>}
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-gray-400">
+                {d.excerpt ? <p className="line-clamp-3 text-sm text-ink-2">{d.excerpt}</p> : <p className="text-sm italic text-ink-3">Empty</p>}
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
                   {showScope && (d.project || d.workspace) ? (
-                    <span className="font-medium text-gray-600">{d.project?.name || `${d.workspace?.name} workspace`}</span>
+                    <span className="font-medium text-ink-2">{d.project?.name || `${d.workspace?.name} workspace`}</span>
                   ) : null}
                   <span>Updated {fmt(d.updatedAt)}{d.lastEditedBy?.name ? ` by ${d.lastEditedBy.name}` : ''}</span>
                 </div>
@@ -160,7 +160,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
       <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title="New doc" size="md">
         <form className="space-y-4" onSubmit={create}>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Type</span>
+            <span className="mb-1 block font-medium text-ink-2">Type</span>
             <select value={form.docType} onChange={(e) => setForm((f) => ({ ...f, docType: e.target.value }))} className={inputClass}>
               {DOC_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -168,7 +168,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
             </select>
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Title</span>
+            <span className="mb-1 block font-medium text-ink-2">Title</span>
             <input
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -180,7 +180,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
           </label>
           {!projectId ? (
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Lives in</span>
+              <span className="mb-1 block font-medium text-ink-2">Lives in</span>
               <select value={form.scope} onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))} className={inputClass} required>
                 <option value="">Choose a project or workspace…</option>
                 {projects.length ? (
@@ -198,10 +198,10 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
                   </optgroup>
                 ) : null}
               </select>
-              <span className="mt-1 block text-xs text-gray-500">Tasks can be created from lines of project docs.</span>
+              <span className="mt-1 block text-xs text-ink-2">Tasks can be created from lines of project docs.</span>
             </label>
           ) : null}
-          <p className="text-xs text-gray-500">Briefs, SOPs and meeting notes start from a short template you can change.</p>
+          <p className="text-xs text-ink-2">Briefs, SOPs and meeting notes start from a short template you can change.</p>
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
             <Button type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create doc'}</Button>

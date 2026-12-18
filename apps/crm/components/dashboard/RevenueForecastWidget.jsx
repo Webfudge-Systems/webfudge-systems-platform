@@ -53,11 +53,11 @@ export default function RevenueForecastWidget({ className = '' }) {
     <Card glass className={`flex flex-col ${className}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-            <TrendingUp className="h-4 w-4 text-orange-500" aria-hidden />
+          <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
+            <TrendingUp className="h-4 w-4 text-accent" aria-hidden />
             Revenue forecast
           </h3>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-ink-2">
             {state.data?.scope === 'mine' ? 'Your deals' : 'Whole team'} · open deals weighted by past win rates per stage · 80% range
           </p>
         </div>
@@ -73,39 +73,39 @@ export default function RevenueForecastWidget({ className = '' }) {
           <LoadingSpinner />
         </div>
       ) : !now ? (
-        <p className="py-6 text-center text-sm text-gray-500">{state.error || 'No forecast yet.'}</p>
+        <p className="py-6 text-center text-sm text-ink-2">{state.error || 'No forecast yet.'}</p>
       ) : (
         <>
           <div className="mb-4">
-            <p className="text-xs font-medium text-gray-500">{monthLabel(now.month)}</p>
-            <p className="text-2xl font-semibold text-gray-900 tabular-nums">{money(now.expected)}</p>
-            <p className="text-xs text-gray-600 tabular-nums">
+            <p className="text-xs font-medium text-ink-2">{monthLabel(now.month)}</p>
+            <p className="text-2xl font-semibold text-ink tabular-nums">{money(now.expected)}</p>
+            <p className="text-xs text-ink-2 tabular-nums">
               Likely between {money(now.low)} and {money(now.high)} · {money(now.wonSoFar)} already won · {now.dealCount} open deal{now.dealCount === 1 ? '' : 's'}
             </p>
           </div>
           <ul className="space-y-2.5">
             {months.map((m) => (
               <li key={m.month}>
-                <div className="mb-1 flex justify-between text-xs text-gray-600">
+                <div className="mb-1 flex justify-between text-xs text-ink-2">
                   <span>{monthLabel(m.month)}</span>
                   <span className="tabular-nums">
-                    {money(m.expected)} <span className="text-gray-400">({money(m.low)}–{money(m.high)})</span>
+                    {money(m.expected)} <span className="text-ink-3">({money(m.low)}–{money(m.high)})</span>
                   </span>
                 </div>
-                <div className="relative h-2 rounded-full bg-gray-100" aria-hidden>
+                <div className="relative h-2 rounded-full bg-canvas" aria-hidden>
                   <div className="absolute h-2 rounded-full bg-orange-200" style={{ left: `${(m.low / maxHigh) * 100}%`, width: `${Math.max(1, ((m.high - m.low) / maxHigh) * 100)}%` }} />
-                  <div className="absolute top-[-2px] h-3 w-1 rounded bg-orange-500" style={{ left: `calc(${(m.expected / maxHigh) * 100}% - 2px)` }} />
+                  <div className="absolute top-[-2px] h-3 w-1 rounded bg-accent" style={{ left: `calc(${(m.expected / maxHigh) * 100}% - 2px)` }} />
                 </div>
               </li>
             ))}
           </ul>
           {months.some((m) => m.undatedCount) ? (
-            <p className="mt-3 text-[11px] text-gray-400">{now.undatedCount} open deal(s) have no expected close date and are not counted.</p>
+            <p className="mt-3 text-[11px] text-ink-3">{now.undatedCount} open deal(s) have no expected close date and are not counted.</p>
           ) : null}
-          {explain.error ? <p className="mt-3 text-xs text-red-600">{explain.error}</p> : null}
+          {explain.error ? <p className="mt-3 text-xs text-rose-ink">{explain.error}</p> : null}
           {explain.data ? (
-            <div className="mt-3 rounded-lg bg-violet-50 p-3 text-xs text-gray-700">
-              <p className="font-medium text-gray-900">{explain.data.headline}</p>
+            <div className="mt-3 rounded-lg bg-sky-soft p-3 text-xs text-ink-2">
+              <p className="font-medium text-ink">{explain.data.headline}</p>
               <p className="mt-1">{explain.data.explanation}</p>
               {explain.data.focus?.length ? (
                 <ul className="mt-1 list-disc pl-4">

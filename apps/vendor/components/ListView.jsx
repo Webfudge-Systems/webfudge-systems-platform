@@ -112,13 +112,13 @@ export default function ListView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-orange-500/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20 lg:hidden"
+          className="w-full rounded-card border border-line bg-white px-4 py-2.5 text-sm shadow-card placeholder:text-ink-3 focus:border-accent-soft/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20 lg:hidden"
         />
       ) : null}
 
       <TableResultsCount count={filtered.length} />
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading..." />
@@ -134,7 +134,7 @@ export default function ListView({
               />
             ) : null}
             {totalPages > 1 ? (
-              <div className="border-t border-gray-200 bg-gray-50 px-6 py-1">
+              <div className="border-t border-line bg-canvas px-6 py-1">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}

@@ -49,27 +49,27 @@ function UploadVersion({ taskId, nextLabel, onUploaded }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-gray-300 bg-white p-4">
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-line bg-white p-4">
       <div className="min-w-[200px] flex-1">
-        <label htmlFor="proof-file" className="block text-sm font-medium text-gray-800">Upload {nextLabel}</label>
+        <label htmlFor="proof-file" className="block text-sm font-medium text-ink">Upload {nextLabel}</label>
         <input
           id="proof-file"
           ref={inputRef}
           type="file"
           accept="image/*,video/*,application/pdf"
           onChange={(e) => setFile(e.target.files?.[0] || null)}
-          className="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-gray-200"
+          className="mt-1 block w-full text-sm text-ink-2 file:mr-3 file:rounded-lg file:border-0 file:bg-canvas file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-canvas-2"
         />
       </div>
       <div className="min-w-[200px] flex-1">
-        <label htmlFor="proof-note" className="block text-sm font-medium text-gray-800">What changed (optional)</label>
+        <label htmlFor="proof-note" className="block text-sm font-medium text-ink">What changed (optional)</label>
         <input
           id="proof-note"
           value={note}
           maxLength={2000}
           onChange={(e) => setNote(e.target.value)}
           placeholder="e.g. Bigger logo, new end card"
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-[#F5630F] focus:outline-none focus:ring-2 focus:ring-[#F5630F]/20"
+          className="mt-1 w-full rounded-lg border border-line px-3 py-1.5 text-sm focus:border-[#F5630F] focus:outline-none focus:ring-2 focus:ring-[#F5630F]/20"
         />
       </div>
       <button type="submit" disabled={!file || busy} className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5630F] px-3 py-2 text-sm font-semibold text-white hover:bg-[#e0560a] disabled:opacity-50">
@@ -105,10 +105,10 @@ function DecisionControls({ version, onDecided }) {
   if (!mode) {
     return (
       <div className="flex gap-1.5">
-        <button type="button" onClick={() => setMode('approve')} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+        <button type="button" onClick={() => setMode('approve')} className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-accent">
           <ThumbsUp className="h-3.5 w-3.5" /> Approve
         </button>
-        <button type="button" onClick={() => setMode('request_changes')} className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+        <button type="button" onClick={() => setMode('request_changes')} className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink hover:bg-canvas">
           <Undo2 className="h-3.5 w-3.5" /> Request changes
         </button>
       </div>
@@ -124,12 +124,12 @@ function DecisionControls({ version, onDecided }) {
         onChange={(e) => setComment(e.target.value)}
         placeholder={mode === 'approve' ? 'Note (optional)' : 'What should change?'}
         aria-label="Decision note"
-        className="w-56 rounded-lg border border-gray-300 px-2.5 py-1 text-xs focus:border-[#F5630F] focus:outline-none"
+        className="w-56 rounded-lg border border-line px-2.5 py-1 text-xs focus:border-[#F5630F] focus:outline-none"
       />
-      <button type="submit" disabled={busy} className={`rounded-lg px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-60 ${mode === 'approve' ? 'bg-emerald-600' : 'bg-gray-900'}`}>
+      <button type="submit" disabled={busy} className={`rounded-lg px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-60 ${mode === 'approve' ? 'bg-accent' : 'bg-gray-900'}`}>
         {busy ? 'Saving…' : mode === 'approve' ? 'Approve' : 'Send back'}
       </button>
-      <button type="button" onClick={() => setMode(null)} className="rounded-lg px-2 py-1 text-xs text-gray-600 hover:bg-gray-100">Cancel</button>
+      <button type="button" onClick={() => setMode(null)} className="rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-canvas">Cancel</button>
       {error ? <span className="text-xs text-rose-600">{error}</span> : null}
     </form>
   );
@@ -153,8 +153,8 @@ export default function TaskProofsPanel({ taskId, onCountChange }) {
     load();
   }, [load]);
 
-  if (error) return <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-rose-600">{error}</div>;
-  if (!data) return <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500">Loading proofs…</div>;
+  if (error) return <div className="rounded-2xl border border-line bg-white p-6 text-sm text-rose-600">{error}</div>;
+  if (!data) return <div className="rounded-2xl border border-line bg-white p-6 text-sm text-ink-2">Loading proofs…</div>;
 
   const nextLabel = `v${(data.versions[0]?.version || 0) + 1}`;
   const clientNote = data.taskType === 'deliverable' && data.clientVisible ? CLIENT_APPROVAL[data.clientApprovalStatus] : null;
@@ -162,8 +162,8 @@ export default function TaskProofsPanel({ taskId, onCountChange }) {
   return (
     <div className="space-y-4">
       {clientNote ? (
-        <p className="text-sm text-gray-600">
-          Shared in the client portal · <span className="font-medium text-gray-900">{clientNote}</span>
+        <p className="text-sm text-ink-2">
+          Shared in the client portal · <span className="font-medium text-ink">{clientNote}</span>
           {data.versions.length ? '. Uploading a new version asks the client to review again.' : ''}
         </p>
       ) : null}
@@ -186,9 +186,9 @@ export default function TaskProofsPanel({ taskId, onCountChange }) {
         }
         renderActions={(version, { isLatest }) => (data.canEdit && isLatest ? <DecisionControls key={version.id} version={version} onDecided={load} /> : null)}
         emptyState={
-          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-            <p className="text-sm font-medium text-gray-900">No proofs yet</p>
-            <p className="mt-1 text-sm text-gray-500">
+          <div className="rounded-2xl border border-line bg-white p-8 text-center">
+            <p className="text-sm font-medium text-ink">No proofs yet</p>
+            <p className="mt-1 text-sm text-ink-2">
               {data.canEdit ? 'Upload the first version (image, video or PDF) to start the review.' : 'The first version has not been uploaded yet.'}
             </p>
           </div>

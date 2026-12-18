@@ -18,25 +18,25 @@ const EMPTY = {
   ],
 };
 
-const inputCls = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none';
+const inputCls = 'w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-accent-soft focus:outline-none';
 const fmt = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 
 function StepEditor({ step, index, count, channels, onChange, onMove, onRemove }) {
   const unavailable = channels.find((c) => c.key === step.type && c.available === false);
   return (
-    <div className="rounded-lg border border-gray-200 p-3 space-y-2">
+    <div className="rounded-lg border border-line p-3 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-gray-500">Day</span>
-        <input type="number" min={1} max={90} value={step.day} onChange={(e) => onChange({ day: Number(e.target.value) })} className="w-16 rounded-lg border border-gray-200 px-2 py-1 text-sm" aria-label="Day" />
-        <select value={step.type} onChange={(e) => onChange({ type: e.target.value })} className="rounded-lg border border-gray-200 px-2 py-1 text-sm" aria-label="Step type">
+        <span className="text-xs font-semibold text-ink-2">Day</span>
+        <input type="number" min={1} max={90} value={step.day} onChange={(e) => onChange({ day: Number(e.target.value) })} className="w-16 rounded-lg border border-line px-2 py-1 text-sm" aria-label="Day" />
+        <select value={step.type} onChange={(e) => onChange({ type: e.target.value })} className="rounded-lg border border-line px-2 py-1 text-sm" aria-label="Step type">
           {Object.entries(STEP_TYPE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}{channels.find((c) => c.key === k && c.available === false) ? ' (not available yet)' : ''}</option>
           ))}
         </select>
         <div className="ml-auto flex gap-1">
-          <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-4 w-4" /></button>
-          <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-4 w-4" /></button>
-          <button type="button" onClick={onRemove} className="p-1 text-gray-400 hover:text-red-600" aria-label="Remove step"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="p-1 text-ink-3 hover:text-ink-2 disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-4 w-4" /></button>
+          <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} className="p-1 text-ink-3 hover:text-ink-2 disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-4 w-4" /></button>
+          <button type="button" onClick={onRemove} className="p-1 text-ink-3 hover:text-rose-ink" aria-label="Remove step"><Trash2 className="h-4 w-4" /></button>
         </div>
       </div>
       {(step.type === 'call' || step.type === 'task') && (
@@ -52,7 +52,7 @@ function StepEditor({ step, index, count, channels, onChange, onMove, onRemove }
         onChange={(e) => onChange({ body: e.target.value })}
       />
       {unavailable && (
-        <p className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
+        <p className="text-xs text-sand-ink bg-sand-soft rounded px-2 py-1">
           {unavailable.reason} Until then this step creates a task for the rep with the message to send.
         </p>
       )}
@@ -93,7 +93,7 @@ export default function CadencesPage() {
   }, [form?.id]);
 
   if (!IS_SAAS_PLATFORM) {
-    return <div className="p-6 text-sm text-gray-500">Cadences are available in Fudge Grow.</div>;
+    return <div className="p-6 text-sm text-ink-2">Cadences are available in Fudge Grow.</div>;
   }
 
   const setStep = (i, patch) => setForm((f) => ({ ...f, steps: f.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
@@ -155,29 +155,29 @@ export default function CadencesPage() {
           <Button variant="outline"><CalendarDays className="h-4 w-4 mr-1 inline" /> My booking page</Button>
         </Link>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-rose-ink">{error}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <Card className="rounded-xl p-0 overflow-hidden">
+        <Card className="rounded-card p-0 overflow-hidden">
           {loading ? (
-            <p className="p-4 text-sm text-gray-500">Loading…</p>
+            <p className="p-4 text-sm text-ink-2">Loading…</p>
           ) : cadences.length === 0 ? (
-            <p className="p-4 text-sm text-gray-500">No cadences yet. Create one, then enrol leads from a lead&apos;s page.</p>
+            <p className="p-4 text-sm text-ink-2">No cadences yet. Create one, then enrol leads from a lead&apos;s page.</p>
           ) : (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-line">
               {cadences.map((c) => (
-                <li key={c.id} className={`p-4 flex items-start gap-3 ${form?.id === c.id ? 'bg-orange-50/60' : ''}`}>
+                <li key={c.id} className={`p-4 flex items-start gap-3 ${form?.id === c.id ? 'bg-sand-soft/60' : ''}`}>
                   <button type="button" className="text-left flex-1 min-w-0" onClick={() => setForm({ ...c })}>
-                    <p className="font-medium text-gray-900 truncate">{c.name}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-medium text-ink truncate">{c.name}</p>
+                    <p className="text-xs text-ink-2">
                       {c.steps.map((s) => `Day ${s.day} ${STEP_TYPE_LABELS[s.type]}`).join(' · ')}
                     </p>
-                    <p className="text-xs text-gray-500 mt-1">{c.activeCount} running · {c.totalCount} enrolled{c.status === 'paused' ? ' · paused' : ''}</p>
+                    <p className="text-xs text-ink-2 mt-1">{c.activeCount} running · {c.totalCount} enrolled{c.status === 'paused' ? ' · paused' : ''}</p>
                   </button>
                   {canWrite && (
                     <div className="flex flex-col gap-1 text-xs">
-                      <button type="button" className="text-orange-600 hover:underline" onClick={() => toggleStatus(c)}>{c.status === 'active' ? 'Pause' : 'Resume'}</button>
-                      <button type="button" className="text-gray-500 hover:text-red-600" onClick={() => archive(c)}>Archive</button>
+                      <button type="button" className="text-accent hover:underline" onClick={() => toggleStatus(c)}>{c.status === 'active' ? 'Pause' : 'Resume'}</button>
+                      <button type="button" className="text-ink-2 hover:text-rose-ink" onClick={() => archive(c)}>Archive</button>
                     </div>
                   )}
                 </li>
@@ -187,10 +187,10 @@ export default function CadencesPage() {
         </Card>
 
         {form && (
-          <Card className="rounded-xl p-4 space-y-3">
+          <Card className="rounded-card p-4 space-y-3">
             <input className={inputCls} placeholder="Cadence name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} disabled={!canWrite} />
             <textarea className={inputCls} placeholder="What is it for? (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={!canWrite} />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-2">
               Day 1 runs when the lead is enrolled. Placeholders: {'{{firstName}} {{lastName}} {{company}} {{ownerName}}'}. Emails go from your workspace mail sender.
             </p>
             <div className="space-y-2">
@@ -218,28 +218,28 @@ export default function CadencesPage() {
 
             {form.id && (
               <div className="pt-2">
-                <h3 className="text-sm font-semibold text-gray-800 mb-2">Leads in this cadence</h3>
+                <h3 className="text-sm font-semibold text-ink mb-2">Leads in this cadence</h3>
                 {enrollments.length === 0 ? (
-                  <p className="text-xs text-gray-500">Nobody yet. Open a lead and use “Enrol in cadence”.</p>
+                  <p className="text-xs text-ink-2">Nobody yet. Open a lead and use “Enrol in cadence”.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-xs text-gray-500">
+                        <tr className="text-left text-xs text-ink-2">
                           <th className="py-1 pr-2">Lead</th><th className="py-1 pr-2">Status</th><th className="py-1 pr-2">Next step</th><th />
                         </tr>
                       </thead>
                       <tbody>
                         {enrollments.map((e) => (
-                          <tr key={e.id} className="border-t border-gray-100">
+                          <tr key={e.id} className="border-t border-line">
                             <td className="py-1.5 pr-2">
-                              {e.leadCompany ? <Link className="text-orange-600 hover:underline" href={`/sales/lead-companies/${e.leadCompany.id}`}>{e.leadCompany.companyName}</Link> : '—'}
+                              {e.leadCompany ? <Link className="text-accent hover:underline" href={`/sales/lead-companies/${e.leadCompany.id}`}>{e.leadCompany.companyName}</Link> : '—'}
                             </td>
                             <td className="py-1.5 pr-2">{e.status === 'stopped' ? STOP_REASON_LABELS[e.stopReason] || 'Stopped' : e.status === 'active' ? 'Running' : 'Completed'}</td>
                             <td className="py-1.5 pr-2">{e.status === 'active' ? fmt(e.nextRunAt) : '—'}</td>
                             <td className="py-1.5 text-right">
                               {canWrite && e.status === 'active' && (
-                                <button type="button" className="text-xs text-gray-500 hover:text-red-600" onClick={() => stop(e)}>Stop</button>
+                                <button type="button" className="text-xs text-ink-2 hover:text-rose-ink" onClick={() => stop(e)}>Stop</button>
                               )}
                             </td>
                           </tr>

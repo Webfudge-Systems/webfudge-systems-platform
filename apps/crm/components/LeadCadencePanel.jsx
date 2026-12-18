@@ -55,30 +55,30 @@ export default function LeadCadencePanel({ leadId, canEdit }) {
   }
 
   return (
-    <Card variant="elevated" className="rounded-xl p-4 space-y-3">
+    <Card variant="elevated" className="rounded-card p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-900">Cadences</h3>
-        <Link href="/sales/cadences" className="text-xs text-orange-600 hover:underline">Manage</Link>
+        <h3 className="text-sm font-semibold text-ink">Cadences</h3>
+        <Link href="/sales/cadences" className="text-xs text-accent hover:underline">Manage</Link>
       </div>
-      {enrollments.length === 0 && <p className="text-xs text-gray-500">Not in any cadence.</p>}
+      {enrollments.length === 0 && <p className="text-xs text-ink-2">Not in any cadence.</p>}
       {enrollments.map((e) => (
-        <div key={e.id} className="text-xs border-t border-gray-100 pt-2">
-          <p className="font-medium text-gray-800">
+        <div key={e.id} className="text-xs border-t border-line pt-2">
+          <p className="font-medium text-ink">
             {e.cadence?.name || 'Cadence'} ·{' '}
             {e.status === 'active' ? 'running' : e.status === 'completed' ? 'completed' : STOP_REASON_LABELS[e.stopReason] || 'stopped'}
           </p>
-          <ul className="mt-1 space-y-0.5 text-gray-600">
+          <ul className="mt-1 space-y-0.5 text-ink-2">
             {e.history.map((h, i) => (
               <li key={i}>Day {h.day} {STEP_TYPE_LABELS[h.type]}: {STATUS_TEXT[h.status] || h.status}</li>
             ))}
-            {e.status === 'active' && e.nextRunAt && <li className="text-gray-400">Next step {new Date(e.nextRunAt).toLocaleString()}</li>}
+            {e.status === 'active' && e.nextRunAt && <li className="text-ink-3">Next step {new Date(e.nextRunAt).toLocaleString()}</li>}
           </ul>
         </div>
       ))}
       {canEdit && (
-        <div className="space-y-2 border-t border-gray-100 pt-3">
+        <div className="space-y-2 border-t border-line pt-3">
           <div className="flex gap-2">
-            <select value={pick} onChange={(e) => setPick(e.target.value)} className="flex-1 min-w-0 rounded-lg border border-gray-200 px-2 py-1.5 text-sm" aria-label="Cadence">
+            <select value={pick} onChange={(e) => setPick(e.target.value)} className="flex-1 min-w-0 rounded-lg border border-line px-2 py-1.5 text-sm" aria-label="Cadence">
               <option value="">Enrol in cadence…</option>
               {cadences.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -91,7 +91,7 @@ export default function LeadCadencePanel({ leadId, canEdit }) {
               Lead replied — stop cadence
             </Button>
           )}
-          {msg && <p className="text-xs text-gray-600">{msg}</p>}
+          {msg && <p className="text-xs text-ink-2">{msg}</p>}
         </div>
       )}
     </Card>

@@ -6,7 +6,7 @@ import { inboxApi } from '../../lib/api'
 
 const btn = 'rounded-lg px-2.5 py-1 text-xs font-medium disabled:opacity-50'
 const dark = `${btn} bg-gray-900 text-white dark:bg-neutral-100 dark:text-neutral-900`
-const ghost = `${btn} border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300`
+const ghost = `${btn} border border-line text-ink-2 hover:bg-canvas dark:border-neutral-700 dark:text-neutral-300`
 
 /** C9: one-click lead / deal from the chat, link to an existing Grow record. Read-only without Grow write access. */
 export default function CrmLink({ conv, ctx, onChange }) {
@@ -35,12 +35,12 @@ export default function CrmLink({ conv, ctx, onChange }) {
 
   return (
     <section aria-label="Grow CRM">
-      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">Grow</h3>
+      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">Grow</h3>
       {lead ? (
-        <p className="text-sm">Lead: <a className="font-medium text-orange-600 hover:underline" href={`${crm}/sales/lead-companies/${lead.id}`} target="_blank" rel="noreferrer">{lead.companyName}</a>{lead.status ? <span className="ml-1 text-xs text-gray-500">{lead.status}</span> : null}</p>
-      ) : <p className="text-sm text-gray-500">Not linked to a Grow lead.</p>}
+        <p className="text-sm">Lead: <a className="font-medium text-accent hover:underline" href={`${crm}/sales/lead-companies/${lead.id}`} target="_blank" rel="noreferrer">{lead.companyName}</a>{lead.status ? <span className="ml-1 text-xs text-ink-2">{lead.status}</span> : null}</p>
+      ) : <p className="text-sm text-ink-2">Not linked to a Grow lead.</p>}
       {deal ? (
-        <p className="mt-1 text-sm">Deal: <a className="font-medium text-orange-600 hover:underline" href={`${crm}/sales/deals/${deal.id}`} target="_blank" rel="noreferrer">{deal.name}</a><span className="ml-1 text-xs text-gray-500">{deal.stage}</span></p>
+        <p className="mt-1 text-sm">Deal: <a className="font-medium text-accent hover:underline" href={`${crm}/sales/deals/${deal.id}`} target="_blank" rel="noreferrer">{deal.name}</a><span className="ml-1 text-xs text-ink-2">{deal.stage}</span></p>
       ) : null}
       {canLead ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -48,23 +48,23 @@ export default function CrmLink({ conv, ctx, onChange }) {
           {canDeal && !deal ? <button disabled={busy} onClick={() => run(() => inboxApi.crmCreateDeal(conv.id))} className={dark}>Create deal</button> : null}
           <button disabled={busy} onClick={() => setOpen((v) => !v)} className={ghost}>{lead ? 'Relink' : 'Link existing'}</button>
         </div>
-      ) : <p className="mt-2 text-xs text-gray-400">You have read-only access to Grow.</p>}
+      ) : <p className="mt-2 text-xs text-ink-3">You have read-only access to Grow.</p>}
       {open && canLead ? (
         <div className="mt-2 space-y-2">
           <form onSubmit={search} className="flex gap-1.5">
-            <input aria-label="Search Grow" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Name, phone or email" className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900" />
+            <input aria-label="Search Grow" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Name, phone or email" className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900" />
             <button disabled={busy || term.trim().length < 2} className={dark}>Search</button>
           </form>
           {found ? [['leads', 'Leads', (r) => ({ leadCompanyId: r.id })], ['contacts', 'Contacts', (r) => (r.leadCompanyId ? { leadCompanyId: r.leadCompanyId } : null)], ['deals', 'Deals', (r) => ({ dealId: r.id })]].map(([k, label, pick]) => (found[k]?.length ? (
             <div key={k}>
-              <p className="text-[11px] font-semibold uppercase text-gray-400">{label}</p>
+              <p className="text-[11px] font-semibold uppercase text-ink-3">{label}</p>
               <ul className="space-y-1">{found[k].map((r) => { const target = pick(r); return (
-                <li key={r.id}><button disabled={busy || !target} onClick={() => link(target)} title={target ? 'Link this chat' : 'This contact has no lead'} className="w-full truncate rounded-lg border border-gray-200 px-2 py-1 text-left text-sm hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-800">{r.name}{r.stage ? ` · ${r.stage}` : ''}</button></li>) })}</ul>
+                <li key={r.id}><button disabled={busy || !target} onClick={() => link(target)} title={target ? 'Link this chat' : 'This contact has no lead'} className="w-full truncate rounded-lg border border-line px-2 py-1 text-left text-sm hover:bg-canvas disabled:opacity-50 dark:border-neutral-800">{r.name}{r.stage ? ` · ${r.stage}` : ''}</button></li>) })}</ul>
             </div>) : null)) : null}
-          {found && !found.leads.length && !found.contacts.length && !found.deals.length ? <p className="text-sm text-gray-500">No matches.</p> : null}
+          {found && !found.leads.length && !found.contacts.length && !found.deals.length ? <p className="text-sm text-ink-2">No matches.</p> : null}
         </div>
       ) : null}
-      {err ? <p role="alert" className="mt-2 text-xs text-red-600">{err}</p> : null}
+      {err ? <p role="alert" className="mt-2 text-xs text-rose-ink">{err}</p> : null}
     </section>
   )
 }

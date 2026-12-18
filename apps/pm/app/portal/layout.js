@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function PortalLayout({ children }) {
-  return <div className="min-h-screen bg-[#F7F6F3] text-gray-900">{children}</div>;
+  return <div className="min-h-screen bg-[#F7F6F3] text-ink">{children}</div>;
 }

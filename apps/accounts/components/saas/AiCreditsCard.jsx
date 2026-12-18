@@ -33,30 +33,30 @@ export default function AiCreditsCard({ orgId }) {
     }
   }, [orgId])
 
-  if (error) return <Card title="AI credits"><p className="text-sm text-gray-600">{error}</p></Card>
+  if (error) return <Card title="AI credits"><p className="text-sm text-ink-2">{error}</p></Card>
   if (!usage || usage.enabled === false) return null
 
   const pct = usage.allowance ? Math.min(100, Math.round((usage.used / usage.allowance) * 100)) : 100
-  const tone = pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-orange-500' : 'bg-gray-900'
+  const tone = pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-accent' : 'bg-gray-900'
   const included = Object.entries(usage.byApp || {}).filter(([, a]) => a.credits > 0)
 
   return (
     <Card title="AI credits" subtitle={`This month’s Fudge AI usage. Credits reset on ${formatDate(usage.resetsOn)}.`}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1E8] text-[#F5630F]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-card bg-[#FFF1E8] text-[#F5630F]">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </span>
-          <p className="text-2xl font-semibold text-gray-900">
+          <p className="text-2xl font-semibold text-ink">
             {usage.used.toLocaleString('en-IN')}
-            <span className="text-base font-normal text-gray-500"> / {usage.allowance.toLocaleString('en-IN')} used</span>
+            <span className="text-base font-normal text-ink-2"> / {usage.allowance.toLocaleString('en-IN')} used</span>
           </p>
         </div>
-        <p className="text-sm text-gray-600">{usage.remaining.toLocaleString('en-IN')} left</p>
+        <p className="text-sm text-ink-2">{usage.remaining.toLocaleString('en-IN')} left</p>
       </div>
 
       <div
-        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
+        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-canvas"
         role="progressbar"
         aria-label="AI credits used this month"
         aria-valuemin={0}
@@ -67,13 +67,13 @@ export default function AiCreditsCard({ orgId }) {
       </div>
 
       {usage.allowance === 0 ? (
-        <p className="mt-3 text-sm text-gray-600">Your current plans don’t include AI credits. Choose Pro or Business for an app to use Fudge AI.</p>
+        <p className="mt-3 text-sm text-ink-2">Your current plans don’t include AI credits. Choose Pro or Business for an app to use Fudge AI.</p>
       ) : usage.remaining === 0 ? (
-        <p className="mt-3 text-sm text-red-700">All credits are used. AI features pause until {formatDate(usage.resetsOn)} — upgrade a plan for more.</p>
+        <p className="mt-3 text-sm text-rose-ink">All credits are used. AI features pause until {formatDate(usage.resetsOn)} — upgrade a plan for more.</p>
       ) : null}
 
       {included.length > 0 && (
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-ink-2">
           Included: {included.map(([app, a]) => `${APP_META[app]?.name || app} ${a.credits.toLocaleString('en-IN')}`).join(' · ')} credits a month
         </p>
       )}
@@ -82,7 +82,7 @@ export default function AiCreditsCard({ orgId }) {
         <div className="-mx-2 mt-4 overflow-x-auto">
           <table className="w-full min-w-[420px] text-left text-sm">
             <thead>
-              <tr className="text-[13px] text-gray-500">
+              <tr className="text-[13px] text-ink-2">
                 <th className="px-2 pb-2 font-medium">Feature</th>
                 <th className="px-2 pb-2 text-right font-medium">Uses</th>
                 <th className="px-2 pb-2 text-right font-medium">Credits</th>
@@ -90,7 +90,7 @@ export default function AiCreditsCard({ orgId }) {
             </thead>
             <tbody>
               {usage.byFeature.map((f) => (
-                <tr key={f.feature} className="border-t border-gray-100">
+                <tr key={f.feature} className="border-t border-line">
                   <td className="px-2 py-2.5">{FEATURE_LABEL[f.feature] || f.feature}</td>
                   <td className="px-2 py-2.5 text-right tabular-nums">{f.calls.toLocaleString('en-IN')}</td>
                   <td className="px-2 py-2.5 text-right font-medium tabular-nums">{f.credits.toLocaleString('en-IN')}</td>
@@ -102,7 +102,7 @@ export default function AiCreditsCard({ orgId }) {
       )}
 
       <p className="mt-4 text-sm">
-        <Link href="/ai-approvals" className="font-semibold text-orange-600 hover:underline">
+        <Link href="/ai-approvals" className="font-semibold text-accent hover:underline">
           Review AI drafts waiting for approval
         </Link>
       </p>

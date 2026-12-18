@@ -6,7 +6,7 @@
 
 @layer base {
   body {
-    @apply bg-white text-gray-900 font-primary antialiased dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-canvas text-ink font-primary antialiased dark:bg-neutral-950 dark:text-neutral-100;
   }
   .dark * {
     @apply border-neutral-800;

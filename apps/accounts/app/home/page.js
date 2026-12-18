@@ -44,17 +44,17 @@ function UrgentBanner({ app, isAdmin }) {
   return (
     <section
       aria-label="Plan status"
-      className={`flex flex-wrap items-center gap-4 rounded-xl border px-4 py-4 sm:px-5 ${danger ? 'border-red-200 bg-red-50' : 'border-orange-200 bg-orange-50'}`}
+      className={`flex flex-wrap items-center gap-4 rounded-card border px-4 py-4 sm:px-5 ${danger ? 'border-rose-soft bg-rose-soft' : 'border-accent-soft bg-sand-soft'}`}
     >
-      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white ${danger ? 'text-red-600' : 'text-orange-600'}`}>
+      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white ${danger ? 'text-rose-ink' : 'text-accent'}`}>
         {locked ? <Lock className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
       </span>
       <div className="min-w-[220px] flex-1">
-        <p className="font-semibold text-gray-900">{title}</p>
-        <p className="mt-0.5 text-sm text-gray-600">{isAdmin ? body : `${body.split('.')[0]}. Ask an admin of your organization to choose a plan.`}</p>
+        <p className="font-semibold text-ink">{title}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{isAdmin ? body : `${body.split('.')[0]}. Ask an admin of your organization to choose a plan.`}</p>
       </div>
       {isAdmin && (
-        <Link href={`/billing?app=${app.slug}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-orange-500 px-4 text-sm font-medium text-white shadow-md hover:bg-orange-600">
+        <Link href={`/billing?app=${app.slug}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-card hover:bg-accent">
           Choose a plan
         </Link>
       )}
@@ -84,7 +84,7 @@ function InviteModal({ org, open, onClose, onSent }) {
   }
   return (
     <Modal open={open} onClose={onClose} title={`Invite people to ${org.name}`}>
-      <p className="mb-5 text-sm text-gray-600">They’ll get an email with a link to join. Invitations expire after 7 days.</p>
+      <p className="mb-5 text-sm text-ink-2">They’ll get an email with a link to join. Invitations expire after 7 days.</p>
       {error && <Alert className="mb-4">{error}</Alert>}
       <InviteRows rows={rows} setRows={setRows} disabled={busy} />
       <div className="mt-6 flex justify-end gap-2">
@@ -101,33 +101,33 @@ function AppCard({ app, org }) {
   const href = openAppUrl(app.slug, org.id)
   const trialPct = app.state === 'trial' ? Math.min(100, Math.round(((14 - app.daysLeft) / 14) * 100)) : null
   return (
-    <article className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <article className="flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-card">
       <div className="flex items-center gap-3">
         <AppIcon src={meta.icon} size={44} tint={meta.tint} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-gray-900">{meta.name}</h3>
-          <p className="text-xs text-gray-500">{PLAN_LABEL[app.planCode] || 'Plan'}</p>
+          <h3 className="font-semibold text-ink">{meta.name}</h3>
+          <p className="text-xs text-ink-2">{PLAN_LABEL[app.planCode] || 'Plan'}</p>
         </div>
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
       {trialPct !== null && (
-        <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full bg-orange-500" style={{ width: `${trialPct}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+          <div className="h-full bg-accent" style={{ width: `${trialPct}%` }} />
         </div>
       )}
-      <p className="text-sm text-gray-600">{appMeta(app)}</p>
+      <p className="text-sm text-ink-2">{appMeta(app)}</p>
       <div className="mt-auto flex gap-2">
         {app.access === 'locked' ? (
-          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-orange-500 text-sm font-medium text-white shadow-md hover:bg-orange-600">
+          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-accent text-sm font-medium text-white shadow-card hover:bg-accent">
             Unlock
           </Link>
         ) : (
-          <a href={href} className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-orange-500 text-sm font-medium text-white shadow-md hover:bg-orange-600">
+          <a href={href} className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent text-sm font-medium text-white shadow-card hover:bg-accent">
             Open {meta.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         )}
         {org.isAdmin && (
-          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] items-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50">
+          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] items-center rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-canvas">
             Manage
           </Link>
         )}
@@ -229,15 +229,15 @@ function HomeContent() {
           {apps.map((app) => (
             <AppCard key={app.slug} app={app} org={org} />
           ))}
-          <article className="flex flex-col justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-white/60 p-4">
-            <h3 className="font-semibold text-gray-900">{apps.length ? 'Add an app' : 'Start with an app'}</h3>
-            <p className="text-sm text-gray-600">CRM and Projects are ready to try. Books and HR are coming soon.</p>
+          <article className="flex flex-col justify-center gap-2 rounded-card border border-dashed border-line bg-white/60 p-4">
+            <h3 className="font-semibold text-ink">{apps.length ? 'Add an app' : 'Start with an app'}</h3>
+            <p className="text-sm text-ink-2">CRM and Projects are ready to try. Books and HR are coming soon.</p>
             {org.isAdmin ? (
-              <Link href="/billing" className="text-sm font-medium text-orange-600 hover:underline">
+              <Link href="/billing" className="text-sm font-medium text-accent hover:underline">
                 Browse apps →
               </Link>
             ) : (
-              <p className="text-xs text-gray-500">Ask an admin to add apps.</p>
+              <p className="text-xs text-ink-2">Ask an admin to add apps.</p>
             )}
           </article>
         </div>
@@ -248,20 +248,20 @@ function HomeContent() {
           title="Your organizations"
           subtitle="Switch workspace or create a new one"
           actions={
-            <Link href="/setup/organization" className="inline-flex items-center gap-1 text-sm font-medium text-orange-600 hover:underline">
+            <Link href="/setup/organization" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
               <Plus className="h-4 w-4" aria-hidden="true" /> New
             </Link>
           }
         >
-          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-100 bg-white/80">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
             {orgs.map((o) => (
               <li key={o.id} className="flex items-center gap-3 px-3 py-2.5">
                 <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: orgColor(o.id) }}>
                   {initials(o.name)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-gray-900">{o.name}</p>
-                  <p className="truncate text-xs capitalize text-gray-500">
+                  <p className="truncate text-sm font-medium text-ink">{o.name}</p>
+                  <p className="truncate text-xs capitalize text-ink-2">
                     {o.role} · {o.apps.length ? o.apps.map((a) => APP_META[a.slug]?.name || a.name).join(', ') : 'No apps yet'}
                   </p>
                 </div>
@@ -283,16 +283,16 @@ function HomeContent() {
           </ul>
         </Card>
 
-        <Card title="Invitations" subtitle="Organizations that invited you" actions={<Building2 className="h-5 w-5 text-gray-500" />}>
+        <Card title="Invitations" subtitle="Organizations that invited you" actions={<Building2 className="h-5 w-5 text-ink-2" />}>
           {home.invitations.length === 0 ? (
-            <p className="text-sm text-gray-600">No invitations waiting for you.</p>
+            <p className="text-sm text-ink-2">No invitations waiting for you.</p>
           ) : (
-            <ul className="divide-y divide-gray-100 rounded-lg border border-gray-100 bg-white/80">
+            <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
               {home.invitations.map((inv) => (
                 <li key={inv.token} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                   <div className="min-w-[180px] flex-1">
-                    <p className="text-sm font-medium text-gray-900">{inv.organization.name}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-sm font-medium text-ink">{inv.organization.name}</p>
+                    <p className="text-xs text-ink-2">
                       {inv.invitedBy ? `${inv.invitedBy} invited you` : 'You’re invited'} as {inv.role}
                     </p>
                   </div>

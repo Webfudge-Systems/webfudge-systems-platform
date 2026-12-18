@@ -58,9 +58,9 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
 
   const healthItems = [
-    { label: 'Trials ending in 7 days', count: health?.trialsEnding, icon: Hourglass, href: '/subscriptions?tab=ending', tone: 'text-orange-600' },
-    { label: 'Organizations at risk', count: health?.atRisk, icon: AlertTriangle, href: '/organizations?tab=at_risk', tone: 'text-amber-600' },
-    { label: 'Suspended', count: health?.suspended, icon: Ban, href: '/organizations?tab=suspended', tone: 'text-red-600' },
+    { label: 'Trials ending in 7 days', count: health?.trialsEnding, icon: Hourglass, href: '/subscriptions?tab=ending', tone: 'text-accent' },
+    { label: 'Organizations at risk', count: health?.atRisk, icon: AlertTriangle, href: '/organizations?tab=at_risk', tone: 'text-sand-ink' },
+    { label: 'Suspended', count: health?.suspended, icon: Ban, href: '/organizations?tab=suspended', tone: 'text-rose-ink' },
   ]
 
   const sectionRule = (label) =>
@@ -94,7 +94,7 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
           <button
             type="button"
             onClick={onToggle}
-            className="shrink-0 rounded-lg p-2 transition-colors hover:bg-gray-50"
+            className="shrink-0 rounded-lg p-2 transition-colors hover:bg-canvas"
             aria-label="Hide sidebar"
           >
             <PanelLeftClose className="h-5 w-5 text-brand-foreground" strokeWidth={1.75} />
@@ -114,10 +114,10 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className={`relative flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3.5 shadow-md transition-all ${
+                  className={`relative flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-card border px-2 py-3.5 shadow-card transition-all ${
                     active
-                      ? 'border-brand-primary/40 bg-brand-primary text-white shadow-lg shadow-orange-500/25'
-                      : 'border-white/30 bg-white/20 text-brand-foreground backdrop-blur-md hover:bg-white/35 hover:shadow-lg'
+                      ? 'border-brand-primary/40 bg-accent text-white shadow-card shadow-orange-500/25'
+                      : 'border-white/30 bg-white/20 text-brand-foreground backdrop-blur-md hover:bg-white/35 hover:shadow-card'
                   }`}
                 >
                   <Icon className="h-6 w-6 shrink-0" strokeWidth={2} />
@@ -130,10 +130,10 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
 
         <div className="px-3 py-2">
           {sectionRule('Health')}
-          <div className="overflow-hidden rounded-xl border border-orange-200/80 bg-gradient-to-b from-orange-50/50 via-white to-white shadow-md ring-1 ring-orange-100/60">
-            <div className="flex items-center gap-2 border-b border-orange-200/50 bg-gradient-to-r from-orange-500/10 via-orange-50/90 to-transparent px-3 py-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 ring-1 ring-orange-300/40">
-                <Activity className="h-4 w-4 text-orange-600" strokeWidth={2.25} />
+          <div className="overflow-hidden rounded-card border border-accent-soft/80 bg-gradient-to-b from-orange-50/50 via-white to-white shadow-card ring-1 ring-orange-100/60">
+            <div className="flex items-center gap-2 border-b border-accent-soft/50 bg-gradient-to-r from-orange-500/10 via-orange-50/90 to-transparent px-3 py-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 ring-1 ring-orange-300/40">
+                <Activity className="h-4 w-4 text-accent" strokeWidth={2.25} />
               </span>
               <span className="truncate text-xs font-bold tracking-wide text-orange-900">Needs attention</span>
             </div>
@@ -148,14 +148,14 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
                     key={item.href}
                     href={item.href}
                     className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors ${
-                      active ? 'bg-orange-50 font-semibold text-gray-900' : 'font-medium text-gray-700 hover:bg-orange-50/70'
+                      active ? 'bg-sand-soft font-semibold text-ink' : 'font-medium text-ink-2 hover:bg-sand-soft/70'
                     }`}
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${item.tone}`} />
                     <span className="flex-1 truncate">{item.label}</span>
                     <span
                       className={`min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold ${
-                        item.count ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-500'
+                        item.count ? 'bg-sand-soft text-orange-800' : 'bg-canvas text-ink-2'
                       }`}
                     >
                       {health ? item.count : '·'}
@@ -169,9 +169,9 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
 
         <div className="px-3 pb-4 pt-2">
           {sectionRule('Catalog')}
-          <div className="overflow-hidden rounded-xl border border-gray-300 bg-white shadow-md ring-1 ring-black/[0.04]">
-            <div className="flex items-center gap-1.5 border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-900">
-              <Boxes className="h-3.5 w-3.5 shrink-0 text-gray-600" />
+          <div className="overflow-hidden rounded-card border border-line bg-white shadow-card ring-1 ring-black/[0.04]">
+            <div className="flex items-center gap-1.5 border-b border-line bg-canvas px-3 py-2.5 text-xs font-semibold text-ink">
+              <Boxes className="h-3.5 w-3.5 shrink-0 text-ink-2" />
               <span>Products</span>
             </div>
             <div className="space-y-0.5 p-2">
@@ -182,13 +182,13 @@ export default function VendorSidebar({ collapsed = false, onToggle }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group/item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                      active ? 'bg-gray-50 font-semibold text-gray-900' : 'font-medium text-gray-800 hover:bg-gray-50'
+                    className={`group/item flex items-center gap-3 rounded-card px-3 py-2.5 text-sm transition-colors ${
+                      active ? 'bg-canvas font-semibold text-ink' : 'font-medium text-ink hover:bg-canvas'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-gray-700' : 'text-gray-500'}`} />
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-ink-2' : 'text-ink-2'}`} />
                     <span className="flex-1">{item.label}</span>
-                    <ChevronRight className="h-4 w-4 text-gray-400 opacity-0 group-hover/item:opacity-100" />
+                    <ChevronRight className="h-4 w-4 text-ink-3 opacity-0 group-hover/item:opacity-100" />
                   </Link>
                 )
               })}

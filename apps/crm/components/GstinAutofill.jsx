@@ -31,13 +31,13 @@ export default function GstinAutofill({ value, onChange, onFill }) {
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="gstin-autofill">
+      <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="gstin-autofill">
         GSTIN
       </label>
       <div className="flex gap-2">
         <input
           id="gstin-autofill"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase"
+          className="w-full rounded-lg border border-line px-3 py-2 text-sm uppercase"
           value={value || ''}
           maxLength={15}
           placeholder="27ABCDE1234F1Z5"
@@ -47,13 +47,13 @@ export default function GstinAutofill({ value, onChange, onFill }) {
           type="button"
           onClick={fetchDetails}
           disabled={busy || String(value || '').trim().length !== 15}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-3 text-sm font-medium text-ink-2 hover:bg-canvas disabled:opacity-50"
         >
           <Search className="h-4 w-4" aria-hidden />
           {busy ? 'Fetching…' : 'Fetch details'}
         </button>
       </div>
-      {msg && <p className={`mt-1 text-xs ${msg.ok ? 'text-gray-500' : 'text-red-600'}`}>{msg.text}</p>}
+      {msg && <p className={`mt-1 text-xs ${msg.ok ? 'text-ink-2' : 'text-rose-ink'}`}>{msg.text}</p>}
     </div>
   );
 }
