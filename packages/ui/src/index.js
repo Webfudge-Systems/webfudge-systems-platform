@@ -140,6 +140,7 @@ export {
   DASHBOARD_BAR_TOOLTIP_CURSOR,
   DashboardChartCanvas,
   PRIMARY_ORANGE_SHADES,
+  LIGHT_CHART_FILLS,
   STACK_SERIES,
   STACK_ORDER,
   DashboardKpiRow,
@@ -149,6 +150,9 @@ export {
   progressBarColorForValue,
   HatchedBarChart,
   PinnedLineChart,
+  CHART,
+  CHART_SERIES,
+  CHART_AXIS,
   // Quick Actions FAB
   QuickActionsFab,
 } from '../components';

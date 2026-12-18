@@ -3,15 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { Button, EmptyState } from '@webfudge/ui';
 import { FolderOpen } from 'lucide-react';
-import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow, progressBarColorForValue } from '@webfudge/ui';
-
-const PROJECT_AVATAR_COLORS = [
- 'bg-sky-ink text-white',
- 'bg-sky-ink text-white',
- 'bg-sage-ink text-white',
- 'bg-accent text-white',
- 'bg-rose-ink text-white',
-];
+import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow } from '@webfudge/ui';
 
 export default function ProjectsOverviewWidget({
   projects = [],
@@ -47,7 +39,7 @@ export default function ProjectsOverviewWidget({
           </Button>
         ) : null
       }
-      panelClassName="divide-y divide-line/90"
+      panelClassName="divide-y divide-line"
     >
       {items.length === 0 ? (
         <EmptyState
@@ -62,19 +54,16 @@ export default function ProjectsOverviewWidget({
             key={project.id}
             type="button"
             onClick={() => router.push(`/projects/${project.slug || project.id}`)}
-            className="block w-full px-3 py-2 text-left transition-colors hover:bg-white/80"
+            className="block w-full py-3 text-left first:pt-0 last:pb-0"
           >
             <DashboardProgressRow
               label={project.name}
-              meta={
-                (project.progress ?? 0) > 0
-                  ? `${Math.round(project.progress)}% done`
-                  : 'Not started'
-              }
+              meta={project.status ? String(project.status).replace(/_/g, ' ').toLowerCase() : undefined}
+              pill={(project.progress ?? 0) > 0 ? `${Math.round(project.progress)}% done` : 'Not started'}
+              highlight={index === 0 && (project.progress ?? 0) > 0}
               percent={project.progress ?? 0}
               avatarFallback={(project.icon || project.name?.charAt(0) || 'P').toUpperCase()}
-              avatarClassName={PROJECT_AVATAR_COLORS[index % PROJECT_AVATAR_COLORS.length]}
-              barColor={progressBarColorForValue(project.progress)}
+
             />
           </button>
         ))

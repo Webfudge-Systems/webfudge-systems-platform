@@ -1,3 +1,4 @@
+import { CHART } from '@webfudge/ui'
 const inr0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 const inr2 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const num = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 4 })
@@ -66,4 +67,4 @@ export const KIND_LABELS = { stock: 'Stock', etf: 'ETF', mutual_fund: 'Mutual fu
 export const TYPE_LABELS = { buy: 'Buy', sell: 'Sell', sip: 'SIP instalment', dividend: 'Dividend' }
 
 /** Fixed categorical order (validated palette): colour follows the kind, never its rank. */
-export const KIND_COLORS = { stock: '#F5630F', mutual_fund: '#2F6FDE', etf: '#12A38A', other: '#8B5CF6' }
+export const KIND_COLORS = { stock: CHART.accent, mutual_fund: CHART.skyInk, etf: CHART.sageInk, other: CHART.sandInk }

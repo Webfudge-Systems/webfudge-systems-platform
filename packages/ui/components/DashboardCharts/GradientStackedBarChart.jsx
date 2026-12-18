@@ -1,5 +1,6 @@
 'use client'
 
+import { CHART } from './chartTokens'
 import { useMemo, useState } from 'react'
 import {
   ResponsiveContainer,
@@ -234,13 +235,13 @@ export default function GradientStackedBarChart({
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="5" height="5" fill="#F4F2E8" />
-                <line x1="0" y1="0" x2="0" y2="5" stroke="#CFCDC2" strokeWidth="1.5" />
+                <rect width="5" height="5" fill={CHART.canvas} />
+                <line x1="0" y1="0" x2="0" y2="5" stroke={CHART.hatch} strokeWidth="1.5" />
               </pattern>
             </defs>
             <XAxis
               dataKey="_label"
-              tick={{ fontSize: 11, fill: '#A19F94', fontWeight: 500 }}
+              tick={{ fontSize: 11, fill: CHART.ink3, fontWeight: 500 }}
               axisLine={false}
               tickLine={false}
               dy={10}
@@ -249,7 +250,7 @@ export default function GradientStackedBarChart({
             <YAxis
               allowDecimals={false}
               domain={[0, yMax]}
-              tick={{ fontSize: 11, fill: '#A19F94', fontWeight: 400 }}
+              tick={{ fontSize: 11, fill: CHART.ink3, fontWeight: 400 }}
               axisLine={false}
               tickLine={false}
               width={28}

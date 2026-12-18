@@ -13,7 +13,7 @@ export {
   default as DashboardBarTooltip,
   DASHBOARD_BAR_TOOLTIP_CURSOR,
 } from './DashboardBarTooltip'
-export { DashboardChartCanvas, PRIMARY_ORANGE_SHADES } from './dashboardChartCanvas'
+export { DashboardChartCanvas, PRIMARY_ORANGE_SHADES, LIGHT_CHART_FILLS } from './dashboardChartCanvas'
 export { STACK_SERIES, STACK_ORDER } from './stackedBarChartTheme'
 export { default as DashboardKpiRow } from './DashboardKpiRow'
 export {
@@ -26,3 +26,4 @@ export {
 } from './DashboardProgressRow'
 export { default as HatchedBarChart } from './HatchedBarChart'
 export { default as PinnedLineChart } from './PinnedLineChart'
+export { CHART, CHART_SERIES, CHART_AXIS } from './chartTokens'

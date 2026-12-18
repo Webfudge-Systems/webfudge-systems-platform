@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { Card, LoadingSpinner, Avatar, EmptyState } from '@webfudge/ui'
+import { Card, LoadingSpinner, Avatar, EmptyState, PRIMARY_ORANGE_SHADES } from '@webfudge/ui'
 import { Users, ChevronRight, Info, ArrowUpRight } from 'lucide-react'
 import { fetchTeamPerformanceSummary } from '../../lib/api/teamPerformanceService'
 import TeamMemberPerformanceModal from './manager/TeamMemberPerformanceModal'
-
-const PRIMARY_ORANGE_SHADES = ['#FF7A20', '#ea580c', '#fb923c', '#c2410c', '#f97316', '#fdba74']
 
 function shortenMemberLabel(name) {
   const s = String(name || '').trim()
