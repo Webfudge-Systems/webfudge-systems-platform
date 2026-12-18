@@ -12,9 +12,10 @@ import {
   PRIMARY_ORANGE_SHADES,
   DonutChartFrame,
   DONUT_TOOLTIP_WRAPPER_STYLE,
+  CHART,
 } from '@webfudge/ui'
 
-const TRACK_FILL = '#ffedd5'
+const TRACK_FILL = CHART.canvas2
 const CHART_INNER = 54
 const CHART_OUTER = 86
 

@@ -19,6 +19,7 @@ import {
   LoadingSpinner,
   TableCellText,
   TableCellInvoiceStatusSelect,
+  HatchedBarChart,
 } from '@webfudge/ui'
 import { COMPACT_HEADER, COMPACT_CELL, DashboardDocRowActions } from './dashboardDocTableShared'
 import { formatCurrency } from '@webfudge/utils'
@@ -69,23 +70,11 @@ function InvoicesStatusChart({ data }) {
   }
 
   return (
-    <div className="h-[21rem] w-full min-w-0 rounded-card border border-line bg-white p-3">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-          <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={48} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
-          <Tooltip
-            content={
-              <DashboardBarTooltip
-                unit={(v) => `invoice${v === 1 ? '' : 's'}`}
-              />
-            }
-            cursor={DASHBOARD_BAR_TOOLTIP_CURSOR}
-          />
-          <Bar dataKey="count" fill={DASHBOARD_CHART_ACCENT} radius={[6, 6, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="flex w-full min-w-0 items-center py-2">
+      <HatchedBarChart
+        data={data.map((d) => ({ name: d.name, value: d.count, tip: `${d.count} invoice${d.count === 1 ? '' : 's'}` }))}
+        height={300}
+      />
     </div>
   )
 }

@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download, IndianRupee, Percent, Target, TrendingUp, Trophy } from 'lucide-react';
-import { Button, Card, DashboardKpiRow, LoadingSpinner, DASHBOARD_CHART_ACCENT } from '@webfudge/ui';
+import { Button, Card, DashboardKpiRow, LoadingSpinner, DASHBOARD_CHART_ACCENT, CHART, CHART_AXIS } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 import analyticsService, { downloadCsv } from '../../lib/api/analyticsService';
@@ -133,11 +133,10 @@ function HBar({ data, dataKey, nameKey, valueFormat = (v) => v }) {
     <div style={{ height: Math.max(160, data.length * 36) }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24, top: 4, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-          <XAxis type="number" tickFormatter={valueFormat} tick={{ fontSize: 12 }} />
-          <YAxis type="category" dataKey={nameKey} width={130} tick={{ fontSize: 12 }} />
-          <Tooltip formatter={(v) => valueFormat(v)} />
-          <Bar dataKey={dataKey} fill={DASHBOARD_CHART_ACCENT || '#f97316'} radius={[0, 4, 4, 0]} />
+                    <XAxis type="number" tickFormatter={valueFormat} {...CHART_AXIS} />
+          <YAxis type="category" dataKey={nameKey} width={130} {...CHART_AXIS} tick={{ fill: CHART.ink2, fontSize: 12 }} />
+          <Tooltip formatter={(v) => valueFormat(v)} cursor={{ fill: CHART.canvas }} contentStyle={{ border: 'none', borderRadius: 12, background: CHART.ink, color: '#fff', fontSize: 12 }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#fff' }} />
+          <Bar dataKey={dataKey} fill={CHART.accent} radius={[0, 10, 10, 0]} barSize={14} />
         </BarChart>
       </ResponsiveContainer>
     </div>

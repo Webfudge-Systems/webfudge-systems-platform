@@ -1,10 +1,12 @@
 /** Shared color tokens for dashboard stacked bar charts (Fudge Minimal UI: one accent, soft sage, hatched remainder) */
 
+import { CHART } from './chartTokens'
+
 export const STACK_SERIES = {
   overdue: {
     key: 'overdue',
     label: 'Overdue',
-    color: '#F5630F',
+    color: CHART.accent,
     dot: 'bg-accent',
     text: 'text-accent',
     pill: 'bg-accent-soft text-accent ring-transparent',
@@ -13,7 +15,7 @@ export const STACK_SERIES = {
     key: 'pending',
     label: 'Pending',
     // Rendered with a hatch pattern in the stacked bar; this is the flat fallback.
-    color: '#CFCDC2',
+    color: CHART.hatch,
     dot: 'bg-ink-3',
     text: 'text-ink-2',
     pill: 'bg-canvas-2 text-ink-2 ring-transparent',
@@ -21,7 +23,7 @@ export const STACK_SERIES = {
   completed: {
     key: 'completed',
     label: 'Completed',
-    color: '#C3DDAA',
+    color: CHART.sageMid,
     dot: 'bg-sage-ink',
     text: 'text-sage-ink',
     pill: 'bg-sage text-sage-ink ring-transparent',

@@ -18,6 +18,7 @@ import {
   DASHBOARD_CHART_ACCENT,
   DashboardBarTooltip,
   DASHBOARD_BAR_TOOLTIP_CURSOR,
+  HatchedBarChart,
 } from '@webfudge/ui'
 
 function funnelUnit(_value, row) {
@@ -119,18 +120,12 @@ export default function SalesExtendedAnalytics({ className = '' }) {
         {!loading && charts.funnel.every((f) => f.value === 0) ? (
           <DashboardChartEmpty message="No funnel data yet." />
         ) : (
-          <ResponsiveContainer width="100%" height="100%" minHeight={192}>
-            <BarChart data={charts.funnel} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
-              <Tooltip
-                content={<DashboardBarTooltip unit={funnelUnit} />}
-                cursor={DASHBOARD_BAR_TOOLTIP_CURSOR}
-              />
-              <Bar dataKey="value" fill={DASHBOARD_CHART_ACCENT} radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="flex h-full w-full items-center">
+            <HatchedBarChart
+              data={charts.funnel.map((f) => ({ name: f.name, value: f.value, tip: `${f.value} ${funnelUnit(f.value, f)}` }))}
+              height={220}
+            />
+          </div>
         )}
       </DashboardChartPanel>
 
@@ -146,22 +141,12 @@ export default function SalesExtendedAnalytics({ className = '' }) {
         {!loading && charts.agingBuckets.every((b) => b.count === 0) ? (
           <DashboardChartEmpty message="No open deals in pipeline." />
         ) : (
-          <ResponsiveContainer width="100%" height="100%" minHeight={192}>
-            <BarChart data={charts.agingBuckets} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
-              <Tooltip
-                content={
-                  <DashboardBarTooltip
-                    unit={(v) => `open deal${v === 1 ? '' : 's'}`}
-                  />
-                }
-                cursor={DASHBOARD_BAR_TOOLTIP_CURSOR}
-              />
-              <Bar dataKey="count" fill="#c2410c" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="flex h-full w-full items-center">
+            <HatchedBarChart
+              data={charts.agingBuckets.map((b) => ({ name: b.name, value: b.count, tip: `${b.count} open deal${b.count === 1 ? '' : 's'}` }))}
+              height={220}
+            />
+          </div>
         )}
       </DashboardChartPanel>
     </>

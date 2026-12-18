@@ -7,13 +7,12 @@ import { PieChart as PieChartIcon, Info, ChevronRight, ArrowUpRight } from 'luci
 import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { scrollbarClass } from '../leadsMeetingsShared'
-import { DonutChartFrame, DONUT_TOOLTIP_WRAPPER_STYLE, PRIMARY_ORANGE_SHADES } from '@webfudge/ui'
+import { DonutChartFrame, DONUT_TOOLTIP_WRAPPER_STYLE, PRIMARY_ORANGE_SHADES, LIGHT_CHART_FILLS, CHART } from '@webfudge/ui'
 
-const UNASSIGNED_COLOR = '#94a3b8'
-const LIGHT_ORANGE_FILLS = new Set(['#fdba74', '#fcd34d'])
+const UNASSIGNED_COLOR = CHART.hatch
 
 function initialsOnFill(bgColor) {
-  return LIGHT_ORANGE_FILLS.has(bgColor) ? 'text-orange-950' : 'text-white'
+  return LIGHT_CHART_FILLS.has(bgColor) ? 'text-ink' : 'text-white'
 }
 
 function assigneeId(record) {
@@ -33,7 +32,7 @@ function initialsFromName(name) {
   return '?'
 }
 
-const TRACK_FILL = '#ffedd5'
+const TRACK_FILL = CHART.canvas2
 const CHART_INNER = 54
 const CHART_OUTER = 86
 

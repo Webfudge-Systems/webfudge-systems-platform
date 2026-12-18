@@ -201,7 +201,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-4 p-4 md:p-6">
+    <div className="space-y-4 p-4 pb-24 md:p-6 md:pb-24">
       <PMPageHeader
         title={getGreeting()}
         breadcrumb={[]}
