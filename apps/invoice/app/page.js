@@ -1,21 +1,45 @@
 'use client'
 
-import { FileText } from 'lucide-react'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
+import { invoicesApi } from '../lib/api'
+import { useApi } from '../lib/useApi'
+import { money, fmtDate } from '../lib/format'
 import { INVOICE_SITE } from '../lib/site'
+import { Page, PageHeader, Kpi, Card, Button, StatusPill, ErrorNote, Empty } from '../components/ui'
 
 export default function HomePage() {
+  const { data, error, loading } = useApi(() => invoicesApi.list({ sort: 'createdAt:desc', 'pagination[pageSize]': 500 }), [])
+  const all = data?.data || []
+  const today = new Date().toISOString().slice(0, 10)
+  const live = all.filter((i) => !['DRAFT', 'CANCELLED'].includes(i.status))
+  const sum = (arr, f) => arr.reduce((s, x) => s + Number(f(x) || 0), 0)
+  const overdue = live.filter((i) => Number(i.balanceDue) > 0 && i.dueDate && i.dueDate < today)
   return (
-    <div className="flex min-h-full items-center justify-center px-6 py-20">
-      <div className="max-w-md text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-          <FileText className="h-7 w-7" aria-hidden="true" />
-        </span>
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight">Welcome to {INVOICE_SITE.name}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-2 dark:text-ink-3">
-          Your workspace is ready. Invoices, customers, items and payments are on the way and will
-          appear in the sidebar as they ship.
-        </p>
+    <Page>
+      <PageHeader title={INVOICE_SITE.name} subtitle="Where your billing stands today." actions={<Link href="/invoices/new"><Button><Plus className="h-4 w-4" />New invoice</Button></Link>} />
+      <ErrorNote error={error} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Outstanding" value={money(sum(live, (i) => i.balanceDue))} hint={`${live.filter((i) => Number(i.balanceDue) > 0).length} open invoices`} />
+        <Kpi label="Overdue" value={money(sum(overdue, (i) => i.balanceDue))} hint={`${overdue.length} invoices`} tone={overdue.length ? 'text-red-600' : ''} />
+        <Kpi label="Collected" value={money(sum(live, (i) => i.amountPaid))} />
+        <Kpi label="Drafts" value={String(all.filter((i) => i.status === 'DRAFT').length)} />
       </div>
-    </div>
+      <Card className="mt-6">
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Recent invoices</h2><Link href="/invoices" className="text-sm text-accent hover:underline">View all</Link></div>
+        {loading && !data ? <p className="text-sm text-ink-3">Loading…</p> : all.length === 0 ? (
+          <Empty title="No invoices yet" hint="Create your first invoice. Add customers and items first if you want to reuse them." action={<Link href="/invoices/new"><Button>New invoice</Button></Link>} />
+        ) : (
+          <ul className="divide-y divide-line text-sm dark:divide-neutral-800">
+            {all.slice(0, 8).map((i) => (
+              <li key={i.id}><Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent">
+                <span className="min-w-0 truncate"><span className="font-medium">{i.invoiceNumber}</span> <span className="text-ink-3">· {i.billToCompany || i.billToName} · {fmtDate(i.invoiceDate)}</span></span>
+                <span className="flex items-center gap-3"><StatusPill status={i.status} /><span className="w-28 text-right font-medium tabular-nums">{money(i.total, i.currency)}</span></span>
+              </Link></li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </Page>
   )
 }

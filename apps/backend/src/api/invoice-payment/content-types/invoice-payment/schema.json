@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "invoice_payments",
+  "info": {
+    "singularName": "invoice-payment",
+    "pluralName": "invoice-payments",
+    "displayName": "Invoice Payment",
+    "description": "Invoice Payment (Fudge Invoice)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "amount": {
+      "type": "decimal",
+      "required": true
+    },
+    "paidOn": {
+      "type": "date"
+    },
+    "method": {
+      "type": "enumeration",
+      "enum": [
+        "CASH",
+        "BANK_TRANSFER",
+        "UPI",
+        "CARD",
+        "CHEQUE",
+        "OTHER"
+      ],
+      "default": "BANK_TRANSFER"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "invoice": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::invoice.invoice"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
