@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "invoice_items",
+  "info": {
+    "singularName": "invoice-item",
+    "pluralName": "invoice-items",
+    "displayName": "Invoice Item",
+    "description": "Invoice Item (Fudge Invoice)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "sku": {
+      "type": "string"
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "PRODUCT",
+        "SERVICE"
+      ],
+      "default": "SERVICE"
+    },
+    "description": {
+      "type": "text"
+    },
+    "hsnSac": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string",
+      "default": "nos"
+    },
+    "rate": {
+      "type": "decimal",
+      "default": 0
+    },
+    "taxRate": {
+      "type": "decimal",
+      "default": 0
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "ACTIVE",
+        "ARCHIVED"
+      ],
+      "default": "ACTIVE"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

@@ -13,3 +13,9 @@
   }
   .dark { color-scheme: dark; }
 }
+
+@media print {
+  aside, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .print-sheet { box-shadow: none !important; border: 0 !important; }
+}
