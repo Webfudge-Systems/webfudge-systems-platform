@@ -1,5 +1,7 @@
 'use client'
 
+import { CHART } from './chartTokens'
+
 /** Quiet chart well — matches manager lead-assignment donut cards. */
 export function DashboardChartCanvas({ children, className = '' }) {
   return (
@@ -11,14 +13,17 @@ export function DashboardChartCanvas({ children, className = '' }) {
   )
 }
 
-/** Primary orange scale for dashboard charts (manager assignment donut family). */
+/** Categorical series colours for dashboard charts: orange first, then Fudge Minimal tints. */
 export const PRIMARY_ORANGE_SHADES = [
-  '#9a3412',
-  '#c2410c',
-  '#ea580c',
-  '#FF7A20',
-  '#fb923c',
-  '#fdba74',
-  '#fcd34d',
-  '#f97316',
+  CHART.accent,
+  CHART.accentMid,
+  CHART.sandInk,
+  CHART.skyInk,
+  CHART.sageInk,
+  CHART.roseInk,
+  CHART.hatch,
+  CHART.ink2,
 ]
+
+/** Fills light enough to need dark initials/labels on top. */
+export const LIGHT_CHART_FILLS = new Set([CHART.accentMid, CHART.hatch])
