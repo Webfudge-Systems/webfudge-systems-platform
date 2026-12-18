@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@webfudge/auth';
@@ -1083,6 +1084,7 @@ export default function ProjectsPage() {
           }
           icon={FolderOpen}
           colorScheme="orange"
+          segments={segmentsFromCounts([projectKpis.active, projectKpis.inProgress, projectKpis.completed])}
         />
         <KPICard
           title="Active"
@@ -1094,6 +1096,7 @@ export default function ProjectsPage() {
           }
           icon={ListTodo}
           colorScheme="orange"
+          progress={ratioPercent(projectKpis.active, projectKpis.total)}
         />
         <KPICard
           title="In Progress"
@@ -1105,6 +1108,7 @@ export default function ProjectsPage() {
           }
           icon={PlayCircle}
           colorScheme="orange"
+          progress={ratioPercent(projectKpis.inProgress, projectKpis.total)}
         />
         <KPICard
           title="Completed"
@@ -1116,6 +1120,7 @@ export default function ProjectsPage() {
           }
           icon={CheckCircle}
           colorScheme="orange"
+          progress={ratioPercent(projectKpis.completed, projectKpis.total)}
         />
       </div>
 

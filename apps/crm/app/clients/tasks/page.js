@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -1078,6 +1079,7 @@ export default function ClientsTasksPage() {
           subtitle={taskStats.open === 0 ? 'None open' : 'Not completed or cancelled'}
           icon={ListTodo}
           colorScheme="orange"
+          trend={dailyCountSeries(tasks, 'createdAt', 14)}
         />
         <KPICard
           title="In progress / review"
@@ -1085,6 +1087,7 @@ export default function ClientsTasksPage() {
           subtitle="Active work"
           icon={PlayCircle}
           colorScheme="orange"
+          progress={ratioPercent(taskStats.inProgress, taskStats.open)}
         />
         <KPICard
           title="Due today"
@@ -1092,6 +1095,7 @@ export default function ClientsTasksPage() {
           subtitle="Scheduled for today"
           icon={AlertTriangle}
           colorScheme="orange"
+          progress={ratioPercent(taskStats.dueToday, taskStats.open)}
         />
         <KPICard
           title="Completed"
@@ -1099,6 +1103,7 @@ export default function ClientsTasksPage() {
           subtitle="All time"
           icon={CheckCircle}
           colorScheme="orange"
+          progress={ratioPercent(taskStats.completed, tasks.length)}
         />
       </div>
 

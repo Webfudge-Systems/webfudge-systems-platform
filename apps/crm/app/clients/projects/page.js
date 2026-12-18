@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts, dailyCountSeries } from '@webfudge/utils'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -748,6 +749,7 @@ export default function ClientsProjectsPage() {
           subtitle="In your organization"
           icon={FolderKanban}
           colorScheme="orange"
+          segments={segmentsFromCounts([projectStats.planning, projectStats.active, projectStats.done])}
         />
         <KPICard
           title="Planning / draft"
@@ -755,6 +757,7 @@ export default function ClientsProjectsPage() {
           subtitle="Early stage"
           icon={Clock}
           colorScheme="orange"
+          progress={ratioPercent(projectStats.planning, projectStats.total)}
         />
         <KPICard
           title="Active"
@@ -762,6 +765,7 @@ export default function ClientsProjectsPage() {
           subtitle="In motion"
           icon={AlertCircle}
           colorScheme="orange"
+          progress={ratioPercent(projectStats.active, projectStats.total)}
         />
         <KPICard
           title="Completed"
@@ -769,6 +773,7 @@ export default function ClientsProjectsPage() {
           subtitle="Done / closed"
           icon={CheckCircle}
           colorScheme="orange"
+          progress={ratioPercent(projectStats.done, projectStats.total)}
         />
       </div>
 

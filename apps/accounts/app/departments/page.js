@@ -1,5 +1,6 @@
 'use client'
 
+import { ratioPercent, segmentsFromCounts } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Building2,
@@ -469,10 +470,10 @@ export default function DepartmentsPage() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <KPICard title="Total Departments" value={stats.total} icon={Building2} colorScheme="orange" />
-        <KPICard title="Active" value={stats.active} icon={CheckCircle2} colorScheme="orange" />
-        <KPICard title="With Lead" value={stats.withLead} icon={UserCircle} colorScheme="orange" />
-        <KPICard title="Top Level" value={stats.topLevel} icon={Layers} colorScheme="orange" />
+        <KPICard title="Total Departments" value={stats.total} icon={Building2} segments={segmentsFromCounts([stats.topLevel, stats.total - stats.topLevel])} colorScheme="orange" />
+        <KPICard title="Active" value={stats.active} icon={CheckCircle2} progress={ratioPercent(stats.active, stats.total)} colorScheme="orange" />
+        <KPICard title="With Lead" value={stats.withLead} icon={UserCircle} progress={ratioPercent(stats.withLead, stats.total)} colorScheme="orange" />
+        <KPICard title="Top Level" value={stats.topLevel} icon={Layers} progress={ratioPercent(stats.topLevel, stats.total)} colorScheme="orange" />
       </div>
 
       <div className="relative" ref={toolbarRef}>

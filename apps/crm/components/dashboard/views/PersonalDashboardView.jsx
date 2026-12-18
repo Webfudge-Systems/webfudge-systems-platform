@@ -49,6 +49,7 @@ export default function PersonalDashboardView({ canViewLeads, canViewMeetings })
       title: 'Overdue Tasks',
       value: loading ? '—' : String(kpis.overdueTasks),
       changeType: kpis.overdueTasks > 0 ? 'decrease' : 'increase',
+      progress: kpis.series?.overdueProgress,
       icon: AlertTriangle,
     },
     {
@@ -59,6 +60,7 @@ export default function PersonalDashboardView({ canViewLeads, canViewMeetings })
     {
       title: 'Assigned Leads',
       value: loading ? '—' : String(kpis.assignedLeads),
+      trend: kpis.series?.leadsTrend,
       icon: Building2,
     },
   ]

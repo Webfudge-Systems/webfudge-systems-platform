@@ -1,5 +1,6 @@
 'use client';
 
+import { ratioPercent, segmentsFromCounts } from '@webfudge/utils';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -1508,6 +1509,7 @@ export default function LeadCompaniesPage() {
           value={leadStats.total}
           subtitle={leadStats.total === 0 ? 'No leads' : `${leadStats.total} ${leadStats.total === 1 ? 'lead' : 'leads'}`}
           icon={Building2}
+          segments={segmentsFromCounts([leadStats.new, leadStats.contacted, leadStats.qualified, leadStats.lost])}
           colorScheme="orange"
         />
         <KPICard
@@ -1515,6 +1517,7 @@ export default function LeadCompaniesPage() {
           value={leadStats.contacted}
           subtitle={leadStats.contacted === 0 ? 'No leads' : `${leadStats.contacted} ${leadStats.contacted === 1 ? 'lead' : 'leads'}`}
           icon={PhoneCall}
+          progress={ratioPercent(leadStats.contacted, leadStats.total)}
           colorScheme="orange"
         />
         <KPICard
@@ -1526,6 +1529,7 @@ export default function LeadCompaniesPage() {
               : `${leadStats.nonContacted} ${leadStats.nonContacted === 1 ? 'lead' : 'leads'}`
           }
           icon={PhoneOff}
+          progress={ratioPercent(leadStats.nonContacted, leadStats.total)}
           colorScheme="orange"
         />
         <KPICard
@@ -1533,6 +1537,7 @@ export default function LeadCompaniesPage() {
           value={leadStats.lost}
           subtitle={leadStats.lost === 0 ? 'No leads' : `${leadStats.lost} ${leadStats.lost === 1 ? 'lead' : 'leads'}`}
           icon={XCircle}
+          progress={ratioPercent(leadStats.lost, leadStats.total)}
           colorScheme="orange"
         />
       </div>

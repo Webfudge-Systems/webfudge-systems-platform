@@ -40,12 +40,14 @@ export default function ManagerDashboardView({ canViewLeads, canViewMeetings }) 
     {
       title: 'Team Open Tasks',
       value: loading ? '—' : String(kpis.teamOpenTasks),
+      trend: kpis.series?.openTrend,
       icon: CheckSquare,
     },
     {
       title: 'Team Overdue Tasks',
       value: loading ? '—' : String(kpis.teamOverdueTasks),
       changeType: kpis.teamOverdueTasks > 0 ? 'decrease' : 'increase',
+      progress: kpis.series?.overdueProgress,
       icon: AlertTriangle,
     },
     {

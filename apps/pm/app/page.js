@@ -223,7 +223,6 @@ export default function DashboardPage() {
               subtitle={card.subtitle}
               icon={card.icon}
               progress={card.progress}
-              hideEmptyVisual
             />
           ))}
         </div>

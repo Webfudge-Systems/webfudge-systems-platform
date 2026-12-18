@@ -10,7 +10,7 @@ import invoiceService from './invoiceService';
 import dealService from './dealService';
 import taskService from './taskService';
 import strapiClient from '../strapiClient';
-import { paginateStrapiList } from '@webfudge/utils';
+import { paginateStrapiList, dailyCountSeries, ratioPercent } from '@webfudge/utils';
 import { fetchTeamPerformanceSummary } from './teamPerformanceService';
 import { currentStrapiUserId } from '../rbac';
 
@@ -71,7 +71,8 @@ export async function fetchPersonalKpis() {
         if (!userId) return { data: [], meta: { pagination: { total: 0 } } };
         try {
           return await leadCompanyService.getAll({
-            'pagination[pageSize]': 1,
+            'pagination[pageSize]': LIST_PAGE_SIZE,
+            sort: 'createdAt:desc',
             'filters[assignedTo][id][$eq]': userId,
             populate: ['assignedTo'],
           });
@@ -87,7 +88,16 @@ export async function fetchPersonalKpis() {
     const meetingsToday = Array.isArray(meetingsRes?.data) ? meetingsRes.data.length : 0;
     const assignedLeads = assignedLeadsRes?.meta?.pagination?.total ?? 0;
 
-    return { openTasks, overdueTasks, meetingsToday, assignedLeads };
+    return {
+      openTasks,
+      overdueTasks,
+      meetingsToday,
+      assignedLeads,
+      series: {
+        overdueProgress: ratioPercent(overdueTasks, openTasks),
+        leadsTrend: dailyCountSeries(assignedLeadsRes?.data, 'createdAt', 14),
+      },
+    };
   } catch (e) {
     console.error('dashboardDataService.fetchPersonalKpis:', e);
     return empty;
@@ -125,6 +135,7 @@ export async function fetchSalesKpis() {
       conversionRate: data.conversionRate ?? 0,
       activeDeals: data.activeDeals ?? 0,
       changes: data.changes || {},
+      series: data.series || {},
       totalProposalValue,
       pendingInvoiceValue,
     };
@@ -167,12 +178,17 @@ export async function fetchManagerKpis() {
     const teamOverdueTasks = openTasks.filter(isOverdueTask).length;
     const meetingsToday = Array.isArray(meetingsRes?.data) ? meetingsRes.data.length : 0;
     const activeTeamMembers = team.members?.length ?? 0;
+    const openTotal = team.totals?.openTasks ?? openTasks.length;
 
     return {
       teamOpenTasks: team.totals?.openTasks ?? openTasks.length,
       teamOverdueTasks,
       meetingsToday,
       activeTeamMembers,
+      series: {
+        openTrend: dailyCountSeries(openTasks, 'createdAt', 14),
+        overdueProgress: ratioPercent(teamOverdueTasks, openTotal),
+      },
     };
   } catch (e) {
     console.error('dashboardDataService.fetchManagerKpis:', e);
