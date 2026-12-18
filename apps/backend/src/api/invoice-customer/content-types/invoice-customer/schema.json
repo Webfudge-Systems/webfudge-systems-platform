@@ -1,0 +1,75 @@
+{
+  "kind": "collectionType",
+  "collectionName": "invoice_customers",
+  "info": {
+    "singularName": "invoice-customer",
+    "pluralName": "invoice-customers",
+    "displayName": "Invoice Customer",
+    "description": "Invoice Customer (Fudge Invoice)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "company": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "gstin": {
+      "type": "string"
+    },
+    "pan": {
+      "type": "string"
+    },
+    "billingAddress": {
+      "type": "text"
+    },
+    "shippingAddress": {
+      "type": "text"
+    },
+    "city": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "default": "India"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "paymentTermsDays": {
+      "type": "integer",
+      "default": 15
+    },
+    "notes": {
+      "type": "text"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "ACTIVE",
+        "ARCHIVED"
+      ],
+      "default": "ACTIVE"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

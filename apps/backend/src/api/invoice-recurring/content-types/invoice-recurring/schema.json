@@ -1,0 +1,64 @@
+{
+  "kind": "collectionType",
+  "collectionName": "invoice_recurrings",
+  "info": {
+    "singularName": "invoice-recurring",
+    "pluralName": "invoice-recurrings",
+    "displayName": "Recurring Invoice",
+    "description": "Recurring Invoice (Fudge Invoice)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "ACTIVE",
+        "PAUSED",
+        "ENDED"
+      ],
+      "default": "ACTIVE"
+    },
+    "frequency": {
+      "type": "enumeration",
+      "enum": [
+        "WEEKLY",
+        "MONTHLY",
+        "QUARTERLY",
+        "YEARLY"
+      ],
+      "default": "MONTHLY"
+    },
+    "nextRunOn": {
+      "type": "date"
+    },
+    "endsOn": {
+      "type": "date"
+    },
+    "autoSend": {
+      "type": "boolean",
+      "default": false
+    },
+    "template": {
+      "type": "json"
+    },
+    "lastRunOn": {
+      "type": "date"
+    },
+    "runCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

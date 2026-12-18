@@ -13,7 +13,8 @@ const {
   safeCount,
   resolveEntityPkForRouteParam,
 } = require('../../../utils/content-api-helpers');
-const { requireModuleAccess } = require('../../../utils/rbac');
+const { requireInvoiceArea } = require('../../../utils/invoice-access');
+const { reserveInvoiceNumber, applyTotals, refreshInvoiceFromPayments, sendInvoiceEmail } = require('../../../utils/invoice-service');
 
 const UID = 'api::invoice.invoice';
 
@@ -37,7 +38,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
   async find(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
-    const denied = requireModuleAccess(ctx, 'crm', 'client_invoices', 'read');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'read');
     if (denied) return denied;
 
     const { query, page, pageSize, sort } = readListQuery(ctx, {
@@ -72,7 +73,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
   async findOne(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
-    const denied = requireModuleAccess(ctx, 'crm', 'client_invoices', 'read');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'read');
     if (denied) return denied;
 
     const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
@@ -90,7 +91,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
   async create(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
-    const denied = requireModuleAccess(ctx, 'crm', 'client_invoices', 'write');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'write');
     if (denied) return denied;
 
     const body = ctx.request?.body || {};
@@ -98,6 +99,8 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     const data = typeof payload === 'object' ? { ...payload } : {};
 
     data.organization = ctx.state.orgId;
+    if (!data.invoiceNumber) data.invoiceNumber = await reserveInvoiceNumber(strapi, ctx.state.orgId);
+    Object.assign(data, applyTotals(data));
     if (data.assignedTo == null && ctx.state.user?.id) {
       data.assignedTo = ctx.state.user.id;
     }
@@ -112,7 +115,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
   async update(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
-    const denied = requireModuleAccess(ctx, 'crm', 'client_invoices', 'write');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'write');
     if (denied) return denied;
 
     const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
@@ -130,15 +133,95 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     const payload = body.data || body;
     const data = typeof payload === 'object' ? { ...payload } : {};
     delete data.organization;
+    delete data.amountPaid; // only the payment ledger changes this
 
+    const MONEY = ['lineItems', 'taxRate', 'discount', 'dueDate', 'status'];
+    if (MONEY.some((k) => k in data)) {
+      const t = applyTotals({ ...existing, ...data });
+      Object.assign(data, { subtotal: t.subtotal, total: t.total, balanceDue: t.balanceDue, status: t.status });
+    }
     const entry = await strapi.entityService.update(UID, pk, { data });
     return { data: entry };
+  },
+
+  async nextNumber(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'read');
+    if (denied) return denied;
+    const settings = await require('../../../utils/invoice-service').getSettings(strapi, ctx.state.orgId);
+    const { formatInvoiceNumber } = require('../../../utils/invoice-math');
+    return { data: { invoiceNumber: formatInvoiceNumber(settings?.numberPrefix, settings?.nextNumber || 1) } };
+  },
+
+  async duplicate(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'write');
+    if (denied) return denied;
+    const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
+    if (pk == null) return ctx.notFound();
+    const src = await strapi.entityService.findOne(UID, pk, { populate: ['organization'] });
+    if (!src || orgIdFromRelation(src.organization) !== ctx.state.orgId) return ctx.notFound();
+    const { id, documentId, createdAt, updatedAt, organization, invoiceNumber, ...rest } = src;
+    const data = applyTotals({ ...rest, status: 'DRAFT', amountPaid: 0, invoiceDate: new Date().toISOString().slice(0, 10) });
+    data.organization = ctx.state.orgId;
+    data.invoiceNumber = await reserveInvoiceNumber(strapi, ctx.state.orgId);
+    return { data: await strapi.entityService.create(UID, { data }) };
+  },
+
+  async send(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'write');
+    if (denied) return denied;
+    const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
+    if (pk == null) return ctx.notFound();
+    const inv = await strapi.entityService.findOne(UID, pk, { populate: ['organization'] });
+    if (!inv || orgIdFromRelation(inv.organization) !== ctx.state.orgId) return ctx.notFound();
+    const body = ctx.request?.body?.data || ctx.request?.body || {};
+    let result;
+    try { result = await sendInvoiceEmail(strapi, inv, { to: body.to, message: body.message }); } catch (e) { return ctx.badRequest(e.message); }
+    const updated = inv.status === 'DRAFT' ? await strapi.entityService.update(UID, pk, { data: { status: 'SENT' } }) : inv;
+    return { data: updated, meta: { email: result } };
+  },
+
+  async addPayment(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const denied = requireInvoiceArea(ctx, 'payments', 'write');
+    if (denied) return denied;
+    const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
+    if (pk == null) return ctx.notFound();
+    const inv = await strapi.entityService.findOne(UID, pk, { populate: ['organization'] });
+    if (!inv || orgIdFromRelation(inv.organization) !== ctx.state.orgId) return ctx.notFound();
+    if (inv.status === 'CANCELLED') return ctx.badRequest('This invoice is cancelled');
+    const body = ctx.request?.body?.data || ctx.request?.body || {};
+    const amount = Number(body.amount);
+    if (!(amount > 0)) return ctx.badRequest('Amount must be greater than zero');
+    if (amount > Number(inv.balanceDue || 0) + 0.005) return ctx.badRequest('Amount is more than the balance due');
+    await strapi.entityService.create('api::invoice-payment.invoice-payment', {
+      data: { amount, paidOn: body.paidOn || new Date().toISOString().slice(0, 10), method: body.method || 'BANK_TRANSFER', reference: body.reference || null, notes: body.notes || null, invoice: pk, organization: ctx.state.orgId },
+    });
+    return { data: await refreshInvoiceFromPayments(strapi, pk) };
+  },
+
+  async removePayment(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const denied = requireInvoiceArea(ctx, 'payments', 'manage');
+    if (denied) return denied;
+    const PAY = 'api::invoice-payment.invoice-payment';
+    const pay = await strapi.entityService.findOne(PAY, Number(ctx.params.paymentId), { populate: ['organization', 'invoice'] });
+    if (!pay || orgIdFromRelation(pay.organization) !== ctx.state.orgId) return ctx.notFound();
+    await strapi.entityService.delete(PAY, pay.id);
+    return { data: pay.invoice ? await refreshInvoiceFromPayments(strapi, pay.invoice.id) : null };
   },
 
   async delete(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
-    const denied = requireModuleAccess(ctx, 'crm', 'client_invoices', 'manage');
+    const denied = requireInvoiceArea(ctx, 'invoices', 'manage');
     if (denied) return denied;
 
     const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
