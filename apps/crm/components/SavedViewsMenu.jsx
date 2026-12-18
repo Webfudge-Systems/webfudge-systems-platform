@@ -98,10 +98,10 @@ export default function SavedViewsMenu({ saved, getConfig, onApply }) {
   const activeView = saved.views.find((v) => v.id === active);
 
   const row = (v) => (
-    <li key={v.id} className={`flex items-center gap-1 rounded-lg ${active === v.id ? 'bg-orange-50' : 'hover:bg-gray-50'}`}>
+    <li key={v.id} className={`flex items-center gap-1 rounded-lg ${active === v.id ? 'bg-accent-soft' : 'hover:bg-canvas'}`}>
       <button
         type="button"
-        className="min-w-0 flex-1 truncate px-2 py-1.5 text-left text-sm text-gray-800"
+        className="min-w-0 flex-1 truncate px-2 py-1.5 text-left text-sm text-ink"
         onClick={() => {
           onApply(v.config || {});
           setActive(v.id);
@@ -110,7 +110,7 @@ export default function SavedViewsMenu({ saved, getConfig, onApply }) {
         title={v.mine ? v.name : `${v.name} · shared by ${v.owner?.name || 'a teammate'}`}
       >
         {v.name}
-        {!v.mine ? <span className="ml-1 text-xs text-gray-400">· {v.owner?.name}</span> : null}
+        {!v.mine ? <span className="ml-1 text-xs text-ink-3">· {v.owner?.name}</span> : null}
       </button>
       {v.mine ? (
         <>
@@ -118,7 +118,7 @@ export default function SavedViewsMenu({ saved, getConfig, onApply }) {
             type="button"
             aria-label={v.shared ? `Stop sharing ${v.name}` : `Share ${v.name} with the team`}
             title={v.shared ? 'Shared with the team (click to make private)' : 'Private (click to share with the team)'}
-            className={`rounded p-1 ${v.shared ? 'text-orange-600' : 'text-gray-300 hover:text-orange-600'}`}
+            className={`rounded p-1 ${v.shared ? 'text-accent' : 'text-gray-300 hover:text-accent'}`}
             onClick={() => saved.update(v.id, { shared: !v.shared })}
           >
             <Share2 className="h-4 w-4" />
@@ -135,7 +135,7 @@ export default function SavedViewsMenu({ saved, getConfig, onApply }) {
           <button
             type="button"
             aria-label={`Delete ${v.name}`}
-            className="rounded p-1 text-gray-400 hover:text-red-600"
+            className="rounded p-1 text-ink-3 hover:text-rose-ink"
             onClick={() => window.confirm(`Delete the view "${v.name}"?`) && saved.remove(v.id)}
           >
             <Trash2 className="h-4 w-4" />
@@ -151,46 +151,46 @@ export default function SavedViewsMenu({ saved, getConfig, onApply }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 shadow-sm hover:bg-gray-50"
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm text-ink-2 shadow-sm hover:bg-canvas"
       >
         <Bookmark className="h-4 w-4" aria-hidden />
         <span className="max-w-[10rem] truncate">{activeView ? activeView.name : 'Views'}</span>
       </button>
       {open ? (
-        <div className="absolute right-0 z-40 mt-1 w-80 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
+        <div className="absolute right-0 z-40 mt-1 w-80 rounded-xl border border-line bg-white p-2 shadow-card">
           {mine.length ? (
             <>
-              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">My views</p>
+              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">My views</p>
               <ul className="mb-2 max-h-48 overflow-y-auto">{mine.map(row)}</ul>
             </>
           ) : null}
           {team.length ? (
             <>
-              <p className="flex items-center gap-1 px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p className="flex items-center gap-1 px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">
                 <Users className="h-3.5 w-3.5" aria-hidden /> Shared by teammates
               </p>
               <ul className="mb-2 max-h-40 overflow-y-auto">{team.map(row)}</ul>
             </>
           ) : null}
-          {!saved.views.length ? <p className="mb-2 px-2 text-xs text-gray-500">No saved views yet. Save the current columns, filters and sort below.</p> : null}
-          <form onSubmit={submit} className="space-y-2 border-t border-gray-100 pt-2">
+          {!saved.views.length ? <p className="mb-2 px-2 text-xs text-ink-2">No saved views yet. Save the current columns, filters and sort below.</p> : null}
+          <form onSubmit={submit} className="space-y-2 border-t border-line pt-2">
             <input
-              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-line px-2 py-1.5 text-sm focus:border-accent focus:outline-none"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Name this view, e.g. Hot Pune leads"
               aria-label="View name"
             />
-            <label className="flex items-center gap-2 text-xs text-gray-600">
+            <label className="flex items-center gap-2 text-xs text-ink-2">
               <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
               Share with my team
             </label>
-            <label className="flex items-center gap-2 text-xs text-gray-600">
+            <label className="flex items-center gap-2 text-xs text-ink-2">
               <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
               Open this view by default
             </label>
-            {error ? <p className="text-xs text-red-600">{error}</p> : null}
-            <button type="submit" disabled={!name.trim()} className="w-full rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+            {error ? <p className="text-xs text-rose-ink">{error}</p> : null}
+            <button type="submit" disabled={!name.trim()} className="w-full rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
               Save current view
             </button>
           </form>

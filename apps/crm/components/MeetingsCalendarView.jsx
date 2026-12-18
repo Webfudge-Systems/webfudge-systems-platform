@@ -68,7 +68,7 @@ function MeetingEventCard({ arg }) {
 
   return (
     <div
-      className="meeting-cal-event-card w-full min-w-0 overflow-hidden rounded-lg border border-gray-200/90 bg-white py-1.5 pl-2 pr-1.5 text-left shadow-sm ring-1 ring-gray-900/[0.04] transition hover:border-orange-200/80 hover:shadow-md hover:ring-orange-100/60"
+      className="meeting-cal-event-card w-full min-w-0 overflow-hidden rounded-lg border border-line/90 bg-white py-1.5 pl-2 pr-1.5 text-left shadow-sm ring-1 ring-gray-900/[0.04] transition hover:border-accent-soft/80 hover:shadow-card hover:ring-accent-soft/60"
       style={{
         borderLeftWidth: 3,
         borderLeftStyle: 'solid',
@@ -76,16 +76,16 @@ function MeetingEventCard({ arg }) {
         opacity,
       }}
     >
-      <div className="flex items-center gap-1 text-[10px] font-bold tabular-nums uppercase tracking-wide text-gray-500">
-        <span className="text-gray-700">{arg.timeText}</span>
+      <div className="flex items-center gap-1 text-[10px] font-bold tabular-nums uppercase tracking-wide text-ink-2">
+        <span className="text-ink-2">{arg.timeText}</span>
         {meeting?.isVirtual ? (
           <Video className="h-3 w-3 shrink-0 text-sky-500" aria-hidden />
         ) : meeting?.location ? (
-          <MapPin className="h-3 w-3 shrink-0 text-gray-400" aria-hidden title={meeting.location} />
+          <MapPin className="h-3 w-3 shrink-0 text-ink-3" aria-hidden title={meeting.location} />
         ) : null}
       </div>
       <div
-        className={`mt-0.5 truncate text-xs font-semibold leading-snug text-gray-900 ${
+        className={`mt-0.5 truncate text-xs font-semibold leading-snug text-ink ${
           cancelled ? 'line-through decoration-gray-400' : ''
         }`}
       >
@@ -101,12 +101,12 @@ function MeetingEventCard({ arg }) {
         >
           {typeLabel}
         </span>
-        <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[9px] font-semibold text-gray-600 ring-1 ring-gray-200/80">
+        <span className="rounded-md bg-canvas px-1.5 py-0.5 text-[9px] font-semibold text-ink-2 ring-1 ring-line/80">
           {statusLabel}
         </span>
       </div>
       {crm && (
-        <p className="mt-1 truncate text-[10px] font-medium text-gray-400" title={crm}>
+        <p className="mt-1 truncate text-[10px] font-medium text-ink-3" title={crm}>
           {crm}
         </p>
       )}
@@ -166,7 +166,7 @@ export default function MeetingsCalendarView({
   )
 
   return (
-    <div className="meetings-calendar rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm ring-1 ring-gray-900/[0.03]">
+    <div className="meetings-calendar rounded-2xl border border-line/80 bg-white p-4 shadow-sm ring-1 ring-gray-900/[0.03]">
       <style>{`
         .meetings-calendar .fc {
           --fc-border-color: #e5e7eb;
@@ -282,7 +282,7 @@ export default function MeetingsCalendarView({
           color: #ea580c !important;
           border-radius: 0.375rem !important;
         }
-      `}</style>
+ `}</style>
       <FullCalendar
         ref={calendarRef}
         plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}

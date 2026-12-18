@@ -5,7 +5,7 @@ import { ACCOUNTS_SITE } from '../lib/site'
 
 const siteUrl = (process.env.NEXT_PUBLIC_ACCOUNTS_APP_URL || 'http://localhost:3003').replace(/\/$/, '')
 const shareDescription =
-  'A modern workspace for managing your organization—users, roles, departments, security, and compliance.'
+ 'A modern workspace for managing your organization—users, roles, departments, security, and compliance.'
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -16,14 +16,14 @@ export const metadata = {
   description: ACCOUNTS_SITE.description,
   applicationName: ACCOUNTS_SITE.name,
   keywords: [
-    'accounts',
-    'organization admin',
-    'user management',
-    'roles and permissions',
-    'RBAC',
-    'teams',
-    'departments',
-    'audit logs',
+ 'accounts',
+ 'organization admin',
+ 'user management',
+ 'roles and permissions',
+ 'RBAC',
+ 'teams',
+ 'departments',
+ 'audit logs',
   ],
   alternates: {
     canonical: '/',

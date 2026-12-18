@@ -69,12 +69,12 @@ const numberToWords = (num) => {
 };
 
 const STATUS_CONFIG = {
-  DRAFT:    { variant: 'default', label: 'Draft', color: 'bg-gray-100 text-gray-700' },
-  SENT:     { variant: 'info',    label: 'Sent',  color: 'bg-blue-100 text-blue-700' },
-  ACCEPTED: { variant: 'success', label: 'Accepted', color: 'bg-green-100 text-green-700' },
-  REJECTED: { variant: 'danger',  label: 'Rejected', color: 'bg-red-100 text-red-700' },
-  EXPIRED:  { variant: 'warning', label: 'Expired',  color: 'bg-amber-100 text-amber-700' },
-  PENDING_APPROVAL: { variant: 'warning', label: 'Pending approval', color: 'bg-amber-100 text-amber-800' },
+  DRAFT:    { variant: 'default', label: 'Draft', color: 'bg-canvas text-ink-2' },
+  SENT:     { variant: 'info',    label: 'Sent',  color: 'bg-sky-soft text-sky-ink' },
+  ACCEPTED: { variant: 'success', label: 'Accepted', color: 'bg-sage text-sage-ink' },
+  REJECTED: { variant: 'danger',  label: 'Rejected', color: 'bg-rose-soft text-rose-ink' },
+  EXPIRED:  { variant: 'warning', label: 'Expired',  color: 'bg-sand-soft text-sand-ink' },
+  PENDING_APPROVAL: { variant: 'warning', label: 'Pending approval', color: 'bg-sand-soft text-sand-ink' },
 };
 
 // ─── Inline ProposalPreviewDocument (same as new/page.js) ─────────────────────
@@ -290,8 +290,8 @@ export default function ProposalDetailPage() {
   if (notFound) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
-        <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Proposal not found</h2>
+        <FileText className="w-16 h-16 text-ink-3 mx-auto mb-4" />
+        <h2 className="text-xl font-bold text-ink mb-2">Proposal not found</h2>
         <Button onClick={() => router.push('/clients/proposals')} variant="outline"><ArrowLeft className="w-4 h-4 mr-2" />Back to Proposals</Button>
       </div>
     </div>
@@ -319,14 +319,14 @@ export default function ProposalDetailPage() {
       <Modal isOpen={showPreview} onClose={() => setShowPreview(false)} title="Proposal Preview" size="2xl"
         className="max-h-[96vh] flex flex-col" contentClassName="flex flex-col flex-1 overflow-hidden !p-0">
         <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b bg-white">
-          <p className="text-sm text-gray-500">Preview of proposal document</p>
+          <p className="text-sm text-ink-2">Preview of proposal document</p>
           <Button onClick={handleDownloadPDF} disabled={isDownloading}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2">
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2">
             {isDownloading ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> Generating...</> : <><Download className="w-4 h-4" /> Download PDF</>}
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-auto bg-gray-100 p-6">
-          <div className="shadow-2xl mx-auto" style={{ width: '794px', minWidth: '794px' }}>
+        <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
+          <div className="shadow-card mx-auto" style={{ width: '794px', minWidth: '794px' }}>
             <div ref={previewRef}><ProposalPreviewDocument data={proposal} /></div>
           </div>
         </div>
@@ -343,20 +343,20 @@ export default function ProposalDetailPage() {
         closeOnBackdrop={!isDeleting}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-card border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">Are you sure you want to delete this proposal?</p>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">Are you sure you want to delete this proposal?</p>
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
               disabled={isDeleting}
               onClick={() => setDeleteModal(false)}
-              className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+              className="w-full rounded-card border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
             >
               Cancel
             </Button>
@@ -365,7 +365,7 @@ export default function ProposalDetailPage() {
               variant="danger"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto"
+              className="w-full min-w-[9rem] rounded-card py-2.5 sm:w-auto"
             >
               {isDeleting ? 'Deleting…' : 'Delete Proposal'}
             </Button>
@@ -387,13 +387,13 @@ export default function ProposalDetailPage() {
         />
 
         {/* Action bar */}
-        <Card variant="elevated" className="rounded-xl p-3">
+        <Card variant="elevated" className="rounded-card p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="inline-flex min-w-max items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-1.5">
+                <div className="inline-flex min-w-max items-center gap-1.5 rounded-card border border-line bg-canvas/70 p-1.5">
                   <span
-                    className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold shadow-sm ${statusCfg.color}`}
+                    className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold shadow-card ${statusCfg.color}`}
                   >
                     {statusCfg.label}
                   </span>
@@ -402,7 +402,7 @@ export default function ProposalDetailPage() {
                       key={a.key}
                       type="button"
                       onClick={() => handleStatusChange(a.key)}
-                      className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-all hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+                      className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-2 transition-all hover:border-accent-soft hover:bg-accent-soft hover:text-accent"
                     >
                       {a.label}
                     </button>
@@ -416,7 +416,7 @@ export default function ProposalDetailPage() {
                   type="button"
                   onClick={() => window.open(uploadedPdfUrl, '_blank', 'noopener,noreferrer')}
                   variant="outline"
-                  className="h-9 px-3 flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                  className="h-9 px-3 flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
                 >
                   <Download className="w-4 h-4" /> Open PDF
                 </Button>
@@ -425,7 +425,7 @@ export default function ProposalDetailPage() {
                   type="button"
                   onClick={() => setShowPreview(true)}
                   variant="outline"
-                  className="h-9 px-3 flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                  className="h-9 px-3 flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
                 >
                   <Eye className="w-4 h-4" /> Preview
                 </Button>
@@ -433,14 +433,14 @@ export default function ProposalDetailPage() {
               <Button
                 type="button"
                 onClick={() => router.push(`/clients/proposals/${id}/edit`)}
-                className="h-9 px-3 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2"
+                className="h-9 px-3 bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
               >
                 <Pencil className="w-4 h-4" /> Edit
               </Button>
               <button
                 type="button"
                 onClick={() => setDeleteModal(true)}
-                className="h-9 w-9 inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-200 transition-colors"
+                className="h-9 w-9 inline-flex items-center justify-center text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg border border-transparent hover:border-rose-soft transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -450,16 +450,16 @@ export default function ProposalDetailPage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <Card variant="elevated" className="rounded-xl">
+            <Card variant="elevated" className="rounded-card">
               <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1 pr-2">
-                  <h2 className="text-xl font-semibold text-gray-900">Project</h2>
-                  <p className="mt-1.5 text-base text-gray-500">
+                  <h2 className="text-xl font-semibold text-ink">Project</h2>
+                  <p className="mt-1.5 text-base text-ink-2">
                     Key dates, total value, document reference, and overview.
                   </p>
                 </div>
                 <span
-                  className="inline-flex shrink-0 items-center rounded-xl border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 px-4 py-2 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-sm ring-2 ring-orange-200/70"
+                  className="inline-flex shrink-0 items-center rounded-card border border-accent-soft/90 bg-accent-soft px-4 py-2 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-card ring-2 ring-accent-soft/70"
                   title="Document type"
                 >
                   {proposal.documentType || 'PROPOSAL'}
@@ -487,12 +487,12 @@ export default function ProposalDetailPage() {
               ) : null}
 
               {proposal.projectOverview ? (
-                <section className="border-t border-gray-100 pt-4">
+                <section className="border-t border-line pt-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">Overview</h3>
+                    <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">Overview</h3>
                   </div>
-                  <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+                  <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
                     {proposal.projectOverview}
                   </p>
                 </section>
@@ -503,30 +503,30 @@ export default function ProposalDetailPage() {
             <QuoteApprovalCard proposal={proposal} onChange={setProposal} onDownloadPdf={handleDownloadPDF} />
 
             {modules.length > 0 && modules.some((m) => m.name) && (
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Scope of work</h2>
-                  <p className="mt-1.5 text-base text-gray-500">Modules, deliverables, acceptance criteria, and pricing.</p>
+                  <h2 className="text-xl font-semibold text-ink">Scope of work</h2>
+                  <p className="mt-1.5 text-base text-ink-2">Modules, deliverables, acceptance criteria, and pricing.</p>
                 </div>
                 <InfoSection title="Modules" icon={Layers} isFirst>
                   <div className="mb-4 space-y-4">
                     {modules.filter((m) => m.name).map((mod, i) => (
-                      <div key={i} className="border-l-[3px] border-orange-400 py-0.5 pl-4">
+                      <div key={i} className="border-l-[3px] border-accent py-0.5 pl-4">
                         <div className="mb-1 flex items-start justify-between gap-3">
-                          <span className="text-base font-semibold text-gray-900">
+                          <span className="text-base font-semibold text-ink">
                             Module {i + 1} — {mod.name}
                           </span>
                           {mod.price ? (
-                            <span className="shrink-0 text-base font-bold text-orange-600">
+                            <span className="shrink-0 text-base font-bold text-accent">
                               {formatCurrency(mod.price, proposal.currency)}
                             </span>
                           ) : null}
                         </div>
                         {mod.deliverables ? (
-                          <p className="mt-1 text-base leading-snug text-gray-600 whitespace-pre-line">{mod.deliverables}</p>
+                          <p className="mt-1 text-base leading-snug text-ink-2 whitespace-pre-line">{mod.deliverables}</p>
                         ) : null}
                         {mod.acceptanceCriteria ? (
-                          <p className="mt-1 text-base italic leading-snug text-gray-500 whitespace-pre-line">
+                          <p className="mt-1 text-base italic leading-snug text-ink-2 whitespace-pre-line">
                             Acceptance: {mod.acceptanceCriteria}
                           </p>
                         ) : null}
@@ -534,9 +534,9 @@ export default function ProposalDetailPage() {
                     ))}
                   </div>
                 </InfoSection>
-                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
-                  <span className="text-sm font-medium text-gray-600">Total</span>
-                  <span className="text-xl font-bold text-orange-600 tabular-nums">
+                <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+                  <span className="text-sm font-medium text-ink-2">Total</span>
+                  <span className="text-xl font-bold text-accent tabular-nums">
                     {formatCurrency(proposal.totalValue, proposal.currency)}
                   </span>
                 </div>
@@ -544,39 +544,39 @@ export default function ProposalDetailPage() {
             )}
 
             {milestones.some((m) => m.name) && (
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Milestones</h2>
-                  <p className="mt-1.5 text-base text-gray-500">Payment schedule and timeline.</p>
+                  <h2 className="text-xl font-semibold text-ink">Milestones</h2>
+                  <p className="mt-1.5 text-base text-ink-2">Payment schedule and timeline.</p>
                 </div>
                 {proposal.estimatedTimeline ? (
-                  <p className="mb-4 text-base text-gray-600">
-                    <span className="font-semibold text-gray-800">Timeline:</span> {proposal.estimatedTimeline}
+                  <p className="mb-4 text-base text-ink-2">
+                    <span className="font-semibold text-ink">Timeline:</span> {proposal.estimatedTimeline}
                   </p>
                 ) : null}
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-canvas">
                       <tr>
                         {['Milestone', 'Description', 'Payment %', 'Amount'].map((h) => (
                           <th
                             key={h}
-                            className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"
+                            className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-2"
                           >
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line">
                       {milestones.filter((m) => m.name).map((ms, i) => (
-                        <tr key={i} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-semibold text-gray-900">{ms.name}</td>
-                          <td className="px-4 py-3 text-gray-600">{ms.description || '—'}</td>
-                          <td className="px-4 py-3 font-semibold text-orange-600">
+                        <tr key={i} className="hover:bg-canvas">
+                          <td className="px-4 py-3 font-semibold text-ink">{ms.name}</td>
+                          <td className="px-4 py-3 text-ink-2">{ms.description || '—'}</td>
+                          <td className="px-4 py-3 font-semibold text-accent">
                             {ms.paymentPercent ? `${ms.paymentPercent}%` : '—'}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-gray-900 tabular-nums">
+                          <td className="px-4 py-3 font-semibold text-ink tabular-nums">
                             {ms.paymentPercent
                               ? formatCurrency((proposal.totalValue * parseFloat(ms.paymentPercent)) / 100, proposal.currency)
                               : '—'}
@@ -592,16 +592,16 @@ export default function ProposalDetailPage() {
             {(assumptions.some((a) => a?.trim()) ||
               outOfScope.some((o) => o?.trim()) ||
               handoverDeliverables.some((d) => d?.trim())) && (
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Assumptions, scope &amp; handover</h2>
-                  <p className="mt-1.5 text-base text-gray-500">What we assume, what is excluded, and delivery commitments.</p>
+                  <h2 className="text-xl font-semibold text-ink">Assumptions, scope &amp; handover</h2>
+                  <p className="mt-1.5 text-base text-ink-2">What we assume, what is excluded, and delivery commitments.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                   {assumptions.some((a) => a?.trim()) && (
                     <div className="min-w-0">
                       <DetailColumnHeading title="Assumptions" icon={List} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-gray-700">
+                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
                         {assumptions.filter((a) => a?.trim()).map((a, i) => (
                           <li key={i}>{a}</li>
                         ))}
@@ -611,7 +611,7 @@ export default function ProposalDetailPage() {
                   {outOfScope.some((o) => o?.trim()) && (
                     <div className="min-w-0">
                       <DetailColumnHeading title="Out of scope" icon={Layers} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-gray-700">
+                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
                         {outOfScope.filter((o) => o?.trim()).map((o, i) => (
                           <li key={i}>{o}</li>
                         ))}
@@ -621,7 +621,7 @@ export default function ProposalDetailPage() {
                   {handoverDeliverables.some((d) => d?.trim()) && (
                     <div className="min-w-0">
                       <DetailColumnHeading title="Handover deliverables" icon={FileText} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-gray-700">
+                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
                         {handoverDeliverables.filter((d) => d?.trim()).map((d, i) => (
                           <li key={i}>{d}</li>
                         ))}
@@ -634,7 +634,7 @@ export default function ProposalDetailPage() {
           </div>
 
           <div className="space-y-6">
-            <Card variant="elevated" className="rounded-xl">
+            <Card variant="elevated" className="rounded-card">
               <SidebarCardTitle title="Client" icon={Building2} />
               <div className="space-y-4">
                 <InfoRow label="Company" icon={Building2} value={proposal.clientCompanyName} emphasize />
@@ -645,7 +645,7 @@ export default function ProposalDetailPage() {
               </div>
             </Card>
 
-            <Card variant="elevated" className="rounded-xl">
+            <Card variant="elevated" className="rounded-card">
               <SidebarCardTitle title="Prepared by" icon={User} />
               <div className="space-y-4">
                 <InfoRow label="Company" icon={Building2} value={proposal.preparedByCompany} />
@@ -656,7 +656,7 @@ export default function ProposalDetailPage() {
             </Card>
 
             {(proposal.paymentTerms || proposal.taxInfo || proposal.outOfScopeRate || proposal.warrantyDays) && (
-              <Card variant="elevated" className="rounded-xl">
+              <Card variant="elevated" className="rounded-card">
                 <SidebarCardTitle title="Billing" icon={IndianRupee} />
                 <div className="space-y-4">
                   {proposal.outOfScopeRate ? (

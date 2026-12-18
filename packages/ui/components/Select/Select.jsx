@@ -16,7 +16,7 @@ const PREFERRED_LIST_MAX_PX = 208 // matches max-h-52
 
 /** Visible scrollbar for searchable dropdown lists (Windows overlay scrollbars, portaled menus). */
 const SCROLLABLE_OPTIONS_LIST_CLASS =
-  'min-h-0 overflow-y-scroll overscroll-contain [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:rgb(156_163_175)_rgb(243_244_246)] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-400 hover:[&::-webkit-scrollbar-thumb]:bg-gray-500'
+ 'min-h-0 overflow-y-scroll overscroll-contain [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:#CFCDC2_transparent] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CFCDC2] hover:[&::-webkit-scrollbar-thumb]:bg-ink-3'
 
 function normalizeValue(value) {
   if (value == null) return ''
@@ -237,15 +237,15 @@ function SearchableSelect({
   }
 
   const triggerClasses = twMerge(
-    'flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-white text-left text-gray-900 shadow-sm',
-    'py-2.5 pr-10',
+ 'flex w-full items-center justify-between gap-2 rounded-ctl border border-line bg-white text-left text-ink ',
+ 'py-2.5 pr-10',
     Icon ? 'pl-10' : 'px-3',
-    'focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent',
-    'transition-colors duration-200',
-    'disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500',
-    error && 'border-red-300',
-    open && !className && 'border-orange-500 ring-2 ring-orange-500 ring-offset-0',
-    !selectedOption && allowEmpty && 'text-gray-500',
+ 'focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/60',
+ 'transition-colors duration-200',
+ 'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2',
+    error && 'border-rose-soft',
+    open && !className && 'border-accent ring-2 ring-accent/25',
+    !selectedOption && allowEmpty && 'text-ink-2',
     className
   )
 
@@ -253,11 +253,11 @@ function SearchableSelect({
     <div
       ref={menuRef}
       className={clsx(
-        'flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg',
+ 'flex flex-col overflow-hidden rounded-ctl border border-line bg-white shadow-card',
         menuPortal
           ? 'fixed z-[200]'
           : clsx(
-              'absolute left-0 right-0 z-50',
+ 'absolute left-0 right-0 z-50',
               menuCoords.placement === 'above' ? 'bottom-full mb-1' : 'top-full mt-1'
             ),
         listClassName
@@ -275,7 +275,7 @@ function SearchableSelect({
       }
       onMouseDown={(event) => event.stopPropagation()}
     >
-      <div className="shrink-0 border-b border-gray-100 p-2">
+      <div className="shrink-0 border-b border-line p-2">
         {addMode ? (
           <div className="flex items-center gap-2">
             <input
@@ -284,7 +284,7 @@ function SearchableSelect({
               value={addInput}
               onChange={(event) => setAddInput(event.target.value)}
               placeholder="Enter industry name"
-              className="min-w-0 flex-1 rounded-md border border-gray-200 py-2 px-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="min-w-0 flex-1 rounded-ctl border border-line py-2 px-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent/25"
               onKeyDown={(event) => {
                 event.stopPropagation()
                 if (event.key === 'Enter') {
@@ -302,7 +302,7 @@ function SearchableSelect({
               type="button"
               title="Add industry"
               aria-label="Add industry"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-orange-600 text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ctl bg-accent text-white hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent/25"
               onClick={() => confirmCustomAdd(addInput)}
             >
               <Check className="h-4 w-4" />
@@ -311,7 +311,7 @@ function SearchableSelect({
               type="button"
               title="Cancel"
               aria-label="Cancel add industry"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ctl border border-line text-ink-2 hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-accent/25"
               onClick={() => {
                 setAddMode(false)
                 setAddInput('')
@@ -323,14 +323,14 @@ function SearchableSelect({
         ) : (
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
               <input
                 ref={searchRef}
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-md border border-gray-200 py-2 pl-8 pr-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full rounded-ctl border border-line py-2 pl-8 pr-2 text-sm text-ink placeholder:text-ink-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent/25"
                 onKeyDown={(event) => event.stopPropagation()}
               />
             </div>
@@ -339,7 +339,7 @@ function SearchableSelect({
                 type="button"
                 title="Add industry"
                 aria-label="Add industry"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 text-orange-600 hover:border-orange-200 hover:bg-orange-50 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ctl border border-line text-accent hover:border-accent-soft hover:bg-accent-soft focus:outline-none focus:ring-2 focus:ring-accent/25"
                 onClick={() => {
                   setAddMode(true)
                   setQuery('')
@@ -363,7 +363,7 @@ function SearchableSelect({
         }
       >
         {filteredOptions.length === 0 && !customAddLabel ? (
-          <li className="px-3 py-2 text-sm text-gray-500">No matches</li>
+          <li className="px-3 py-2 text-sm text-ink-2">No matches</li>
         ) : (
           filteredOptions.map((row) => {
             const selected = row.value === normalizedValue
@@ -375,10 +375,10 @@ function SearchableSelect({
                   aria-selected={selected}
                   disabled={row.disabled}
                   className={clsx(
-                    'flex w-full px-3 py-2 text-left text-sm',
+ 'flex w-full px-3 py-2 text-left text-sm',
                     selected
-                      ? 'bg-orange-50 font-medium text-orange-900'
-                      : 'text-gray-800 hover:bg-gray-50',
+                      ? 'bg-accent-soft font-medium text-ink'
+                      : 'text-ink hover:bg-canvas',
                     row.disabled && 'cursor-not-allowed opacity-50'
                   )}
                   onClick={() => {
@@ -393,12 +393,12 @@ function SearchableSelect({
           })
         )}
         {customAddLabel ? (
-          <li role="presentation" className="border-t border-gray-100">
+          <li role="presentation" className="border-t border-line">
             <button
               type="button"
               role="option"
               aria-selected={normalizedValue === customAddLabel}
-              className="flex w-full px-3 py-2 text-left text-sm font-medium text-orange-700 hover:bg-orange-50"
+              className="flex w-full px-3 py-2 text-left text-sm font-medium text-accent hover:bg-accent-soft"
               onClick={() => pick(customAddLabel, { isCustom: true })}
             >
               <span className="min-w-0 truncate">Add &ldquo;{customAddLabel}&rdquo;</span>
@@ -412,15 +412,15 @@ function SearchableSelect({
   return (
     <div className={clsx('w-full', containerClassName)} ref={rootRef} {...props}>
       {label ? (
-        <label htmlFor={controlId} className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor={controlId} className="mb-1 block text-sm font-medium text-ink-2">
           {label}
-          {required ? <span className="ml-1 text-red-500">*</span> : null}
+          {required ? <span className="ml-1 text-rose-ink">*</span> : null}
         </label>
       ) : null}
       <div className="relative">
         {Icon ? (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Icon className="h-5 w-5 text-gray-400" />
+            <Icon className="h-5 w-5 text-ink-3" />
           </div>
         ) : null}
         <button
@@ -443,8 +443,8 @@ function SearchableSelect({
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
           <ChevronDown
             className={clsx(
-              'h-5 w-5 transition-transform',
-              chevronClassName || 'text-gray-400',
+ 'h-5 w-5 transition-transform',
+              chevronClassName || 'text-ink-3',
               open && 'rotate-180'
             )}
           />
@@ -454,7 +454,7 @@ function SearchableSelect({
       {open && menuPortal && typeof document !== 'undefined'
         ? createPortal(menuPanel, document.body)
         : null}
-      {error ? <p className="mt-1 text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-sm text-rose-ink">{error}</p> : null}
     </div>
   )
 }
@@ -523,25 +523,25 @@ export function Select({
   return (
     <div className={clsx('w-full', containerClassName)}>
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-ink-2 mb-1">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-rose-ink ml-1">*</span>}
         </label>
       )}
       <div className="relative">
         {Icon && (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Icon className="h-5 w-5 text-gray-400" />
+            <Icon className="h-5 w-5 text-ink-3" />
           </div>
         )}
         <select
           className={twMerge(
-            'block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2.5 pr-10 text-sm text-gray-900 shadow-none',
+ 'block w-full appearance-none rounded-ctl border border-line bg-white px-3 py-2.5 pr-10 text-sm text-ink shadow-none',
             Icon && 'pl-10',
-            'focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20',
-            'transition-colors duration-200',
-            'disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500',
-            error && 'border-red-300',
+ 'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
+ 'transition-colors duration-200',
+ 'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2',
+            error && 'border-rose-soft',
             className
           )}
           onChange={handleChange}
@@ -557,10 +557,10 @@ export function Select({
           ))}
         </select>
         <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-          <ChevronDown className="h-5 w-5 text-gray-400" />
+          <ChevronDown className="h-5 w-5 text-ink-3" />
         </div>
       </div>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-rose-ink">{error}</p>}
     </div>
   )
 }

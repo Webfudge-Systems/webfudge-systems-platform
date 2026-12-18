@@ -22,8 +22,8 @@ function getEdgePath(sx, sy, tx, ty) {
 
 const HANDLE_COLORS = {
   output: '#fb923c',
-  'output-true': '#4ade80',
-  'output-false': '#f87171',
+ 'output-true': '#4ade80',
+ 'output-false': '#f87171',
 };
 
 function EdgePath({ edge, nodes, onDelete }) {
@@ -309,7 +309,7 @@ function AutomationCanvas({
   const svgH = 4000;
 
   return (
-    <div className="relative flex-1 bg-gray-50 overflow-hidden">
+    <div className="relative flex-1 bg-canvas overflow-hidden">
       {/* Canvas */}
       <div
         ref={canvasRef}
@@ -396,21 +396,21 @@ function AutomationCanvas({
       <div className="absolute bottom-4 right-4 flex flex-col gap-1 z-20">
         <button
           onClick={() => zoom(1)}
-          className="w-8 h-8 bg-white border border-gray-200 rounded-lg shadow-sm flex items-center justify-center hover:bg-gray-50 transition-colors text-gray-600"
+          className="w-8 h-8 bg-white border border-line rounded-lg shadow-sm flex items-center justify-center hover:bg-canvas transition-colors text-ink-2"
           title="Zoom in"
         >
           <ZoomIn className="w-4 h-4" />
         </button>
         <button
           onClick={() => zoom(-1)}
-          className="w-8 h-8 bg-white border border-gray-200 rounded-lg shadow-sm flex items-center justify-center hover:bg-gray-50 transition-colors text-gray-600"
+          className="w-8 h-8 bg-white border border-line rounded-lg shadow-sm flex items-center justify-center hover:bg-canvas transition-colors text-ink-2"
           title="Zoom out"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
         <button
           onClick={resetView}
-          className="w-8 h-8 bg-white border border-gray-200 rounded-lg shadow-sm flex items-center justify-center hover:bg-gray-50 transition-colors text-gray-600"
+          className="w-8 h-8 bg-white border border-line rounded-lg shadow-sm flex items-center justify-center hover:bg-canvas transition-colors text-ink-2"
           title="Reset view"
         >
           <Maximize2 className="w-3.5 h-3.5" />
@@ -419,7 +419,7 @@ function AutomationCanvas({
 
       {/* Zoom indicator */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-        <span className="text-xs text-gray-400 bg-white/80 px-2 py-0.5 rounded-full border border-gray-200 shadow-sm">
+        <span className="text-xs text-ink-3 bg-white/80 px-2 py-0.5 rounded-full border border-line shadow-sm">
           {Math.round(scale * 100)}%
         </span>
       </div>
@@ -428,13 +428,13 @@ function AutomationCanvas({
       {nodes.length <= 1 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <div className="text-center">
-            <div className="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-dashed border-orange-200 flex items-center justify-center mx-auto mb-3">
+            <div className="w-16 h-16 rounded-2xl bg-accent-soft border-2 border-dashed border-accent-soft flex items-center justify-center mx-auto mb-3">
               <svg className="w-7 h-7 text-orange-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                   d="M12 4v16m8-8H4" />
               </svg>
             </div>
-            <p className="text-sm font-medium text-gray-400">Drag nodes from the left panel</p>
+            <p className="text-sm font-medium text-ink-3">Drag nodes from the left panel</p>
             <p className="text-xs text-gray-300 mt-1">to build your automation workflow</p>
           </div>
         </div>

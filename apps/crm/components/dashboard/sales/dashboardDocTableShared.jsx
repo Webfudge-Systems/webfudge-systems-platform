@@ -15,7 +15,7 @@ export function DashboardDocRowActions({ viewHref, editHref }) {
         href={viewHref}
         variant="ghost"
         size="sm"
-        className="!px-1.5 !py-1.5 text-teal-600 hover:bg-teal-50"
+        className="!px-1.5 !py-1.5 text-sage-ink hover:bg-sage"
         title="View"
       >
         <Eye className="h-4 w-4" aria-hidden />
@@ -25,7 +25,7 @@ export function DashboardDocRowActions({ viewHref, editHref }) {
         href={editHref}
         variant="ghost"
         size="sm"
-        className="!px-1.5 !py-1.5 text-orange-600 hover:bg-orange-50"
+        className="!px-1.5 !py-1.5 text-accent hover:bg-accent-soft"
         title="Edit"
       >
         <Pencil className="h-4 w-4" aria-hidden />

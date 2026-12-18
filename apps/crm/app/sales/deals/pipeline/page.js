@@ -271,8 +271,8 @@ export default function PipelinePage() {
               onClick={() => selectPipeline(p.id)}
               className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
                 p.id === pipelineId
-                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
-                  : 'border-gray-200 bg-white text-gray-700 hover:border-orange-300 hover:text-orange-700'
+                  ? 'border-accent bg-accent text-white shadow-sm'
+                  : 'border-line bg-white text-ink-2 hover:border-accent-soft hover:text-accent'
               }`}
             >
               {p.name}
@@ -282,7 +282,7 @@ export default function PipelinePage() {
       ) : null}
 
       {moveError ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {moveError}
         </p>
       ) : null}
@@ -307,25 +307,25 @@ export default function PipelinePage() {
         onFilterClick={() => {}}
       />
 
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         {loading ? (
           <div className="flex min-h-[420px] flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading pipeline…" />
           </div>
         ) : allDeals.length === 0 && !searchQuery ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-10 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
-              <Briefcase className="h-7 w-7 text-gray-400" />
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-canvas">
+              <Briefcase className="h-7 w-7 text-ink-3" />
             </div>
-            <h3 className="text-base font-semibold text-gray-800">No deals yet</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <h3 className="text-base font-semibold text-ink">No deals yet</h3>
+            <p className="mt-1 text-sm text-ink-2">
               {canCreateDeals ? 'Create your first deal to start building the pipeline.' : 'No deals are available yet.'}
             </p>
             {canCreateDeals ? (
               <button
                 type="button"
                 onClick={() => router.push('/sales/deals/new')}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 active:opacity-80"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90 active:opacity-80"
               >
                 <Plus className="h-4 w-4" />
                 Add Deal

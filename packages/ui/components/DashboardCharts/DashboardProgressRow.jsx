@@ -3,14 +3,14 @@
 import { Avatar } from '../Avatar'
 
 const BAR_COLORS = {
-  orange: 'bg-orange-500',
-  blue: 'bg-blue-500',
-  green: 'bg-green-500',
-  purple: 'bg-purple-500',
-  red: 'bg-red-500',
-  pink: 'bg-pink-500',
-  teal: 'bg-teal-500',
-  indigo: 'bg-indigo-500',
+  orange: 'bg-accent',
+  blue: 'bg-sky-ink',
+  green: 'bg-sage-ink',
+  purple: 'bg-ink-2',
+  red: 'bg-rose-ink',
+  pink: 'bg-rose-ink',
+  teal: 'bg-sage-ink',
+  indigo: 'bg-sky-ink',
 }
 
 /** Compact progress row for dashboard insight lists (workload, project progress, etc.) */
@@ -19,7 +19,7 @@ export default function DashboardProgressRow({
   meta,
   percent = 0,
   avatarFallback,
-  avatarClassName = 'bg-orange-500 text-white',
+  avatarClassName = 'bg-accent-soft text-accent',
   barColor = 'orange',
   avatarSrc,
   showPercent = true,
@@ -38,17 +38,17 @@ export default function DashboardProgressRow({
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="min-w-0 truncate text-xs font-semibold text-gray-900" title={label}>
+          <p className="min-w-0 truncate text-xs font-semibold text-ink" title={label}>
             {label}
           </p>
           {meta ? (
-            <span className="shrink-0 text-[10px] text-gray-500" title={meta}>
+            <span className="shrink-0 text-[10px] text-ink-3" title={meta}>
               {meta}
             </span>
           ) : null}
         </div>
         <div className="mt-1 flex items-center gap-2">
-          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200/90">
+          <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-canvas-2">
             <div
               className={`h-full rounded-full transition-all duration-300 ${barClass}`}
               style={{ width: `${Math.max(value, value > 0 ? 4 : 0)}%` }}
@@ -60,7 +60,7 @@ export default function DashboardProgressRow({
             />
           </div>
           {showPercent ? (
-            <span className="w-8 shrink-0 text-right text-[11px] font-bold tabular-nums text-gray-700">
+            <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-ink-2">
               {value}%
             </span>
           ) : null}

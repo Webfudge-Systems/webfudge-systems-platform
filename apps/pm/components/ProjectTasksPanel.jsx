@@ -84,13 +84,13 @@ const DEFAULT_COLUMN_VISIBILITY = {
 };
 
 const REORDERABLE_COLUMN_KEYS = [
-  'name',
-  'status',
-  'priority',
-  'assigner',
-  'assignees',
-  'startDate',
-  'dueDate',
+ 'name',
+ 'status',
+ 'priority',
+ 'assigner',
+ 'assignees',
+ 'startDate',
+ 'dueDate',
 ];
 
 const STATUS_TABS = [
@@ -455,13 +455,13 @@ export default function ProjectTasksPanel({
           const commentCount = Number(commentCountsByTaskId[String(row.id)] || 0);
           return (
             <div className="flex min-w-0 max-w-full items-start gap-3">
-              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-2">
                   <button
                     type="button"
                     onClick={() => router.push(`/tasks/${row.id}`)}
-                    className="min-w-0 flex-1 text-left hover:text-orange-600"
+                    className="min-w-0 flex-1 text-left hover:text-accent"
                   >
                     <TableCellTitleSubtitle
                       title={row.name}
@@ -486,9 +486,9 @@ export default function ProjectTasksPanel({
                     }}
                     className={`relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition ${
                       commentCount > 0
-                        ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-white hover:text-gray-700'
-                    } ${commentComposerMenu?.id === row.id ? 'border-gray-300 bg-white text-gray-700' : ''} ${
+                        ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+                        : 'border-transparent text-ink-2 hover:border-line hover:bg-white hover:text-ink-2'
+                    } ${commentComposerMenu?.id === row.id ? 'border-line bg-white text-ink-2' : ''} ${
                       commentCount > 0 ? '' : 'opacity-0 group-hover:opacity-100'
                     }`}
                     aria-label={`Comment on ${row.name || 'task'}`}
@@ -497,7 +497,7 @@ export default function ProjectTasksPanel({
                     <MessageSquarePlus className="h-3.5 w-3.5" />
                     {commentCount > 0 ? (
                       <span
-                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"
+                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
                         aria-hidden
                       />
                     ) : null}
@@ -560,9 +560,9 @@ export default function ProjectTasksPanel({
                 fallback={empty ? '?' : derived.avatarFallback}
                 alt={label || 'Reporter'}
                 size="sm"
-                className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-gray-600' : 'bg-gray-600'}`}
+                className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
               />
-              <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-gray-400' : 'text-gray-900'}`}>
+              <span className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${empty ? 'text-ink-3' : 'text-ink'}`}>
                 {empty ? '—' : label}
               </span>
             </div>
@@ -576,7 +576,7 @@ export default function ProjectTasksPanel({
         render: (_, row) => (
           <div className="min-w-[140px] py-0.5" onClick={(event) => event.stopPropagation()}>
             {row.assignmentPending ? (
-              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-sand-ink">
                 Pending approval
               </span>
             ) : null}
@@ -625,7 +625,7 @@ export default function ProjectTasksPanel({
         label: 'DUE DATE',
         defaultWidth: '120px',
         render: (_, row) => (
-          <div className={isTaskOverdue(row) ? '[&_.font-semibold]:text-red-700 [&_.text-gray-500]:text-red-600/90' : ''}>
+          <div className={isTaskOverdue(row) ? '[&_.font-semibold]:text-rose-ink [&_.text-ink-2]:text-rose-ink/90' : ''}>
             <TableCellCreated dateString={row.dueDate} dateMode="calendar" />
           </div>
         ),
@@ -641,7 +641,7 @@ export default function ProjectTasksPanel({
           <div className="flex min-w-[220px] items-center gap-0.5" onClick={(event) => event.stopPropagation()}>
             <PMRowActions
               wrapperClassName="flex shrink-0 items-center"
-              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-teal-600 transition hover:bg-teal-50"
+              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-sage-ink transition hover:bg-sage"
               items={[
                 { label: 'View', icon: Eye, onClick: () => router.push(`/tasks/${row.id}`) },
                 ...(canEditTaskInPm(row, currentUserId)
@@ -657,7 +657,7 @@ export default function ProjectTasksPanel({
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit task"
               onClick={(event) => {
                 event.stopPropagation();
@@ -670,7 +670,7 @@ export default function ProjectTasksPanel({
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50"
+              className="p-2 text-accent hover:bg-accent-soft"
               title="Copy link"
               onClick={(event) => {
                 event.stopPropagation();
@@ -683,7 +683,7 @@ export default function ProjectTasksPanel({
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete task"
               onClick={(event) => {
                 event.stopPropagation();
@@ -760,12 +760,12 @@ export default function ProjectTasksPanel({
         />
       </div>
 
-      <div className="text-sm text-gray-600">
+      <div className="text-sm text-ink-2">
         {tasksLoading ? (
-          <span className="text-gray-400">Loading tasks…</span>
+          <span className="text-ink-3">Loading tasks…</span>
         ) : (
           <>
-            Showing <span className="font-semibold text-gray-900">{totalTableRows}</span> result
+            Showing <span className="font-semibold text-ink">{totalTableRows}</span> result
             {totalTableRows !== 1 ? 's' : ''}
             {totalTableRows > TABLE_PAGE_SIZE ? (
               <>
@@ -777,7 +777,7 @@ export default function ProjectTasksPanel({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
         {tasksLoading ? (
           <div className="p-12">
             <TableSkeleton rows={5} columns={8} />
@@ -835,7 +835,7 @@ export default function ProjectTasksPanel({
                 totalItems={totalTableRows}
                 itemsPerPage={TABLE_PAGE_SIZE}
                 onPageChange={setTablePage}
-                className="border-t border-gray-200 bg-gray-50"
+                className="border-t border-line bg-canvas"
               />
             ) : null}
           </>
@@ -851,21 +851,21 @@ export default function ProjectTasksPanel({
             triggerEl: commentComposerMenu.triggerEl,
           }}
           onClose={closeCommentComposer}
-          menuClassName="w-[360px] rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl"
+          menuClassName="w-[360px] rounded-2xl border border-line bg-white p-0 shadow-card"
           menuWidthPx={360}
         >
           <div className="overflow-hidden rounded-2xl">
-            <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-4 py-3">
+            <div className="border-b border-line bg-white px-4 py-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-gray-900">Comments</p>
-                <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">
+                <p className="text-sm font-semibold text-ink">Comments</p>
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                   {Array.isArray(taskComments) ? taskComments.length : 0}
                 </span>
               </div>
-              <p className="mt-1 truncate text-xs text-gray-500">{activeCommentTask.name || 'Task'}</p>
+              <p className="mt-1 truncate text-xs text-ink-2">{activeCommentTask.name || 'Task'}</p>
             </div>
 
-            <div className="max-h-56 overflow-y-auto bg-gray-50/50 px-4 py-3">
+            <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
               {commentLoadingTaskId === activeCommentTask.id ? (
                 <div className="py-4">
                   <LoadingSpinner size="sm" message="Loading comments..." />
@@ -873,7 +873,7 @@ export default function ProjectTasksPanel({
               ) : taskComments.length > 0 ? (
                 <div className="relative">
                   <div
-                    className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-gradient-to-b from-orange-400/90 via-orange-200 to-gray-200"
+                    className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-accent"
                     aria-hidden
                   />
                   <ul className="relative m-0 list-none space-y-3 p-0 pr-1" role="list">
@@ -887,12 +887,12 @@ export default function ProjectTasksPanel({
                             className="shadow-sm ring-2 ring-white"
                           />
                         </div>
-                        <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 shadow-sm">
+                        <div className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm">
                           <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <p className="text-xs font-semibold text-gray-800">{actorDisplay(row.actor)}</p>
-                            <span className="text-xs text-gray-400">• {formatCommentTime(row.createdAt)}</span>
+                            <p className="text-xs font-semibold text-ink">{actorDisplay(row.actor)}</p>
+                            <span className="text-xs text-ink-3">• {formatCommentTime(row.createdAt)}</span>
                           </div>
-                          <p className="whitespace-pre-wrap break-words text-sm text-gray-700">
+                          <p className="whitespace-pre-wrap break-words text-sm text-ink-2">
                             <ChatMessageText text={commentTextFromMeta(row.meta)} />
                           </p>
                         </div>
@@ -901,15 +901,15 @@ export default function ProjectTasksPanel({
                   </ul>
                 </div>
               ) : (
-                <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-3 text-xs text-gray-500">
+                <p className="rounded-lg border border-dashed border-line bg-white px-3 py-3 text-xs text-ink-2">
                   No comments yet. Start the thread.
                 </p>
               )}
             </div>
 
-            <div className="space-y-2.5 border-t border-gray-100 bg-white px-4 py-3">
+            <div className="space-y-2.5 border-t border-line bg-white px-4 py-3">
               {commentError ? (
-                <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">{commentError}</p>
+                <p className="rounded-md border border-rose-soft bg-rose-soft px-2 py-1.5 text-xs text-rose-ink">{commentError}</p>
               ) : null}
 
               <Textarea
@@ -919,7 +919,7 @@ export default function ProjectTasksPanel({
                 resize="none"
                 autoFocus
                 placeholder="Add a comment..."
-                className="rounded-xl border-orange-200 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-orange-500/20"
+                className="rounded-xl border-accent-soft text-sm text-ink placeholder:text-ink-3 focus:ring-accent/20"
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') {
                     e.preventDefault();
@@ -932,7 +932,7 @@ export default function ProjectTasksPanel({
                 }}
               />
               <div className="flex items-center justify-between">
-                <p className="text-[11px] text-gray-400">Enter to post, Shift+Enter for new line</p>
+                <p className="text-[11px] text-ink-3">Enter to post, Shift+Enter for new line</p>
                 <div className="flex items-center gap-2">
                   <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                     Cancel
@@ -963,9 +963,9 @@ export default function ProjectTasksPanel({
           size="sm"
         >
           <div className="space-y-5">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink-2">
               Convert{' '}
-              <span className="font-semibold text-gray-900">{promoteModal.task?.name || 'this subtask'}</span>{' '}
+              <span className="font-semibold text-ink">{promoteModal.task?.name || 'this subtask'}</span>{' '}
               into a standalone major task? It will no longer appear under its parent.
             </p>
             <div className="flex justify-end gap-3">

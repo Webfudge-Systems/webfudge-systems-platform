@@ -10,23 +10,23 @@ import { Button, Card, LoadingSpinner } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plusDays = (day, n) => {
   const [y, m, d] = day.split('-').map(Number);
   return ymd(new Date(y, m - 1, d + n));
 };
 const fmt = (d) => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—');
-const STATUS_CLS = { planned: 'bg-gray-100 text-gray-700', active: 'bg-blue-50 text-blue-700', completed: 'bg-emerald-50 text-emerald-700' };
+const STATUS_CLS = { planned: 'bg-canvas text-ink-2', active: 'bg-sky-soft text-sky-ink', completed: 'bg-sage text-sage-ink' };
 
 function TaskRow({ t, right }) {
   return (
     <li className="flex items-center gap-2 px-3 py-2 text-sm">
-      <Link href={`/tasks/${t.id}`} className={`min-w-0 flex-1 truncate ${t.status === 'COMPLETED' ? 'text-gray-400 line-through' : 'text-gray-900'} hover:text-orange-600`}>
+      <Link href={`/tasks/${t.id}`} className={`min-w-0 flex-1 truncate ${t.status === 'COMPLETED' ? 'text-ink-3 line-through' : 'text-ink'} hover:text-accent`}>
         {t.name}
       </Link>
-      <span className="hidden w-28 truncate text-xs text-gray-500 sm:block">{t.assignee?.name || 'Unassigned'}</span>
-      <span className={`w-12 text-right text-xs tabular-nums ${t.points ? 'text-gray-700' : 'text-amber-600'}`} title={t.points ? 'Story points' : 'No story points'}>
+      <span className="hidden w-28 truncate text-xs text-ink-2 sm:block">{t.assignee?.name || 'Unassigned'}</span>
+      <span className={`w-12 text-right text-xs tabular-nums ${t.points ? 'text-ink-2' : 'text-sand-ink'}`} title={t.points ? 'Story points' : 'No story points'}>
         {t.points || '?'} pt
       </span>
       {right}
@@ -105,7 +105,7 @@ export default function ProjectSprintsPanel({ projectId }) {
   return (
     <div className="space-y-4">
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -116,7 +116,7 @@ export default function ProjectSprintsPanel({ projectId }) {
             key={s.id}
             type="button"
             onClick={() => setSelectedId(s.id)}
-            className={`rounded-full border px-3 py-1 text-sm ${selectedId === s.id ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-gray-300 text-gray-700 hover:border-gray-400'}`}
+            className={`rounded-full border px-3 py-1 text-sm ${selectedId === s.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2 hover:border-line'}`}
           >
             {s.name}
             <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-medium uppercase ${STATUS_CLS[s.status]}`}>{s.status}</span>
@@ -128,11 +128,11 @@ export default function ProjectSprintsPanel({ projectId }) {
             New sprint
           </Button>
         ) : null}
-        {data.averageVelocity != null ? <span className="ml-auto text-sm text-gray-600">Avg velocity (last 3): <strong>{data.averageVelocity} pt</strong></span> : null}
+        {data.averageVelocity != null ? <span className="ml-auto text-sm text-ink-2">Avg velocity (last 3): <strong>{data.averageVelocity} pt</strong></span> : null}
       </div>
 
       {creating ? (
-        <Card className="border border-orange-200 bg-orange-50/40 p-4">
+        <Card className="bg-accent-soft/40 p-4">
           <form
             className="grid gap-3 md:grid-cols-4"
             onSubmit={async (e) => {
@@ -145,19 +145,19 @@ export default function ProjectSprintsPanel({ projectId }) {
             }}
           >
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Name</span>
+              <span className="mb-1 block font-medium text-ink-2">Name</span>
               <input className={inputClass} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={`Sprint ${data.sprints.length + 1}`} required />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Starts</span>
+              <span className="mb-1 block font-medium text-ink-2">Starts</span>
               <input type="date" className={inputClass} value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value, endDate: plusDays(e.target.value, 13) }))} required />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Ends</span>
+              <span className="mb-1 block font-medium text-ink-2">Ends</span>
               <input type="date" className={inputClass} value={form.endDate} min={form.startDate} onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))} required />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Goal (optional)</span>
+              <span className="mb-1 block font-medium text-ink-2">Goal (optional)</span>
               <input className={inputClass} value={form.goal} onChange={(e) => setForm((f) => ({ ...f, goal: e.target.value }))} />
             </label>
             <div className="flex justify-end gap-2 md:col-span-4">
@@ -173,18 +173,18 @@ export default function ProjectSprintsPanel({ projectId }) {
       ) : null}
 
       {!data.sprints.length && !creating ? (
-        <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+        <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-ink-2">
           No sprints yet. {canPlan ? 'Create a 2-week sprint, pull tasks in from the backlog and start it.' : 'The project manager can plan sprints here.'}
         </p>
       ) : null}
 
       {sprint ? (
         <div className="grid gap-4 xl:grid-cols-3">
-          <Card className="space-y-4 border border-gray-200 p-5 xl:col-span-2">
+          <Card className="space-y-4 border border-line p-5 xl:col-span-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-gray-900">{sprint.name}</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="text-base font-semibold text-ink">{sprint.name}</h3>
+                <p className="text-sm text-ink-2">
                   {fmt(sprint.startDate)} – {fmt(sprint.endDate)}
                   {sprint.goal ? ` · ${sprint.goal}` : ''}
                 </p>
@@ -220,9 +220,9 @@ export default function ProjectSprintsPanel({ projectId }) {
                 ['Committed', sprint.committedPoints == null ? '—' : `${sprint.committedPoints} pt`],
                 ['Without points', sprint.unpointed],
               ].map(([l, v]) => (
-                <div key={l} className="rounded-lg border border-gray-200 p-3">
-                  <p className="text-lg font-semibold text-gray-900">{v}</p>
-                  <p className="text-xs text-gray-600">{l}</p>
+                <div key={l} className="rounded-lg border border-line p-3">
+                  <p className="text-lg font-semibold text-ink">{v}</p>
+                  <p className="text-xs text-ink-2">{l}</p>
                 </div>
               ))}
             </div>
@@ -242,35 +242,35 @@ export default function ProjectSprintsPanel({ projectId }) {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">Burndown appears once sprint tasks have story points.</p>
+              <p className="text-sm text-ink-2">Burndown appears once sprint tasks have story points.</p>
             )}
 
-            <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+            <ul className="divide-y divide-line rounded-lg border border-line">
               {sprint.tasks.map((t) => (
                 <TaskRow
                   key={t.id}
                   t={t}
                   right={
                     canPlan && sprint.status !== 'completed' ? (
-                      <button type="button" className="text-xs text-gray-400 hover:text-red-600" onClick={() => run(() => strapiClient.put(`/sprints/${sprint.id}/tasks`, { data: { remove: [t.id] } }))} aria-label={`Move ${t.name} back to backlog`}>
+                      <button type="button" className="text-xs text-ink-3 hover:text-rose-ink" onClick={() => run(() => strapiClient.put(`/sprints/${sprint.id}/tasks`, { data: { remove: [t.id] } }))} aria-label={`Move ${t.name} back to backlog`}>
                         Remove
                       </button>
                     ) : null
                   }
                 />
               ))}
-              {!sprint.tasks.length ? <li className="px-3 py-6 text-center text-sm text-gray-500">No tasks in this sprint yet.</li> : null}
+              {!sprint.tasks.length ? <li className="px-3 py-6 text-center text-sm text-ink-2">No tasks in this sprint yet.</li> : null}
             </ul>
           </Card>
 
           <div className="space-y-4">
             {canPlan && sprint.status !== 'completed' ? (
-              <Card className="space-y-3 border border-gray-200 p-5">
+              <Card className="space-y-3 border border-line p-5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-gray-900">Backlog</h3>
-                  <span className="text-xs text-gray-500">{data.backlog.length} open</span>
+                  <h3 className="text-base font-semibold text-ink">Backlog</h3>
+                  <span className="text-xs text-ink-2">{data.backlog.length} open</span>
                 </div>
-                <ul className="max-h-80 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200">
+                <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line">
                   {data.backlog.map((t) => (
                     <TaskRow
                       key={t.id}
@@ -292,7 +292,7 @@ export default function ProjectSprintsPanel({ projectId }) {
                       }
                     />
                   ))}
-                  {!data.backlog.length ? <li className="px-3 py-6 text-center text-sm text-gray-500">Backlog is empty.</li> : null}
+                  {!data.backlog.length ? <li className="px-3 py-6 text-center text-sm text-ink-2">Backlog is empty.</li> : null}
                 </ul>
                 <Button
                   className="w-full"
@@ -305,7 +305,7 @@ export default function ProjectSprintsPanel({ projectId }) {
                   {pickedPoints ? ` (${pickedPoints} pt)` : ''}
                 </Button>
                 {data.averageVelocity != null ? (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-2">
                     Team usually completes ~{data.averageVelocity} pt per sprint; this sprint has {sprint.points} pt.
                   </p>
                 ) : null}
@@ -313,9 +313,9 @@ export default function ProjectSprintsPanel({ projectId }) {
             ) : null}
 
             {data.velocity.length ? (
-              <Card className="space-y-2 border border-gray-200 p-5">
-                <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-                  <Flag className="h-4 w-4 text-orange-600" aria-hidden />
+              <Card className="space-y-2 border border-line p-5">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
+                  <Flag className="h-4 w-4 text-accent" aria-hidden />
                   Velocity
                 </h3>
                 <div className="h-48">

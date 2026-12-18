@@ -51,13 +51,13 @@ export function TaskSubtasksToggleButton({
       }}
       className={`relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition ${
         expanded || hasSubs
-          ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-          : 'border-transparent text-gray-400 hover:border-gray-200 hover:bg-gray-50 hover:text-gray-700'
+          ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+          : 'border-transparent text-ink-3 hover:border-line hover:bg-canvas hover:text-ink-2'
       } ${className}`}
     >
       <ListTree className="h-3.5 w-3.5" strokeWidth={2} />
       {count > 0 ? (
-        <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-orange-500 px-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-accent px-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">
           {count > 9 ? '9+' : count}
         </span>
       ) : null}
@@ -131,7 +131,7 @@ export function TaskSubtasksAfterRow({
                   e.stopPropagation();
                   toggleNestedExpand(st.id);
                 }}
-                className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+                className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-ink-2 hover:bg-canvas hover:text-ink-2"
                 title={`${nestedOpen ? 'Hide' : 'Show'} nested subtasks`}
                 aria-expanded={nestedOpen}
               >
@@ -149,10 +149,10 @@ export function TaskSubtasksAfterRow({
               e.stopPropagation();
               onOpenTask?.(st);
             }}
-            className="min-w-0 max-w-full flex-1 text-left hover:text-orange-600"
+            className="min-w-0 max-w-full flex-1 text-left hover:text-accent"
           >
-            <div className="truncate font-medium text-gray-900">{st.name || 'Untitled subtask'}</div>
-            <div className="truncate text-xs text-gray-500">{st.description || 'No description'}</div>
+            <div className="truncate font-medium text-ink">{st.name || 'Untitled subtask'}</div>
+            <div className="truncate text-xs text-ink-2">{st.description || 'No description'}</div>
           </button>
         </div>
       ),
@@ -207,9 +207,9 @@ export function TaskSubtasksAfterRow({
               fallback={empty ? '?' : derived.avatarFallback}
               alt={label || 'Reporter'}
               size="sm"
-              className={`text-white ${empty ? 'bg-gray-300 text-gray-600' : 'bg-gray-600'}`}
+              className={`text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
             />
-            <span className={`truncate text-xs font-semibold ${empty ? 'text-gray-400' : 'text-gray-900'}`}>
+            <span className={`truncate text-xs font-semibold ${empty ? 'text-ink-3' : 'text-ink'}`}>
               {empty ? '—' : label}
             </span>
           </div>
@@ -260,7 +260,7 @@ export function TaskSubtasksAfterRow({
         <div className="flex min-w-[200px] items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
           <PMRowActions
             wrapperClassName="flex shrink-0 items-center"
-            triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-teal-600 transition hover:bg-teal-50"
+            triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-sage-ink transition hover:bg-sage"
             items={[
               { label: 'View', icon: Eye, onClick: () => onOpenTask?.(st) },
               ...(canEditTaskInPm(st, currentUserId)
@@ -285,7 +285,7 @@ export function TaskSubtasksAfterRow({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-emerald-600 hover:bg-emerald-50"
+            className="p-2 text-sage-ink hover:bg-sage"
             title="Edit subtask"
             onClick={(e) => {
               e.stopPropagation();
@@ -298,7 +298,7 @@ export function TaskSubtasksAfterRow({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-orange-600 hover:bg-orange-50"
+            className="p-2 text-accent hover:bg-accent-soft"
             title="Copy link"
             onClick={(e) => {
               e.stopPropagation();
@@ -311,7 +311,7 @@ export function TaskSubtasksAfterRow({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-violet-600 hover:bg-violet-50"
+            className="p-2 text-sky-ink hover:bg-sky-soft"
             title="Make major task"
             onClick={(e) => {
               e.stopPropagation();
@@ -325,7 +325,7 @@ export function TaskSubtasksAfterRow({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 text-red-600 hover:bg-red-50"
+            className="p-2 text-rose-ink hover:bg-rose-soft"
             title="Delete subtask"
             onClick={(e) => {
               e.stopPropagation();
@@ -367,10 +367,10 @@ export function TaskSubtasksAfterRow({
       <tr className="bg-white">
         <td
           colSpan={subtaskColumns.length}
-          className="border-t border-gray-100 px-4 py-2"
+          className="border-t border-line px-4 py-2"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="ml-5 rounded-lg border border-gray-200 bg-gray-50/70 p-2.5">
+          <div className="ml-5 rounded-lg border border-line bg-canvas/70 p-2.5">
             <SortableSubtasksTable
               columns={subtaskColumns}
               data={nestedChildren}
@@ -386,16 +386,16 @@ export function TaskSubtasksAfterRow({
   };
 
   return (
-    <tr className="bg-gradient-to-b from-gray-50/95 to-white">
-      <td colSpan={colSpan} className="border-t border-gray-100 px-6 py-3" onClick={(e) => e.stopPropagation()}>
+    <tr className="bg-white">
+      <td colSpan={colSpan} className="border-t border-line px-6 py-3" onClick={(e) => e.stopPropagation()}>
         <div className="ml-9 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Subtasks</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">Subtasks</p>
           {list.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-500">
+            <p className="rounded-lg border border-dashed border-line bg-white px-3 py-2.5 text-sm text-ink-2">
               No subtasks yet. Add one to break this work into smaller steps.
             </p>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-line bg-white">
               <SortableSubtasksTable
                 columns={subtaskColumns}
                 data={list}
@@ -413,7 +413,7 @@ export function TaskSubtasksAfterRow({
             type="button"
             variant="outline"
             size="sm"
-            className="gap-1.5 border-orange-200 text-orange-800 hover:bg-orange-50"
+            className="gap-1.5 border-accent-soft text-accent hover:bg-accent-soft"
             onClick={() => onAddSubtask?.(row)}
           >
             <Plus className="h-3.5 w-3.5" />

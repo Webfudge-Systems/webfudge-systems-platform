@@ -38,21 +38,21 @@ export default function DuplicateWarning({ entity, email, phone, companyName, ex
   const base = entity === 'contact' ? '/sales/contacts' : '/sales/lead-companies';
 
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+    <div className="flex items-start gap-2.5 rounded-lg border border-sand-soft bg-sand-soft px-4 py-3 text-sm text-sand-ink" role="status">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-sand-ink" aria-hidden />
       <div className="min-w-0">
         <p className="font-medium">Possible duplicate{matches.length > 1 ? 's' : ''}</p>
         <ul className="mt-1 space-y-0.5">
           {matches.slice(0, 5).map((m) => (
             <li key={m.id}>
-              <Link href={`${base}/${m.id}`} className="font-medium text-amber-900 underline">
+              <Link href={`${base}/${m.id}`} className="font-medium text-sand-ink underline">
                 {m.label}
               </Link>{' '}
-              <span className="text-amber-800">(same {m.matchedOn})</span>
+              <span className="text-sand-ink">(same {m.matchedOn})</span>
               {allowMerge && entity === 'lead' && excludeId ? (
                 <>
                   {' · '}
-                  <Link href={`/sales/lead-companies/merge?keep=${m.id}&merge=${excludeId}`} className="font-medium text-orange-700 underline">
+                  <Link href={`/sales/lead-companies/merge?keep=${m.id}&merge=${excludeId}`} className="font-medium text-accent underline">
                     Merge
                   </Link>
                 </>

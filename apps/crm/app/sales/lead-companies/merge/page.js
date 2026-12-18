@@ -110,7 +110,7 @@ export default function MergeLeadsPage() {
 
   const Row = ({ id, label, a, b }) => (
     <tr className="align-top">
-      <th scope="row" className="py-2.5 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+      <th scope="row" className="py-2.5 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-ink-2">
         {label}
       </th>
       {[
@@ -118,9 +118,9 @@ export default function MergeLeadsPage() {
         ['merge', b],
       ].map(([side, value]) => (
         <td key={side} className="py-2.5 pr-4">
-          <label className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${choice[id] === side ? 'border-orange-400 bg-orange-50' : 'border-gray-200'}`}>
+          <label className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${choice[id] === side ? 'border-accent bg-accent-soft' : 'border-line'}`}>
             <input type="radio" name={id} className="mt-0.5 accent-orange-500" checked={choice[id] === side} onChange={() => setChoice((c) => ({ ...c, [id]: side }))} />
-            <span className="break-words">{value || <span className="text-gray-400">empty</span>}</span>
+            <span className="break-words">{value || <span className="text-ink-3">empty</span>}</span>
           </label>
         </td>
       ))}
@@ -138,10 +138,10 @@ export default function MergeLeadsPage() {
         ]}
       />
       {!canMerge ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">Merging needs manage access to leads.</p>
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink">Merging needs manage access to leads.</p>
       ) : null}
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -150,23 +150,23 @@ export default function MergeLeadsPage() {
           <LoadingSpinner message="Loading leads…" />
         </div>
       ) : keep && dup ? (
-        <Card className="space-y-5 border border-gray-200 p-6">
+        <Card className="space-y-5 border border-line p-6">
           <div className="overflow-x-auto">
             <table className="min-w-full">
               <thead>
                 <tr className="text-left text-sm">
                   <th className="w-40 pb-3" />
                   <th className="pb-3 pr-4">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Keep</span>
-                    <p className="text-base font-semibold text-gray-900">{keep.companyName}</p>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-sage-ink">Keep</span>
+                    <p className="text-base font-semibold text-ink">{keep.companyName}</p>
                   </th>
                   <th className="pb-3 pr-4">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-red-600">Merge in, then delete</span>
-                    <p className="text-base font-semibold text-gray-900">{dup.companyName}</p>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-rose-ink">Merge in, then delete</span>
+                    <p className="text-base font-semibold text-ink">{dup.companyName}</p>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line">
                 {differing.length || cfRows.length ? (
                   <>
                     {differing.map(([f, label]) => (
@@ -184,7 +184,7 @@ export default function MergeLeadsPage() {
                   </>
                 ) : (
                   <tr>
-                    <td colSpan={3} className="py-4 text-sm text-gray-500">
+                    <td colSpan={3} className="py-4 text-sm text-ink-2">
                       All fields match; only the duplicate&apos;s linked records will move.
                     </td>
                   </tr>
@@ -192,7 +192,7 @@ export default function MergeLeadsPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-2">
             Contacts, deals, meetings, tasks, proposals, invoices and activity history from <strong>{dup.companyName}</strong> move to{' '}
             <strong>{keep.companyName}</strong>. Then {dup.companyName} is deleted.
           </p>
@@ -208,7 +208,7 @@ export default function MergeLeadsPage() {
           </div>
         </Card>
       ) : (
-        <p className="text-sm text-gray-600">Open this page from a duplicate warning or an import result.</p>
+        <p className="text-sm text-ink-2">Open this page from a duplicate warning or an import result.</p>
       )}
     </div>
   );

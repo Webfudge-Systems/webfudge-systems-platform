@@ -37,12 +37,12 @@ export default function QuoteItemsCard({ proposal, onConverted }) {
   return (
     <Card variant="elevated" className="space-y-4 rounded-xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-gray-900">
-          <FileText className="h-5 w-5 text-orange-600" aria-hidden />
+        <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
+          <FileText className="h-5 w-5 text-accent" aria-hidden />
           Quote items
         </h3>
         {invoiceId ? (
-          <Link href={`/clients/invoices/${invoiceId}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+          <Link href={`/clients/invoices/${invoiceId}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-sage-ink hover:text-sage-ink">
             <Receipt className="h-4 w-4" aria-hidden />
             Invoice raised. Open it
           </Link>
@@ -53,11 +53,11 @@ export default function QuoteItemsCard({ proposal, onConverted }) {
           </Button>
         ) : null}
       </div>
-      {error ? <p className="text-sm text-red-600" role="alert">{error}</p> : null}
+      {error ? <p className="text-sm text-rose-ink" role="alert">{error}</p> : null}
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
               <th className="px-2 py-2 font-medium">Item</th>
               <th className="px-2 py-2 font-medium">HSN/SAC</th>
               <th className="px-2 py-2 text-right font-medium">Qty</th>
@@ -70,9 +70,9 @@ export default function QuoteItemsCard({ proposal, onConverted }) {
           </thead>
           <tbody>
             {lines.map((l, i) => (
-              <tr key={i} className="border-b border-gray-100">
-                <td className="px-2 py-2 text-gray-900">{l.name}</td>
-                <td className="px-2 py-2 tabular-nums text-gray-600">{l.hsnSac || '—'}</td>
+              <tr key={i} className="border-b border-line">
+                <td className="px-2 py-2 text-ink">{l.name}</td>
+                <td className="px-2 py-2 tabular-nums text-ink-2">{l.hsnSac || '—'}</td>
                 <td className="px-2 py-2 text-right tabular-nums">
                   {l.qty} {l.unit}
                 </td>
@@ -90,27 +90,27 @@ export default function QuoteItemsCard({ proposal, onConverted }) {
       </div>
       <div className="ml-auto w-full max-w-xs space-y-1 text-sm">
         <div className="flex justify-between">
-          <span className="text-gray-600">Taxable value</span>
+          <span className="text-ink-2">Taxable value</span>
           <span className="tabular-nums">{inr.format(t.subtotal || 0)}</span>
         </div>
         {t.supply === 'intra' ? (
           <>
             <div className="flex justify-between">
-              <span className="text-gray-600">CGST</span>
+              <span className="text-ink-2">CGST</span>
               <span className="tabular-nums">{inr.format(t.cgst || 0)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">SGST</span>
+              <span className="text-ink-2">SGST</span>
               <span className="tabular-nums">{inr.format(t.sgst || 0)}</span>
             </div>
           </>
         ) : (
           <div className="flex justify-between">
-            <span className="text-gray-600">IGST</span>
+            <span className="text-ink-2">IGST</span>
             <span className="tabular-nums">{inr.format(t.igst || t.taxTotal || 0)}</span>
           </div>
         )}
-        <div className="flex justify-between border-t border-gray-200 pt-1 font-semibold">
+        <div className="flex justify-between border-t border-line pt-1 font-semibold">
           <span>Total</span>
           <span className="tabular-nums">{inr.format(t.total || 0)}</span>
         </div>

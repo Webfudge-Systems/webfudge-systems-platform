@@ -5,11 +5,11 @@ export const DONUT_TOOLTIP_WRAPPER_STYLE = { zIndex: 50, outline: 'none' }
 
 export function DonutChartCenterLabel({ total, label = 'Leads' }) {
   return (
-    <div className="flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full bg-white shadow-[0_4px_20px_rgba(15,23,42,0.08)] ring-[5px] ring-orange-50/90">
-      <p className="text-[28px] font-black leading-none tabular-nums tracking-tight text-gray-900">
+    <div className="flex h-[92px] w-[92px] flex-col items-center justify-center rounded-full bg-white">
+      <p className="text-[28px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-ink">
         {total}
       </p>
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-orange-600/90">
+      <p className="mt-1 text-xs font-normal text-ink-3">
         {label}
       </p>
     </div>

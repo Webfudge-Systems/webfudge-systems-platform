@@ -29,10 +29,10 @@ export function CustomFieldFilter({ fields, fieldKey, value, onChange }) {
   if (!usable.length) return null;
   const field = usable.find((f) => f.key === fieldKey);
   const cls =
-    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
   return (
     <div className="space-y-1.5 sm:col-span-2">
-      <span className="text-sm font-medium text-gray-700">Custom field</span>
+      <span className="text-sm font-medium text-ink-2">Custom field</span>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <select
           aria-label="Custom field"

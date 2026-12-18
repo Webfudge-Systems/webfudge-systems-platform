@@ -147,6 +147,8 @@ export {
   InsightCountBadge,
   DashboardProgressRow,
   progressBarColorForValue,
+  HatchedBarChart,
+  PinnedLineChart,
   // Quick Actions FAB
   QuickActionsFab,
 } from '../components';

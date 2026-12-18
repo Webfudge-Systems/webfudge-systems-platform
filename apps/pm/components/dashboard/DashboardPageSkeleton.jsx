@@ -9,12 +9,12 @@ import {
 
 function TasksTableCardSkeleton() {
   return (
-    <div className="flex h-full min-h-0 animate-pulse flex-col rounded-2xl border border-gray-200/80 bg-white/80 p-6 shadow-sm">
+    <div className="flex h-full min-h-0 animate-pulse flex-col rounded-2xl border border-line/80 bg-white/80 p-6 shadow-sm">
       <div className="mb-5 shrink-0 space-y-2">
-        <div className="h-5 w-28 rounded bg-gray-200" />
-        <div className="h-3 w-56 rounded bg-gray-100" />
+        <div className="h-5 w-28 rounded bg-canvas-2" />
+        <div className="h-3 w-56 rounded bg-canvas" />
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-gray-100 bg-white/90 p-4">
+      <div className="min-h-0 flex-1 overflow-hidden rounded-card border border-line bg-white/90 p-4">
         <TableSkeleton rows={10} columns={5} />
       </div>
     </div>

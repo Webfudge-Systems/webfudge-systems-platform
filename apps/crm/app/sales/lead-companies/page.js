@@ -188,13 +188,13 @@ const TOGGLEABLE_COLUMNS = [
 const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key).filter((k) => k !== 'primaryContact');
 
 const DEFAULT_ON_KEYS = new Set([
-  'primaryContact',
-  'status',
-  'source',
-  'dealValue',
-  'contactsCount',
-  'assignedTo',
-  'createdAt',
+ 'primaryContact',
+ 'status',
+ 'source',
+ 'dealValue',
+ 'contactsCount',
+ 'assignedTo',
+ 'createdAt',
 ]);
 
 const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
@@ -387,9 +387,9 @@ export default function LeadCompaniesPage() {
       const userId = currentStrapiUserId();
       if (userId) {
         const res = await leadCompanyService.getAll({
-          'pagination[page]': 1,
-          'pagination[pageSize]': 1,
-          'filters[assignedTo][id][$eq]': userId,
+ 'pagination[page]': 1,
+ 'pagination[pageSize]': 1,
+ 'filters[assignedTo][id][$eq]': userId,
         });
         setMyLeadsCount(res?.meta?.pagination?.total ?? 0);
       } else {
@@ -577,7 +577,7 @@ export default function LeadCompaniesPage() {
           user.username ||
           [user.firstName, user.lastName].filter(Boolean).join(' ').trim() ||
           user.email ||
-          `User ${id}`;
+ `User ${id}`;
         return { value: String(id), label: name };
       })
       .filter(Boolean)
@@ -1017,8 +1017,8 @@ export default function LeadCompaniesPage() {
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium text-gray-900 truncate">{company.companyName || 'Unnamed'}</div>
-                  <div className="text-sm text-gray-500 truncate">
+                  <div className="font-medium text-ink truncate">{company.companyName || 'Unnamed'}</div>
+                  <div className="text-sm text-ink-2 truncate">
                     {(() => {
                       const { name } = primaryContactForLeadCompany(company);
                       return name || 'No primary contact';
@@ -1038,9 +1038,9 @@ export default function LeadCompaniesPage() {
                     });
                   }}
                   className={`relative mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-md border transition ${Number(commentCountsByCompanyId[String(company.id)] || 0) > 0
-                    ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-white hover:border-gray-300'
-                    } ${commentComposerMenu?.id === company.id && commentComposerMenu?.mode === 'general' ? 'bg-white border-gray-300 text-gray-700' : ''} ${Number(commentCountsByCompanyId[String(company.id)] || 0) > 0 ? '' : 'opacity-0 group-hover:opacity-100'
+                    ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+                    : 'border-transparent text-ink-2 hover:text-ink-2 hover:bg-white hover:border-line'
+                    } ${commentComposerMenu?.id === company.id && commentComposerMenu?.mode === 'general' ? 'bg-white border-line text-ink-2' : ''} ${Number(commentCountsByCompanyId[String(company.id)] || 0) > 0 ? '' : 'opacity-0 group-hover:opacity-100'
                     }`}
                   aria-label={`Add comment for ${company.companyName || 'company'}`}
                   title="Add comment"
@@ -1048,7 +1048,7 @@ export default function LeadCompaniesPage() {
                   <MessageSquarePlus className="w-3.5 h-3.5" />
                   {Number(commentCountsByCompanyId[String(company.id)] || 0) > 0 ? (
                     <span
-                      className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"
+                      className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
                       aria-hidden
                     />
                   ) : null}
@@ -1085,12 +1085,12 @@ export default function LeadCompaniesPage() {
           const { email, phone } = primaryContactForLeadCompany(company);
           return (
           <div className="space-y-1 min-w-[200px]">
-            <div className="flex items-center gap-2 text-sm text-gray-900">
-              <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-sm text-ink">
+              <Mail className="w-4 h-4 text-ink-3 flex-shrink-0" />
               <span className="truncate">{email || 'No email'}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-sm text-ink-2">
+              <Phone className="w-4 h-4 text-ink-3 flex-shrink-0" />
               <span className="truncate">{phone || 'No phone'}</span>
             </div>
           </div>
@@ -1147,8 +1147,8 @@ export default function LeadCompaniesPage() {
         label: 'CONTACTS',
         render: (_, company) => (
           <div className="flex items-center gap-2 min-w-[100px]">
-            <UserPlus className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-600">{company.contacts ? company.contacts.length : 0}</span>
+            <UserPlus className="w-4 h-4 text-ink-3" />
+            <span className="text-sm text-ink-2">{company.contacts ? company.contacts.length : 0}</span>
           </div>
         ),
       },
@@ -1192,7 +1192,7 @@ export default function LeadCompaniesPage() {
               href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-orange-600 hover:underline max-w-[180px] truncate"
+              className="inline-flex items-center gap-1 text-sm text-accent hover:underline max-w-[180px] truncate"
               onClick={(e) => e.stopPropagation()}
             >
               <Globe className="w-4 h-4 flex-shrink-0" />
@@ -1207,8 +1207,8 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'companyPhone',
         label: 'CO. PHONE',
         render: (_, company) => (
-          <div className="flex items-center gap-2 text-sm text-gray-600 min-w-[120px]">
-            <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-ink-2 min-w-[120px]">
+            <Phone className="w-4 h-4 text-ink-3 flex-shrink-0" />
             <span className="truncate">{company.phone || '—'}</span>
           </div>
         ),
@@ -1218,8 +1218,8 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'companyEmail',
         label: 'CO. EMAIL',
         render: (_, company) => (
-          <div className="flex items-center gap-2 text-sm text-gray-600 min-w-[160px]">
-            <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-ink-2 min-w-[160px]">
+            <Mail className="w-4 h-4 text-ink-3 flex-shrink-0" />
             <span className="truncate">{company.email || '—'}</span>
           </div>
         ),
@@ -1229,8 +1229,8 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'address',
         label: 'ADDRESS',
         render: (_, company) => (
-          <div className="flex items-start gap-2 text-sm text-gray-600 max-w-[220px]">
-            <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 text-sm text-ink-2 max-w-[220px]">
+            <MapPin className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />
             <span className="line-clamp-2" title={company.address || ''}>
               {company.address || '—'}
             </span>
@@ -1291,7 +1291,7 @@ export default function LeadCompaniesPage() {
               href={company.linkedIn.startsWith('http') ? company.linkedIn : `https://${company.linkedIn}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-orange-600 hover:underline truncate max-w-[160px] inline-block"
+              className="text-sm text-accent hover:underline truncate max-w-[160px] inline-block"
               onClick={(e) => e.stopPropagation()}
             >
               Link
@@ -1311,7 +1311,7 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'score',
         label: 'SCORE',
         render: (_, company) => (
-          <span className="text-sm text-gray-900 tabular-nums">{company.score != null ? company.score : '—'}</span>
+          <span className="text-sm text-ink tabular-nums">{company.score != null ? company.score : '—'}</span>
         ),
       },
       {
@@ -1325,7 +1325,7 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'healthScore',
         label: 'HEALTH',
         render: (_, company) => (
-          <span className="text-sm text-gray-900 tabular-nums">{company.healthScore != null ? company.healthScore : '—'}</span>
+          <span className="text-sm text-ink tabular-nums">{company.healthScore != null ? company.healthScore : '—'}</span>
         ),
       },
       {
@@ -1365,7 +1365,7 @@ export default function LeadCompaniesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-teal-600 hover:bg-teal-50"
+                  className="p-2 text-sage-ink hover:bg-sage"
                   title="More options"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1384,7 +1384,7 @@ export default function LeadCompaniesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-emerald-600 hover:bg-emerald-50 disabled:opacity-40"
+                  className="p-2 text-sage-ink hover:bg-sage disabled:opacity-40"
                   title={convertedAccountId ? 'Open client account' : 'Client account not linked yet'}
                   disabled={!convertedAccountId}
                   onClick={(e) => {
@@ -1400,7 +1400,7 @@ export default function LeadCompaniesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-emerald-600 hover:bg-emerald-50"
+                  className="p-2 text-sage-ink hover:bg-sage"
                   title="Edit Company"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1413,7 +1413,7 @@ export default function LeadCompaniesPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+                className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
                 title={mailTo ? `Send mail to ${mailTo}` : 'No email available'}
                 disabled={!mailTo}
                 onClick={(e) => {
@@ -1427,7 +1427,7 @@ export default function LeadCompaniesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  className="p-2 text-rose-ink hover:bg-rose-soft disabled:opacity-50"
                   title="Delete Company"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1496,7 +1496,7 @@ export default function LeadCompaniesPage() {
         onExportClick={() => console.log('Export clicked')}
       />
       {process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && (
-        <button type="button" onClick={() => router.push('/sales/lead-companies/duplicates')} className="-mt-2 self-start text-sm font-medium text-orange-700 hover:underline">
+        <button type="button" onClick={() => router.push('/sales/lead-companies/duplicates')} className="-mt-2 self-start text-sm font-medium text-accent hover:underline">
           Review probable duplicates →
         </button>
       )}
@@ -1602,7 +1602,7 @@ export default function LeadCompaniesPage() {
       <TableResultsCount count={totalItems} />
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center">
             <LoadingSpinner size="lg" message="Loading lead companies..." />
@@ -1644,7 +1644,7 @@ export default function LeadCompaniesPage() {
               />
             )}
             {totalPages > 1 && (
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+              <div className="px-6 py-4 bg-canvas border-t border-line">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -1709,28 +1709,28 @@ export default function LeadCompaniesPage() {
       >
         {companyToDelete ? (
           <div className="space-y-5">
-            <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-              <p className="text-sm text-red-900">
+            <div className="flex items-start gap-3 rounded-card border border-rose-soft bg-rose-soft p-4">
+              <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+              <p className="text-sm text-rose-ink">
                 <span className="font-semibold">This action cannot be undone</span>
               </p>
             </div>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink-2">
               Are you sure you want to delete{' '}
-              <span className="font-semibold text-gray-900">{companyToDelete.companyName}</span>?
+              <span className="font-semibold text-ink">{companyToDelete.companyName}</span>?
             </p>
-            <div className="rounded-xl border border-red-100 bg-red-50/60 p-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-700">
+            <div className="rounded-card border border-rose-soft bg-rose-soft/60 p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-rose-ink">
                 This will permanently delete:
               </p>
-              <ul className="space-y-1 text-sm text-red-900">
+              <ul className="space-y-1 text-sm text-rose-ink">
                 <li>• Company information and details</li>
                 <li>• All associated contacts</li>
                 <li>• All deals and proposals</li>
                 <li>• Activity history and notes</li>
               </ul>
             </div>
-            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               <Button
                 type="button"
                 variant="muted"
@@ -1739,7 +1739,7 @@ export default function LeadCompaniesPage() {
                   setShowDeleteModal(false);
                   setCompanyToDelete(null);
                 }}
-                className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+                className="w-full rounded-card border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
               >
                 Cancel
               </Button>
@@ -1748,7 +1748,7 @@ export default function LeadCompaniesPage() {
                 onClick={handleDeleteCompany}
                 disabled={loadingActions[`${companyToDelete.id}-delete`]}
                 variant="danger"
-                className="w-full min-w-[10rem] rounded-xl py-2.5 sm:w-auto"
+                className="w-full min-w-[10rem] rounded-card py-2.5 sm:w-auto"
               >
                 {loadingActions[`${companyToDelete.id}-delete`] ? 'Deleting…' : 'Delete Company'}
               </Button>
@@ -1772,22 +1772,22 @@ export default function LeadCompaniesPage() {
         closeOnBackdrop={!converting}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-4">
-            <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
+          <div className="flex items-start gap-3 rounded-card border border-accent-soft bg-accent-soft p-4">
+            <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <p className="text-sm text-orange-900">
               <span className="font-semibold">You will continue on the Add Client page</span>
               {' '}with this lead&apos;s details filled in.
             </p>
           </div>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink-2">
             Convert{' '}
-            <span className="font-semibold text-gray-900">
+            <span className="font-semibold text-ink">
               {companyToConvert?.companyName || 'this lead company'}
             </span>{' '}
             to a client account?
           </p>
-          <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-orange-700">
+          <div className="rounded-card border border-accent-soft bg-accent-soft/60 p-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
               This will:
             </p>
             <ul className="space-y-1 text-sm text-orange-900">
@@ -1798,11 +1798,11 @@ export default function LeadCompaniesPage() {
             </ul>
           </div>
           {convertError ? (
-            <p className="text-sm text-red-600 text-center" role="alert">
+            <p className="text-sm text-rose-ink text-center" role="alert">
               {convertError}
             </p>
           ) : null}
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
@@ -1813,7 +1813,7 @@ export default function LeadCompaniesPage() {
                 setCompanyToConvert(null);
                 setConvertError('');
               }}
-              className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
+              className="w-full rounded-card border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
             >
               Cancel
             </Button>
@@ -1822,10 +1822,10 @@ export default function LeadCompaniesPage() {
               disabled={converting}
               onClick={handleConvertToClient}
               rounded="default"
-              className="w-full min-w-[10rem] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60 sm:w-auto"
+              className="w-full min-w-[10rem] rounded-card border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
             >
               {converting ? (
-                'Opening…'
+ 'Opening…'
               ) : (
                 <>
                   <CheckCircle className="mr-2 h-4 w-4" />
@@ -1844,14 +1844,14 @@ export default function LeadCompaniesPage() {
         size="xl"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine your lead company search</p>
+          <p className="text-sm text-ink-2">Refine your lead company search</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Status</span>
+              <span className="text-sm font-medium text-ink-2">Status</span>
               <select
                 value={draftFilters.status}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select status</option>
                 {statusFilterOptions.map((opt) => (
@@ -1862,11 +1862,11 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Source</span>
+              <span className="text-sm font-medium text-ink-2">Source</span>
               <select
                 value={draftFilters.source}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, source: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select source</option>
                 {sourceFilterOptions.map((opt) => (
@@ -1877,11 +1877,11 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">AI score</span>
+              <span className="text-sm font-medium text-ink-2">AI score</span>
               <select
                 value={draftFilters.scoreBand || ''}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, scoreBand: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20"
               >
                 <option value="">Any score</option>
                 <option value="hot">Hot (70-100)</option>
@@ -1890,11 +1890,11 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Company Type</span>
+              <span className="text-sm font-medium text-ink-2">Company Type</span>
               <select
                 value={draftFilters.type}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, type: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select company type</option>
                 {companyTypeFilterOptions.map((opt) => (
@@ -1905,13 +1905,13 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Assigned To</span>
+              <span className="text-sm font-medium text-ink-2">Assigned To</span>
               <select
                 value={draftFilters.assignedToId}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, assignedToId: e.target.value }))
                 }
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select assignee</option>
                 {assigneeFilterOptions.map((opt) => (
@@ -1930,22 +1930,22 @@ export default function LeadCompaniesPage() {
               }
             />
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Company</span>
+              <span className="text-sm font-medium text-ink-2">Company</span>
               <input
                 value={draftFilters.companyQuery}
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, companyQuery: e.target.value }))
                 }
                 placeholder="Filter by company..."
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Date Range</span>
+              <span className="text-sm font-medium text-ink-2">Date Range</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select date range</option>
                 <option value="last7">Last 7 days</option>
@@ -1955,11 +1955,11 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Value Range</span>
+              <span className="text-sm font-medium text-ink-2">Value Range</span>
               <select
                 value={draftFilters.valueRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, valueRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Select value range</option>
                 <option value="lt100k">Below 1 lakh</option>
@@ -1969,7 +1969,7 @@ export default function LeadCompaniesPage() {
               </select>
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear All
             </Button>
@@ -1983,7 +1983,7 @@ export default function LeadCompaniesPage() {
             </div>
           </div>
           {hasActiveFilters ? (
-            <p className="text-xs text-orange-700">Active filters are applied to results.</p>
+            <p className="text-xs text-accent">Active filters are applied to results.</p>
           ) : null}
         </div>
       </Modal>
@@ -2004,37 +2004,37 @@ export default function LeadCompaniesPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   console.log('Create meet for lead company', company.id);
                 }}
               >
-                <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Meet
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   console.log('Create task for lead company', company.id);
                 }}
               >
-                <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                 Create Task
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   navigator.clipboard.writeText(
-                    `${window.location.origin}/sales/lead-companies/${company.id}`
+ `${window.location.origin}/sales/lead-companies/${company.id}`
                   );
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy URL
               </button>
             </TableRowActionMenuPortal>
@@ -2062,26 +2062,26 @@ export default function LeadCompaniesPage() {
                 triggerEl: commentComposerMenu.triggerEl,
               }}
               onClose={closeCommentComposer}
-              menuClassName="w-[360px] rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl"
+              menuClassName="w-[360px] rounded-2xl border border-line bg-white p-0 shadow-card"
               menuWidthPx={360}
             >
               <div className="overflow-hidden rounded-2xl">
-                <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-4 py-3">
+                <div className="border-b border-line bg-white px-4 py-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-semibold text-ink">
                       {isNextConnectMode ? 'Next connect' : 'Comments'}
                     </p>
-                    <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                       {threadItems.length}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500 truncate">{company.companyName || 'Lead company'}</p>
+                  <p className="mt-1 text-xs text-ink-2 truncate">{company.companyName || 'Lead company'}</p>
                 </div>
 
                 {isNextConnectMode && canEditCRMRecord('leads', company) ? (
-                  <div className="border-b border-gray-100 bg-white px-4 py-3">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      <Calendar className="h-3.5 w-3.5 text-orange-500" aria-hidden />
+                  <div className="border-b border-line bg-white px-4 py-3">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                      <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden />
                       Next connect date
                     </label>
                     <div className="flex items-center gap-2">
@@ -2113,12 +2113,12 @@ export default function LeadCompaniesPage() {
                       ) : null}
                     </div>
                     {nextConnectSaving ? (
-                      <p className="mt-1.5 text-xs text-gray-400">Saving date…</p>
+                      <p className="mt-1.5 text-xs text-ink-3">Saving date…</p>
                     ) : null}
                   </div>
                 ) : null}
 
-                <div className="max-h-56 overflow-y-auto bg-gray-50/50 px-4 py-3">
+                <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingCompanyId === company.id ? (
                     <div className="py-4">
                       <LoadingSpinner size="sm" message={isNextConnectMode ? 'Loading reasons...' : 'Loading comments...'} />
@@ -2126,7 +2126,7 @@ export default function LeadCompaniesPage() {
                   ) : threadItems.length > 0 ? (
                     <div className="relative">
                       <div
-                        className="pointer-events-none absolute left-3 top-3 bottom-3 w-px bg-gradient-to-b from-orange-400/90 via-orange-200 to-gray-200"
+                        className="pointer-events-none absolute left-3 top-3 bottom-3 w-px bg-accent"
                         aria-hidden
                       />
                       <ul className="relative m-0 list-none space-y-3 p-0 pr-1" role="list">
@@ -2137,15 +2137,15 @@ export default function LeadCompaniesPage() {
                                 size="xs"
                                 alt={actorDisplay(row.actor)}
                                 fallback={actorDisplay(row.actor).charAt(0).toUpperCase()}
-                                className="ring-2 ring-white shadow-sm"
+                                className="ring-2 ring-white shadow-card"
                               />
                             </div>
-                            <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 shadow-sm">
+                            <div className="min-w-0 flex-1 rounded-card border border-line bg-white px-3 py-2.5 shadow-card">
                               <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <p className="text-xs font-semibold text-gray-800">{actorDisplay(row.actor)}</p>
-                                <span className="text-xs text-gray-400">• {formatCommentTime(row.createdAt)}</span>
+                                <p className="text-xs font-semibold text-ink">{actorDisplay(row.actor)}</p>
+                                <span className="text-xs text-ink-3">• {formatCommentTime(row.createdAt)}</span>
                               </div>
-                              <p className="whitespace-pre-wrap break-words text-sm text-gray-700">
+                              <p className="whitespace-pre-wrap break-words text-sm text-ink-2">
                                 <ChatMessageText text={commentTextFromMeta(row.meta)} />
                               </p>
                             </div>
@@ -2154,7 +2154,7 @@ export default function LeadCompaniesPage() {
                       </ul>
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-3 text-xs text-gray-500">
+                    <p className="rounded-lg border border-dashed border-line bg-white px-3 py-3 text-xs text-ink-2">
                       {isNextConnectMode
                         ? 'No reasons yet. Add why you are scheduling this follow-up.'
                         : 'No comments yet. Start the thread.'}
@@ -2162,9 +2162,9 @@ export default function LeadCompaniesPage() {
                   )}
                 </div>
 
-                <div className="border-t border-gray-100 bg-white px-4 py-3 space-y-2.5">
+                <div className="border-t border-line bg-white px-4 py-3 space-y-2.5">
                   {commentError ? (
-                    <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">{commentError}</p>
+                    <p className="rounded-md border border-rose-soft bg-rose-soft px-2 py-1.5 text-xs text-rose-ink">{commentError}</p>
                   ) : null}
 
                   <Textarea
@@ -2178,7 +2178,7 @@ export default function LeadCompaniesPage() {
                         ? 'Reason for this follow-up…'
                         : 'Add a comment…'
                     }
-                    className="rounded-xl text-sm text-gray-900 placeholder:text-gray-400 border-orange-200 focus:ring-orange-500/20"
+                    className="rounded-card text-sm text-ink placeholder:text-ink-3 border-accent-soft focus:ring-accent/20"
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
                         e.preventDefault();
@@ -2191,7 +2191,7 @@ export default function LeadCompaniesPage() {
                     }}
                   />
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-gray-400">Enter to post, Shift+Enter for new line</p>
+                    <p className="text-[11px] text-ink-3">Enter to post, Shift+Enter for new line</p>
                     <div className="flex items-center gap-2">
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel

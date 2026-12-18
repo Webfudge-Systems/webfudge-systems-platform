@@ -67,17 +67,17 @@ export default function TaskActivityAreaChart({ tasks = [], days = 7, className 
 
   return (
     <div className={className}>
-      <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-3 pt-2 pb-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+      <div className="flex items-center justify-between gap-2 border-t border-line px-3 pt-2 pb-1">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-2">
           Activity · last {days} days
         </p>
-        <div className="flex items-center gap-2 text-[10px] text-gray-500">
+        <div className="flex items-center gap-2 text-[10px] text-ink-2">
           <span className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
             Created
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-sage-ink" aria-hidden />
             Done
           </span>
         </div>

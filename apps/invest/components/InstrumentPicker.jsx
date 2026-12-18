@@ -59,7 +59,7 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
   if (lockedInstrumentId) {
     const inst = instruments.find((i) => i.id === Number(lockedInstrumentId))
     return (
-      <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-800">
+      <div className="rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm text-ink">
         {inst ? inst.name : 'Instrument'}
       </div>
     )
@@ -69,13 +69,13 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
 
   return (
     <div className="space-y-3">
-      <div className="inline-flex rounded-lg border border-gray-200 p-0.5 text-sm">
+      <div className="inline-flex rounded-lg border border-line p-0.5 text-sm">
         {instruments.length ? (
-          <button type="button" onClick={() => setMode('existing')} className={`rounded-md px-3 py-1 ${mode === 'existing' ? 'bg-orange-500 text-white' : 'text-gray-600'}`}>
+          <button type="button" onClick={() => setMode('existing')} className={`rounded-md px-3 py-1 ${mode === 'existing' ? 'bg-accent text-white' : 'text-ink-2'}`}>
             Already tracked
           </button>
         ) : null}
-        <button type="button" onClick={() => setMode('search')} className={`rounded-md px-3 py-1 ${mode === 'search' ? 'bg-orange-500 text-white' : 'text-gray-600'}`}>
+        <button type="button" onClick={() => setMode('search')} className={`rounded-md px-3 py-1 ${mode === 'search' ? 'bg-accent text-white' : 'text-ink-2'}`}>
           Add new
         </button>
       </div>
@@ -143,9 +143,9 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={kind === 'mutual_fund' ? 'e.g. Parag Parikh Flexi Cap Direct Growth' : 'e.g. Infosys or INFY'}
               />
-              <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-100">
+              <div className="max-h-56 overflow-y-auto rounded-lg border border-line">
                 {searching ? (
-                  <p className="flex items-center gap-2 px-3 py-3 text-sm text-gray-500">
+                  <p className="flex items-center gap-2 px-3 py-3 text-sm text-ink-2">
                     <Loader2 className="h-4 w-4 animate-spin" /> Searching…
                   </p>
                 ) : results.length ? (
@@ -162,24 +162,24 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
                                 newInstrument: { kind: kind === 'etf' && r.kind === 'stock' ? 'etf' : r.kind, name: r.name, symbol: r.symbol, schemeCode: r.schemeCode, exchange: r.exchange, isin: r.isin },
                               })
                             }
-                            className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-orange-50 ${selected ? 'bg-orange-50' : ''}`}
+                            className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-accent-soft ${selected ? 'bg-accent-soft' : ''}`}
                           >
                             <span className="min-w-0">
-                              <span className="block truncate text-gray-900">{r.name}</span>
-                              <span className="text-xs text-gray-500">{r.schemeCode ? `AMFI ${r.schemeCode}` : `${r.exchange} · ${r.symbol}`}</span>
+                              <span className="block truncate text-ink">{r.name}</span>
+                              <span className="text-xs text-ink-2">{r.schemeCode ? `AMFI ${r.schemeCode}` : `${r.exchange} · ${r.symbol}`}</span>
                             </span>
-                            {selected ? <Check className="h-4 w-4 shrink-0 text-orange-600" /> : null}
+                            {selected ? <Check className="h-4 w-4 shrink-0 text-accent" /> : null}
                           </button>
                         </li>
                       )
                     })}
                   </ul>
                 ) : (
-                  <p className="px-3 py-3 text-sm text-gray-500">{searchError || (query.trim().length >= 2 ? 'No matches. Try the exact symbol below.' : 'Type at least two letters.')}</p>
+                  <p className="px-3 py-3 text-sm text-ink-2">{searchError || (query.trim().length >= 2 ? 'No matches. Try the exact symbol below.' : 'Type at least two letters.')}</p>
                 )}
               </div>
               <details className="text-sm">
-                <summary className="cursor-pointer text-gray-500 hover:text-gray-800">Can&apos;t find it? Enter the {kind === 'mutual_fund' ? 'AMFI scheme code' : 'symbol'} yourself</summary>
+                <summary className="cursor-pointer text-ink-2 hover:text-ink">Can&apos;t find it? Enter the {kind === 'mutual_fund' ? 'AMFI scheme code' : 'symbol'} yourself</summary>
                 <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {kind === 'mutual_fund' ? (
                     <Input

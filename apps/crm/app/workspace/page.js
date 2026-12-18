@@ -11,7 +11,7 @@ export default function WorkspaceOverviewPage() {
   const canViewMeetings = canReadCRM('meetings');
 
   return (
-    <div className="min-h-full space-y-4 bg-white p-4">
+    <div className="min-h-full space-y-4 p-4">
       <CRMPageHeader
         title="Workspace"
         subtitle="Your follow-ups, tasks and meetings"

@@ -12,9 +12,9 @@ import { PMStatusBadge } from './PMStatusBadge'
 function SearchEmpty({ icon: Icon, title, description }) {
   return (
     <div className="px-6 py-12 text-center">
-      <Icon className="mx-auto mb-4 h-10 w-10 text-gray-300" strokeWidth={1.25} aria-hidden />
-      <p className="text-base font-semibold text-slate-900">{title}</p>
-      {description ? <p className="mt-1.5 text-sm text-gray-500">{description}</p> : null}
+      <Icon className="mx-auto mb-4 h-10 w-10 text-ink-3" strokeWidth={1.25} aria-hidden />
+      <p className="text-base font-semibold text-ink">{title}</p>
+      {description ? <p className="mt-1.5 text-sm text-ink-2">{description}</p> : null}
     </div>
   )
 }
@@ -22,7 +22,7 @@ function SearchEmpty({ icon: Icon, title, description }) {
 function SearchSection({ title, children, className = '' }) {
   return (
     <section className={`py-2 ${className}`.trim()}>
-      <p className="px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{title}</p>
+      <p className="px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-2">{title}</p>
       <div className="space-y-0.5 px-2">{children}</div>
     </section>
   )
@@ -35,15 +35,15 @@ function SearchResultButton({ icon: Icon, title, subtitle, statusBadge, onClick 
       onClick={onClick}
       className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-white/80"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gray-500 shadow-sm ring-1 ring-gray-200/80">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink-2 shadow-sm ring-1 ring-line/80">
         <Icon className="h-4 w-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-900">{title}</p>
-        {subtitle ? <p className="truncate text-xs text-gray-500">{subtitle}</p> : null}
+        <p className="truncate text-sm font-semibold text-ink">{title}</p>
+        {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
       </div>
       {statusBadge}
-      <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+      <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
     </button>
   )
 }
@@ -105,7 +105,7 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
     body = (
       <div className="flex items-center justify-center gap-3 px-6 py-12">
         <LoadingSpinner size="sm" />
-        <span className="text-sm text-gray-500">Searching…</span>
+        <span className="text-sm text-ink-2">Searching…</span>
       </div>
     )
   } else if (trimmed && !hasResults) {
@@ -147,7 +147,7 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
         {projects.length > 0 ? (
           <SearchSection
             title="Projects"
-            className={tasks.length > 0 ? 'border-t border-gray-200/80' : ''}
+            className={tasks.length > 0 ? 'border-t border-line/80' : ''}
           >
             {projects.map((project) => (
               <SearchResultButton
@@ -177,13 +177,13 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
       placeholder="Search tasks, projects…"
       inputRef={inputRef}
       footer={
-        <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-ink-2">
           <span>
-            <kbd className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 font-sans text-[11px]">↵</kbd>{' '}
+            <kbd className="rounded-md border border-line bg-white px-1.5 py-0.5 font-sans text-[11px]">↵</kbd>{' '}
             to open
           </span>
           <span>
-            <kbd className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 font-sans text-[11px]">Esc</kbd>{' '}
+            <kbd className="rounded-md border border-line bg-white px-1.5 py-0.5 font-sans text-[11px]">Esc</kbd>{' '}
             to close
           </span>
         </div>

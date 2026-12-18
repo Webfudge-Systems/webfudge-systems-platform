@@ -31,12 +31,12 @@ export default function DevTicketsPanel({
 
   return (
     <Card variant="elevated" padding={false} className={`overflow-hidden rounded-xl ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="flex items-center gap-2">
-          <Ticket className="h-4 w-4 text-orange-600" aria-hidden />
+          <Ticket className="h-4 w-4 text-accent" aria-hidden />
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Dev tickets</h3>
-            <p className="text-xs text-gray-500">
+            <h3 className="text-sm font-semibold text-ink">Dev tickets</h3>
+            <p className="text-xs text-ink-2">
               {rows.length === 0
                 ? 'Break this major task into implementation, test, and review tickets.'
                 : `${doneCount} of ${rows.length} completed`}
@@ -68,17 +68,17 @@ export default function DevTicketsPanel({
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full">
-            <thead className="bg-gray-50 text-left">
+            <thead className="bg-canvas text-left">
               <tr>
-                <th className="px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Key</th>
-                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Ticket</th>
-                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Type</th>
-                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Assignee</th>
-                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                <th className="px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Pipeline</th>
+                <th className="px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Key</th>
+                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Ticket</th>
+                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Type</th>
+                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Assignee</th>
+                <th className="px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Status</th>
+                <th className="px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wide text-ink-2">Pipeline</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line">
               {rows.map((ticket) => {
                 const meta = normalizeDevMetadata(ticket.devMetadata);
                 const statusMeta = getTaskStatusMeta(ticket.strapiStatus || 'SCHEDULED');
@@ -86,24 +86,24 @@ export default function DevTicketsPanel({
                 return (
                   <tr
                     key={ticket.id}
-                    className="cursor-pointer transition hover:bg-orange-50/40"
+                    className="cursor-pointer transition hover:bg-accent-soft/40"
                     onClick={() => onOpenTicket?.(ticket)}
                   >
                     <td className="whitespace-nowrap px-5 py-3">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                      <span className="rounded bg-canvas px-2 py-0.5 font-mono text-xs font-semibold text-ink-2">
                         {ticketKeyLabel(ticket)}
                       </span>
                     </td>
                     <td className="max-w-[200px] px-3 py-3">
                       <Link
                         href={`/tasks/${ticket.id}`}
-                        className="truncate font-medium text-gray-900 hover:text-orange-700 hover:underline"
+                        className="truncate font-medium text-ink hover:text-accent hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {ticket.name || 'Untitled ticket'}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-sm text-gray-600">
+                    <td className="whitespace-nowrap px-3 py-3 text-sm text-ink-2">
                       {optionLabel(DEV_TICKET_TYPE_OPTIONS, meta.ticketType)}
                     </td>
                     <td className="px-3 py-3">
@@ -116,18 +116,18 @@ export default function DevTicketsPanel({
                             alt={assignee.name}
                             className="!h-7 !w-7 text-xs"
                           />
-                          <span className="truncate text-sm text-gray-700">{assignee.name}</span>
+                          <span className="truncate text-sm text-ink-2">{assignee.name}</span>
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-400">Unassigned</span>
+                        <span className="text-sm text-ink-3">Unassigned</span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3">
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
+                      <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold text-ink-2">
                         {statusMeta.label}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-xs font-medium capitalize text-violet-700">
+                    <td className="whitespace-nowrap px-5 py-3 text-xs font-medium capitalize text-sky-ink">
                       {(meta.pipelineStage || 'backlog').replace(/_/g, ' ')}
                     </td>
                   </tr>

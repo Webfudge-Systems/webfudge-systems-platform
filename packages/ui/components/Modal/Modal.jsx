@@ -52,7 +52,7 @@ export function Modal({
         aria-labelledby={title ? 'modal-title' : undefined}
       >
         <div
-          className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity"
+          className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity"
           onClick={closeOnBackdrop ? onClose : undefined}
           aria-hidden="true"
         />
@@ -60,18 +60,18 @@ export function Modal({
         <div
           className={clsx(
             'fixed right-4 top-4 bottom-4 z-10 flex w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden bg-white',
-            'rounded-3xl shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06)]',
+            'rounded-card shadow-[0_24px_64px_-16px_rgba(21,20,15,0.25)]',
             className
           )}
           {...props}
         >
           {(title || showCloseButton) && (
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 p-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-canvas p-4">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="shrink-0 rounded-lg p-1 text-gray-600 transition-colors hover:bg-gray-200"
+                  className="shrink-0 rounded-lg p-1 text-ink-2 transition-colors hover:bg-canvas-2"
                   aria-label="Back"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden />
@@ -80,12 +80,12 @@ export function Modal({
                   <div className="min-w-0">
                     <h2
                       id="modal-title"
-                      className="text-lg font-semibold capitalize leading-tight text-gray-900"
+                      className="text-lg font-semibold capitalize leading-tight text-ink"
                     >
                       {title}
                     </h2>
                     {subtitle ? (
-                      <p className="text-sm text-gray-600">{subtitle}</p>
+                      <p className="text-sm text-ink-2">{subtitle}</p>
                     ) : null}
                   </div>
                 )}
@@ -94,7 +94,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="shrink-0 rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-200"
+                  className="shrink-0 rounded-lg p-2 text-ink-2 transition-colors hover:bg-canvas-2"
                   aria-label="Close dialog"
                 >
                   <X className="h-5 w-5" strokeWidth={1.75} aria-hidden />
@@ -125,7 +125,7 @@ export function Modal({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity"
         onClick={closeOnBackdrop ? onClose : undefined}
         aria-hidden="true"
       />
@@ -133,8 +133,8 @@ export function Modal({
       {/* Panel */}
       <div
         className={clsx(
-          'relative flex w-full max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-3xl transform transition-all',
-          'bg-[#F1F1F1] shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06)]',
+          'relative flex w-full max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-card transform transition-all',
+          'bg-canvas shadow-[0_24px_64px_-16px_rgba(21,20,15,0.25)]',
           sizes[size],
           className
         )}
@@ -144,7 +144,7 @@ export function Modal({
           <div
             className={clsx(
               'flex shrink-0 items-start gap-4 px-8 pt-8 pb-5 border-b',
-              'border-gray-300',
+              'border-line',
               title ? 'justify-between' : 'justify-end'
             )}
           >
@@ -153,8 +153,8 @@ export function Modal({
                 <h3
                   id="modal-title"
                   className={clsx(
-                    'text-3xl font-bold tracking-tight leading-tight',
-                    'text-slate-900'
+                    'text-2xl font-semibold tracking-tight leading-tight',
+                    'text-ink'
                   )}
                 >
                   {title}
@@ -162,8 +162,8 @@ export function Modal({
                 {subtitle ? (
                   <p
                     className={clsx(
-                      'mt-1.5 text-base',
-                      'text-gray-600'
+                      'mt-1.5 text-sm',
+                      'text-ink-2'
                     )}
                   >
                     {subtitle}
@@ -177,7 +177,7 @@ export function Modal({
                 onClick={onClose}
                 className={clsx(
                   'shrink-0 p-2 rounded-full transition-colors',
-                  'text-gray-400 hover:text-gray-600 hover:bg-gray-100',
+                  'text-ink-2 hover:text-ink bg-white hover:bg-canvas-2',
                   title ? '-mr-1 -mt-0.5' : '-mr-1'
                 )}
                 aria-label="Close dialog"

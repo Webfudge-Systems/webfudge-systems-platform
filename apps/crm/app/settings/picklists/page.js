@@ -9,10 +9,10 @@ import { DEFAULT_LEAD_SOURCES } from '../../../lib/leadSources';
 import { canManageCRM } from '../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 disabled:bg-gray-50';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
 
 function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
   return (
     <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -40,19 +40,19 @@ function ListEditor({ items, onChange, disabled, placeholder, addLabel }) {
   return (
     <div className="space-y-3">
       {items.length ? (
-        <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+        <ul className="divide-y divide-line rounded-lg border border-line">
           {items.map((label, i) => (
             <li key={`${label}-${i}`} className="flex items-center gap-2 px-3 py-2">
-              <span className="flex-1 text-sm text-gray-900">{label}</span>
+              <span className="flex-1 text-sm text-ink">{label}</span>
               {!disabled ? (
                 <>
-                  <button type="button" className="rounded p-1 text-gray-500 hover:bg-gray-100 disabled:opacity-40" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${label} up`}>
+                  <button type="button" className="rounded p-1 text-ink-2 hover:bg-canvas disabled:opacity-40" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${label} up`}>
                     <ArrowUp className="h-4 w-4" />
                   </button>
-                  <button type="button" className="rounded p-1 text-gray-500 hover:bg-gray-100 disabled:opacity-40" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={`Move ${label} down`}>
+                  <button type="button" className="rounded p-1 text-ink-2 hover:bg-canvas disabled:opacity-40" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={`Move ${label} down`}>
                     <ArrowDown className="h-4 w-4" />
                   </button>
-                  <button type="button" className="rounded p-1 text-red-500 hover:bg-red-50" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove ${label}`}>
+                  <button type="button" className="rounded p-1 text-red-500 hover:bg-rose-soft" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove ${label}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </>
@@ -61,7 +61,7 @@ function ListEditor({ items, onChange, disabled, placeholder, addLabel }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500">Nothing added yet.</p>
+        <p className="rounded-lg border border-dashed border-line p-4 text-center text-sm text-ink-2">Nothing added yet.</p>
       )}
       {!disabled ? (
         <form onSubmit={add} className="flex gap-2">
@@ -120,9 +120,9 @@ export default function PicklistsSettingsPage() {
 
   const saveSources = async () => {
     const saved = await save(
-      'lead_sources',
+ 'lead_sources',
       { items: sources.map((label) => ({ label, value: sourceValues[label] })) },
-      'Lead sources saved. They now show in every lead source dropdown.'
+ 'Lead sources saved. They now show in every lead source dropdown.'
     );
     if (saved?.items) {
       setCustomSources(true);
@@ -159,10 +159,10 @@ export default function PicklistsSettingsPage() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">Industries</h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <h2 className="text-base font-semibold text-ink">Industries</h2>
+              <p className="mt-1 text-sm text-ink-2">
                 Added to the built-in industry list in every industry dropdown (leads and client accounts).
               </p>
             </div>
@@ -176,10 +176,10 @@ export default function PicklistsSettingsPage() {
             ) : null}
           </Card>
 
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">Lead sources</h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <h2 className="text-base font-semibold text-ink">Lead sources</h2>
+              <p className="mt-1 text-sm text-ink-2">
                 {customSources ? 'Your own list.' : 'Using the built-in list. Edit it to make it your own.'} Removing a source
                 doesn&apos;t change leads that already have it.
               </p>
@@ -200,10 +200,10 @@ export default function PicklistsSettingsPage() {
             ) : null}
           </Card>
 
-          <Card className="space-y-4 border border-gray-200 p-5">
+          <Card className="space-y-4 border border-line p-5">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">Deal lost reasons</h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <h2 className="text-base font-semibold text-ink">Deal lost reasons</h2>
+              <p className="mt-1 text-sm text-ink-2">
                 Offered when a deal is marked lost. Analytics groups lost deals by these reasons.
               </p>
             </div>

@@ -22,7 +22,7 @@ function suggestTemplate(name, templates) {
 }
 
 const selectCls =
-  'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 /**
  * Won deal → delivery project (G23): optional Work template (phases + tasks), start date and draft invoice plan.
@@ -75,9 +75,9 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
       showCloseButton={!busy}
       closeOnBackdrop={!busy}
     >
-      <p className="text-sm text-gray-600">
-        <span className="font-semibold text-gray-900">{dealName || 'This deal'}</span> is set to{' '}
-        <span className="font-semibold text-emerald-800">Won</span>. Create its delivery project in Work? The client,
+      <p className="text-sm text-ink-2">
+        <span className="font-semibold text-ink">{dealName || 'This deal'}</span> is set to{' '}
+        <span className="font-semibold text-sage-ink">Won</span>. Create its delivery project in Work? The client,
         deal value and any proposals (SOW) are carried over.
       </p>
 
@@ -85,7 +85,7 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
         {templates && templates.length ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-sm font-medium text-gray-700">Project template</span>
+              <span className="text-sm font-medium text-ink-2">Project template</span>
               <select className={selectCls} value={templateKey} onChange={(e) => setTemplateKey(e.target.value)} disabled={busy}>
                 {IS_SAAS_PLATFORM && dealId ? <option value={AI_PLAN}>Plan with Fudge AI (from the deal and its SOW)</option> : null}
                 <option value="">Blank project</option>
@@ -97,7 +97,7 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-medium text-gray-700">Start date</span>
+              <span className="text-sm font-medium text-ink-2">Start date</span>
               <input
                 type="date"
                 className={selectCls}
@@ -107,12 +107,12 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
               />
             </label>
             {aiPlan ? (
-              <p className="text-xs text-gray-500 sm:col-span-2">
+              <p className="text-xs text-ink-2 sm:col-span-2">
                 Opens Fudge Work in a new tab with a plan drafted from this deal and its proposals: phases, tasks,
                 owners by role, estimates and dependencies. Edit it there, then create the project. Uses AI credits.
               </p>
             ) : selected ? (
-              <p className="text-xs text-gray-500 sm:col-span-2">
+              <p className="text-xs text-ink-2 sm:col-span-2">
                 {selected.phases.map((p) => p.name).join(' → ')} · about {selected.durationDays} days. You can assign
                 people on each task later.
               </p>
@@ -121,13 +121,13 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
         ) : null}
 
         <label className="block space-y-1">
-          <span className="text-sm font-medium text-gray-700">Invoice</span>
+          <span className="text-sm font-medium text-ink-2">Invoice</span>
           <select className={selectCls} value={invoicePlan} onChange={(e) => setInvoicePlan(e.target.value)} disabled={busy}>
             <option value="full">Draft invoice for the full deal value</option>
             <option value="split50">Two drafts: 50% advance now, 50% on delivery</option>
             <option value="none">No invoice</option>
           </select>
-          <span className="block text-xs text-gray-500">Drafts are not sent. Review them under Clients → Invoices.</span>
+          <span className="block text-xs text-ink-2">Drafts are not sent. Review them under Clients → Invoices.</span>
         </label>
       </div>
 

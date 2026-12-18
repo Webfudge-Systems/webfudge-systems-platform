@@ -42,16 +42,16 @@ export default function WorkspaceSwitcher({ ws }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left shadow-sm transition-colors hover:bg-gray-50"
+        className="flex w-full items-center gap-2.5 rounded-card border border-line bg-white px-3 py-2.5 text-left transition-colors hover:bg-canvas"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-canvas text-ink-2">
           <Layers className="h-4 w-4" strokeWidth={2.25} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-500">Workspace</span>
-          <span className="flex items-center gap-1 truncate text-sm font-semibold text-gray-900">
+          <span className="block text-[11px] font-medium text-ink-3">Workspace</span>
+          <span className="flex items-center gap-1 truncate text-sm font-semibold text-ink">
             <span className="truncate">{label}</span>
             {active?.membersMode === 'restricted' ? <Lock className="h-3 w-3 shrink-0 text-gray-500" /> : null}
           </span>

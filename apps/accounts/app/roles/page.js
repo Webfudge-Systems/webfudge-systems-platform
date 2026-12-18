@@ -112,20 +112,20 @@ const PERMISSION_PRESETS = [
 function ModuleMatrix({ draft, label, appKey, modules, onChange, readOnly }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
-      <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">{label}</p>
+      <div className="max-h-56 overflow-y-auto rounded-lg border border-line divide-y divide-line">
         {Object.entries(modules).map(([key, title]) => {
           const current = draft?.modules?.[key]?.access || 'read'
           return (
             <div key={key} className="flex items-center gap-3 px-3 py-2 bg-white">
-              <span className="flex-1 text-sm text-gray-800 truncate" title={title}>
+              <span className="flex-1 text-sm text-ink truncate" title={title}>
                 {title}
               </span>
               <select
                 disabled={readOnly}
                 value={current}
                 onChange={(e) => onChange(key, appKey, e.target.value)}
-                className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs shrink-0 focus:border-orange-500 focus:outline-none disabled:bg-gray-100"
+                className="rounded-md border border-line bg-white px-2 py-1 text-xs shrink-0 focus:border-accent focus:outline-none disabled:bg-canvas"
               >
                 {ACCESS_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -351,11 +351,11 @@ export default function RolesPage() {
         label: 'TYPE',
         render: (_, role) =>
           role.isSystem ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-canvas text-ink-2 border border-line">
               System template
             </span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sage text-sage-ink border border-sage">
               Org custom
             </span>
           ),
@@ -364,21 +364,21 @@ export default function RolesPage() {
         key: 'crm',
         label: 'CRM',
         render: (_, role) => (
-          <span className="text-sm text-gray-700">{summarizeAppAccess(role.permissions?.crm)}</span>
+          <span className="text-sm text-ink-2">{summarizeAppAccess(role.permissions?.crm)}</span>
         ),
       },
       {
         key: 'pm',
         label: 'PM',
         render: (_, role) => (
-          <span className="text-sm text-gray-700">{summarizeAppAccess(role.permissions?.pm)}</span>
+          <span className="text-sm text-ink-2">{summarizeAppAccess(role.permissions?.pm)}</span>
         ),
       },
       {
         key: 'tier',
         label: 'ACCESS TIER',
         render: (_, role) => (
-          <span className="inline-flex capitalize text-xs font-medium text-gray-600 border border-gray-200 rounded-full px-2 py-0.5">
+          <span className="inline-flex capitalize text-xs font-medium text-ink-2 border border-line rounded-full px-2 py-0.5">
             {role.accessLevel || 'basic'}
           </span>
         ),
@@ -393,7 +393,7 @@ export default function RolesPage() {
                 variant="ghost"
                 size="sm"
                 title="View permissions"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 onClick={(e) => {
                   e.stopPropagation()
                   openViewSystem(role)
@@ -407,7 +407,7 @@ export default function RolesPage() {
                   variant="ghost"
                   size="sm"
                   title="Edit custom role"
-                  className="p-2 text-emerald-600 hover:bg-emerald-50"
+                  className="p-2 text-sage-ink hover:bg-sage"
                   onClick={(e) => {
                     e.stopPropagation()
                     openEditCustom(role)
@@ -419,7 +419,7 @@ export default function RolesPage() {
                   variant="ghost"
                   size="sm"
                   title="Delete role"
-                  className="p-2 text-red-600 hover:bg-red-50"
+                  className="p-2 text-rose-ink hover:bg-rose-soft"
                   onClick={(e) => {
                     e.stopPropagation()
                     setDeleteRole(role)
@@ -450,7 +450,7 @@ export default function RolesPage() {
   const readOnlyModal = Boolean(detailModal?.mode === 'view-system')
 
   return (
-    <div className="p-4 md:p-6 space-y-6 bg-white min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title="Roles & Permissions"
         subtitle="Define role hierarchy and CRM / PM module access for this organization."
@@ -519,12 +519,12 @@ export default function RolesPage() {
         />
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-2">
         System roles ship with recommended CRM and PM access. Custom roles are stored only for the active organization
         and can be assigned when inviting or editing users (admins only for create / edit / delete).
       </p>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center">
             <LoadingSpinner size="lg" message="Loading roles..." />
@@ -564,7 +564,7 @@ export default function RolesPage() {
       >
         <div className="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Role name</label>
+            <label className="text-sm font-medium text-ink-2">Role name</label>
             <Input
               disabled={readOnlyModal}
               value={formName}
@@ -573,13 +573,13 @@ export default function RolesPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">Description</label>
+            <label className="text-sm font-medium text-ink-2">Description</label>
             <textarea
               disabled={readOnlyModal}
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-orange-500 focus:outline-none disabled:bg-gray-100"
+              className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:bg-canvas"
               placeholder="What is this role responsible for?"
             />
           </div>
@@ -604,31 +604,31 @@ export default function RolesPage() {
           </div>
 
           {!readOnlyModal ? (
-            <div className="rounded-xl border border-orange-100 bg-orange-50/70 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-orange-700 mb-2">Quick presets</p>
+            <div className="rounded-xl bg-canvas p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-accent mb-2">Quick presets</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {PERMISSION_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
                     type="button"
                     onClick={() => setFormMatrix(clonePermissions(preset.matrix))}
-                    className="text-left rounded-lg border border-orange-100 bg-white px-3 py-2 hover:border-orange-300"
+                    className="text-left rounded-lg border border-accent-soft bg-white px-3 py-2 hover:border-accent-soft"
                   >
-                    <span className="block text-sm font-semibold text-gray-900">{preset.label}</span>
-                    <span className="block text-xs text-gray-500">{preset.description}</span>
+                    <span className="block text-sm font-semibold text-ink">{preset.label}</span>
+                    <span className="block text-xs text-ink-2">{preset.description}</span>
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+            <div className="rounded-xl border border-line bg-canvas p-3 text-sm text-ink-2">
               System templates are immutable. Create a custom role when you need a different CRM or PM permission mix.
             </div>
           )}
 
-          {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
+          {formError ? <p className="text-sm text-rose-ink">{formError}</p> : null}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200/80">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-line/80">
             <Button variant="muted" disabled={formSaving} onClick={() => setDetailModal(null)}>
               {readOnlyModal ? 'Close' : 'Cancel'}
             </Button>
@@ -649,8 +649,8 @@ export default function RolesPage() {
         closeOnBackdrop={!deleteSubmitting}
       >
         <div className="space-y-4">
-          <p className="text-sm text-gray-700">
-            Remove <span className="font-semibold text-gray-900">{deleteRole?.name}</span>? You must reassign any users
+          <p className="text-sm text-ink-2">
+            Remove <span className="font-semibold text-ink">{deleteRole?.name}</span>? You must reassign any users
             on this role first.
           </p>
           <div className="flex justify-end gap-2 pt-2">

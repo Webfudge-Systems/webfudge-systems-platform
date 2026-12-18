@@ -29,12 +29,12 @@ const formatDate = (d) => {
 };
 
 const STATUS_CONFIG = {
-  DRAFT: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
-  SENT: { label: 'Sent', color: 'bg-blue-100 text-blue-700' },
-  PAID: { label: 'Paid', color: 'bg-green-100 text-green-700' },
-  OVERDUE: { label: 'Overdue', color: 'bg-red-100 text-red-700' },
-  CANCELLED: { label: 'Cancelled', color: 'bg-gray-100 text-gray-500' },
-  PARTIAL: { label: 'Partial', color: 'bg-amber-100 text-amber-700' },
+  DRAFT: { label: 'Draft', color: 'bg-canvas text-ink-2' },
+  SENT: { label: 'Sent', color: 'bg-sky-soft text-sky-ink' },
+  PAID: { label: 'Paid', color: 'bg-sage text-sage-ink' },
+  OVERDUE: { label: 'Overdue', color: 'bg-rose-soft text-rose-ink' },
+  CANCELLED: { label: 'Cancelled', color: 'bg-canvas text-ink-2' },
+  PARTIAL: { label: 'Partial', color: 'bg-sand-soft text-sand-ink' },
 };
 
 // ─── Inline Invoice Preview ────────────────────────────────────────────────────
@@ -223,7 +223,7 @@ export default function InvoiceDetailPage() {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
         <Receipt className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Invoice not found</h2>
+        <h2 className="text-xl font-bold text-ink mb-2">Invoice not found</h2>
         <Button onClick={() => router.push('/clients/invoices')} variant="outline"><ArrowLeft className="w-4 h-4 mr-2" />Back to Invoices</Button>
       </div>
     </div>
@@ -244,14 +244,14 @@ export default function InvoiceDetailPage() {
       <Modal isOpen={showPreview} onClose={() => setShowPreview(false)} title="Invoice Preview" size="2xl"
         className="max-h-[96vh] flex flex-col" contentClassName="flex flex-col flex-1 overflow-hidden !p-0">
         <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b bg-white">
-          <p className="text-sm text-gray-500">Preview of invoice document</p>
+          <p className="text-sm text-ink-2">Preview of invoice document</p>
           <Button onClick={handleDownloadPDF} disabled={isDownloading}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2">
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2">
             {isDownloading ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Generating...</> : <><Download className="w-4 h-4" />Download PDF</>}
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-auto bg-gray-100 p-6">
-          <div className="shadow-2xl mx-auto" style={{ width: '794px', minWidth: '794px' }}>
+        <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
+          <div className="shadow-card mx-auto" style={{ width: '794px', minWidth: '794px' }}>
             <div ref={previewRef}><InvoicePreviewDocument inv={invoice} /></div>
           </div>
         </div>
@@ -268,14 +268,14 @@ export default function InvoiceDetailPage() {
         closeOnBackdrop={!isDeleting}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-            <p className="text-sm text-red-900">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
+            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
+            <p className="text-sm text-rose-ink">
               <span className="font-semibold">This action cannot be undone</span>
             </p>
           </div>
-          <p className="text-sm text-gray-700">Are you sure you want to delete this invoice?</p>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-2">Are you sure you want to delete this invoice?</p>
+          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Button
               type="button"
               variant="muted"
@@ -316,7 +316,7 @@ export default function InvoiceDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="inline-flex min-w-max items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 p-1.5">
+                <div className="inline-flex min-w-max items-center gap-1.5 rounded-xl border border-line bg-canvas/70 p-1.5">
                   <span
                     className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold shadow-sm ${statusCfg.color}`}
                   >
@@ -326,7 +326,7 @@ export default function InvoiceDetailPage() {
                     <button
                       key={a.key}
                       onClick={() => handleStatusChange(a.key)}
-                      className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 transition-all hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+                      className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-2 transition-all hover:border-accent-soft hover:bg-accent-soft hover:text-accent"
                     >
                       {a.label}
                     </button>
@@ -338,19 +338,19 @@ export default function InvoiceDetailPage() {
               <Button
                 onClick={() => setShowPreview(true)}
                 variant="outline"
-                className="h-9 px-3 flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                className="h-9 px-3 flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
               >
                 <Eye className="w-4 h-4" /> Preview
               </Button>
               <Button
                 onClick={() => router.push(`/clients/invoices/${id}/edit`)}
-                className="h-9 px-3 bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2"
+                className="h-9 px-3 bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
               >
                 <Pencil className="w-4 h-4" /> Edit
               </Button>
               <button
                 onClick={() => setDeleteModal(true)}
-                className="h-9 w-9 inline-flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-200 transition-colors"
+                className="h-9 w-9 inline-flex items-center justify-center text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg border border-transparent hover:border-rose-soft transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -362,43 +362,43 @@ export default function InvoiceDetailPage() {
           <div className="space-y-6 lg:col-span-2">
             <Card variant="elevated" className="rounded-xl">
               <div className="mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Line items</h2>
-                <p className="mt-1.5 text-base text-gray-500">Products and services, quantities, and amounts.</p>
+                <h2 className="text-xl font-semibold text-ink">Line items</h2>
+                <p className="mt-1.5 text-base text-ink-2">Products and services, quantities, and amounts.</p>
               </div>
-              <div className="-mx-6 overflow-x-auto border-t border-gray-100">
+              <div className="-mx-6 overflow-x-auto border-t border-line">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-canvas">
                     <tr>
                       {['#', 'Item', 'Description', 'Qty', 'Rate', 'Amount'].map((h) => (
                         <th
                           key={h}
-                          className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"
+                          className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-2"
                         >
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-line">
                     {lineItems.filter((i) => i.name).map((item, idx) => {
                       const amt = (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
                       return (
-                        <tr key={idx} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-medium text-gray-400">{idx + 1}</td>
-                          <td className="px-4 py-3 font-semibold text-gray-900">{item.name}</td>
-                          <td className="px-4 py-3 text-gray-500">
+                        <tr key={idx} className="hover:bg-canvas">
+                          <td className="px-4 py-3 font-medium text-ink-3">{idx + 1}</td>
+                          <td className="px-4 py-3 font-semibold text-ink">{item.name}</td>
+                          <td className="px-4 py-3 text-ink-2">
                             {item.description || (item.gstRate == null ? '—' : '')}
                             {item.gstRate != null ? (
-                              <span className="block text-xs text-gray-400">
+                              <span className="block text-xs text-ink-3">
                                 {item.hsnSac ? `HSN/SAC ${item.hsnSac} · ` : ''}GST {item.gstRate}%
                               </span>
                             ) : null}
                           </td>
-                          <td className="px-4 py-3 text-gray-700">{item.qty}</td>
-                          <td className="px-4 py-3 text-gray-700">
+                          <td className="px-4 py-3 text-ink-2">{item.qty}</td>
+                          <td className="px-4 py-3 text-ink-2">
                             {item.rate ? formatCurrency(item.rate, invoice.currency) : '—'}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-gray-900">
+                          <td className="px-4 py-3 font-semibold text-ink">
                             {amt ? formatCurrency(amt, invoice.currency) : '—'}
                           </td>
                         </tr>
@@ -407,26 +407,26 @@ export default function InvoiceDetailPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="-mx-6 border-t border-gray-200">
+              <div className="-mx-6 border-t border-line">
                 <table className="w-full text-sm">
                   <tbody>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-2 text-gray-500">Sub Total</td>
+                    <tr className="border-b border-line">
+                      <td className="px-6 py-2 text-ink-2">Sub Total</td>
                       <td className="px-6 py-2 text-right font-medium tabular-nums">
                         {formatCurrency(subtotal, invoice.currency)}
                       </td>
                     </tr>
                     {gst
                       ? gst.rows.map((r) => (
-                          <tr key={r.label} className="border-b border-gray-100">
-                            <td className="px-6 py-2 text-gray-500">{r.label}</td>
+                          <tr key={r.label} className="border-b border-line">
+                            <td className="px-6 py-2 text-ink-2">{r.label}</td>
                             <td className="px-6 py-2 text-right font-medium tabular-nums">{formatCurrency(r.amount, invoice.currency)}</td>
                           </tr>
                         ))
                       : null}
                     {!gst && parseFloat(invoice.taxRate) > 0 && (
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-2 text-gray-500">
+                      <tr className="border-b border-line">
+                        <td className="px-6 py-2 text-ink-2">
                           {invoice.taxLabel || 'Tax'} ({invoice.taxRate}%)
                         </td>
                         <td className="px-6 py-2 text-right font-medium tabular-nums">
@@ -435,30 +435,30 @@ export default function InvoiceDetailPage() {
                       </tr>
                     )}
                     {parseFloat(invoice.discount) > 0 && (
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-2 text-gray-500">Discount</td>
-                        <td className="px-6 py-2 text-right font-medium text-red-600 tabular-nums">
+                      <tr className="border-b border-line">
+                        <td className="px-6 py-2 text-ink-2">Discount</td>
+                        <td className="px-6 py-2 text-right font-medium text-rose-ink tabular-nums">
                           -{formatCurrency(invoice.discount, invoice.currency)}
                         </td>
                       </tr>
                     )}
-                    <tr className="border-b border-gray-200 bg-gray-50">
-                      <td className="px-6 py-3 font-bold text-gray-900">Total</td>
-                      <td className="px-6 py-3 text-right text-base font-bold text-gray-900 tabular-nums">
+                    <tr className="border-b border-line bg-canvas">
+                      <td className="px-6 py-3 font-bold text-ink">Total</td>
+                      <td className="px-6 py-3 text-right text-base font-bold text-ink tabular-nums">
                         {formatCurrency(total, invoice.currency)}
                       </td>
                     </tr>
                     {parseFloat(invoice.amountPaid) > 0 && (
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-2 text-gray-500">Amount Paid</td>
-                        <td className="px-6 py-2 text-right font-medium text-green-600 tabular-nums">
+                      <tr className="border-b border-line">
+                        <td className="px-6 py-2 text-ink-2">Amount Paid</td>
+                        <td className="px-6 py-2 text-right font-medium text-sage-ink tabular-nums">
                           -{formatCurrency(invoice.amountPaid, invoice.currency)}
                         </td>
                       </tr>
                     )}
-                    <tr className="bg-gray-900">
+                    <tr className="bg-ink">
                       <td className="px-6 py-3 font-bold text-white">Balance Due</td>
-                      <td className="px-6 py-3 text-right text-lg font-extrabold text-orange-400 tabular-nums">
+                      <td className="px-6 py-3 text-right text-lg font-extrabold text-accent tabular-nums">
                         {formatCurrency(balanceDue, invoice.currency)}
                       </td>
                     </tr>
@@ -470,14 +470,14 @@ export default function InvoiceDetailPage() {
             {(invoice.notes || invoice.termsAndConditions) && (
               <Card variant="elevated" className="rounded-xl">
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900">Notes &amp; terms</h2>
-                  <p className="mt-1.5 text-base text-gray-500">Text shown on the invoice document.</p>
+                  <h2 className="text-xl font-semibold text-ink">Notes &amp; terms</h2>
+                  <p className="mt-1.5 text-base text-ink-2">Text shown on the invoice document.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {invoice.notes ? (
                     <div className="min-w-0">
                       <DetailColumnHeading title="Notes" icon={FileText} />
-                      <p className="mt-2.5 whitespace-pre-wrap text-base leading-relaxed text-gray-800">
+                      <p className="mt-2.5 whitespace-pre-wrap text-base leading-relaxed text-ink">
                         {invoice.notes}
                       </p>
                     </div>
@@ -485,7 +485,7 @@ export default function InvoiceDetailPage() {
                   {invoice.termsAndConditions ? (
                     <div className="min-w-0">
                       <DetailColumnHeading title="Terms & conditions" icon={Receipt} />
-                      <p className="mt-2.5 whitespace-pre-wrap text-base leading-relaxed text-gray-800">
+                      <p className="mt-2.5 whitespace-pre-wrap text-base leading-relaxed text-ink">
                         {invoice.termsAndConditions}
                       </p>
                     </div>

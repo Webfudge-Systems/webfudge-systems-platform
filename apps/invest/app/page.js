@@ -14,7 +14,7 @@ import { allocationByKind, investedOverTime } from '../lib/portfolio.mjs'
 import { formatINR, formatINRCompact, formatPct, formatDate, formatPrice } from '../lib/format'
 import { nextDueDate } from '../lib/sip.mjs'
 
-const linkClass = 'text-sm font-medium text-orange-600 hover:text-orange-700'
+const linkClass = 'text-sm font-medium text-accent hover:text-accent'
 
 export default function PortfolioDashboard() {
   const router = useRouter()
@@ -57,7 +57,7 @@ export default function PortfolioDashboard() {
       {loading ? (
         <LoadingBlock />
       ) : !holdings.length ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-card shadow-card overflow-hidden">
           <TableEmptyBelow
             icon={Briefcase}
             title="No investments recorded yet"
@@ -82,7 +82,7 @@ export default function PortfolioDashboard() {
           </div>
 
           {totals.unpricedCount ? (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+            <p className="rounded-xl border border-sand-soft bg-sand-soft px-4 py-2.5 text-sm text-sand-ink">
               {totals.unpricedCount} holding{totals.unpricedCount > 1 ? 's have' : ' has'} no current price yet and {totals.unpricedCount > 1 ? 'are' : 'is'} valued at cost.
             </p>
           ) : null}
@@ -103,7 +103,7 @@ export default function PortfolioDashboard() {
               data={top}
               onRowClick={(h) => router.push(`/holdings/${h.id}`)}
               columns={[
-                { key: 'name', label: 'Holding', render: (_, h) => (<div className="min-w-0"><p className="font-medium text-gray-900">{h.instrument.name}</p><KindBadge kind={h.instrument.kind} /></div>) },
+                { key: 'name', label: 'Holding', render: (_, h) => (<div className="min-w-0"><p className="font-medium text-ink">{h.instrument.name}</p><KindBadge kind={h.instrument.kind} /></div>) },
                 num({ key: 'invested', label: 'Invested', render: (v) => formatINR(v) }),
                 num({ key: 'price', label: 'Price', render: (_, h) => (h.hasPrice ? formatPrice(h.price) : '—') }),
                 num({ key: 'currentValue', label: 'Current value', render: (v) => formatINR(v) }),
@@ -115,16 +115,16 @@ export default function PortfolioDashboard() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Panel title="Recent transactions" icon={ArrowLeftRight} action={<Link href="/transactions" className={linkClass}>All transactions</Link>}>
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-line">
                 {recent.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-3 px-2 py-2.5 text-sm">
                     <div className="flex min-w-0 items-center gap-3">
                       <TypeBadge type={t.type} />
-                      <span className="truncate text-gray-900">{t.instrument?.name}</span>
+                      <span className="truncate text-ink">{t.instrument?.name}</span>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="tabular-nums text-gray-900">{formatINR(t.amount)}</p>
-                      <p className="text-xs text-gray-500">{formatDate(t.date)}</p>
+                      <p className="tabular-nums text-ink">{formatINR(t.amount)}</p>
+                      <p className="text-xs text-ink-2">{formatDate(t.date)}</p>
                     </div>
                   </li>
                 ))}
@@ -132,19 +132,19 @@ export default function PortfolioDashboard() {
             </Panel>
             <Panel title="Upcoming SIP instalments" icon={CalendarClock} action={<Link href="/sips" className={linkClass}>All SIPs</Link>}>
               {upcoming.length ? (
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-line">
                   {upcoming.map(({ sip, next }) => (
                     <li key={sip.id} className="flex items-center justify-between gap-3 px-2 py-2.5 text-sm">
-                      <span className="truncate text-gray-900">{sip.instrument?.name}</span>
+                      <span className="truncate text-ink">{sip.instrument?.name}</span>
                       <span className="shrink-0 text-right">
-                        <span className="tabular-nums text-gray-900">{formatINR(sip.amount)}</span>
-                        <span className="ml-3 text-xs text-gray-500">{formatDate(next)}</span>
+                        <span className="tabular-nums text-ink">{formatINR(sip.amount)}</span>
+                        <span className="ml-3 text-xs text-ink-2">{formatDate(next)}</span>
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="px-2 py-6 text-center text-sm text-gray-500">No active SIPs.</p>
+                <p className="px-2 py-6 text-center text-sm text-ink-2">No active SIPs.</p>
               )}
             </Panel>
           </div>

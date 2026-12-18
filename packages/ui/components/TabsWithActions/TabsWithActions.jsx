@@ -92,15 +92,15 @@ export function TabsWithActions({
 
   const containerClasses = {
     glass:
-      'flex items-center justify-between gap-3 bg-white/70 backdrop-blur-xl border border-white/40 rounded-lg shadow-xl p-3',
+      'flex items-center justify-between gap-3 bg-white rounded-card shadow-card p-3',
     modern:
-      'flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-lg shadow-lg p-3',
-    default: 'flex items-center justify-between gap-3 bg-white border-b border-gray-200 pb-3',
+      'flex items-center justify-between gap-3 bg-white rounded-card shadow-card p-3',
+    default: 'flex items-center justify-between gap-3 bg-transparent border-b border-line pb-3',
   }
 
   /** Light pill track — same as CRM/PM detail pages (white bar, orange active tab). */
   const lightPillTrackShell =
-    'flex min-h-[48px] items-center gap-1 overflow-x-auto rounded-full border border-gray-200 bg-white px-2 py-1.5 shadow-[0_2px_12px_rgba(15,23,42,0.09),0_1px_3px_rgba(15,23,42,0.05)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+    'flex min-h-[48px] items-center gap-1 overflow-x-auto rounded-full bg-white px-1.5 py-1.5 shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
   const lightPillTrackStretchClass = `${lightPillTrackShell} min-w-0 flex-1`
   const lightPillTrackHugClass = `${lightPillTrackShell} w-fit max-w-full shrink-0`
 
@@ -111,17 +111,17 @@ export function TabsWithActions({
         ? 'flex min-w-[5rem] flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-all duration-200'
         : 'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-all duration-200',
       active
-        ? 'bg-[#FF7A20] font-semibold text-white shadow-sm'
-        : 'bg-transparent font-normal text-gray-800 hover:bg-gray-100/90'
+        ? 'bg-ink font-medium text-white'
+        : 'bg-transparent font-normal text-ink-2 hover:bg-canvas hover:text-ink'
     )
   }
 
   const pillBadgeClass = (tabId) =>
     clsx(
-      'rounded-full px-2 py-0.5 text-xs font-bold transition-all duration-200',
+      'rounded-full px-2 py-0.5 text-xs font-medium transition-all duration-200',
       activeTab === tabId
-        ? 'bg-white/25 text-white'
-        : 'bg-gray-200/90 text-gray-700'
+        ? 'bg-white/20 text-white'
+        : 'bg-canvas-2 text-ink-2'
     )
 
   const tabButtonClass = (tabId) => {
@@ -130,10 +130,10 @@ export function TabsWithActions({
       return pillTabButtonClass(tabId, { flexGrow: !pillHug })
     }
     return clsx(
-      'flex items-center whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-300',
+      'flex items-center whitespace-nowrap rounded-pill px-4 py-2.5 text-sm font-medium transition-colors duration-200',
       active
-        ? 'bg-orange-500 text-white shadow-lg'
-        : 'border border-white/40 bg-white/80 text-gray-700 backdrop-blur-sm hover:bg-white/90 hover:shadow-md'
+        ? 'bg-ink text-white'
+        : 'bg-white text-ink-2 hover:text-ink'
     )
   }
 
@@ -143,8 +143,8 @@ export function TabsWithActions({
       return pillBadgeClass(tabId)
     }
     return clsx(
-      'ml-2 rounded-full px-2 py-0.5 text-xs font-bold transition-all duration-300',
-      active ? 'bg-white/30 text-white' : 'bg-gray-100 text-gray-700'
+      'ml-2 rounded-full px-2 py-0.5 text-xs font-medium transition-all duration-300',
+      active ? 'bg-white/20 text-white' : 'bg-canvas-2 text-ink-2'
     )
   }
 
@@ -182,7 +182,7 @@ export function TabsWithActions({
   const tabRow = hasAfterTabs ? (
     <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
       {tabScrollArea}
-      <div className="flex shrink-0 items-center border-l border-gray-200/60 pl-2.5 md:pl-3.5">
+      <div className="flex shrink-0 items-center border-l border-line pl-2.5 md:pl-3.5">
         {afterTabs}
       </div>
     </div>
@@ -196,7 +196,7 @@ export function TabsWithActions({
         <div className="hidden lg:flex items-center">
           <div className="relative w-full sm:w-auto">
             <Search
-              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-500"
+              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-ink-3"
             />
             <input
               type="text"
@@ -204,7 +204,7 @@ export function TabsWithActions({
               value={searchQuery}
               onChange={(e) => onSearchChange?.(e.target.value)}
               className={
-                'w-64 rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-800 shadow-md transition-colors duration-200 placeholder:text-gray-400 focus:border-orange-500/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20'
+                'w-64 rounded-pill border border-line bg-white py-2.5 pl-10 pr-4 text-sm text-ink transition-colors duration-200 placeholder:text-ink-3 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25'
               }
             />
           </div>
@@ -216,7 +216,7 @@ export function TabsWithActions({
           <Link
             href={addHref}
             className={
-              'flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-orange-600 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-orange-50'
+              'flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-200 hover:bg-accent-soft'
             }
             title={addTitle}
             aria-label={addTitle}
@@ -228,7 +228,7 @@ export function TabsWithActions({
             type="button"
             onClick={onAddClick}
             className={
-              'flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-orange-600 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-orange-50'
+              'flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-200 hover:bg-accent-soft'
             }
             title={addTitle}
             aria-label={addTitle}
@@ -244,10 +244,10 @@ export function TabsWithActions({
             <button
               onClick={() => onViewChange?.('list')}
               className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition-colors duration-200',
+                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
                 activeView === 'list'
-                  ? 'border-orange-300 bg-orange-500 text-white'
-                  : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                  ? 'bg-ink text-white'
+                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
               )}
               title={listViewTitle}
             >
@@ -258,10 +258,10 @@ export function TabsWithActions({
             <button
               onClick={() => onViewChange?.('board')}
               className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition-colors duration-200',
+                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
                 activeView === 'board'
-                  ? 'border-orange-300 bg-orange-500 text-white'
-                  : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                  ? 'bg-ink text-white'
+                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
               )}
               title={boardViewTitle}
             >
@@ -272,10 +272,10 @@ export function TabsWithActions({
             <button
               onClick={() => onViewChange?.('calendar')}
               className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition-colors duration-200',
+                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
                 activeView === 'calendar'
-                  ? 'border-orange-300 bg-orange-500 text-white'
-                  : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                  ? 'bg-ink text-white'
+                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
               )}
               title={calendarViewTitle}
             >
@@ -288,7 +288,7 @@ export function TabsWithActions({
       {showFilter && onFilterClick && (
         <button
           onClick={onFilterClick}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-gray-50"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-2 transition-colors duration-200 hover:text-ink hover:bg-canvas-2"
           title={filterTitle}
         >
           <Filter className="h-5 w-5" />
@@ -300,10 +300,10 @@ export function TabsWithActions({
           type="button"
           onClick={onBulkEditClick}
           className={clsx(
-            'flex items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm font-semibold shadow-md transition-colors duration-200',
+            'flex items-center gap-2 whitespace-nowrap rounded-pill px-3.5 py-2 text-sm font-medium transition-colors duration-200',
             bulkEditActive
-              ? 'border-orange-300 bg-orange-500 text-white'
-              : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+              ? 'bg-ink text-white'
+              : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
           )}
           title={bulkEditTitle}
         >
@@ -315,7 +315,7 @@ export function TabsWithActions({
       {showColumnVisibility && onColumnVisibilityClick && (
         <button
           onClick={onColumnVisibilityClick}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-md transition-colors duration-200 hover:border-gray-400 hover:bg-gray-50"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-2 transition-colors duration-200 hover:text-ink hover:bg-canvas-2"
           title={columnVisibilityTitle}
         >
           <Eye className="h-5 w-5" />
@@ -327,10 +327,10 @@ export function TabsWithActions({
           type="button"
           onClick={onSortClick}
           className={clsx(
-            'flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition-colors duration-200',
+            'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
             hasActiveSort
-              ? 'border-orange-300 bg-orange-500 text-white hover:bg-orange-600'
-              : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+              ? 'bg-ink text-white hover:bg-ink/90'
+              : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
           )}
           title={sortTitle}
           aria-pressed={hasActiveSort}

@@ -27,8 +27,8 @@ export default function TaskDevRolePickers({ value, onChange, users = [], disabl
     <div className="space-y-3">
       {!compact ? (
         <div>
-          <p className="text-sm font-semibold text-gray-900">Team roles</p>
-          <p className="mt-0.5 text-xs text-gray-500">Assign people responsible for delivery, analysis, QA, and testing.</p>
+          <p className="text-sm font-semibold text-ink">Team roles</p>
+          <p className="mt-0.5 text-xs text-ink-2">Assign people responsible for delivery, analysis, QA, and testing.</p>
         </div>
       ) : null}
       <div className={`grid grid-cols-1 gap-3 ${compact ? '' : 'sm:grid-cols-2'}`}>

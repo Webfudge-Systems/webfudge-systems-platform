@@ -24,3 +24,5 @@ export {
   default as DashboardProgressRow,
   progressBarColorForValue,
 } from './DashboardProgressRow'
+export { default as HatchedBarChart } from './HatchedBarChart'
+export { default as PinnedLineChart } from './PinnedLineChart'

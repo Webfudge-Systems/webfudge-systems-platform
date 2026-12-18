@@ -12,8 +12,8 @@ import { GST_RATES, calculateQuote, isValidGstin } from '../../../../../lib/gst'
 import { canWriteCRM } from '../../../../../lib/rbac';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
-const cell = 'w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-orange-500 focus:outline-none';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
+const cell = 'w-full rounded-md border border-line px-2 py-1.5 text-sm focus:border-accent focus:outline-none';
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
 const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -210,7 +210,7 @@ export default function NewCatalogueQuotePage() {
     }
   };
 
-  if (!canWrite) return <p className="p-6 text-sm text-gray-600">You don&apos;t have permission to create quotes.</p>;
+  if (!canWrite) return <p className="p-6 text-sm text-ink-2">You don&apos;t have permission to create quotes.</p>;
 
   return (
     <div className="p-4 md:p-6 space-y-6">
@@ -224,7 +224,7 @@ export default function NewCatalogueQuotePage() {
         ]}
       />
       {error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           {error}
         </p>
       ) : null}
@@ -235,10 +235,10 @@ export default function NewCatalogueQuotePage() {
       ) : (
         <form onSubmit={save} className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="space-y-3 border border-gray-200 p-5">
-              <h2 className="text-base font-semibold text-gray-900">Client</h2>
+            <Card className="space-y-3 border border-line p-5">
+              <h2 className="text-base font-semibold text-ink">Client</h2>
               <label className="block text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Client account (optional)</span>
+                <span className="mb-1 block font-medium text-ink-2">Client account (optional)</span>
                 <select className={inputClass} value={form.clientAccount} onChange={(e) => pickAccount(e.target.value)}>
                   <option value="">Not linked</option>
                   {accounts.map((a) => (
@@ -250,52 +250,52 @@ export default function NewCatalogueQuotePage() {
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Company</span>
+                  <span className="mb-1 block font-medium text-ink-2">Company</span>
                   <input className={inputClass} value={form.clientCompanyName} onChange={(e) => set('clientCompanyName', e.target.value)} required />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Contact person</span>
+                  <span className="mb-1 block font-medium text-ink-2">Contact person</span>
                   <input className={inputClass} value={form.clientContactName} onChange={(e) => set('clientContactName', e.target.value)} />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Email</span>
+                  <span className="mb-1 block font-medium text-ink-2">Email</span>
                   <input type="email" className={inputClass} value={form.clientEmail} onChange={(e) => set('clientEmail', e.target.value)} />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Client GSTIN</span>
+                  <span className="mb-1 block font-medium text-ink-2">Client GSTIN</span>
                   <input className={inputClass} value={form.buyerGstin} onChange={(e) => set('buyerGstin', e.target.value.toUpperCase())} placeholder="29ABCDE1234F1Z5" maxLength={15} />
                 </label>
               </div>
               <label className="block text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Billing address</span>
+                <span className="mb-1 block font-medium text-ink-2">Billing address</span>
                 <input className={inputClass} value={form.clientAddress} onChange={(e) => set('clientAddress', e.target.value)} />
               </label>
             </Card>
-            <Card className="space-y-3 border border-gray-200 p-5">
-              <h2 className="text-base font-semibold text-gray-900">Quote</h2>
+            <Card className="space-y-3 border border-line p-5">
+              <h2 className="text-base font-semibold text-ink">Quote</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm sm:col-span-2">
-                  <span className="mb-1 block font-medium text-gray-700">Title</span>
+                  <span className="mb-1 block font-medium text-ink-2">Title</span>
                   <input className={inputClass} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="Website + hosting, FY 26-27" />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Your company</span>
+                  <span className="mb-1 block font-medium text-ink-2">Your company</span>
                   <input className={inputClass} value={form.preparedByCompany} onChange={(e) => set('preparedByCompany', e.target.value)} />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Your GSTIN</span>
+                  <span className="mb-1 block font-medium text-ink-2">Your GSTIN</span>
                   <input className={inputClass} value={form.sellerGstin} onChange={(e) => set('sellerGstin', e.target.value.toUpperCase())} placeholder="27ABCDE1234F1Z5" maxLength={15} />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Date</span>
+                  <span className="mb-1 block font-medium text-ink-2">Date</span>
                   <input type="date" className={inputClass} value={form.date} onChange={(e) => set('date', e.target.value)} />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Valid until</span>
+                  <span className="mb-1 block font-medium text-ink-2">Valid until</span>
                   <input type="date" className={inputClass} value={form.validUntil} onChange={(e) => set('validUntil', e.target.value)} />
                 </label>
                 <label className="text-sm sm:col-span-2">
-                  <span className="mb-1 block font-medium text-gray-700">Price book</span>
+                  <span className="mb-1 block font-medium text-ink-2">Price book</span>
                   <select className={inputClass} value={bookId} onChange={(e) => setBookId(e.target.value)}>
                     <option value="">List prices</option>
                     {books.map((b) => (
@@ -310,11 +310,11 @@ export default function NewCatalogueQuotePage() {
             </Card>
           </div>
 
-          <Card className="space-y-3 border border-gray-200 p-5">
+          <Card className="space-y-3 border border-line p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-gray-900">Items</h2>
+              <h2 className="text-base font-semibold text-ink">Items</h2>
               {!products.length ? (
-                <a href="/settings/products" className="text-sm font-medium text-orange-600 hover:text-orange-700">
+                <a href="/settings/products" className="text-sm font-medium text-accent hover:text-accent">
                   Add products to the catalogue →
                 </a>
               ) : null}
@@ -322,7 +322,7 @@ export default function NewCatalogueQuotePage() {
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                  <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
                     <th className="px-1 py-2 font-medium">Product</th>
                     <th className="px-1 py-2 font-medium">Item</th>
                     <th className="px-1 py-2 font-medium">HSN/SAC</th>
@@ -338,7 +338,7 @@ export default function NewCatalogueQuotePage() {
                   {lines.map((l) => {
                     const row = calc.rows.find((r) => r.key === l.key);
                     return (
-                      <tr key={l.key} className="border-b border-gray-100 align-top">
+                      <tr key={l.key} className="border-b border-line align-top">
                         <td className="w-48 px-1 py-2">
                           <select className={cell} value={l.productId || ''} onChange={(e) => pickProduct(l.key, e.target.value)} aria-label="Product">
                             <option value="">Custom item</option>
@@ -373,10 +373,10 @@ export default function NewCatalogueQuotePage() {
                             ))}
                           </select>
                         </td>
-                        <td className="w-32 px-1 py-2 text-right tabular-nums text-gray-900">{row ? inr.format(row.amount) : '—'}</td>
+                        <td className="w-32 px-1 py-2 text-right tabular-nums text-ink">{row ? inr.format(row.amount) : '—'}</td>
                         <td className="px-1 py-2">
                           {lines.length > 1 ? (
-                            <button type="button" className="rounded p-1.5 text-red-500 hover:bg-red-50" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label="Remove line">
+                            <button type="button" className="rounded p-1.5 text-red-500 hover:bg-rose-soft" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label="Remove line">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           ) : null}
@@ -398,31 +398,31 @@ export default function NewCatalogueQuotePage() {
             </Button>
             <div className="ml-auto w-full max-w-sm space-y-1 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Taxable value</span>
+                <span className="text-ink-2">Taxable value</span>
                 <span className="tabular-nums">{inr.format(calc.subtotal)}</span>
               </div>
               {calc.intra ? (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">CGST</span>
+                    <span className="text-ink-2">CGST</span>
                     <span className="tabular-nums">{inr.format(calc.tax / 2)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">SGST</span>
+                    <span className="text-ink-2">SGST</span>
                     <span className="tabular-nums">{inr.format(calc.tax / 2)}</span>
                   </div>
                 </>
               ) : (
                 <div className="flex justify-between">
-                  <span className="text-gray-600">{form.sellerGstin ? 'IGST' : 'GST'}</span>
+                  <span className="text-ink-2">{form.sellerGstin ? 'IGST' : 'GST'}</span>
                   <span className="tabular-nums">{inr.format(calc.tax)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-gray-200 pt-1 text-base font-semibold">
+              <div className="flex justify-between border-t border-line pt-1 text-base font-semibold">
                 <span>Total</span>
                 <span className="tabular-nums">{inr.format(calc.total)}</span>
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-2">
                 {form.sellerGstin
                   ? calc.intra
                     ? 'Same state as the client: CGST + SGST.'

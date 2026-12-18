@@ -67,7 +67,7 @@ const formatCurrency = (value, currency = 'INR') => {
 const numberToWords = (num) => {
   if (!num || isNaN(num)) return '';
   const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+ 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
   const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
   const convert = (n) => {
     if (n < 20) return ones[n];
@@ -344,11 +344,11 @@ export default function NewInvoicePage() {
         const [caRes, ctRes] = await Promise.all([
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 200,
+ 'pagination[pageSize]': 200,
           }),
           contactService.getAll({
             sort: 'createdAt:desc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['leadCompany', 'clientAccount'],
           }),
         ]);
@@ -671,13 +671,13 @@ export default function NewInvoicePage() {
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Invoice Saved!</h2>
-          <p className="text-gray-600 mb-4">Your invoice has been created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto" />
-          <p className="text-sm text-gray-500 mt-2">Redirecting to invoices...</p>
+          <h2 className="text-2xl font-bold text-ink mb-2">Invoice Saved!</h2>
+          <p className="text-ink-2 mb-4">Your invoice has been created successfully</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <p className="text-sm text-ink-2 mt-2">Redirecting to invoices...</p>
         </div>
       </div>
     );
@@ -686,7 +686,7 @@ export default function NewInvoicePage() {
   const previewData = { invoiceData, lineItems, fromOrg };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* ── Preview Modal ── */}
       <Modal
         isOpen={showPreview}
@@ -696,13 +696,13 @@ export default function NewInvoicePage() {
         className="max-h-[96vh] flex flex-col"
         contentClassName="flex flex-col flex-1 overflow-hidden !p-0"
       >
-        <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b border-gray-200 bg-white">
-          <p className="text-sm text-gray-500">This is how your invoice will look when downloaded as PDF.</p>
+        <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b border-line bg-white">
+          <p className="text-sm text-ink-2">This is how your invoice will look when downloaded as PDF.</p>
           <Button
             type="button"
             onClick={handleDownloadPDF}
             disabled={isDownloading}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2"
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
           >
             {isDownloading ? (
               <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> Generating PDF...</>
@@ -711,8 +711,8 @@ export default function NewInvoicePage() {
             )}
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-auto bg-gray-100 p-6">
-          <div className="shadow-2xl mx-auto" style={{ width: '794px', minWidth: '794px' }}>
+        <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
+          <div className="shadow-card mx-auto" style={{ width: '794px', minWidth: '794px' }}>
             <div ref={previewRef}>
               <InvoicePreviewDocument data={previewData} />
             </div>
@@ -737,12 +737,12 @@ export default function NewInvoicePage() {
 
         {/* Validation errors */}
         {Object.keys(errors).length > 0 && (
-          <div className="rounded-xl bg-red-50 border-2 border-red-300 p-5">
+          <div className="rounded-xl bg-rose-soft border-2 border-rose-soft p-5">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-6 h-6 text-rose-ink flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-red-900 font-semibold text-base mb-1">Please fix the following errors:</h4>
-                <ul className="list-disc list-inside space-y-1 text-red-700 text-sm">
+                <h4 className="text-rose-ink font-semibold text-base mb-1">Please fix the following errors:</h4>
+                <ul className="list-disc list-inside space-y-1 text-rose-ink text-sm">
                   {errors.fromName && <li>{errors.fromName}</li>}
                   {errors.billTo && <li>{errors.billTo}</li>}
                   {errors.lineItems && <li>{errors.lineItems}</li>}
@@ -759,7 +759,7 @@ export default function NewInvoicePage() {
             icon={Receipt}
             title="Invoice Information"
             description="Document type, invoice number and dates"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
@@ -823,16 +823,16 @@ export default function NewInvoicePage() {
             icon={Building2}
             title="Invoice From (Your Organization)"
             description={currentOrg ? `Pre-filled from: ${currentOrg.name}` : 'Your company details that appear on the invoice'}
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             {currentOrg && (
-              <div className="mb-5 flex items-center gap-3 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Building2 className="w-4 h-4 text-blue-600" />
+              <div className="mb-5 flex items-center gap-3 rounded-xl bg-sky-soft border border-sky-soft px-4 py-3">
+                <div className="w-8 h-8 rounded-full bg-sky-soft flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-4 h-4 text-sky-ink" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-blue-900">{currentOrg.name}</p>
-                  <p className="text-xs text-blue-600">Active organization — you can edit the details below if needed</p>
+                  <p className="text-sm font-semibold text-sky-ink">{currentOrg.name}</p>
+                  <p className="text-xs text-sky-ink">Active organization — you can edit the details below if needed</p>
                 </div>
               </div>
             )}
@@ -905,10 +905,10 @@ export default function NewInvoicePage() {
             icon={User}
             title="Bill To (Client)"
             description="Client billing details"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             {errors.billTo && (
-              <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2 flex items-center gap-2">
+              <div className="mb-4 text-sm text-rose-ink bg-rose-soft border border-rose-soft rounded-lg px-4 py-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" /> {errors.billTo}
               </div>
             )}
@@ -935,7 +935,7 @@ export default function NewInvoicePage() {
                   disabled={clientsLoading}
                 />
                 {clientsLoading || contactsLoading ? (
-                  <p className="mt-1 text-xs text-gray-500">Loading client accounts and contacts…</p>
+                  <p className="mt-1 text-xs text-ink-2">Loading client accounts and contacts…</p>
                 ) : null}
               </div>
               <div className="lg:col-span-3">
@@ -953,7 +953,7 @@ export default function NewInvoicePage() {
                   disabled={!selectedClientAccountId || refsLoading}
                 />
                 {selectedClientAccountId && !refsLoading && billContactOptions.length === 0 ? (
-                  <p className="mt-1 text-sm text-gray-500">No contacts linked to this client yet.</p>
+                  <p className="mt-1 text-sm text-ink-2">No contacts linked to this client yet.</p>
                 ) : null}
               </div>
               <div>
@@ -1017,17 +1017,17 @@ export default function NewInvoicePage() {
             icon={MapPin}
             title="Ship To (Delivery Address)"
             description="Shipping address if different from billing"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="mb-5 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleChange('sameAsShipTo', !invoiceData.sameAsShipTo)}
-                className={`relative w-11 h-6 rounded-full transition-colors ${invoiceData.sameAsShipTo ? 'bg-orange-500' : 'bg-gray-300'}`}
+                className={`relative w-11 h-6 rounded-full transition-colors ${invoiceData.sameAsShipTo ? 'bg-accent' : 'bg-gray-300'}`}
               >
                 <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${invoiceData.sameAsShipTo ? 'translate-x-5' : ''}`} />
               </button>
-              <span className="text-sm text-gray-700 font-medium">Same as billing address</span>
+              <span className="text-sm text-ink-2 font-medium">Same as billing address</span>
             </div>
             {!invoiceData.sameAsShipTo && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1056,36 +1056,36 @@ export default function NewInvoicePage() {
             icon={FileText}
             title="Line Items"
             description="Products or services being invoiced"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             {errors.lineItems && (
-              <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2 flex items-center gap-2">
+              <div className="mb-4 text-sm text-rose-ink bg-rose-soft border border-rose-soft rounded-lg px-4 py-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" /> {errors.lineItems}
               </div>
             )}
 
             {/* Live total bar */}
             {subtotal > 0 && (
-              <div className="mb-5 flex items-center justify-between rounded-xl bg-gradient-to-r from-orange-50 to-pink-50 border border-orange-200 px-5 py-3">
-                <span className="text-sm font-medium text-gray-700">Running Subtotal</span>
-                <span className="text-xl font-bold text-orange-600">{formatCurrency(subtotal, invoiceData.currency)}</span>
+              <div className="mb-5 flex items-center justify-between rounded-xl bg-accent-soft border border-accent-soft px-5 py-3">
+                <span className="text-sm font-medium text-ink-2">Running Subtotal</span>
+                <span className="text-xl font-bold text-accent">{formatCurrency(subtotal, invoiceData.currency)}</span>
               </div>
             )}
 
             {/* Items header */}
             <div className="hidden md:grid grid-cols-12 gap-3 mb-2 px-1">
-              <div className="col-span-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">Item Name</div>
-              <div className="col-span-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</div>
-              <div className="col-span-1 text-xs font-semibold text-gray-500 uppercase tracking-wide">Qty</div>
-              <div className="col-span-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">Rate</div>
-              <div className="col-span-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">Amount</div>
+              <div className="col-span-4 text-xs font-semibold text-ink-2 uppercase tracking-wide">Item Name</div>
+              <div className="col-span-3 text-xs font-semibold text-ink-2 uppercase tracking-wide">Description</div>
+              <div className="col-span-1 text-xs font-semibold text-ink-2 uppercase tracking-wide">Qty</div>
+              <div className="col-span-2 text-xs font-semibold text-ink-2 uppercase tracking-wide">Rate</div>
+              <div className="col-span-2 text-xs font-semibold text-ink-2 uppercase tracking-wide">Amount</div>
             </div>
 
             <div className="space-y-3">
               {lineItems.map((item, index) => {
                 const amount = (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
                 return (
-                  <div key={item.id} className="grid grid-cols-12 gap-3 items-start bg-white rounded-xl border border-gray-200 p-3 shadow-sm">
+                  <div key={item.id} className="grid grid-cols-12 gap-3 items-start bg-white rounded-card border border-line p-3 shadow-sm">
                     <div className="col-span-12 md:col-span-4">
                       <Input
                         placeholder={`Item ${index + 1} name`}
@@ -1120,11 +1120,11 @@ export default function NewInvoicePage() {
                       />
                     </div>
                     <div className="col-span-10 md:col-span-2 flex items-center justify-between gap-2">
-                      <div className="flex-1 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-900">
+                      <div className="flex-1 rounded-lg bg-canvas border border-line px-3 py-2 text-sm font-semibold text-ink">
                         {amount > 0 ? formatCurrency(amount, invoiceData.currency) : '—'}
                       </div>
                       {lineItems.length > 1 && (
-                        <button type="button" onClick={() => removeItem(item.id)} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                        <button type="button" onClick={() => removeItem(item.id)} className="p-1.5 text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg transition-colors">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
@@ -1135,7 +1135,7 @@ export default function NewInvoicePage() {
             </div>
 
             <div className="mt-4">
-              <Button type="button" onClick={addItem} size="sm" className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white">
+              <Button type="button" onClick={addItem} size="sm" className="bg-ink hover:bg-ink/90 text-white">
                 <Plus className="w-4 h-4 mr-1" /> Add Item
               </Button>
             </div>
@@ -1146,7 +1146,7 @@ export default function NewInvoicePage() {
             icon={IndianRupee}
             title="Pricing & Tax"
             description="Tax, discount and payment details"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
               <div>
@@ -1194,38 +1194,38 @@ export default function NewInvoicePage() {
             </div>
 
             {/* Summary card */}
-            <div className="rounded-xl border border-gray-200 overflow-hidden">
+            <div className="rounded-xl border border-line overflow-hidden">
               <table className="w-full text-sm">
                 <tbody>
-                  <tr className="border-b border-gray-100">
-                    <td className="px-5 py-3 text-gray-600">Sub Total</td>
-                    <td className="px-5 py-3 text-right font-semibold text-gray-900">{formatCurrency(subtotal, invoiceData.currency)}</td>
+                  <tr className="border-b border-line">
+                    <td className="px-5 py-3 text-ink-2">Sub Total</td>
+                    <td className="px-5 py-3 text-right font-semibold text-ink">{formatCurrency(subtotal, invoiceData.currency)}</td>
                   </tr>
                   {parseFloat(invoiceData.taxRate) > 0 && (
-                    <tr className="border-b border-gray-100">
-                      <td className="px-5 py-3 text-gray-600">{invoiceData.taxLabel} ({invoiceData.taxRate}%)</td>
-                      <td className="px-5 py-3 text-right font-semibold text-gray-900">{formatCurrency(taxAmount, invoiceData.currency)}</td>
+                    <tr className="border-b border-line">
+                      <td className="px-5 py-3 text-ink-2">{invoiceData.taxLabel} ({invoiceData.taxRate}%)</td>
+                      <td className="px-5 py-3 text-right font-semibold text-ink">{formatCurrency(taxAmount, invoiceData.currency)}</td>
                     </tr>
                   )}
                   {parseFloat(invoiceData.discount) > 0 && (
-                    <tr className="border-b border-gray-100">
-                      <td className="px-5 py-3 text-gray-600">Discount</td>
-                      <td className="px-5 py-3 text-right font-semibold text-red-600">-{formatCurrency(invoiceData.discount, invoiceData.currency)}</td>
+                    <tr className="border-b border-line">
+                      <td className="px-5 py-3 text-ink-2">Discount</td>
+                      <td className="px-5 py-3 text-right font-semibold text-rose-ink">-{formatCurrency(invoiceData.discount, invoiceData.currency)}</td>
                     </tr>
                   )}
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <td className="px-5 py-3 font-bold text-gray-900">Total</td>
-                    <td className="px-5 py-3 text-right font-bold text-gray-900 text-base">{formatCurrency(total, invoiceData.currency)}</td>
+                  <tr className="border-b border-line bg-canvas">
+                    <td className="px-5 py-3 font-bold text-ink">Total</td>
+                    <td className="px-5 py-3 text-right font-bold text-ink text-base">{formatCurrency(total, invoiceData.currency)}</td>
                   </tr>
                   {parseFloat(invoiceData.amountPaid) > 0 && (
-                    <tr className="border-b border-gray-100">
-                      <td className="px-5 py-3 text-gray-600">Amount Paid</td>
-                      <td className="px-5 py-3 text-right font-semibold text-green-600">-{formatCurrency(invoiceData.amountPaid, invoiceData.currency)}</td>
+                    <tr className="border-b border-line">
+                      <td className="px-5 py-3 text-ink-2">Amount Paid</td>
+                      <td className="px-5 py-3 text-right font-semibold text-sage-ink">-{formatCurrency(invoiceData.amountPaid, invoiceData.currency)}</td>
                     </tr>
                   )}
-                  <tr className="bg-gray-900 text-white">
+                  <tr className="bg-ink text-white">
                     <td className="px-5 py-3 font-bold text-base">Balance Due</td>
-                    <td className="px-5 py-3 text-right font-extrabold text-orange-400 text-lg">{formatCurrency(balanceDue, invoiceData.currency)}</td>
+                    <td className="px-5 py-3 text-right font-extrabold text-accent text-lg">{formatCurrency(balanceDue, invoiceData.currency)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -1237,7 +1237,7 @@ export default function NewInvoicePage() {
             icon={FileText}
             title="Notes & Terms"
             description="Message to client and payment terms"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -1263,11 +1263,11 @@ export default function NewInvoicePage() {
               <button
                 type="button"
                 onClick={() => handleChange('showSignature', !invoiceData.showSignature)}
-                className={`relative w-11 h-6 rounded-full transition-colors ${invoiceData.showSignature ? 'bg-orange-500' : 'bg-gray-300'}`}
+                className={`relative w-11 h-6 rounded-full transition-colors ${invoiceData.showSignature ? 'bg-accent' : 'bg-gray-300'}`}
               >
                 <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${invoiceData.showSignature ? 'translate-x-5' : ''}`} />
               </button>
-              <span className="text-sm text-gray-700 font-medium">Show signature line</span>
+              <span className="text-sm text-ink-2 font-medium">Show signature line</span>
             </div>
           </FormSectionCard>
 
@@ -1281,13 +1281,13 @@ export default function NewInvoicePage() {
                 type="button"
                 onClick={handlePreview}
                 variant="outline"
-                className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                className="flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
               >
                 <Eye className="w-4 h-4" /> Preview Invoice
               </Button>
               <Button
                 type="submit"
-                className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 min-w-[150px]"
+                className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 min-w-[150px]"
               >
                 <Receipt className="w-4 h-4" /> Save Invoice
               </Button>

@@ -50,7 +50,7 @@ import {
 
 /** Matches lead-company add page `FormSectionCard` shell. */
 const SECTION_CARD_CLASS =
-  'rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6';
+ 'rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6';
 
 const initialForm = {
   name: '',
@@ -99,16 +99,16 @@ export default function NewDealPage() {
         const [lcRes, caRes, cRes] = await Promise.allSettled([
           leadCompanyService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             populate: ['convertedAccount'],
           }),
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           }),
           contactService.getAll({
             sort: 'createdAt:desc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['leadCompany', 'clientAccount'],
           }),
         ]);
@@ -309,13 +309,13 @@ export default function NewDealPage() {
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Deal created successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting to deal details...</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Deal created successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting to deal details...</p>
         </div>
       </div>
     );
@@ -323,7 +323,7 @@ export default function NewDealPage() {
 
   if (!canCreateDeals) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen">
         <div className="space-y-6 p-4">
           <CRMPageHeader
             title="View-only access"
@@ -337,8 +337,8 @@ export default function NewDealPage() {
             showActions={false}
           />
           <Card variant="elevated" className="rounded-xl p-8 text-center">
-            <h2 className="text-xl font-semibold text-gray-900">You cannot create deals with your current role.</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+            <h2 className="text-xl font-semibold text-ink">You cannot create deals with your current role.</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
               Deal creation, editing, stage changes, and deletion require write or manage access.
             </p>
             <Button type="button" variant="primary" className="mt-6" onClick={() => router.push('/sales/deals')}>
@@ -352,7 +352,7 @@ export default function NewDealPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Modal
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
@@ -361,23 +361,23 @@ export default function NewDealPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-rose-soft">
+              <AlertCircle className="h-6 w-6 text-rose-ink" />
             </div>
             <div>
-              <h4 className="mb-2 text-lg font-semibold text-gray-900">Please fill in all required fields</h4>
-              <p className="mb-4 text-gray-600">The following information is required to create a deal:</p>
-              <ul className="list-inside list-disc space-y-2 text-gray-700">
-                {errors.name && <li className="font-medium text-red-700">Deal name</li>}
-                {errors.value && <li className="font-medium text-red-700">Deal value</li>}
-                {errors.expectedCloseDate && <li className="font-medium text-red-700">Expected close date</li>}
+              <h4 className="mb-2 text-lg font-semibold text-ink">Please fill in all required fields</h4>
+              <p className="mb-4 text-ink-2">The following information is required to create a deal:</p>
+              <ul className="list-inside list-disc space-y-2 text-ink-2">
+                {errors.name && <li className="font-medium text-rose-ink">Deal name</li>}
+                {errors.value && <li className="font-medium text-rose-ink">Deal value</li>}
+                {errors.expectedCloseDate && <li className="font-medium text-rose-ink">Expected close date</li>}
               </ul>
             </div>
           </div>
-          <div className="flex justify-end border-t border-gray-200 pt-4">
+          <div className="flex justify-end border-t border-line pt-4">
             <Button
               onClick={() => setShowValidationModal(false)}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 text-white hover:from-orange-600 hover:to-pink-600"
+              className="bg-accent text-white hover:from-orange-600 hover:to-pink-600"
             >
               Got it, I&apos;ll fix these
             </Button>
@@ -407,15 +407,15 @@ export default function NewDealPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {Object.keys(errors).length > 0 && !errors.submit && (
-              <div className="rounded-xl border-2 border-red-300 bg-red-50 p-5 shadow-lg">
+              <div className="rounded-xl border-2 border-rose-soft bg-rose-soft p-5 shadow-card">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-red-600" />
+                  <AlertCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-rose-ink" />
                   <div className="flex-1">
-                    <h4 className="mb-2 text-lg font-semibold text-red-900">
+                    <h4 className="mb-2 text-lg font-semibold text-rose-ink">
                       Validation Error - Please fill in all required fields
                     </h4>
-                    <p className="mb-3 text-red-700">The following fields are required or contain invalid information:</p>
-                    <ul className="list-inside list-disc space-y-1 text-red-700">
+                    <p className="mb-3 text-rose-ink">The following fields are required or contain invalid information:</p>
+                    <ul className="list-inside list-disc space-y-1 text-rose-ink">
                       {errors.name && <li className="font-medium">Deal name is required</li>}
                       {errors.value && <li className="font-medium">{errors.value}</li>}
                       {errors.expectedCloseDate && <li className="font-medium">{errors.expectedCloseDate}</li>}
@@ -477,7 +477,7 @@ export default function NewDealPage() {
                     error={errors.expectedCloseDate}
                     icon={Calendar}
                   />
-                  <p className="mt-1 text-xs text-gray-500">dd-mm-yyyy</p>
+                  <p className="mt-1 text-xs text-ink-2">dd-mm-yyyy</p>
                 </div>
                 <div>
                   <Select
@@ -544,7 +544,7 @@ export default function NewDealPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-[42px] shrink-0 border-orange-300 text-orange-700 hover:bg-orange-50"
+                  className="h-[42px] shrink-0 border-accent-soft text-accent hover:bg-accent-soft"
                   onClick={() => {}}
                 >
                   <FolderOpen className="mr-2 inline h-4 w-4" />
@@ -579,7 +579,7 @@ export default function NewDealPage() {
                   icon={Building2}
                 />
               </div>
-              <p className="mt-3 text-sm text-gray-500">Clear one side to select the other.</p>
+              <p className="mt-3 text-sm text-ink-2">Clear one side to select the other.</p>
               <div className="mt-6">
                 <Select
                   label="Primary contact"
@@ -595,7 +595,7 @@ export default function NewDealPage() {
                   icon={Users}
                 />
                 {(form.leadCompany || form.clientAccount) && contactOptions.length === 0 ? (
-                  <p className="mt-1 text-sm text-gray-500">No contacts linked to this company yet.</p>
+                  <p className="mt-1 text-sm text-ink-2">No contacts linked to this company yet.</p>
                 ) : null}
               </div>
             </FormSectionCard>
@@ -616,9 +616,9 @@ export default function NewDealPage() {
             </FormSectionCard>
 
             {errors.submit && (
-              <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+              <div className="flex items-center gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
                 <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
-                <p className="text-red-700">{errors.submit}</p>
+                <p className="text-rose-ink">{errors.submit}</p>
               </div>
             )}
 
@@ -635,7 +635,7 @@ export default function NewDealPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex min-w-[140px] items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white hover:from-orange-600 hover:to-pink-600"
+                className="flex min-w-[140px] items-center gap-2 bg-accent text-white hover:from-orange-600 hover:to-pink-600"
               >
                 {isSubmitting ? (
                   <>

@@ -235,15 +235,15 @@ function formatShortDate(iso) {
 
 /** Overlapping avatar rings — same vocabulary as TaskAssigneesPicker */
 const TEAM_STACK_RINGS = [
-  'ring-2 ring-sky-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-amber-400 ring-offset-[2px] ring-offset-white',
-  'ring-2 ring-rose-400 ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
+ 'ring-2 ring-line ring-offset-[2px] ring-offset-white',
 ];
 
 function TeamAvatarStack({ members, maxShown = 4, className }) {
   const list = Array.isArray(members) ? members.filter(Boolean) : [];
   if (list.length === 0) {
-    return <span className={clsx('text-xs text-gray-400', className)}>—</span>;
+    return <span className={clsx('text-xs text-ink-3', className)}>—</span>;
   }
   const shown = list.slice(0, maxShown);
   const overflow = list.length - shown.length;
@@ -263,7 +263,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
             fallback={derived.avatarFallback}
             size="sm"
             className={clsx(
-              'relative border-2 border-white bg-gray-600 text-white',
+ 'relative border-2 border-white bg-ink-3 text-white',
               TEAM_STACK_RINGS[i % TEAM_STACK_RINGS.length],
               i > 0 && '-ml-2'
             )}
@@ -273,7 +273,7 @@ function TeamAvatarStack({ members, maxShown = 4, className }) {
       })}
       {overflow > 0 ? (
         <span
-          className="-ml-2 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-gray-200 px-1 text-[10px] font-bold text-gray-800 ring-2 ring-gray-300 ring-offset-2 ring-offset-white"
+          className="-ml-2 inline-flex h-7 min-w-[1.625rem] items-center justify-center rounded-full border-2 border-white bg-canvas-2 px-1 text-[10px] font-bold text-ink ring-2 ring-line ring-offset-2 ring-offset-white"
           style={{ zIndex: 20 + shown.length }}
         >
           +{overflow}
@@ -661,20 +661,20 @@ export default function ProjectsPage() {
           const commentCount = Number(commentCountsByProjectId[String(row.id)] || 0);
           return (
             <div className="flex min-w-0 max-w-full items-start gap-3">
-              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-gray-600 text-white" />
+              <Avatar fallback={initial} alt={row.name} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-2">
                   <button
                     type="button"
                     onClick={() => router.push(`/projects/${row.slug || row.id}`)}
-                    className="min-w-0 flex-1 text-left hover:text-orange-600"
+                    className="min-w-0 flex-1 text-left hover:text-accent"
                   >
                     <TableCellTitleSubtitle
                       title={
                         <span className="inline-flex items-center gap-1.5">
                           {row.name}
                           {row.isPrivate && (
-                            <Lock className="inline h-3 w-3 text-gray-400 shrink-0" title="Private project" />
+                            <Lock className="inline h-3 w-3 text-ink-3 shrink-0" title="Private project" />
                           )}
                         </span>
                       }
@@ -694,9 +694,9 @@ export default function ProjectsPage() {
                     }}
                     className={`relative mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition ${
                       commentCount > 0
-                        ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:bg-white hover:text-gray-700'
-                    } ${commentComposerMenu?.id === row.id ? 'border-gray-300 bg-white text-gray-700' : ''} ${
+                        ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+                        : 'border-transparent text-ink-2 hover:border-line hover:bg-white hover:text-ink-2'
+                    } ${commentComposerMenu?.id === row.id ? 'border-line bg-white text-ink-2' : ''} ${
                       commentCount > 0 ? '' : 'opacity-0 group-hover:opacity-100'
                     }`}
                     aria-label={`Comment on ${row.name || 'project'}`}
@@ -705,7 +705,7 @@ export default function ProjectsPage() {
                     <MessageSquarePlus className="h-3.5 w-3.5" />
                     {commentCount > 0 ? (
                       <span
-                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"
+                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
                         aria-hidden
                       />
                     ) : null}
@@ -759,7 +759,7 @@ export default function ProjectsPage() {
                 type="button"
                 disabled={savingId === row.id || !canEditRow}
                 onClick={() => setOwnerMenuProjectId((id) => (id === row.id ? null : row.id))}
-                className="flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition hover:bg-gray-50 disabled:opacity-45"
+                className="flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition hover:bg-canvas disabled:opacity-45"
                 title={canEditRow ? label || 'Choose owner' : 'Only admins or this project’s manager can change owner'}
               >
                 <Avatar
@@ -767,11 +767,11 @@ export default function ProjectsPage() {
                   fallback={empty ? '?' : derived.avatarFallback}
                   alt={label || 'Owner'}
                   size="sm"
-                  className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-gray-600' : 'bg-gray-600'}`}
+                  className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
                 />
                 <span
                   className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${
-                    empty ? 'text-gray-400' : 'text-gray-900'
+                    empty ? 'text-ink-3' : 'text-ink'
                   }`}
                 >
                   {empty ? '—' : label}
@@ -779,14 +779,14 @@ export default function ProjectsPage() {
               </button>
               {menuOpen ? (
                 <div
-                  className="absolute left-0 top-full z-50 mt-1 max-h-60 w-[min(100%,16rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+                  className="absolute left-0 top-full z-50 mt-1 max-h-60 w-[min(100%,16rem)] overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-card"
                   role="listbox"
                   aria-label="Project owner"
                 >
                   <button
                     type="button"
                     className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium ${
-                      !row.projectManager?.id ? 'bg-orange-50 text-orange-900' : 'text-gray-700 hover:bg-gray-50'
+                      !row.projectManager?.id ? 'bg-accent-soft text-accent' : 'text-ink-2 hover:bg-canvas'
                     }`}
                     onClick={() => {
                       setOwnerMenuProjectId(null);
@@ -802,7 +802,7 @@ export default function ProjectsPage() {
                         key={u.id}
                         type="button"
                         className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs ${
-                          selected ? 'bg-orange-50 font-semibold text-orange-900' : 'text-gray-800 hover:bg-gray-50'
+                          selected ? 'bg-accent-soft font-semibold text-accent' : 'text-ink hover:bg-canvas'
                         }`}
                         onClick={() => {
                           setOwnerMenuProjectId(null);
@@ -826,7 +826,7 @@ export default function ProjectsPage() {
         render: (_, row) => (
           <div
             className={
-              isProjectOverdue(row) ? '[&_.font-semibold]:text-red-700 [&_.text-gray-500]:text-red-600/90' : ''
+              isProjectOverdue(row) ? '[&_.font-semibold]:text-rose-ink [&_.text-ink-2]:text-rose-ink/90' : ''
             }
           >
             <TableCellCreated dateString={row.endDate} dateMode="calendar" />
@@ -844,7 +844,7 @@ export default function ProjectsPage() {
         visibilityKey: 'tasks',
         label: 'TASKS',
         render: (_, row) => (
-          <span className="text-xs font-semibold tabular-nums text-gray-800">
+          <span className="text-xs font-semibold tabular-nums text-ink">
             {row.completedTasks ?? 0}/{row.totalTasks ?? 0}
           </span>
         ),
@@ -876,11 +876,11 @@ export default function ProjectsPage() {
                 fallback={empty ? '?' : initials}
                 alt={label || 'Client account'}
                 size="sm"
-                className={`flex-shrink-0 text-white ${empty ? 'bg-gray-300 text-gray-600' : 'bg-gray-600'}`}
+                className={`flex-shrink-0 text-white ${empty ? 'bg-line text-ink-2' : 'bg-ink-3'}`}
               />
               <span
                 className={`min-w-0 flex-1 truncate text-xs font-semibold leading-tight ${
-                  empty ? 'text-gray-400' : 'text-gray-900'
+                  empty ? 'text-ink-3' : 'text-ink'
                 }`}
                 title={empty ? 'No client linked to this project' : label}
               >
@@ -896,10 +896,10 @@ export default function ProjectsPage() {
         label: 'BUDGET',
         render: (_, row) => {
           const b = row.budget;
-          if (b == null || b === '') return <span className="text-xs text-gray-500">—</span>;
+          if (b == null || b === '') return <span className="text-xs text-ink-2">—</span>;
           const n = Number(b);
           const text = Number.isFinite(n) ? n.toLocaleString('en-IN') : String(b);
-          return <span className="text-xs font-semibold tabular-nums text-gray-800">{text}</span>;
+          return <span className="text-xs font-semibold tabular-nums text-ink">{text}</span>;
         },
       },
       {
@@ -907,7 +907,7 @@ export default function ProjectsPage() {
         visibilityKey: 'description',
         label: 'DESCRIPTION',
         render: (_, row) => (
-          <span className="line-clamp-2 max-w-[200px] text-xs text-gray-600" title={row.description || ''}>
+          <span className="line-clamp-2 max-w-[200px] text-xs text-ink-2" title={row.description || ''}>
             {row.description?.trim() || '—'}
           </span>
         ),
@@ -935,7 +935,7 @@ export default function ProjectsPage() {
           <div className="flex min-w-[220px] items-center gap-0.5" onClick={(event) => event.stopPropagation()}>
             <PMRowActions
               wrapperClassName="flex shrink-0 items-center"
-              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-teal-600 transition hover:bg-teal-50"
+              triggerClassName="inline-flex h-9 w-9 items-center justify-center rounded-md p-2 text-sage-ink transition hover:bg-sage"
               items={[
                 { label: 'View', icon: Eye, onClick: () => router.push(`/projects/${row.slug || row.id}`) },
                 ...(canMutateProject
@@ -964,7 +964,7 @@ export default function ProjectsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit project"
               onClick={(event) => {
                 event.stopPropagation();
@@ -977,7 +977,7 @@ export default function ProjectsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50"
+              className="p-2 text-accent hover:bg-accent-soft"
               title="Copy link"
               onClick={(event) => {
                 event.stopPropagation();
@@ -990,7 +990,7 @@ export default function ProjectsPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-red-600 hover:bg-red-50"
+              className="p-2 text-rose-ink hover:bg-rose-soft"
               title="Delete project"
               onClick={(event) => {
                 event.stopPropagation();
@@ -1188,13 +1188,13 @@ export default function ProjectsPage() {
       <TableResultsCount count={displayTotal} />
 
       {loading ? (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-card bg-white shadow-card">
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading projects..." />
           </div>
         </div>
       ) : activeView === 'kanban' ? (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-gray-50/60">
+        <div className="overflow-x-auto rounded-xl border border-line bg-canvas/60">
           {displayTotal === 0 ? (
             <TableEmptyBelow
               icon={FolderOpen}
@@ -1216,7 +1216,7 @@ export default function ProjectsPage() {
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-card bg-white shadow-card">
           <>
             <Table
               columns={visibleTableColumns}
@@ -1252,7 +1252,7 @@ export default function ProjectsPage() {
                 totalItems={displayTotal}
                 itemsPerPage={pageSize}
                 onPageChange={setCurrentPage}
-                className="border-t border-gray-200 bg-gray-50"
+                className="border-t border-line bg-canvas"
               />
             ) : null}
           </>
@@ -1261,7 +1261,7 @@ export default function ProjectsPage() {
 
       <Modal isOpen={filterOpen} onClose={() => setFilterOpen(false)} title="Filter Projects" size="lg">
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine projects by status, owner, client, and dates</p>
+          <p className="text-sm text-ink-2">Refine projects by status, owner, client, and dates</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Select
               label="Status"
@@ -1278,20 +1278,20 @@ export default function ProjectsPage() {
               placeholder="Any owner"
             />
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Client name contains</span>
+              <span className="text-sm font-medium text-ink-2">Client name contains</span>
               <input
                 value={draftFilters.clientQuery}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, clientQuery: e.target.value }))}
                 placeholder="Filter by client account…"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Created</span>
+              <span className="text-sm font-medium text-ink-2">Created</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any time</option>
                 <option value="last7">Last 7 days</option>
@@ -1301,16 +1301,16 @@ export default function ProjectsPage() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Project name contains</span>
+              <span className="text-sm font-medium text-ink-2">Project name contains</span>
               <input
                 value={draftFilters.nameQuery}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, nameQuery: e.target.value }))}
                 placeholder="Filter by project title…"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line px-3 py-2.5 text-sm placeholder:text-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-between border-t border-line pt-4">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear all
             </Button>
@@ -1323,7 +1323,7 @@ export default function ProjectsPage() {
               </Button>
             </div>
           </div>
-          {hasActiveFilters ? <p className="text-xs text-orange-700">Active filters are applied.</p> : null}
+          {hasActiveFilters ? <p className="text-xs text-accent">Active filters are applied.</p> : null}
         </div>
       </Modal>
 
@@ -1334,8 +1334,8 @@ export default function ProjectsPage() {
         size="sm"
       >
         <div className="space-y-5">
-          <p className="text-sm text-gray-700">
-            Delete <span className="font-semibold text-gray-900">{deleteModal.project?.name}</span>? This action cannot
+          <p className="text-sm text-ink-2">
+            Delete <span className="font-semibold text-ink">{deleteModal.project?.name}</span>? This action cannot
             be undone.
           </p>
           <div className="flex justify-end gap-3">
@@ -1365,21 +1365,21 @@ export default function ProjectsPage() {
                 triggerEl: commentComposerMenu.triggerEl,
               }}
               onClose={closeCommentComposer}
-              menuClassName="w-[360px] rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl"
+              menuClassName="w-[360px] rounded-2xl border border-line bg-white p-0 shadow-card"
               menuWidthPx={360}
             >
               <div className="overflow-hidden rounded-2xl">
-                <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-4 py-3">
+                <div className="border-b border-line bg-white px-4 py-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-gray-900">Comments</p>
-                    <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    <p className="text-sm font-semibold text-ink">Comments</p>
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                       {projectComments.length}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-xs text-gray-500">{projectRow.name || 'Project'}</p>
+                  <p className="mt-1 truncate text-xs text-ink-2">{projectRow.name || 'Project'}</p>
                 </div>
 
-                <div className="max-h-56 overflow-y-auto bg-gray-50/50 px-4 py-3">
+                <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingProjectId === projectRow.id ? (
                     <div className="py-4">
                       <LoadingSpinner size="sm" message="Loading comments..." />
@@ -1387,7 +1387,7 @@ export default function ProjectsPage() {
                   ) : projectComments.length > 0 ? (
                     <div className="relative">
                       <div
-                        className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-gradient-to-b from-orange-400/90 via-orange-200 to-gray-200"
+                        className="pointer-events-none absolute bottom-3 left-3 top-3 w-px bg-accent"
                         aria-hidden
                       />
                       <ul className="relative m-0 list-none space-y-3 p-0 pr-1" role="list">
@@ -1401,12 +1401,12 @@ export default function ProjectsPage() {
                                 className="shadow-sm ring-2 ring-white"
                               />
                             </div>
-                            <div className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 shadow-sm">
+                            <div className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm">
                               <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <p className="text-xs font-semibold text-gray-800">{actorDisplay(cRow.actor)}</p>
-                                <span className="text-xs text-gray-400">• {formatCommentTime(cRow.createdAt)}</span>
+                                <p className="text-xs font-semibold text-ink">{actorDisplay(cRow.actor)}</p>
+                                <span className="text-xs text-ink-3">• {formatCommentTime(cRow.createdAt)}</span>
                               </div>
-                              <p className="whitespace-pre-wrap break-words text-sm text-gray-700">
+                              <p className="whitespace-pre-wrap break-words text-sm text-ink-2">
                                 <ChatMessageText text={commentTextFromMeta(cRow.meta)} />
                               </p>
                             </div>
@@ -1415,15 +1415,15 @@ export default function ProjectsPage() {
                       </ul>
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-dashed border-gray-200 bg-white px-3 py-3 text-xs text-gray-500">
+                    <p className="rounded-lg border border-dashed border-line bg-white px-3 py-3 text-xs text-ink-2">
                       No comments yet. Start the thread.
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-2.5 border-t border-gray-100 bg-white px-4 py-3">
+                <div className="space-y-2.5 border-t border-line bg-white px-4 py-3">
                   {commentError ? (
-                    <p className="rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">{commentError}</p>
+                    <p className="rounded-md border border-rose-soft bg-rose-soft px-2 py-1.5 text-xs text-rose-ink">{commentError}</p>
                   ) : null}
 
                   <Textarea
@@ -1433,7 +1433,7 @@ export default function ProjectsPage() {
                     resize="none"
                     autoFocus
                     placeholder="Add a comment..."
-                    className="rounded-xl border-orange-200 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-orange-500/20"
+                    className="rounded-xl border-accent-soft text-sm text-ink placeholder:text-ink-3 focus:ring-accent/20"
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
                         e.preventDefault();
@@ -1446,7 +1446,7 @@ export default function ProjectsPage() {
                     }}
                   />
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-gray-400">Enter to post, Shift+Enter for new line</p>
+                    <p className="text-[11px] text-ink-3">Enter to post, Shift+Enter for new line</p>
                     <div className="flex items-center gap-2">
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel

@@ -128,18 +128,18 @@ function DashboardTaskNameCell({ row }) {
       <div className="min-w-0 flex-1">
         <p
           className={`truncate text-sm font-semibold leading-snug ${
-            overdue ? 'text-red-900' : 'text-gray-900'
+            overdue ? 'text-rose-ink' : 'text-ink'
           }`}
           title={row.name}
         >
           {row.name || 'Untitled task'}
         </p>
         {subtitle ? (
-          <p className="mt-0.5 line-clamp-1 text-xs text-gray-500" title={subtitle}>
+          <p className="mt-0.5 line-clamp-1 text-xs text-ink-2" title={subtitle}>
             {subtitle}
           </p>
         ) : (
-          <p className="mt-0.5 text-xs text-gray-400">No description</p>
+          <p className="mt-0.5 text-xs text-ink-3">No description</p>
         )}
       </div>
     </div>
@@ -158,20 +158,20 @@ function DashboardRelatedCell({ row, router }) {
           if (ctx.href) router.push(ctx.href)
         }}
         title={`Open: ${ctx.label}`}
-        className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-orange-200/90 bg-orange-50 px-2.5 py-1.5 text-left text-xs font-semibold text-orange-900 shadow-sm transition hover:border-orange-300 hover:bg-orange-100"
+        className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-accent-soft/90 bg-accent-soft px-2.5 py-1.5 text-left text-xs font-semibold text-orange-900 shadow-sm transition hover:border-accent-soft hover:bg-accent-soft"
       >
-        <Building2 className="h-3.5 w-3.5 shrink-0 text-orange-600" aria-hidden />
+        <Building2 className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
         <span className="min-w-0 truncate">{ctx.label}</span>
         {ctx.href ? (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-orange-400" aria-hidden />
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
         ) : null}
       </button>
     )
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-gray-200 bg-gray-50/80 px-2.5 py-1.5 text-xs font-medium text-gray-500">
-      <Building2 className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden />
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-line bg-canvas/80 px-2.5 py-1.5 text-xs font-medium text-ink-2">
+      <Building2 className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
       No related record
     </span>
   )
@@ -180,7 +180,7 @@ function DashboardRelatedCell({ row, router }) {
 function DashboardDueDateCell({ row }) {
   const overdue = isTaskOverdue(row)
   if (!row.dueDate) {
-    return <span className="text-sm font-medium text-gray-400">—</span>
+    return <span className="text-sm font-medium text-ink-3">—</span>
   }
 
   const dateLabel = formatTableDate(row.dueDate, { dateMode: 'calendar' })
@@ -190,12 +190,12 @@ function DashboardDueDateCell({ row }) {
   return (
     <div className="text-right sm:text-left">
       <p
-        className={`text-sm font-semibold tabular-nums ${overdue ? 'text-red-700' : 'text-gray-900'}`}
+        className={`text-sm font-semibold tabular-nums ${overdue ? 'text-rose-ink' : 'text-ink'}`}
       >
         {displayDate}
       </p>
       {relative ? (
-        <p className={`mt-0.5 text-xs font-medium ${overdue ? 'text-red-600' : 'text-gray-500'}`}>
+        <p className={`mt-0.5 text-xs font-medium ${overdue ? 'text-rose-ink' : 'text-ink-2'}`}>
           {relative}
         </p>
       ) : null}
@@ -220,8 +220,8 @@ export default function DashboardMyTasksWidget({ className = '' }) {
       setLoading(true)
       const { data } = await taskService.fetchAll({
         sort: 'scheduledDate:asc',
-        'pagination[pageSize]': 100,
-        'filters[assignee][id][$eq]': userId,
+ 'pagination[pageSize]': 100,
+ 'filters[assignee][id][$eq]': userId,
         populate: ['assignee', 'leadCompany', 'clientAccount', 'deal'],
       })
       setTasks(Array.isArray(data) ? data : [])
@@ -289,20 +289,20 @@ export default function DashboardMyTasksWidget({ className = '' }) {
       <div className="mb-3 flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-900">My Tasks</h2>
+            <h2 className="text-lg font-semibold text-ink">My Tasks</h2>
             {showing > 0 ? (
-              <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-800">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-orange-800">
                 {showing}
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 text-xs text-gray-500">Open tasks assigned to you</p>
+          <p className="mt-0.5 text-xs text-ink-2">Open tasks assigned to you</p>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => router.push('/clients/tasks')}
-          className="shrink-0 text-xs font-semibold text-orange-600 hover:text-orange-700"
+          className="shrink-0 text-xs font-semibold text-accent hover:text-accent"
         >
           View all
         </Button>
@@ -325,8 +325,8 @@ export default function DashboardMyTasksWidget({ className = '' }) {
           }
         />
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[2] [&_thead_th]:bg-gray-50/95 [&_thead_th]:backdrop-blur-sm">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-white shadow-card">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[2] [&_thead_th]:bg-canvas/95 [&_thead_th]:backdrop-blur-sm">
             <Table
               columns={columns}
               data={visible}
@@ -335,17 +335,17 @@ export default function DashboardMyTasksWidget({ className = '' }) {
               className="table-fixed w-full"
               onRowClick={(row) => router.push(taskHref(row))}
               getRowClassName={(row) =>
-                isTaskOverdue(row) ? 'bg-red-50/30 hover:bg-red-50/60' : 'hover:bg-orange-50/50'
+                isTaskOverdue(row) ? 'bg-rose-soft/30 hover:bg-rose-soft/60' : 'hover:bg-accent-soft/50'
               }
             />
           </div>
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-gray-100 bg-gray-50/80 px-4 py-2.5">
-            <p className="text-xs text-gray-600">
-              Showing <span className="font-semibold text-gray-900">{showing}</span>
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-canvas/80 px-4 py-2.5">
+            <p className="text-xs text-ink-2">
+              Showing <span className="font-semibold text-ink">{showing}</span>
               {total > showing ? (
                 <>
                   {' '}
-                  of <span className="font-semibold text-gray-900">{total}</span>
+                  of <span className="font-semibold text-ink">{total}</span>
                 </>
               ) : null}{' '}
               task{showing !== 1 ? 's' : ''}
@@ -353,7 +353,7 @@ export default function DashboardMyTasksWidget({ className = '' }) {
             <button
               type="button"
               onClick={() => router.push('/clients/tasks')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent"
             >
               Open tasks
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />

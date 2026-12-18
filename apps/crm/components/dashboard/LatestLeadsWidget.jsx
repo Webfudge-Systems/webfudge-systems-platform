@@ -16,7 +16,7 @@ export default function LatestLeadsWidget({ className = '' }) {
         setLoading(true)
         const res = await leadCompanyService.getAll({
           sort: 'createdAt:desc',
-          'pagination[pageSize]': LEADS_LIMIT,
+ 'pagination[pageSize]': LEADS_LIMIT,
         })
         if (!cancelled) setLeads(Array.isArray(res?.data) ? res.data : [])
       } catch (e) {

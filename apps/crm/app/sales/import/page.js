@@ -15,7 +15,7 @@ import { canWriteCRM } from '../../../lib/rbac';
 const ENTITY_LABEL = { lead: 'lead companies', contact: 'contacts' };
 const STEPS = ['Upload', 'Map columns', 'Review', 'Import'];
 const selectCls =
-  'w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 function Steps({ current }) {
   return (
@@ -24,13 +24,13 @@ function Steps({ current }) {
         <li key={s} className="flex items-center gap-2">
           <span
             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-              i < current ? 'bg-emerald-500 text-white' : i === current ? 'bg-orange-500 text-white' : 'bg-gray-200 text-gray-600'
+              i < current ? 'bg-emerald-500 text-white' : i === current ? 'bg-accent text-white' : 'bg-canvas-2 text-ink-2'
             }`}
             aria-current={i === current ? 'step' : undefined}
           >
             {i + 1}
           </span>
-          <span className={i === current ? 'font-semibold text-gray-900' : 'text-gray-500'}>{s}</span>
+          <span className={i === current ? 'font-semibold text-ink' : 'text-ink-2'}>{s}</span>
           {i < STEPS.length - 1 ? <span className="mx-1 h-px w-6 bg-gray-300" aria-hidden /> : null}
         </li>
       ))}
@@ -158,7 +158,7 @@ export default function ImportPage() {
       />
 
       {!canImport ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">You don&apos;t have permission to add {ENTITY_LABEL[entity]}.</p>
+        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink">You don&apos;t have permission to add {ENTITY_LABEL[entity]}.</p>
       ) : null}
 
       <Steps current={step} />
@@ -168,51 +168,51 @@ export default function ImportPage() {
       {planPrompt ? <UpgradePrompt compact {...planPrompt} /> : null}
 
       {error ? (
-        <p className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700" role="alert">
+        <p className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
           {error}
         </p>
       ) : null}
 
       {step === 0 ? (
-        <Card className="border border-gray-200 p-6">
+        <Card className="border border-line p-6">
           <label
             htmlFor="import-file"
-            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gray-300 px-6 py-12 text-center hover:border-orange-400"
+            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-line px-6 py-12 text-center hover:border-accent"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               onFile(e.dataTransfer.files?.[0]);
             }}
           >
-            <Upload className="h-8 w-8 text-orange-500" aria-hidden />
-            <span className="text-sm font-semibold text-gray-900">Drop a .csv or .xlsx file here, or click to choose</span>
-            <span className="text-xs text-gray-500">First row must be column headings · up to 20,000 rows</span>
+            <Upload className="h-8 w-8 text-accent" aria-hidden />
+            <span className="text-sm font-semibold text-ink">Drop a .csv or .xlsx file here, or click to choose</span>
+            <span className="text-xs text-ink-2">First row must be column headings · up to 20,000 rows</span>
             <input id="import-file" type="file" accept=".csv,.xlsx,text/csv" className="sr-only" disabled={!canImport} onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
         </Card>
       ) : null}
 
       {step === 1 && sheet ? (
-        <Card className="space-y-4 border border-gray-200 p-6">
-          <div className="flex items-center gap-2 text-sm text-gray-700">
-            <FileSpreadsheet className="h-4 w-4 text-gray-500" aria-hidden />
+        <Card className="space-y-4 border border-line p-6">
+          <div className="flex items-center gap-2 text-sm text-ink-2">
+            <FileSpreadsheet className="h-4 w-4 text-ink-2" aria-hidden />
             <span className="font-medium">{file?.name}</span> · {sheet.rows.length.toLocaleString()} rows · {sheet.headers.length} columns
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr className="text-left text-xs uppercase tracking-wide text-ink-2">
                   <th className="py-2 pr-4">Column in your file</th>
                   <th className="py-2 pr-4">Sample</th>
                   <th className="py-2">Import as</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line">
                 {sheet.headers.map((h, i) => (
                   <tr key={`${h}-${i}`}>
-                    <td className="py-2 pr-4 font-medium text-gray-900">{h}</td>
-                    <td className="max-w-[220px] truncate py-2 pr-4 text-gray-500">{sheet.rows.find((r) => r[i])?.[i] || '—'}</td>
+                    <td className="py-2 pr-4 font-medium text-ink">{h}</td>
+                    <td className="max-w-[220px] truncate py-2 pr-4 text-ink-2">{sheet.rows.find((r) => r[i])?.[i] || '—'}</td>
                     <td className="w-64 py-2">
                       <select
                         aria-label={`Import ${h} as`}
@@ -234,11 +234,11 @@ export default function ImportPage() {
             </table>
           </div>
           {missingRequired ? (
-            <p className="text-sm text-amber-700">
+            <p className="text-sm text-sand-ink">
               Map {entity === 'contact' ? 'First name (a full name works; it is split into first and last)' : 'Company name'} to continue.
             </p>
           ) : null}
-          {dupMapped.length ? <p className="text-sm text-amber-700">Each field can only be used once.</p> : null}
+          {dupMapped.length ? <p className="text-sm text-sand-ink">Each field can only be used once.</p> : null}
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setStep(0)}>
               Back
@@ -251,26 +251,26 @@ export default function ImportPage() {
       ) : null}
 
       {step === 2 && sheet ? (
-        <Card className="space-y-5 border border-gray-200 p-6">
+        <Card className="space-y-5 border border-line p-6">
           <div>
-            <h2 className="mb-2 text-base font-semibold text-gray-900">Preview (first 5 rows)</h2>
-            <div className="overflow-x-auto rounded-lg border border-gray-100">
+            <h2 className="mb-2 text-base font-semibold text-ink">Preview (first 5 rows)</h2>
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-canvas">
                   <tr>
                     {mapping.map((k, i) =>
                       k ? (
-                        <th key={i} className="whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase text-gray-500">
+                        <th key={i} className="whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase text-ink-2">
                           {fieldOptions.find((o) => o.value === k)?.label}
                         </th>
                       ) : null
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-line">
                   {sheet.rows.slice(0, 5).map((r, ri) => (
                     <tr key={ri}>
-                      {mapping.map((k, i) => (k ? <td key={i} className="whitespace-nowrap px-3 py-2 text-gray-800">{r[i]}</td> : null))}
+                      {mapping.map((k, i) => (k ? <td key={i} className="whitespace-nowrap px-3 py-2 text-ink">{r[i]}</td> : null))}
                     </tr>
                   ))}
                 </tbody>
@@ -278,7 +278,7 @@ export default function ImportPage() {
             </div>
           </div>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-gray-900">If a row matches an existing record (same email, phone or company name)</legend>
+            <legend className="mb-2 text-sm font-semibold text-ink">If a row matches an existing record (same email, phone or company name)</legend>
             <div className="space-y-2 text-sm">
               <label className="flex items-start gap-2">
                 <input type="radio" name="dup" className="mt-0.5 accent-orange-500" checked={duplicateMode === 'skip'} onChange={() => setDuplicateMode('skip')} />
@@ -294,7 +294,7 @@ export default function ImportPage() {
               </label>
             </div>
           </fieldset>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-2">
             Emails and phone numbers are checked; phones are saved in +91 format. Rows with problems are skipped and listed in a downloadable error file.
           </p>
           <div className="flex gap-2">
@@ -309,28 +309,28 @@ export default function ImportPage() {
       ) : null}
 
       {step === 3 && job ? (
-        <Card className="space-y-5 border border-gray-200 p-6">
+        <Card className="space-y-5 border border-line p-6">
           {job.status === 'done' ? (
             <div className="flex items-start gap-3">
               <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-500" aria-hidden />
               <div>
-                <h2 className="text-base font-semibold text-gray-900">Import finished</h2>
-                <p className="text-sm text-gray-600">{job.message}</p>
+                <h2 className="text-base font-semibold text-ink">Import finished</h2>
+                <p className="text-sm text-ink-2">{job.message}</p>
               </div>
             </div>
           ) : job.status === 'failed' ? (
-            <p className="text-sm text-red-700" role="alert">
+            <p className="text-sm text-rose-ink" role="alert">
               Import failed: {job.message}
             </p>
           ) : (
             <div>
-              <p className="mb-2 text-sm font-medium text-gray-800">
+              <p className="mb-2 text-sm font-medium text-ink">
                 Importing in the background… {(job.processed || 0).toLocaleString()} of {job.total.toLocaleString()}
               </p>
-              <div className="h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                <div className="h-full bg-orange-500 transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-accent transition-all" style={{ width: `${pct}%` }} />
               </div>
-              <p className="mt-2 text-xs text-gray-500">You can leave this page; the import keeps running.</p>
+              <p className="mt-2 text-xs text-ink-2">You can leave this page; the import keeps running.</p>
             </div>
           )}
 
@@ -341,9 +341,9 @@ export default function ImportPage() {
               ['Possible duplicates', job.duplicates],
               ['Errors', job.failed],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{k}</dt>
-                <dd className="mt-1 text-xl font-semibold text-gray-900">{(v || 0).toLocaleString()}</dd>
+              <div key={k} className="rounded-xl border border-line bg-canvas p-3">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-2">{k}</dt>
+                <dd className="mt-1 text-xl font-semibold text-ink">{(v || 0).toLocaleString()}</dd>
               </div>
             ))}
           </dl>
@@ -370,22 +370,22 @@ export default function ImportPage() {
 
           {job.status === 'done' && job.duplicateRows?.length ? (
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-gray-900">Possible duplicates</h3>
-              <ul className="max-h-80 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-100 text-sm">
+              <h3 className="mb-2 text-sm font-semibold text-ink">Possible duplicates</h3>
+              <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line text-sm">
                 {job.duplicateRows.slice(0, 200).map((d) => (
                   <li key={d.row} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                     <span>
                       Row {d.row}: <span className="font-medium">{d.values?.companyName || [d.values?.firstName, d.values?.lastName].filter(Boolean).join(' ') || d.values?.email}</span>{' '}
                       matches{' '}
-                      <Link href={entity === 'contact' ? `/sales/contacts/${d.matchId}` : `/sales/lead-companies/${d.matchId}`} className="text-orange-600 hover:underline">
+                      <Link href={entity === 'contact' ? `/sales/contacts/${d.matchId}` : `/sales/lead-companies/${d.matchId}`} className="text-accent hover:underline">
                         {d.matchLabel}
                       </Link>{' '}
-                      <span className="text-gray-500">({d.matchedOn})</span>
+                      <span className="text-ink-2">({d.matchedOn})</span>
                     </span>
                   </li>
                 ))}
               </ul>
-              {job.duplicateRows.length > 200 ? <p className="mt-1 text-xs text-gray-500">Showing 200; download the file for all.</p> : null}
+              {job.duplicateRows.length > 200 ? <p className="mt-1 text-xs text-ink-2">Showing 200; download the file for all.</p> : null}
             </div>
           ) : null}
         </Card>

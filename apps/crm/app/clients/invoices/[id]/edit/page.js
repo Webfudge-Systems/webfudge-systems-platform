@@ -150,11 +150,11 @@ export default function EditInvoicePage() {
         const [caRes, ctRes] = await Promise.all([
           clientAccountService.getAll({
             sort: 'companyName:asc',
-            'pagination[pageSize]': 200,
+ 'pagination[pageSize]': 200,
           }),
           contactService.getAll({
             sort: 'createdAt:desc',
-            'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
             populate: ['leadCompany', 'clientAccount'],
           }),
         ]);
@@ -439,7 +439,7 @@ export default function EditInvoicePage() {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
         <Receipt className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Invoice not found</h2>
+        <h2 className="text-xl font-bold text-ink mb-2">Invoice not found</h2>
         <Button onClick={() => router.push('/clients/invoices')} variant="outline"><ArrowLeft className="w-4 h-4 mr-2" />Back</Button>
       </div>
     </div>
@@ -460,15 +460,15 @@ export default function EditInvoicePage() {
       />
 
       {showSuccess && (
-        <div className="rounded-xl bg-green-50 border border-green-200 p-4 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><Save className="w-4 h-4 text-green-600" /></div>
-          <p className="text-green-700 font-medium">Invoice saved! Redirecting…</p>
+        <div className="rounded-xl bg-sage border border-sage p-4 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-sage flex items-center justify-center"><Save className="w-4 h-4 text-sage-ink" /></div>
+          <p className="text-sage-ink font-medium">Invoice saved! Redirecting…</p>
         </div>
       )}
       {errors.submit && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+        <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700 text-sm">{errors.submit}</p>
+          <p className="text-rose-ink text-sm">{errors.submit}</p>
         </div>
       )}
 
@@ -489,9 +489,9 @@ export default function EditInvoicePage() {
         {/* ── Invoice From ───────────────────────────────────────────────────── */}
         <FormSectionCard title="Invoice From (Your Organization)" description="Your company details that appear on the invoice" icon={Building2}>
           {currentOrg && (
-            <div className="mb-4 rounded-xl bg-blue-50 border border-blue-200 p-3 flex items-center gap-3">
+            <div className="mb-4 rounded-xl bg-sky-soft border border-sky-soft p-3 flex items-center gap-3">
               <Building2 className="w-4 h-4 text-blue-500 flex-shrink-0" />
-              <p className="text-sm text-blue-700">Sending as <strong>{currentOrg.name}</strong></p>
+              <p className="text-sm text-sky-ink">Sending as <strong>{currentOrg.name}</strong></p>
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -505,7 +505,7 @@ export default function EditInvoicePage() {
 
         {/* ── Bill To ────────────────────────────────────────────────────────── */}
         <FormSectionCard title="Bill To" description="Client billing details" icon={User}>
-          {errors.billTo && <p className="text-red-600 text-sm mb-3">{errors.billTo}</p>}
+          {errors.billTo && <p className="text-rose-ink text-sm mb-3">{errors.billTo}</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="md:col-span-2">
               <Select
@@ -529,7 +529,7 @@ export default function EditInvoicePage() {
                 disabled={clientsLoading}
               />
               {clientsLoading || contactsLoading ? (
-                <p className="mt-1 text-xs text-gray-500">Loading client accounts and contacts…</p>
+                <p className="mt-1 text-xs text-ink-2">Loading client accounts and contacts…</p>
               ) : null}
             </div>
             <div className="md:col-span-2">
@@ -547,7 +547,7 @@ export default function EditInvoicePage() {
                 disabled={!selectedClientAccountId || refsLoading}
               />
               {selectedClientAccountId && !refsLoading && billContactOptions.length === 0 ? (
-                <p className="mt-1 text-sm text-gray-500">No contacts linked to this client yet.</p>
+                <p className="mt-1 text-sm text-ink-2">No contacts linked to this client yet.</p>
               ) : null}
             </div>
             <Input label="Name *" value={invoiceData.billToName} onChange={set('billToName')} />
@@ -563,19 +563,19 @@ export default function EditInvoicePage() {
         <FormSectionCard title="Line Items" description="Products or services being invoiced" icon={List}>
           <div className="space-y-3">
             {lineItems.map((item, idx) => (
-              <div key={item.id} className="grid grid-cols-12 gap-3 items-end border border-gray-200 rounded-xl p-4 bg-gray-50">
+              <div key={item.id} className="grid grid-cols-12 gap-3 items-end border border-line rounded-xl p-4 bg-canvas">
                 <div className="col-span-12 md:col-span-3"><Input label={idx===0?'Item Name':undefined} value={item.name} onChange={e=>updateItem(idx,'name',e.target.value)} placeholder="Item name" /></div>
                 <div className="col-span-12 md:col-span-4"><Input label={idx===0?'Description':undefined} value={item.description} onChange={e=>updateItem(idx,'description',e.target.value)} placeholder="Description (optional)" /></div>
                 <div className="col-span-4 md:col-span-1"><Input label={idx===0?'Qty':undefined} type="number" value={item.qty} onChange={e=>updateItem(idx,'qty',e.target.value)} min={0} /></div>
                 <div className="col-span-4 md:col-span-2"><Input label={idx===0?'Rate':undefined} type="number" value={item.rate} onChange={e=>updateItem(idx,'rate',e.target.value)} placeholder="0" /></div>
                 <div className="col-span-3 md:col-span-1 flex items-end">
-                  <span className="text-sm font-semibold text-gray-700 pb-2 whitespace-nowrap">
+                  <span className="text-sm font-semibold text-ink-2 pb-2 whitespace-nowrap">
                     {item.qty && item.rate ? formatCurrency((parseFloat(item.qty)||0)*(parseFloat(item.rate)||0), invoiceData.currency) : '—'}
                   </span>
                 </div>
                 <div className="col-span-1 flex items-end justify-end pb-1">
                   {lineItems.length > 1 && (
-                    <button type="button" onClick={() => setLineItems(p=>p.filter((_,i)=>i!==idx))} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => setLineItems(p=>p.filter((_,i)=>i!==idx))} className="text-ink-3 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                   )}
                 </div>
               </div>
@@ -585,26 +585,26 @@ export default function EditInvoicePage() {
             </Button>
           </div>
           {/* Totals */}
-          <div className="mt-6 border-t border-gray-200 pt-4 ml-auto w-full max-w-sm space-y-2">
-            <div className="flex justify-between text-sm"><span className="text-gray-600">Subtotal</span><span className="font-medium">{formatCurrency(subtotal, invoiceData.currency)}</span></div>
+          <div className="mt-6 border-t border-line pt-4 ml-auto w-full max-w-sm space-y-2">
+            <div className="flex justify-between text-sm"><span className="text-ink-2">Subtotal</span><span className="font-medium">{formatCurrency(subtotal, invoiceData.currency)}</span></div>
             <div className="flex justify-between text-sm items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-gray-600">{invoiceData.taxLabel || 'Tax'}</span>
+                <span className="text-ink-2">{invoiceData.taxLabel || 'Tax'}</span>
                 <Input type="number" value={invoiceData.taxRate} onChange={set('taxRate')} className="w-16 text-sm py-0.5" />
-                <span className="text-gray-500 text-xs">%</span>
+                <span className="text-ink-2 text-xs">%</span>
               </div>
               <span className="font-medium">{formatCurrency(taxAmount, invoiceData.currency)}</span>
             </div>
             <div className="flex justify-between text-sm items-center gap-3">
-              <span className="text-gray-600">Discount</span>
+              <span className="text-ink-2">Discount</span>
               <Input type="number" value={invoiceData.discount} onChange={set('discount')} className="w-28 text-sm py-0.5 text-right" />
             </div>
             <div className="flex justify-between text-sm font-bold border-t pt-2"><span>Total</span><span>{formatCurrency(total, invoiceData.currency)}</span></div>
             <div className="flex justify-between text-sm items-center gap-3">
-              <span className="text-gray-600">Amount Paid</span>
+              <span className="text-ink-2">Amount Paid</span>
               <Input type="number" value={invoiceData.amountPaid} onChange={set('amountPaid')} className="w-28 text-sm py-0.5 text-right" />
             </div>
-            <div className="flex justify-between text-base font-extrabold text-orange-600 border-t-2 border-gray-900 pt-2">
+            <div className="flex justify-between text-base font-extrabold text-accent border-t-2 border-gray-900 pt-2">
               <span>Balance Due</span><span>{formatCurrency(balanceDue, invoiceData.currency)}</span>
             </div>
           </div>
@@ -622,7 +622,7 @@ export default function EditInvoicePage() {
         <div className="flex items-center justify-between pt-4 pb-8">
           <Button type="button" variant="outline" onClick={() => router.back()} className="flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Cancel</Button>
           <Button type="submit" disabled={saving}
-            className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 px-8">
+            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 px-8">
             {saving ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Saving...</> : <><Save className="w-4 h-4" /> Save Changes</>}
           </Button>
         </div>

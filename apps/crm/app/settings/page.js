@@ -166,22 +166,22 @@ const SECTIONS = [
 function SectionCard({ icon: Icon, title, description, external, soon }) {
   return (
     <Card
-      className={`flex h-full items-start gap-4 border border-gray-200 p-5 transition-shadow ${soon ? 'opacity-70' : 'group-hover:shadow-md'}`}
+      className={`flex h-full items-start gap-4 border border-line p-5 transition-shadow ${soon ? 'opacity-70' : 'group-hover:shadow-card'}`}
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-orange-50">
-        <Icon className="h-5 w-5 text-orange-600" aria-hidden />
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-soft bg-accent-soft">
+        <Icon className="h-5 w-5 text-accent" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-base font-semibold text-gray-900">
+        <h2 className="text-base font-semibold text-ink">
           {title}
-          {soon ? <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Coming soon</span> : null}
+          {soon ? <span className="ml-2 rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-ink-2">Coming soon</span> : null}
         </h2>
-        <p className="mt-1 text-sm text-gray-600">{description}</p>
+        <p className="mt-1 text-sm text-ink-2">{description}</p>
       </div>
       {soon ? null : external ? (
-        <ExternalLink className="mt-1 h-5 w-5 shrink-0 text-gray-400 group-hover:text-orange-600" aria-hidden />
+        <ExternalLink className="mt-1 h-5 w-5 shrink-0 text-ink-3 group-hover:text-accent" aria-hidden />
       ) : (
-        <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-gray-400 group-hover:text-orange-600" aria-hidden />
+        <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-ink-3 group-hover:text-accent" aria-hidden />
       )}
     </Card>
   );
