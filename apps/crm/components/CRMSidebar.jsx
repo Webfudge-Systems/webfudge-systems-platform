@@ -29,6 +29,7 @@ import {
   Trash2,
   Activity,
   CalendarDays,
+  ChevronRight,
 } from 'lucide-react'
 import SubSidebar from './SubSidebar'
 import { fetchGlobalActivityFeed } from '../lib/api/crmActivityService'
@@ -306,17 +307,6 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
     },
   ]
 
-  const sectionRule = (id) =>
-    !collapsed && (
-      <div className="flex items-center gap-2 px-1 mb-2">
-        <div className="flex-1 h-px bg-white/25" />
-        <span className="text-[10px] uppercase tracking-wider text-brand-text-light font-semibold">
-          {id}
-        </span>
-        <div className="flex-1 h-px bg-white/25" />
-      </div>
-    )
-
   const visibleNavigationData = navigationData
     .map((section) => ({
       ...section,
@@ -332,14 +322,52 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
   const canOpenSettings = canReadCRM('settings') || canManageCRM('settings')
   const isSettingsActive = () => pathname.startsWith('/settings')
 
+  const navRowClass = (active) =>
+ `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
+      collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
+    } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
+  const navIconClass = (active) =>
+ `h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
+
+  const renderNavRow = ({ key, label, Icon, active, onClick, href, chevron }) => {
+    const content = (
+      <>
+        <Icon className={navIconClass(active)} strokeWidth={1.75} />
+        {!collapsed && <span className="flex-1 truncate text-left">{label}</span>}
+        {!collapsed && chevron ? <ChevronRight className="h-4 w-4 text-ink-3" /> : null}
+      </>
+    )
+    if (href) {
+      return (
+        <Link key={key} href={href} className={navRowClass(active)} title={collapsed ? label : undefined}>
+          {content}
+        </Link>
+      )
+    }
+    return (
+      <button
+        key={key}
+        type="button"
+        onClick={onClick}
+        className={navRowClass(active)}
+        title={collapsed ? label : undefined}
+      >
+        {content}
+      </button>
+    )
+  }
+
+  const groupLabel = (text) =>
+    !collapsed && <p className="px-3 pb-1.5 pt-5 text-[11px] font-medium text-ink-3">{text}</p>
+
   return (
     <>
       <div
         className={`${
-          collapsed ? 'w-16' : 'w-64'
-        } h-full min-h-0 bg-white backdrop-blur-xl border-r border-white/30 flex flex-col shadow-xl overflow-hidden transition-[width] duration-300 flex-shrink-0`}
+          collapsed ? 'w-20' : 'w-64'
+        } flex h-full min-h-0 flex-shrink-0 flex-col overflow-hidden border-r border-line bg-white transition-[width] duration-300`}
       >
-        <div className="shrink-0 px-4 pt-4 pb-3">
+        <div className="shrink-0 px-4 pb-2 pt-5">
           <div
             className={`flex gap-2 ${
               collapsed ? 'flex-col items-center' : 'items-center justify-between'
@@ -365,9 +393,9 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
                 <Image
                   src={CRM_SITE.logoPath}
                   alt={CRM_SITE.brandName}
-                  width={44}
-                  height={44}
-                  className="h-11 w-11 shrink-0 object-contain"
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 shrink-0 object-contain"
                   priority
                 />
                 <SidebarProductBranding
@@ -379,133 +407,94 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
             <button
               type="button"
               onClick={onToggle}
-              className="shrink-0 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:text-ink"
               aria-label="Hide sidebar"
             >
-              <PanelLeftClose className="w-5 h-5 text-brand-foreground" strokeWidth={1.75} />
+              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
           </div>
-          {!collapsed ? (
-            <div
-              className="mt-3 h-px w-full bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
-              aria-hidden
-            />
-          ) : null}
         </div>
 
-        {/* Scrollable main column */}
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-          {/* Navigation */}
-          <div className="px-3 pt-3 pb-2">
-            {sectionRule('Navigate')}
-            <div
-              className={`grid gap-2.5 ${
-                collapsed ? 'grid-cols-1' : 'grid-cols-2'
-              }`}
-            >
-              {visibleMainNavigationItems.map((item) => {
-                const Icon = item.icon
-                const sectionActive =
-                  (item.id === 'sales' && isSalesActive()) ||
-                  (item.id === 'workspace' && isWorkspaceActive()) ||
-                  (item.id === 'clients' && isClientsActive())
-                const linkActive = item.href ? isActive(item.href) : false
-                const active = item.hasSubNav ? sectionActive : linkActive
-                const tileClass = `relative rounded-xl px-2 py-3.5 flex flex-col items-center justify-center gap-1.5 min-h-[4.5rem] transition-all border shadow-md ${
-                  active
-                    ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                    : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
-                }`
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
+          <nav className={`flex flex-col gap-0.5 pt-3 ${collapsed ? 'items-center' : ''}`}>
+            {visibleMainNavigationItems.map((item) => {
+              const sectionActive =
+                (item.id === 'sales' && isSalesActive()) ||
+                (item.id === 'workspace' && isWorkspaceActive()) ||
+                (item.id === 'clients' && isClientsActive())
+              const linkActive = item.href ? isActive(item.href) : false
+              const active = item.hasSubNav ? sectionActive : linkActive
+              return renderNavRow({
+                key: item.id,
+                label: item.label,
+                Icon: item.icon,
+                active,
+                chevron: item.hasSubNav,
+                href: item.hasSubNav ? undefined : item.href,
+                onClick: () => handleTopLevelClick(item.id),
+              })
+            })}
+            {renderNavRow({
+              key: 'automation',
+              label: 'Automation',
+              Icon: GitBranch,
+              active: pathname.startsWith('/automations'),
+              href: '/automations',
+            })}
+          </nav>
 
-                if (item.hasSubNav) {
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleTopLevelClick(item.id)}
-                      className={tileClass}
-                      title={collapsed ? item.label : undefined}
-                    >
-                      <Icon className="w-6 h-6 shrink-0" strokeWidth={2} />
-                      {!collapsed && (
-                        <span className="text-xs font-semibold text-center leading-snug px-0.5 line-clamp-2">
-                          {item.label}
-                        </span>
-                      )}
-                    </button>
-                  )
-                }
-
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={tileClass}
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon className="w-6 h-6 shrink-0" strokeWidth={2} />
-                    {!collapsed && (
-                      <span className="text-xs font-semibold text-center leading-snug px-0.5 line-clamp-2">
-                        {item.label}
-                      </span>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-
-          {!collapsed && (
-            <div className="px-3 pt-2 pb-2">
-              <Link
-                href="/automations"
-                className={`w-full rounded-xl px-3 py-3 flex items-center justify-center gap-2 text-sm font-semibold shadow-md border transition-all ${
-                  pathname.startsWith('/automations')
-                    ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                    : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
-                }`}
-              >
-                <GitBranch className="w-5 h-5 shrink-0" strokeWidth={2} />
-                Automation
-              </Link>
-            </div>
+          {(canReadAnalytics || canOpenSettings) && (
+            <>
+              {groupLabel('System')}
+              <nav className={`flex flex-col gap-0.5 ${collapsed ? 'items-center pt-3' : ''}`}>
+                {canReadAnalytics
+                  ? renderNavRow({
+                      key: 'analytics',
+                      label: 'Analytics',
+                      Icon: BarChart3,
+                      active: isAnalyticsActive(),
+                      chevron: true,
+                      onClick: () => handleTopLevelClick('analytics'),
+                    })
+                  : null}
+                {canOpenSettings
+                  ? renderNavRow({
+                      key: 'settings',
+                      label: 'Settings',
+                      Icon: SettingsIcon,
+                      active: isSettingsActive(),
+                      href: '/settings',
+                    })
+                  : null}
+              </nav>
+            </>
           )}
 
-          {/* Activity feed — match list-table chrome (lead companies / contacts): border + shadow-md */}
           {!collapsed && canReadCRM('dashboard') && (
-            <div className="px-3 py-2 relative z-0">
-              {sectionRule('Activity')}
-              <div className="rounded-xl border border-gray-300 bg-white shadow-md overflow-hidden relative z-0 ring-1 ring-black/[0.04]">
-                <div className="flex items-center justify-between px-3 py-2.5 border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-900">
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <Activity className="w-3.5 h-3.5 shrink-0 text-gray-600" />
-                    <span className="truncate">Latest activity</span>
-                  </span>
-                  <span className="flex items-center gap-2 shrink-0">
-                    <Link
-                      href="/activities"
-                      className="text-[10px] font-medium text-brand-primary hover:underline"
-                    >
+            <div className="pt-5">
+              <div className="rounded-card bg-canvas p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-ink">Latest activity</span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <Link href="/activities" className="text-xs font-medium text-accent hover:underline">
                       Full log
                     </Link>
                     <button
                       type="button"
                       onClick={() => loadFeed()}
-                      className="text-[10px] text-gray-500 hover:text-gray-800"
+                      className="text-xs text-ink-3 hover:text-ink"
                     >
                       Refresh
                     </button>
                   </span>
                 </div>
-                <div className="max-h-72 overflow-y-auto overscroll-contain divide-y divide-gray-100">
+                <div className="mt-2 max-h-72 divide-y divide-line overflow-y-auto overscroll-contain">
                   {loadingFeed ? (
                     <div className="flex justify-center py-6">
                       <LoadingSpinner size="sm" />
                     </div>
                   ) : feedItems.length === 0 ? (
-                    <p className="text-center py-6 px-3 text-[11px] text-gray-500">
-                      No activity yet
-                    </p>
+                    <p className="py-6 text-center text-xs text-ink-3">No activity yet</p>
                   ) : (
                     feedItems.slice(0, SIDEBAR_ACTIVITY_LIMIT).map((row) => {
                       const AIcon = activityIconFor(row)
@@ -518,20 +507,18 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
                           type="button"
                           disabled={!href}
                           onClick={() => onActivityClick(row)}
-                          className={`w-full flex items-start gap-2.5 px-3 py-2.5 text-left text-[11px] transition-colors ${
-                            href
-                              ? 'text-gray-700 hover:bg-gray-50 cursor-pointer'
-                              : 'text-gray-500 cursor-default'
+                          className={`flex w-full items-start gap-2.5 py-2.5 text-left transition-colors ${
+                            href ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
                           }`}
                         >
-                          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <AIcon className="w-3.5 h-3.5 text-white" />
+                          <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white">
+                            <AIcon className="h-3.5 w-3.5 text-ink-2" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-gray-900 line-clamp-2 leading-snug">
+                          <div className="min-w-0 flex-1">
+                            <div className="line-clamp-2 text-xs font-medium leading-snug text-ink">
                               {summary}
                             </div>
-                            {ts && <div className="text-[10px] text-gray-500 mt-0.5">{ts}</div>}
+                            {ts && <div className="mt-0.5 text-[11px] text-ink-3">{ts}</div>}
                           </div>
                         </button>
                       )
@@ -541,64 +528,6 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
               </div>
             </div>
           )}
-
-          {/* System + profile scroll with the rest (not pinned to viewport bottom) */}
-          {!collapsed && (canReadAnalytics || canOpenSettings) && (
-            <div className="px-3 pt-2 pb-2 space-y-2">
-              <div className="flex items-center gap-2 px-1">
-                <div className="flex-1 h-px bg-white/25" />
-                <span className="text-[10px] uppercase tracking-wider text-brand-text-light font-semibold">
-                  System
-                </span>
-                <div className="flex-1 h-px bg-white/25" />
-              </div>
-              {canReadAnalytics ? (
-              <button
-                type="button"
-                onClick={() => handleTopLevelClick('analytics')}
-                className={`w-full rounded-xl px-3 py-3 flex flex-col items-center gap-1.5 shadow-md border transition-all ${
-                  isAnalyticsActive()
-                    ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                    : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
-                }`}
-              >
-                <BarChart3 className="w-5 h-5 shrink-0" strokeWidth={2} />
-                <span className="text-xs font-semibold text-center">Analytics</span>
-              </button>
-              ) : null}
-              {canOpenSettings ? (
-                <Link
-                  href="/settings"
-                  className={`w-full rounded-xl px-3 py-3 flex flex-col items-center gap-1.5 shadow-md border transition-all ${
-                    isSettingsActive()
-                      ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                      : 'bg-white/20 backdrop-blur-md border-white/30 text-brand-foreground hover:bg-white/35 hover:shadow-lg'
-                  }`}
-                >
-                  <SettingsIcon className="w-5 h-5 shrink-0" strokeWidth={2} />
-                  <span className="text-xs font-semibold text-center">Settings</span>
-                </Link>
-              ) : null}
-            </div>
-          )}
-
-          {collapsed && canReadAnalytics && (
-            <div className="px-2 py-2 flex justify-center">
-              <button
-                type="button"
-                onClick={() => handleTopLevelClick('analytics')}
-                className={`p-3 rounded-xl border shadow-md transition-all ${
-                  isAnalyticsActive()
-                    ? 'bg-brand-primary text-white border-brand-primary/40 shadow-lg shadow-orange-500/25'
-                    : 'bg-white/20 border-white/30 text-brand-foreground hover:bg-white/35'
-                }`}
-                title="Analytics"
-              >
-                <BarChart3 className="w-5 h-5" strokeWidth={2} />
-              </button>
-            </div>
-          )}
-
         </div>
       </div>
 

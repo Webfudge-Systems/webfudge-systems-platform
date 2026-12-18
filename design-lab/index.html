@@ -18,23 +18,23 @@ body{font-family:'Host Grotesk',system-ui,sans-serif;background:var(--canvas);co
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 /* sidebar */
-.side{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.side{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:24px;background:var(--card);border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;padding:0 10px}
 .logo{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:15px}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:999px;color:var(--ink-2);font-weight:500;text-decoration:none}
 .nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav a.on{background:var(--card);color:var(--ink)}
+.nav a.on{background:var(--canvas);color:var(--ink)}
 .nav a.on svg{stroke:var(--accent)}
 .nav .grp{font-size:11px;color:var(--ink-3);padding:14px 12px 6px;font-weight:500}
 .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px}
 .me b{font-weight:600;display:block}.me span{font-size:12px;color:var(--ink-3)}
 /* main */
-.main{padding:24px 28px 40px 8px;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;align-items:center;gap:10px}
+.main{padding:0 28px 40px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);margin:0 -28px;padding:14px 28px}
 .top h1{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
-.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:500}
-.round{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--canvas);font-weight:500}
+.round{width:40px;height:40px;border-radius:50%;background:var(--canvas);display:grid;place-items:center}
 .round svg,.pill svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none;color:#fff}
 .grid{display:grid;gap:16px}

@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowUpRight } from 'lucide-react'
 import { LoadingSpinner } from '../../feedback'
 import { DashboardChartCanvas } from './dashboardChartCanvas'
 
@@ -30,9 +31,12 @@ export default function DashboardChartPanel({
           {subtitle ? <p className="mt-0.5 text-xs text-ink-3">{subtitle}</p> : null}
         </div>
         {Icon ? (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-            <Icon className="h-5 w-5 text-accent" aria-hidden />
-          </div>
+          <span
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink"
+            aria-hidden
+          >
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
         ) : null}
       </div>
       <div

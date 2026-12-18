@@ -142,8 +142,8 @@ export default function AddLeadCompanyPage() {
 
       while (hasMore) {
         const queryParams = {
-          'pagination[page]': page,
-          'pagination[pageSize]': pageSize,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': pageSize,
           populate: 'primaryRole,userRoles',
         };
         const response = await strapiClient.getOrganizationUsers(queryParams);
@@ -356,20 +356,20 @@ export default function AddLeadCompanyPage() {
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Success!</h2>
-          <p className="text-gray-600 mb-4">Lead company created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500 mx-auto" />
-          <p className="text-sm text-gray-500 mt-2">Redirecting to company details...</p>
+          <h2 className="text-2xl font-bold text-ink mb-2">Success!</h2>
+          <p className="text-ink-2 mb-4">Lead company created successfully</p>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <p className="text-sm text-ink-2 mt-2">Redirecting to company details...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Modal
         isOpen={showValidationModal}
         onClose={() => setShowValidationModal(false)}
@@ -378,34 +378,34 @@ export default function AddLeadCompanyPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-              <AlertCircle className="w-6 h-6 text-red-600" />
+            <div className="w-12 h-12 rounded-full bg-rose-soft flex items-center justify-center flex-shrink-0">
+              <AlertCircle className="w-6 h-6 text-rose-ink" />
             </div>
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">
+              <h4 className="text-lg font-semibold text-ink mb-2">
                 Please fill in all required fields
               </h4>
-              <p className="text-gray-600 mb-4">
+              <p className="text-ink-2 mb-4">
                 The following information is required to create a lead company:
               </p>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {errors.companyName && <li className="font-medium text-red-700">Company Name</li>}
-                {errors.industry && <li className="font-medium text-red-700">Industry</li>}
+              <ul className="list-disc list-inside space-y-2 text-ink-2">
+                {errors.companyName && <li className="font-medium text-rose-ink">Company Name</li>}
+                {errors.industry && <li className="font-medium text-rose-ink">Industry</li>}
                 {errors.email && (
-                  <li className="font-medium text-red-700">Company Email (must be valid)</li>
+                  <li className="font-medium text-rose-ink">Company Email (must be valid)</li>
                 )}
                 {Object.keys(errors).filter((k) => k.includes('contact_')).length > 0 && (
-                  <li className="font-medium text-red-700">
+                  <li className="font-medium text-rose-ink">
                     Contact Information (First Name and Last Name for each contact)
                   </li>
                 )}
               </ul>
             </div>
           </div>
-          <div className="flex justify-end pt-4 border-t border-gray-200">
+          <div className="flex justify-end pt-4 border-t border-line">
             <Button
               onClick={() => setShowValidationModal(false)}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white"
+              className="bg-accent hover:bg-accent/90 text-white"
             >
               Got it, I&apos;ll fix these
             </Button>
@@ -430,17 +430,17 @@ export default function AddLeadCompanyPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {Object.keys(errors).length > 0 && !errors.submit && (
-            <div className="rounded-xl bg-red-50 border-2 border-red-300 p-5 shadow-lg">
+            <div className="rounded-xl bg-rose-soft border-2 border-rose-soft p-5 shadow-card">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-6 h-6 text-rose-ink flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="text-red-900 font-semibold text-lg mb-2">
+                  <h4 className="text-rose-ink font-semibold text-lg mb-2">
                     Validation Error - Please fill in all required fields
                   </h4>
-                  <p className="text-red-700 mb-3">
+                  <p className="text-rose-ink mb-3">
                     The following fields are required or contain invalid information:
                   </p>
-                  <ul className="list-disc list-inside space-y-1 text-red-700">
+                  <ul className="list-disc list-inside space-y-1 text-rose-ink">
                     {errors.companyName && (
                       <li className="font-medium">Company Name is required</li>
                     )}
@@ -464,7 +464,7 @@ export default function AddLeadCompanyPage() {
             icon={Building2}
             title="Company Information"
             description="Basic information about the lead company"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -679,13 +679,13 @@ export default function AddLeadCompanyPage() {
             icon={Users}
             title="Contact Information"
             description="Add contacts for this lead company"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
             headerAction={
               <Button
                 type="button"
                 onClick={addContact}
                 size="sm"
-                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                className="bg-ink hover:bg-ink/90 text-white"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Contact
@@ -696,12 +696,12 @@ export default function AddLeadCompanyPage() {
               {contacts.map((contact, index) => (
                 <div
                   key={contact.id}
-                  className="relative p-4 rounded-xl bg-gradient-to-br from-white/60 to-white/40 backdrop-blur-sm border border-white/30"
+                  className="relative p-4 rounded-card bg-white backdrop-blur-sm border border-white/30"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-gray-500" />
-                      <span className="font-medium text-gray-900">Contact {index + 1}</span>
+                      <User className="w-4 h-4 text-ink-2" />
+                      <span className="font-medium text-ink">Contact {index + 1}</span>
                       {contact.isPrimary && (
                         <Badge variant="success" size="sm">
                           Primary
@@ -725,7 +725,7 @@ export default function AddLeadCompanyPage() {
                           onClick={() => removeContact(contact.id)}
                           size="sm"
                           variant="outline"
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          className="text-rose-ink hover:text-rose-ink hover:bg-rose-soft"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -832,7 +832,7 @@ export default function AddLeadCompanyPage() {
             icon={Calendar}
             title="Lead Status"
             description="Set the initial status for this lead"
-            cardClassName="rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6"
+            cardClassName="rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6"
           >
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -865,9 +865,9 @@ export default function AddLeadCompanyPage() {
           </FormSectionCard>
 
           {errors.submit && (
-            <div className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-center gap-3">
+            <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-              <p className="text-red-700">{errors.submit}</p>
+              <p className="text-rose-ink">{errors.submit}</p>
             </div>
           )}
 
@@ -884,7 +884,7 @@ export default function AddLeadCompanyPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white flex items-center gap-2 min-w-[140px]"
+              className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 min-w-[140px]"
             >
               {isSubmitting ? (
                 <>

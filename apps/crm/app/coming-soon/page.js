@@ -12,11 +12,11 @@ export default function ComingSoonPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light p-4">
       <div className="text-center max-w-md">
-        <div className="w-16 h-16 mx-auto rounded-full bg-brand-primary/10 flex items-center justify-center mb-6">
-          <Clock className="w-8 h-8 text-brand-primary" />
+        <div className="w-16 h-16 mx-auto rounded-full bg-accent/10 flex items-center justify-center mb-6">
+          <Clock className="w-8 h-8 text-accent" />
         </div>
         <h1 className="text-2xl font-bold text-brand-dark mb-2">Coming soon</h1>
-        <p className="text-gray-600 mb-8">
+        <p className="text-ink-2 mb-8">
           {feature} is under development. We&apos;ll notify you when it&apos;s ready.
         </p>
         <Link href="/">

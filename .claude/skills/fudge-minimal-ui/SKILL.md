@@ -43,7 +43,7 @@ Font: Host Grotesk (already the platform font). Weights 400/500/600 only. Number
 Type scale: 11 (axis) / 12 (meta) / 13 (body-sm, list subtitle) / 14 (body, list title) / 16 (card title) / 28-32 (KPI value).
 
 ## Components
-- **Shell**: canvas background; sidebar is the same canvas (no white panel, no border), active item = white pill with ink text and orange icon; top bar = page title left, search/bell/avatar as round white buttons right.
+- **Shell**: the page area is the cream canvas with white cards. Sidebar and top header are white surfaces (`bg-white`) separated from the page by a 1px hairline (`border-line`: right border on the sidebar, bottom border on the header). Active sidebar item = canvas pill (`bg-canvas`) with ink text and orange icon; top bar = page title left, search/bell/avatar as round buttons right.
 - **StatCard**: label 13/ink-2, value 30/600, delta as soft pill (sage up, rose down) + muted "vs last month"; optional `↗`. No icon tile unless it carries meaning.
 - **ChartCard**: title 16/600, subtitle 12/ink-3, optional range select pill top right. Chart fills width, 180-220px tall.
 - **HatchedBarChart**: bars 28-36px wide, radius 10, track = hatch, fill = sage; active = orange + dark tooltip pill. Y labels as 0/25/50/75/100% only.

@@ -1,27 +1,98 @@
 import React from 'react'
 import { clsx } from 'clsx'
+import { ArrowUpRight } from 'lucide-react'
 import { Card } from '../Card'
 
 /**
- * KPICard Component
+ * KPICard (Fudge Minimal StatCard)
  *
- * A reusable card component for displaying key performance indicators with an icon,
- * title, value, and optional subtitle.
+ * Label + round arrow button on top, big tabular value, soft delta pill, and a bottom visual.
+ * No icon tiles, no borders, 20px radius.
  *
- * @param {string} title - The title/label for the KPI
- * @param {number|string} value - The main value to display
- * @param {string} subtitle - Optional subtitle text (e.g., "5 deals", "No items")
- * @param {string} change - Optional change/trend indicator (e.g., "+12%", "-5%")
- * @param {string} changeType - Type of change: 'increase' or 'decrease'
- * @param {React.Component} icon - Icon component to display (from lucide-react or similar)
- * @param {string} colorScheme - Color scheme: 'orange', 'yellow', 'green', 'red', 'blue', 'purple', 'emerald', 'indigo'
- * @param {string} iconColorScheme - Optional override for the inner icon color
- * @param {string} iconBgColorScheme - Optional override for icon background color
- * @param {function} onClick - Optional click handler for the card
- * @param {string} className - Optional additional CSS classes
- * @param {boolean} compact - Same layout as default with less top/bottom padding and no subtitle/trend footer
+ * @param {string} title - Label for the KPI
+ * @param {number|string} value - The main value
+ * @param {string} subtitle - Optional context shown as a neutral pill (e.g. "5 deals")
+ * @param {string} change - Optional delta (e.g. "+12%", "-5%")
+ * @param {string} changeType - 'increase' | 'decrease' (sage / rose pill)
+ * @param {string} changeLabel - Text after the delta pill (default "vs last period")
+ * @param {number[]} trend - Optional series; renders an orange sparkline with a soft fill
+ * @param {number} progress - Optional 0..1; renders a 14-dot meter
+ * @param {{value:number, tone?:'accent'|'accent-2'|'muted'|'hatch'}[]} segments - Optional segmented bar
+ * @param {React.Component} icon - Accepted for backwards compatibility; the minimal card shows no icon tile
+ * @param {string} colorScheme - Accepted for backwards compatibility; the minimal card is orange-only
+ * @param {function} onClick - Optional click handler (card becomes a button-like card)
+ * @param {boolean} compact - Smaller card without the bottom visual
  * @param {string} valueTitle - Optional native tooltip (e.g. full amount when value is compact)
  */
+const SEGMENT_TONES = {
+  accent: 'bg-accent',
+  'accent-2': 'bg-[#F9A877]',
+  muted: 'bg-canvas-2',
+  hatch: 'bg-canvas bg-hatch',
+}
+
+function Sparkline({ points }) {
+  const w = 240
+  const h = 34
+  const max = Math.max(...points)
+  const min = Math.min(...points)
+  const xy = points.map((v, i) => [
+    (i * w) / Math.max(points.length - 1, 1),
+    h - 3 - ((v - min) / (max - min || 1)) * (h - 8),
+  ])
+  const line = 'M' + xy.map((p) => p.join(',')).join(' L')
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      width="100%"
+      height={h}
+      preserveAspectRatio="none"
+      className="mt-auto block"
+      aria-hidden
+    >
+      <path d={`${line} L${w},${h} L0,${h}Z`} className="fill-accent-soft" />
+      <path
+        d={line}
+        fill="none"
+        className="stroke-accent"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  )
+}
+
+function DotMeter({ progress }) {
+  const total = 14
+  const on = Math.round(Math.min(Math.max(progress, 0), 1) * total)
+  return (
+    <div className="mt-auto grid grid-cols-[repeat(14,1fr)] gap-[3px]" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <i
+          key={i}
+          className={clsx('block h-[5px] rounded-full', i < on ? 'bg-accent' : 'bg-canvas-2')}
+        />
+      ))}
+    </div>
+  )
+}
+
+function SegmentBar({ segments }) {
+  return (
+    <div className="mt-auto flex gap-1.5" aria-hidden>
+      {segments.map((s, i) => (
+        <i
+          key={i}
+          className={clsx('block h-[34px] rounded-ctl', SEGMENT_TONES[s.tone || 'accent'])}
+          style={{ flex: s.value }}
+        />
+      ))}
+    </div>
+  )
+}
+
 const KPICard = ({
   title,
   value,
@@ -29,47 +100,37 @@ const KPICard = ({
   subtitle,
   change,
   changeType = 'increase',
-  icon: Icon,
-  colorScheme = 'blue',
-  iconColorScheme = 'orange',
+  changeLabel = 'vs last period',
+  trend,
+  progress,
+  segments,
+  // eslint-disable-next-line no-unused-vars
+  icon: _Icon,
+  // eslint-disable-next-line no-unused-vars
+  colorScheme,
+  // eslint-disable-next-line no-unused-vars
+  iconColorScheme,
+  // eslint-disable-next-line no-unused-vars
   iconBgColorScheme,
   onClick,
   className = '',
   compact = false,
 }) => {
-  // Minimal language: every scheme is a soft tint of one of five hues; only orange is saturated.
-  const TINTS = {
-    accent: { iconBg: 'bg-accent-soft', iconColor: 'text-accent', dotColor: 'bg-accent' },
-    sage: { iconBg: 'bg-sage', iconColor: 'text-sage-ink', dotColor: 'bg-sage-ink' },
-    sky: { iconBg: 'bg-sky-soft', iconColor: 'text-sky-ink', dotColor: 'bg-sky-ink' },
-    sand: { iconBg: 'bg-sand-soft', iconColor: 'text-sand-ink', dotColor: 'bg-sand-ink' },
-    rose: { iconBg: 'bg-rose-soft', iconColor: 'text-rose-ink', dotColor: 'bg-rose-ink' },
-    neutral: { iconBg: 'bg-canvas-2', iconColor: 'text-ink-2', dotColor: 'bg-ink-3' },
-  }
-  const colorClasses = {
-    orange: TINTS.accent,
-    yellow: TINTS.sand,
-    green: TINTS.sage,
-    red: TINTS.rose,
-    blue: TINTS.sky,
-    purple: TINTS.neutral,
-    emerald: TINTS.sage,
-    indigo: TINTS.sky,
+  const hasTrend = Array.isArray(trend) && trend.length > 1
+  const hasProgress = typeof progress === 'number'
+  const hasSegments = Array.isArray(segments) && segments.length > 0
+
+  const renderVisual = () => {
+    if (compact) return null
+    if (hasTrend) return <Sparkline points={trend} />
+    if (hasProgress) return <DotMeter progress={progress} />
+    if (hasSegments) return <SegmentBar segments={segments} />
+    // No series supplied: neutral hatched baseline keeps card height and rhythm consistent.
+    return <i className="mt-auto block h-[34px] rounded-ctl bg-canvas bg-hatch" aria-hidden />
   }
 
-  const colors = colorClasses[colorScheme] || TINTS.sky
-
-  const paddingClass = compact ? 'px-5 py-4' : 'p-5 sm:p-6'
-  const showFooter = !compact && (change || (!change && subtitle))
-
-  const titleClass = 'mb-1.5 text-[13px] font-normal text-ink-2'
-  const valueClass = clsx(
-    'max-w-full truncate text-[28px] font-semibold leading-tight tabular-nums tracking-[-0.02em] text-ink sm:text-[30px]',
-    showFooter && 'mb-2.5'
-  )
-  const footerClass = 'flex items-center gap-1.5 text-xs text-ink-3'
-  const changePillClass = clsx(
-    'rounded-pill px-2 py-0.5 text-xs font-medium',
+  const deltaPillClass = clsx(
+    'inline-flex h-[22px] items-center whitespace-nowrap rounded-pill px-[9px] text-xs font-medium',
     changeType === 'increase' ? 'bg-sage text-sage-ink' : 'bg-rose-soft text-rose-ink'
   )
 
@@ -77,43 +138,50 @@ const KPICard = ({
     <Card
       variant="elevated"
       className={clsx(
-        paddingClass,
-        onClick && 'cursor-pointer transition-shadow hover:shadow-[0_4px_18px_rgba(21,20,15,0.07)]',
+        'group flex flex-col gap-2.5 !rounded-card',
+        compact ? 'min-h-0 px-5 py-4' : 'min-h-[150px] p-[22px]',
+        onClick && 'cursor-pointer',
         className
       )}
       padding={false}
       onClick={onClick}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className={titleClass}>{title}</p>
-          <p className={valueClass} title={valueTitle || undefined}>
-            {value}
-          </p>
-          {showFooter && change && (
-            <div className={footerClass}>
-              <span className={changePillClass}>{change}</span>
-              {change !== '0' && <span>this period</span>}
-            </div>
+      <div className="flex items-center justify-between gap-3 text-[13px] text-ink-2">
+        <span className="min-w-0 truncate">{title}</span>
+        <span
+          className={clsx(
+            'grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink transition-colors',
+            'group-hover:border-ink group-hover:bg-ink group-hover:text-white'
           )}
-          {showFooter && !change && subtitle && (
-            <div className={footerClass}>
-              <span className={clsx('h-1.5 w-1.5 rounded-full', colors.dotColor)} aria-hidden />
-              <span>{subtitle}</span>
-            </div>
+          aria-hidden
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+        </span>
+      </div>
+
+      <p
+        className="max-w-full truncate text-[32px] font-semibold leading-tight tabular-nums tracking-[-0.03em] text-ink"
+        title={valueTitle || undefined}
+      >
+        {value}
+      </p>
+
+      {!compact && (change || subtitle) ? (
+        <div className="flex items-center gap-2 text-xs text-ink-3">
+          {change ? (
+            <>
+              <span className={deltaPillClass}>{change}</span>
+              {change !== '0' && <span>{changeLabel}</span>}
+            </>
+          ) : (
+            <span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-pill bg-canvas px-[9px] text-xs font-medium text-ink-2">
+              {subtitle}
+            </span>
           )}
         </div>
-        {Icon && (
-          <div
-            className={clsx(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
-              colors.iconBg
-            )}
-          >
-            <Icon className={clsx('h-[18px] w-[18px]', colors.iconColor)} aria-hidden />
-          </div>
-        )}
-      </div>
+      ) : null}
+
+      {renderVisual()}
     </Card>
   )
 }

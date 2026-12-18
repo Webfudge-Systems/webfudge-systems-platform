@@ -15,8 +15,8 @@ export default function ClientsProjectsBoardPage() {
           { label: 'Board', href: '/clients/projects/board' },
         ]}
       />
-      <Card className="border border-gray-200 p-6">
-        <p className="text-gray-600">
+      <Card className="border border-line p-6">
+        <p className="text-ink-2">
           Project board (Kanban) will appear here when connected to your backend.
         </p>
       </Card>

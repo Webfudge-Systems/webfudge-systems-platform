@@ -27,7 +27,7 @@ function NodeIcon({ name, className }) {
 function TextField({ field, value, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
+      <label className="block text-xs font-medium text-ink-2 mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -44,7 +44,7 @@ function TextField({ field, value, onChange }) {
 function NumberField({ field, value, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
+      <label className="block text-xs font-medium text-ink-2 mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -62,7 +62,7 @@ function NumberField({ field, value, onChange }) {
 function SelectField({ field, value, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
+      <label className="block text-xs font-medium text-ink-2 mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -85,7 +85,7 @@ function SelectField({ field, value, onChange }) {
 function TextareaField({ field, value, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
+      <label className="block text-xs font-medium text-ink-2 mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -104,7 +104,7 @@ function UserField({ field, value, onChange }) {
   // Placeholder for a user picker; shows a text input for now
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-700 mb-1">
+      <label className="block text-xs font-medium text-ink-2 mb-1">
         {field.label}
         {field.required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -114,7 +114,7 @@ function UserField({ field, value, onChange }) {
         placeholder={field.placeholder || 'Enter user email or name'}
         className="text-sm"
       />
-      <p className="text-[10px] text-gray-400 mt-1">User picker coming soon</p>
+      <p className="text-[10px] text-ink-3 mt-1">User picker coming soon</p>
     </div>
   );
 }
@@ -146,15 +146,15 @@ function NodeConfigPanel({ selectedNode, onUpdateConfig, onClose }) {
   // Empty state
   if (!selectedNode) {
     return (
-      <div className="flex flex-col h-full bg-white border-l border-gray-200">
-        <div className="px-4 pt-4 pb-3 border-b border-gray-100">
-          <h3 className="text-sm font-semibold text-gray-900">Configuration</h3>
+      <div className="flex flex-col h-full bg-white border-l border-line">
+        <div className="px-4 pt-4 pb-3 border-b border-line">
+          <h3 className="text-sm font-semibold text-ink">Configuration</h3>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-xl bg-canvas border border-line flex items-center justify-center mb-3">
             <Settings2 className="w-5 h-5 text-gray-300" />
           </div>
-          <p className="text-sm font-medium text-gray-400">No node selected</p>
+          <p className="text-sm font-medium text-ink-3">No node selected</p>
           <p className="text-xs text-gray-300 mt-1">Click a node on the canvas to configure it</p>
         </div>
       </div>
@@ -165,15 +165,15 @@ function NodeConfigPanel({ selectedNode, onUpdateConfig, onClose }) {
   const isStart = selectedNode.isStart;
 
   return (
-    <div className="flex flex-col h-full bg-white border-l border-gray-200">
+    <div className="flex flex-col h-full bg-white border-l border-line">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-gray-100">
+      <div className="px-4 pt-4 pb-3 border-b border-line">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-900">Configuration</h3>
+          <h3 className="text-sm font-semibold text-ink">Configuration</h3>
           {onClose && (
             <button
               onClick={onClose}
-              className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 transition-colors text-gray-400"
+              className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-canvas transition-colors text-ink-3"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -188,14 +188,14 @@ function NodeConfigPanel({ selectedNode, onUpdateConfig, onClose }) {
             <NodeIcon name={selectedNode.iconName} className={`w-4 h-4 ${colors.icon}`} />
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900">{selectedNode.label}</p>
+            <p className="text-sm font-semibold text-ink">{selectedNode.label}</p>
             <span className={`text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md ${colors.badge}`}>
               {selectedNode.type}
             </span>
           </div>
         </div>
         {selectedNode.description && (
-          <p className="text-xs text-gray-500 mt-2">{selectedNode.description}</p>
+          <p className="text-xs text-ink-2 mt-2">{selectedNode.description}</p>
         )}
       </div>
 
@@ -203,13 +203,13 @@ function NodeConfigPanel({ selectedNode, onUpdateConfig, onClose }) {
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {isStart ? (
           <div className="text-center py-6">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-ink-3">
               Select a trigger node type from the library to configure this node.
             </p>
           </div>
         ) : configSchema.length === 0 ? (
           <div className="text-center py-6">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-ink-3">
               This node has no configurable fields.
             </p>
           </div>
@@ -228,19 +228,19 @@ function NodeConfigPanel({ selectedNode, onUpdateConfig, onClose }) {
 
         {/* Variable reference hint */}
         {configSchema.length > 0 && !isStart && (
-          <div className="mt-6 p-3 bg-blue-50 border border-blue-100 rounded-xl">
-            <p className="text-[10px] font-semibold text-blue-600 mb-1">Variable syntax</p>
+          <div className="mt-6 p-3 bg-sky-soft border border-sky-soft rounded-xl">
+            <p className="text-[10px] font-semibold text-sky-ink mb-1">Variable syntax</p>
             <p className="text-[10px] text-blue-500 leading-relaxed">
-              Use <code className="bg-blue-100 px-1 rounded">{'{{lead.name}}'}</code> or{' '}
-              <code className="bg-blue-100 px-1 rounded">{'{{deal.stage}}'}</code> to insert dynamic values from your CRM records.
+              Use <code className="bg-sky-soft px-1 rounded">{'{{lead.name}}'}</code> or{' '}
+              <code className="bg-sky-soft px-1 rounded">{'{{deal.stage}}'}</code> to insert dynamic values from your CRM records.
             </p>
           </div>
         )}
 
         {/* Future: Execution logs placeholder */}
-        <div className="mt-4 p-3 bg-gray-50 border border-gray-100 rounded-xl opacity-60">
-          <p className="text-[10px] font-semibold text-gray-500 mb-0.5">Execution history</p>
-          <p className="text-[10px] text-gray-400">Coming soon — per-node run logs</p>
+        <div className="mt-4 p-3 bg-canvas border border-line rounded-xl opacity-60">
+          <p className="text-[10px] font-semibold text-ink-2 mb-0.5">Execution history</p>
+          <p className="text-[10px] text-ink-3">Coming soon — per-node run logs</p>
         </div>
       </div>
     </div>

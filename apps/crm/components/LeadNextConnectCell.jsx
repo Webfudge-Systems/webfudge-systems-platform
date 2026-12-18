@@ -35,7 +35,7 @@ export function LeadNextConnectCell({
   };
 
   if (!canEdit && !date && !hasReasons) {
-    return <span className="text-sm text-gray-400">—</span>;
+    return <span className="text-sm text-ink-3">—</span>;
   }
 
   return (
@@ -45,9 +45,9 @@ export function LeadNextConnectCell({
         onClick={(event) => openNextConnectPopover(event, 'date')}
         disabled={!canEdit && !hasReasons}
         className={clsx(
-          'group/nc inline-flex max-w-full items-center gap-1 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60',
+ 'group/nc inline-flex max-w-full items-center gap-1 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
           canEdit && 'cursor-pointer hover:opacity-90',
-          active && 'ring-2 ring-orange-300 ring-offset-1',
+          active && 'ring-2 ring-accent-soft ring-offset-1',
           !canEdit && !hasReasons && 'cursor-default opacity-70'
         )}
         title={
@@ -71,7 +71,7 @@ export function LeadNextConnectCell({
             {label}
           </Badge>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-500 group-hover/nc:border-orange-300 group-hover/nc:bg-orange-50 group-hover/nc:text-orange-700">
+          <span className="inline-flex items-center gap-1 rounded-lg border border-dashed border-line bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2 group-hover/nc:border-accent-soft group-hover/nc:bg-accent-soft group-hover/nc:text-accent">
             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Set date
           </span>
@@ -82,11 +82,11 @@ export function LeadNextConnectCell({
         type="button"
         onClick={(event) => openNextConnectPopover(event, 'comment')}
         className={clsx(
-          'relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition',
+ 'relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition',
           hasReasons
-            ? 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
-            : 'border-transparent text-gray-400 hover:border-gray-300 hover:bg-white hover:text-gray-600',
-          active && 'border-gray-300 bg-white text-gray-700',
+            ? 'border-accent-soft bg-accent-soft text-accent hover:bg-accent-soft'
+            : 'border-transparent text-ink-3 hover:border-line hover:bg-white hover:text-ink-2',
+          active && 'border-line bg-white text-ink-2',
           hasReasons ? '' : 'opacity-0 group-hover:opacity-100'
         )}
         aria-label={`Next connect reasons for ${company?.companyName || 'lead'}${hasReasons ? ` (${reasonCount})` : ''}`}
@@ -95,7 +95,7 @@ export function LeadNextConnectCell({
         <MessageSquarePlus className="h-3.5 w-3.5" />
         {hasReasons ? (
           <span
-            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"
+            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"
             aria-hidden
           />
         ) : null}

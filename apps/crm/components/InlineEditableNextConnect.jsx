@@ -9,24 +9,24 @@ import {
 import { Calendar, CalendarCheck, CalendarPlus } from 'lucide-react';
 
 const detailBadgeShell =
-  'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-md ring-2';
+ 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-card ring-2';
 
 const detailBadgeStyles = {
   today: {
-    wrap: 'border border-amber-300/90 bg-gradient-to-br from-amber-50 via-amber-50 to-amber-100/90 text-amber-950 ring-amber-200/70',
-    iconClass: 'text-amber-600',
+    wrap: 'border border-sand-soft/90 bg-sand-soft text-amber-950 ring-sand-soft/70',
+    iconClass: 'text-sand-ink',
     Icon: Calendar,
     title: 'Connect today',
   },
   future: {
-    wrap: 'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70',
-    iconClass: 'text-emerald-600',
+    wrap: 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70',
+    iconClass: 'text-sage-ink',
     Icon: CalendarCheck,
     titlePrefix: 'Next connect',
   },
   overdue: {
-    wrap: 'border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 text-orange-900 ring-orange-200/70',
-    iconClass: 'text-orange-600',
+    wrap: 'border border-accent-soft/90 bg-accent-soft text-orange-900 ring-accent-soft/70',
+    iconClass: 'text-accent',
     Icon: Calendar,
     titlePrefix: 'Overdue — was',
   },
@@ -103,7 +103,7 @@ export function InlineEditableNextConnect({
         type="date"
         defaultValue={toDateInputValue(date)}
         disabled={saving}
-        className={`${detailBadgeShell} border border-orange-300/90 bg-white text-gray-900 ring-orange-200/70 focus:border-orange-500 focus:outline-none focus:ring-orange-400 disabled:opacity-50 ${className}`}
+        className={`${detailBadgeShell} border border-accent-soft/90 bg-white text-ink ring-accent-soft/70 focus:border-accent focus:outline-none focus:ring-accent disabled:opacity-50 ${className}`}
         aria-label="Next connect date"
         onChange={(e) => void commit(e.target.value)}
         onKeyDown={(e) => {
@@ -121,10 +121,10 @@ export function InlineEditableNextConnect({
         type="button"
         onClick={startEdit}
         disabled={saving}
-        className={`${detailBadgeShell} border border-dashed border-gray-300 bg-gray-50 text-gray-600 ring-gray-200/70 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 disabled:opacity-50 ${className}`}
+        className={`${detailBadgeShell} border border-dashed border-line bg-canvas text-ink-2 ring-line/70 transition hover:border-accent-soft hover:bg-accent-soft hover:text-orange-800 disabled:opacity-50 ${className}`}
         title="Set next connect date"
       >
-        <CalendarPlus className="h-5 w-5 shrink-0 text-gray-500" strokeWidth={2.25} aria-hidden />
+        <CalendarPlus className="h-5 w-5 shrink-0 text-ink-2" strokeWidth={2.25} aria-hidden />
         Set date
       </button>
     );
@@ -139,7 +139,7 @@ export function InlineEditableNextConnect({
       type="button"
       onClick={startEdit}
       disabled={saving}
-      className={`rounded-xl transition hover:brightness-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-1 disabled:opacity-50 ${className}`}
+      className={`rounded-xl transition hover:brightness-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 disabled:opacity-50 ${className}`}
       title="Click to change next connect date"
       aria-label="Edit next connect date"
     >

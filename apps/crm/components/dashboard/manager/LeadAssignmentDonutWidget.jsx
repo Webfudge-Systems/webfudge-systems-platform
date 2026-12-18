@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Sector } from 'recharts'
-import { PieChart as PieChartIcon, Info, ChevronRight } from 'lucide-react'
+import { PieChart as PieChartIcon, Info, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { scrollbarClass } from '../leadsMeetingsShared'
@@ -68,14 +68,14 @@ function AssignmentDonutChart({ rows, pieData, total }) {
   const trackData = [{ value: 1 }]
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-orange-100/70 bg-gradient-to-b from-orange-50/50 via-white to-white px-4 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-accent-soft/70 bg-accent-soft px-4 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_35%,rgba(255,122,32,0.14),transparent_68%)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[42%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-200/20 blur-2xl"
+        className="pointer-events-none absolute left-1/2 top-[42%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-soft/20 blur-2xl"
       />
 
       <DonutChartFrame total={total}>
@@ -122,17 +122,17 @@ function AssignmentDonutChart({ rows, pieData, total }) {
       </DonutChartFrame>
 
       {rows.length > 0 && rows.length <= 5 ? (
-        <div className="relative mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-orange-100/80 pt-4">
+        <div className="relative mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-accent-soft/80 pt-4">
           {rows.map((row) => (
             <div key={row.id} className="flex max-w-[8.5rem] items-center gap-1.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full ring-2 ring-white"
                 style={{ backgroundColor: row.color }}
               />
-              <span className="truncate text-[11px] font-medium text-gray-600" title={row.name}>
+              <span className="truncate text-[11px] font-medium text-ink-2" title={row.name}>
                 {shortenAssigneeLabel(row.name)}
               </span>
-              <span className="text-[11px] font-bold tabular-nums text-orange-700">{row.pct}%</span>
+              <span className="text-[11px] font-bold tabular-nums text-accent">{row.pct}%</span>
             </div>
           ))}
         </div>
@@ -146,15 +146,15 @@ function AssignmentTooltip({ active, payload }) {
   const row = payload[0]?.payload
   if (!row) return null
   return (
-    <div className="min-w-[9rem] rounded-xl border border-gray-200/90 bg-white/95 px-3 py-2.5 shadow-lg ring-1 ring-black/5 backdrop-blur-sm">
-      <p className="text-sm font-semibold text-gray-900">{shortenAssigneeLabel(row.name)}</p>
-      <p className="mt-1 text-xs text-gray-600">
-        <span className="font-bold tabular-nums text-gray-900">{row.value}</span> lead
+    <div className="min-w-[9rem] rounded-xl border border-line/90 bg-white/95 px-3 py-2.5 shadow-card ring-1 ring-black/5 backdrop-blur-sm">
+      <p className="text-sm font-semibold text-ink">{shortenAssigneeLabel(row.name)}</p>
+      <p className="mt-1 text-xs text-ink-2">
+        <span className="font-bold tabular-nums text-ink">{row.value}</span> lead
         {row.value === 1 ? '' : 's'}
         {row.pct != null ? (
           <>
             {' '}
-            · <span className="font-semibold text-orange-600">{row.pct}%</span>
+            · <span className="font-semibold text-accent">{row.pct}%</span>
           </>
         ) : null}
       </p>
@@ -239,24 +239,24 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
   )
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-gray-900">Lead assignment</h2>
+            <h2 className="text-xl font-semibold text-ink">Lead assignment</h2>
             <span title="Share of leads per team member">
-              <Info className="h-4 w-4 text-gray-400" aria-hidden />
+              <Info className="h-4 w-4 text-ink-3" aria-hidden />
             </span>
           </div>
-          <p className="mt-0.5 text-sm text-gray-600">Distribution across assignees</p>
+          <p className="mt-0.5 text-sm text-ink-2">Distribution across assignees</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <PieChartIcon className="h-[22px] w-[22px] text-orange-600" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             View all
             <ChevronRight className="h-4 w-4" aria-hidden />
@@ -267,12 +267,12 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
       {loading ? (
         <div className="space-y-4 animate-pulse">
           <div className="flex gap-2">
-            <div className="h-8 flex-1 rounded-full bg-gray-100" />
-            <div className="h-8 flex-1 rounded-full bg-gray-100" />
+            <div className="h-8 flex-1 rounded-full bg-canvas" />
+            <div className="h-8 flex-1 rounded-full bg-canvas" />
           </div>
-          <div className="mx-auto h-40 w-40 rounded-full bg-gray-100" />
+          <div className="mx-auto h-40 w-40 rounded-full bg-canvas" />
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 rounded-xl bg-gray-100" />
+            <div key={i} className="h-12 rounded-xl bg-canvas" />
           ))}
         </div>
       ) : rows.length === 0 ? (
@@ -285,14 +285,14 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800 ring-1 ring-orange-200/80">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-orange-800 ring-1 ring-accent-soft/80">
               <span className="tabular-nums">{total}</span> total lead{total === 1 ? '' : 's'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-gray-200/90">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-2 ring-1 ring-line/90">
               <span className="tabular-nums">{assigneeCount}</span> assignee{assigneeCount === 1 ? '' : 's'}
             </span>
             {unassignedCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-2 ring-1 ring-line/90">
                 <span className="tabular-nums">{unassignedCount}</span> unassigned
               </span>
             ) : null}
@@ -305,7 +305,7 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
               {rows.map((row) => (
                 <li
                   key={row.id}
-                  className="rounded-xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm transition-colors hover:border-gray-200 hover:bg-gray-50/50"
+                  className="rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm transition-colors hover:border-line hover:bg-canvas/50"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -316,17 +316,17 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-gray-900" title={row.name}>
+                        <p className="truncate text-sm font-semibold text-ink" title={row.name}>
                           {row.displayName}
                         </p>
-                        <span className="shrink-0 rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-gray-700">
+                        <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-ink-2">
                           {row.pct}%
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs tabular-nums text-gray-500">
+                      <p className="mt-0.5 text-xs tabular-nums text-ink-2">
                         {row.value} lead{row.value === 1 ? '' : 's'}
                       </p>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
                         <div
                           className="h-full rounded-full transition-[width] duration-300"
                           style={{ width: `${row.barPct}%`, backgroundColor: row.color }}

@@ -11,7 +11,7 @@ export const viewport = {
 
 const siteUrl = (process.env.NEXT_PUBLIC_CRM_APP_URL || 'http://localhost:3007').replace(/\/$/, '');
 const shareDescription =
-  'A modern CRM workspace for leads, deals, client accounts, projects, and communication workflows.';
+ 'A modern CRM workspace for leads, deals, client accounts, projects, and communication workflows.';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

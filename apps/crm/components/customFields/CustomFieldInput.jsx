@@ -1,7 +1,7 @@
 'use client';
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+ 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 
 /**
  * One input for a custom field, by type (ticket G1).
@@ -12,7 +12,7 @@ export default function CustomFieldInput({ field, value, onChange, users = [], i
   switch (field.type) {
     case 'checkbox':
       return (
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-800">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
           <input
             id={inputId}
             type="checkbox"
@@ -52,7 +52,7 @@ export default function CustomFieldInput({ field, value, onChange, users = [], i
                   onChange([...next]);
                 }}
                 className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  on ? 'border-orange-500 bg-orange-500 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-orange-300'
+                  on ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink-2 hover:border-accent-soft'
                 }`}
               >
                 {o}

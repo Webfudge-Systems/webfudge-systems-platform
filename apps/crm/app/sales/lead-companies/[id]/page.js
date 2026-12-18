@@ -165,10 +165,10 @@ function isPresent(value) {
 
 function InfoSection({ title, icon: Icon, children, isFirst = false }) {
   return (
-    <section className={isFirst ? 'pt-0' : 'border-t border-gray-100 pt-4'}>
+    <section className={isFirst ? 'pt-0' : 'border-t border-line pt-4'}>
       <div className="mb-2 flex items-center gap-2">
-        {Icon ? <Icon className="h-5 w-5 shrink-0 text-orange-500" aria-hidden /> : null}
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">{title}</h3>
+        {Icon ? <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden /> : null}
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">{title}</h3>
       </div>
       {children}
     </section>
@@ -176,7 +176,7 @@ function InfoSection({ title, icon: Icon, children, isFirst = false }) {
 }
 
 const infoLabelClass =
-  'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500 sm:text-sm';
+ 'flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-ink-2 sm:text-sm';
 
 /** Stacked label + value; optional children override value. `emphasize` highlights key facts (e.g. industry). */
 function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = false, children }) {
@@ -186,7 +186,7 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
     return (
       <div className={`min-w-0 ${className}`} role="group" aria-label={label}>
         <div className={infoLabelClass}>
-          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+          {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
           <span>{label}</span>
         </div>
         <div className="mt-2.5 text-base leading-snug">{children}</div>
@@ -205,17 +205,17 @@ function InfoRow({ label, value, icon: RowIcon, className = '', emphasize = fals
       aria-label={`${label}: ${empty ? 'empty' : display}`}
     >
       <div className={infoLabelClass}>
-        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden /> : null}
+        {RowIcon ? <RowIcon className="h-4 w-4 shrink-0 text-ink-3" aria-hidden /> : null}
         <span>{label}</span>
       </div>
       <div className="mt-2.5">
         {!empty && emphasize ? (
-          <span className="inline-flex rounded-lg bg-orange-50 px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-orange-200/80">
+          <span className="inline-flex rounded-lg bg-accent-soft px-3 py-2 text-base font-semibold text-orange-900 shadow-sm ring-1 ring-accent-soft/80">
             {display}
           </span>
         ) : (
           <p
-            className={`text-base leading-snug ${empty ? 'font-normal text-gray-400' : 'font-semibold text-gray-900'
+            className={`text-base leading-snug ${empty ? 'font-normal text-ink-3' : 'font-semibold text-ink'
               }`}
           >
             {display}
@@ -257,7 +257,7 @@ function assigneeRole(user) {
 }
 
 const headerIconBtnClass =
-  'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-lg text-brand-text-light';
+ 'p-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl hover:bg-white/20 hover:border-white/30 transition-all duration-300 shadow-card text-brand-text-light';
 
 const addContactRoleOptions = [
   { value: 'PRIMARY_CONTACT', label: 'Primary contact' },
@@ -361,7 +361,7 @@ export default function LeadCompanyDetailPage() {
         try {
           const idEq = Number.isNaN(Number(id)) ? id : Number(id);
           const contactsRes = await contactService.getAll({
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             sort: 'createdAt:desc',
             populate: ['assignedTo', 'leadCompany'],
             filters: {
@@ -374,7 +374,7 @@ export default function LeadCompanyDetailPage() {
         } catch (filterErr) {
           console.warn('Contacts filter by lead company failed, using client filter', filterErr);
           const contactsRes = await contactService.getAll({
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             sort: 'createdAt:desc',
             populate: ['assignedTo', 'leadCompany'],
           });
@@ -406,7 +406,7 @@ export default function LeadCompanyDetailPage() {
       try {
         const idEq = Number.isNaN(Number(id)) ? id : Number(id);
         const dealsRes = await dealService.getAll({
-          'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
           sort: 'createdAt:desc',
           populate: ['assignedTo', 'leadCompany'],
           filters: {
@@ -442,7 +442,7 @@ export default function LeadCompanyDetailPage() {
         };
         try {
           const res = await proposalService.getAll({
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             sort: 'createdAt:desc',
             populate: ['assignedTo', 'leadCompany', 'deal'],
             filters: {
@@ -455,7 +455,7 @@ export default function LeadCompanyDetailPage() {
           setLinkedProposals(raw.filter(isRelatedToLead));
         } catch {
           const res = await proposalService.getAll({
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             sort: 'createdAt:desc',
             populate: ['assignedTo', 'leadCompany', 'deal'],
           });
@@ -600,8 +600,8 @@ export default function LeadCompanyDetailPage() {
     if (p >= 80)
       return {
         barClass: 'bg-emerald-500',
-        accentClass: 'text-emerald-600',
-        chipClass: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+        accentClass: 'text-sage-ink',
+        chipClass: 'bg-sage text-sage-ink ring-sage',
         summary: 'Strong engagement',
       };
     if (p >= 60)
@@ -614,14 +614,14 @@ export default function LeadCompanyDetailPage() {
     if (p >= 40)
       return {
         barClass: 'bg-amber-500',
-        accentClass: 'text-amber-700',
-        chipClass: 'bg-amber-50 text-amber-900 ring-amber-200',
+        accentClass: 'text-sand-ink',
+        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
         summary: 'Needs attention',
       };
     return {
       barClass: 'bg-red-500',
-      accentClass: 'text-red-600',
-      chipClass: 'bg-red-50 text-red-800 ring-red-200',
+      accentClass: 'text-rose-ink',
+      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
       summary: 'At risk',
     };
   }, [healthPercent]);
@@ -678,8 +678,8 @@ export default function LeadCompanyDetailPage() {
         return;
       }
       const response = await strapiClient.getOrganizationUsers({
-        'pagination[page]': 1,
-        'pagination[pageSize]': 200,
+ 'pagination[page]': 1,
+ 'pagination[pageSize]': 200,
         populate: 'primaryRole,userRoles',
       });
       const usersData = response?.data ?? response ?? [];
@@ -1007,8 +1007,8 @@ export default function LeadCompanyDetailPage() {
               className="flex-shrink-0"
             />
             <div className="min-w-0">
-              <div className="font-semibold text-gray-900 truncate">{contactDisplayName(contact)}</div>
-              <div className="text-sm text-gray-500 truncate">
+              <div className="font-semibold text-ink truncate">{contactDisplayName(contact)}</div>
+              <div className="text-sm text-ink-2 truncate">
                 {contact.jobTitle || (contact.contactRole ? humanizeSource(contact.contactRole) : '') || '—'}
               </div>
             </div>
@@ -1020,12 +1020,12 @@ export default function LeadCompanyDetailPage() {
         label: 'CONTACT INFO',
         render: (_, contact) => (
           <div className="space-y-1 min-w-[220px]">
-            <div className="flex items-center gap-2 text-sm text-gray-900">
-              <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-sm text-ink">
+              <Mail className="w-4 h-4 text-ink-3 flex-shrink-0" />
               <span className="truncate">{contact.email || 'No email'}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-sm text-ink-2">
+              <Phone className="w-4 h-4 text-ink-3 flex-shrink-0" />
               <span className="truncate">{contact.phone || 'No phone'}</span>
             </div>
           </div>
@@ -1044,12 +1044,12 @@ export default function LeadCompanyDetailPage() {
           }
           if (contact.contactRole?.trim()) {
             return (
-              <span className="inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-gray-700">
+              <span className="inline-flex rounded-md bg-canvas px-2.5 py-1 text-xs font-medium uppercase tracking-wide text-ink-2">
                 {contact.contactRole.trim()}
               </span>
             );
           }
-          return <span className="text-sm text-gray-400">—</span>;
+          return <span className="text-sm text-ink-3">—</span>;
         },
       },
       {
@@ -1066,8 +1066,8 @@ export default function LeadCompanyDetailPage() {
                 size="sm"
                 className="flex-shrink-0 bg-gray-600"
               />
-              <span className="font-semibold text-gray-900 truncate">{ownerLabel}</span>
-              <User className="w-4 h-4 text-gray-400 flex-shrink-0" aria-hidden />
+              <span className="font-semibold text-ink truncate">{ownerLabel}</span>
+              <User className="w-4 h-4 text-ink-3 flex-shrink-0" aria-hidden />
             </div>
           );
         },
@@ -1077,10 +1077,10 @@ export default function LeadCompanyDetailPage() {
         label: 'CREATED',
         render: (_, contact) => (
           <div className="min-w-[130px]">
-            <div className="text-sm font-medium text-gray-900 whitespace-nowrap">
+            <div className="text-sm font-medium text-ink whitespace-nowrap">
               {formatDate(contact.createdAt)}
             </div>
-            <div className="text-sm text-gray-500">{formatRelativeTime(contact.createdAt) || '—'}</div>
+            <div className="text-sm text-ink-2">{formatRelativeTime(contact.createdAt) || '—'}</div>
           </div>
         ),
       },
@@ -1093,8 +1093,8 @@ export default function LeadCompanyDetailPage() {
           return (
             <span
               className={`inline-flex rounded-lg border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${isActive
-                ? 'border-emerald-500 text-emerald-700 bg-emerald-50'
-                : 'border-gray-300 text-gray-700 bg-gray-50'
+                ? 'border-emerald-500 text-sage-ink bg-sage'
+                : 'border-line text-ink-2 bg-canvas'
                 }`}
             >
               {s}
@@ -1110,7 +1110,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-teal-600 hover:bg-teal-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="More options"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1127,7 +1127,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-slate-700 hover:bg-slate-100"
+              className="p-2 text-ink-2 hover:bg-canvas"
               title="View"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1139,7 +1139,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1151,7 +1151,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-40"
+              className="p-2 text-accent hover:bg-accent-soft disabled:opacity-40"
               title="Send mail"
               disabled={!contact.email}
               onClick={(e) => {
@@ -1177,12 +1177,12 @@ export default function LeadCompanyDetailPage() {
         label: 'DEAL',
         render: (_, deal) => (
           <div className="flex items-center gap-3 min-w-[200px]">
-            <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
-              <Briefcase className="w-4 h-4 text-orange-600" />
+            <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-accent-soft flex items-center justify-center">
+              <Briefcase className="w-4 h-4 text-accent" />
             </div>
             <div className="min-w-0">
-              <div className="font-semibold text-gray-900 truncate">{deal.name || 'Unnamed deal'}</div>
-              <div className="text-sm text-gray-500 truncate">{deal.dealGroup || '—'}</div>
+              <div className="font-semibold text-ink truncate">{deal.name || 'Unnamed deal'}</div>
+              <div className="text-sm text-ink-2 truncate">{deal.dealGroup || '—'}</div>
             </div>
           </div>
         ),
@@ -1191,7 +1191,7 @@ export default function LeadCompanyDetailPage() {
         key: 'value',
         label: 'VALUE',
         render: (_, deal) => (
-          <span className="font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+          <span className="font-semibold text-ink tabular-nums whitespace-nowrap">
             {formatCurrency(deal.value)}
           </span>
         ),
@@ -1203,11 +1203,11 @@ export default function LeadCompanyDetailPage() {
           const s = (deal.stage || 'discovery').toLowerCase();
           const stageMap = {
             discovery: 'border-sky-200 bg-sky-50 text-sky-900',
-            prospect: 'border-slate-200 bg-slate-50 text-slate-800',
-            proposal: 'border-violet-200 bg-violet-50 text-violet-900',
-            negotiation: 'border-amber-200 bg-amber-50 text-amber-900',
-            won: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-            lost: 'border-red-200 bg-red-50 text-red-900',
+            prospect: 'border-line bg-canvas text-ink',
+            proposal: 'border-sky-soft bg-sky-soft text-sky-ink',
+            negotiation: 'border-sand-soft bg-sand-soft text-sand-ink',
+            won: 'border-sage bg-sage text-sage-ink',
+            lost: 'border-rose-soft bg-rose-soft text-rose-ink',
           };
           const cls = stageMap[s] || stageMap.discovery;
           const label = s.charAt(0).toUpperCase() + s.slice(1);
@@ -1224,9 +1224,9 @@ export default function LeadCompanyDetailPage() {
         render: (_, deal) => {
           const p = (deal.priority || 'medium').toLowerCase();
           const priorityMap = {
-            low: 'border-gray-200 bg-gray-50 text-gray-700',
-            medium: 'border-amber-200 bg-amber-50 text-amber-800',
-            high: 'border-red-200 bg-red-50 text-red-800',
+            low: 'border-line bg-canvas text-ink-2',
+            medium: 'border-sand-soft bg-sand-soft text-sand-ink',
+            high: 'border-rose-soft bg-rose-soft text-rose-ink',
           };
           const cls = priorityMap[p] || priorityMap.medium;
           const label = p.charAt(0).toUpperCase() + p.slice(1);
@@ -1251,7 +1251,7 @@ export default function LeadCompanyDetailPage() {
                 size="sm"
                 className="flex-shrink-0 bg-gray-600"
               />
-              <span className="font-semibold text-gray-900 truncate">{ownerLabel}</span>
+              <span className="font-semibold text-ink truncate">{ownerLabel}</span>
             </div>
           );
         },
@@ -1261,7 +1261,7 @@ export default function LeadCompanyDetailPage() {
         label: 'CLOSE DATE',
         render: (_, deal) => (
           <div className="min-w-[110px]">
-            <div className="text-sm font-medium text-gray-900 whitespace-nowrap">
+            <div className="text-sm font-medium text-ink whitespace-nowrap">
               {formatDate(deal.expectedCloseDate)}
             </div>
           </div>
@@ -1275,7 +1275,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-slate-700 hover:bg-slate-100"
+              className="p-2 text-ink-2 hover:bg-canvas"
               title="View"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1287,7 +1287,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1312,12 +1312,12 @@ export default function LeadCompanyDetailPage() {
           const title = p.title || p.projectName || 'Untitled';
           return (
             <div className="flex min-w-[220px] items-center gap-3">
-              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-violet-50">
-                <FileText className="h-4 w-4 text-violet-600" aria-hidden />
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-sky-soft">
+                <FileText className="h-4 w-4 text-sky-ink" aria-hidden />
               </div>
               <div className="min-w-0">
-                <div className="truncate font-semibold text-gray-900">{title}</div>
-                <div className="truncate text-sm text-gray-500">
+                <div className="truncate font-semibold text-ink">{title}</div>
+                <div className="truncate text-sm text-ink-2">
                   {`${p.proposalNumber || '—'} · ${humanizeSource(p.documentType || 'PROPOSAL')}`}
                 </div>
               </div>
@@ -1329,7 +1329,7 @@ export default function LeadCompanyDetailPage() {
         key: 'value',
         label: 'VALUE',
         render: (_, p) => (
-          <span className="whitespace-nowrap font-semibold tabular-nums text-gray-900">
+          <span className="whitespace-nowrap font-semibold tabular-nums text-ink">
             {formatCurrency(p.totalValue)}
           </span>
         ),
@@ -1351,7 +1351,7 @@ export default function LeadCompanyDetailPage() {
         key: 'date',
         label: 'DATE',
         render: (_, p) => (
-          <div className="min-w-[100px] whitespace-nowrap text-sm font-medium text-gray-900">
+          <div className="min-w-[100px] whitespace-nowrap text-sm font-medium text-ink">
             {formatDate(p.date || p.createdAt)}
           </div>
         ),
@@ -1360,7 +1360,7 @@ export default function LeadCompanyDetailPage() {
         key: 'validUntil',
         label: 'VALID UNTIL',
         render: (_, p) => (
-          <div className="min-w-[100px] whitespace-nowrap text-sm text-gray-700">
+          <div className="min-w-[100px] whitespace-nowrap text-sm text-ink-2">
             {formatDate(p.validUntil)}
           </div>
         ),
@@ -1375,7 +1375,7 @@ export default function LeadCompanyDetailPage() {
             return (
               <button
                 type="button"
-                className="max-w-[180px] truncate text-left text-sm font-medium text-orange-700 hover:underline"
+                className="max-w-[180px] truncate text-left text-sm font-medium text-accent hover:underline"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (d.id != null) router.push(`/sales/deals/${d.id}`);
@@ -1385,7 +1385,7 @@ export default function LeadCompanyDetailPage() {
               </button>
             );
           }
-          return <span className="text-sm text-gray-400">—</span>;
+          return <span className="text-sm text-ink-3">—</span>;
         },
       },
       {
@@ -1396,7 +1396,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-slate-700 hover:bg-slate-100"
+              className="p-2 text-ink-2 hover:bg-canvas"
               title="View"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1408,7 +1408,7 @@ export default function LeadCompanyDetailPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="p-2 text-emerald-600 hover:bg-emerald-50"
+              className="p-2 text-sage-ink hover:bg-sage"
               title="Edit"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1451,13 +1451,13 @@ export default function LeadCompanyDetailPage() {
             lead?.convertedAccount?.id ? (
               <Link
                 href={`/clients/accounts/${lead.convertedAccount.id}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 shadow-sm hover:bg-emerald-100 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-sage-ink bg-sage border border-sage shadow-sm hover:bg-sage transition-colors"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 View Client Account
               </Link>
             ) : (
-              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200">
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-sage-ink bg-sage border border-sage">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 Converted
               </span>
@@ -1466,7 +1466,7 @@ export default function LeadCompanyDetailPage() {
             <button
               type="button"
               onClick={() => { setConvertError(''); setConvertModalOpen(true); }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-pink-500 shadow-lg hover:opacity-95 transition-opacity"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-accent shadow-card hover:opacity-95 transition-opacity"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               Convert to Client
@@ -1498,7 +1498,7 @@ export default function LeadCompanyDetailPage() {
         </Card>
       ) : !lead ? (
         <Card variant="elevated" className="p-12 text-center">
-          <p className="text-gray-600">Lead company not found.</p>
+          <p className="text-ink-2">Lead company not found.</p>
           <Link href="/sales/lead-companies" className="mt-4 inline-block">
             <Button variant="primary">Back to lead companies</Button>
           </Link>
@@ -1518,8 +1518,8 @@ export default function LeadCompanyDetailPage() {
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 pr-2">
-                      <h2 className="text-xl font-semibold text-gray-900">Company information</h2>
-                      <p className="mt-1.5 text-base text-gray-500">
+                      <h2 className="text-xl font-semibold text-ink">Company information</h2>
+                      <p className="mt-1.5 text-base text-ink-2">
                         Profile, location, and where this lead came from.
                       </p>
                     </div>
@@ -1535,30 +1535,30 @@ export default function LeadCompanyDetailPage() {
                         onSave={saveNextConnectDate}
                       />
                       <span
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-300/90 bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100/90 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-md ring-2 ring-orange-200/70"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent-soft/90 bg-accent-soft px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-card ring-2 ring-accent-soft/70"
                         title="Lead source"
                       >
-                        <Target className="h-5 w-5 shrink-0 text-orange-600" strokeWidth={2.25} aria-hidden />
+                        <Target className="h-5 w-5 shrink-0 text-accent" strokeWidth={2.25} aria-hidden />
                         {sourceLabel(lead.source)}
                       </span>
                       <span
-                        className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-md ring-2 ${
+                        className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold uppercase tracking-widest shadow-card ring-2 ${
                           isLeadStatusConverted
-                            ? 'border border-emerald-300/90 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100/90 text-emerald-950 ring-emerald-200/70'
-                            : 'border border-amber-300/90 bg-gradient-to-br from-amber-50 via-amber-50 to-amber-100/90 text-amber-950 ring-amber-200/70'
+                            ? 'border border-sage/90 bg-sage text-emerald-950 ring-sage/70'
+                            : 'border border-sand-soft/90 bg-sand-soft text-amber-950 ring-sand-soft/70'
                         }`}
                         role="status"
                         title="Status"
                       >
                         {isLeadStatusConverted ? (
                           <Building2
-                            className="h-5 w-5 shrink-0 text-emerald-600"
+                            className="h-5 w-5 shrink-0 text-sage-ink"
                             strokeWidth={2.25}
                             aria-hidden
                           />
                         ) : (
                           <CheckCircle2
-                            className="h-5 w-5 shrink-0 text-amber-600"
+                            className="h-5 w-5 shrink-0 text-sand-ink"
                             strokeWidth={2.25}
                             aria-hidden
                           />
@@ -1607,7 +1607,7 @@ export default function LeadCompanyDetailPage() {
                       </InfoSection>
 
                       <InfoSection title="Location" icon={MapPin}>
-                        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-500">
+                        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-ink-2">
                           Headquarters
                         </p>
                         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1629,10 +1629,10 @@ export default function LeadCompanyDetailPage() {
                         </div>
                       </InfoSection>
 
-                      <section className="border-t border-gray-100 pt-4">
+                      <section className="border-t border-line pt-4">
                         <div className="mb-2 flex items-center gap-2">
-                          <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                          <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                          <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                             About
                           </h3>
                         </div>
@@ -1645,10 +1645,10 @@ export default function LeadCompanyDetailPage() {
                         />
                       </section>
 
-                      <section className="border-t border-gray-100 pt-4">
+                      <section className="border-t border-line pt-4">
                         <div className="mb-2 flex items-center gap-2">
-                          <ClipboardList className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                          <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                          <ClipboardList className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                             Notes
                           </h3>
                         </div>
@@ -1662,10 +1662,10 @@ export default function LeadCompanyDetailPage() {
                       </section>
 
                       {companyInfoSaveError ? (
-                        <p className="mt-3 text-center text-sm text-red-600">{companyInfoSaveError}</p>
+                        <p className="mt-3 text-center text-sm text-rose-ink">{companyInfoSaveError}</p>
                       ) : null}
 
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+                      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
                         <Button
                           type="button"
                           variant="primary"
@@ -1736,44 +1736,44 @@ export default function LeadCompanyDetailPage() {
                               />
                             </InfoSection>
 
-                            <section className="border-t border-gray-100 pt-4">
+                            <section className="border-t border-line pt-4">
                               <div className="mb-2 flex items-center gap-2">
-                                <AlignLeft className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                                <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                                <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                                <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                                   About
                                 </h3>
                               </div>
                               {isPresent(lead.description) ? (
-                                <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+                                <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
                                   {lead.description}
                                 </p>
                               ) : (
-                                <p className="mt-2.5 text-base font-normal text-gray-400">—</p>
+                                <p className="mt-2.5 text-base font-normal text-ink-3">—</p>
                               )}
                             </section>
 
-                            <section className="border-t border-gray-100 pt-4">
+                            <section className="border-t border-line pt-4">
                               <div className="mb-2 flex items-center gap-2">
-                                <ClipboardList className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
-                                <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                                <ClipboardList className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+                                <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
                                   Notes
                                 </h3>
                               </div>
                               {isPresent(lead.notes) ? (
-                                <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-gray-800">
+                                <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
                                   {lead.notes}
                                 </p>
                               ) : (
-                                <p className="mt-2.5 text-base font-normal text-gray-400">—</p>
+                                <p className="mt-2.5 text-base font-normal text-ink-3">—</p>
                               )}
                             </section>
 
                             {canEditLeadCompany ? (
-                              <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                              <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                                 <button
                                   type="button"
                                   onClick={openCompanyInfoEdit}
-                                  className="font-medium text-orange-600 hover:underline"
+                                  className="font-medium text-accent hover:underline"
                                 >
                                   Edit company details
                                 </button>
@@ -1782,7 +1782,7 @@ export default function LeadCompanyDetailPage() {
                                 </span>
                                 <Link
                                   href={`/sales/lead-companies/${id}/edit`}
-                                  className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+                                  className="font-medium text-ink-2 hover:text-accent hover:underline"
                                 >
                                   Full edit page
                                 </Link>
@@ -1814,8 +1814,8 @@ export default function LeadCompanyDetailPage() {
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900">Contact information</h2>
-                    <p className="mt-1.5 text-base text-gray-500">
+                    <h2 className="text-xl font-semibold text-ink">Contact information</h2>
+                    <p className="mt-1.5 text-base text-ink-2">
                       Phone, email, web, and address used to reach this lead.
                     </p>
                   </div>
@@ -1869,9 +1869,9 @@ export default function LeadCompanyDetailPage() {
                         />
                       </div>
                       {contactInfoSaveError ? (
-                        <p className="mt-3 text-center text-sm text-red-600">{contactInfoSaveError}</p>
+                        <p className="mt-3 text-center text-sm text-rose-ink">{contactInfoSaveError}</p>
                       ) : null}
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-4">
+                      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
                         <Button
                           type="button"
                           variant="primary"
@@ -1899,12 +1899,12 @@ export default function LeadCompanyDetailPage() {
                               href={lead.website.startsWith('http') ? lead.website : `https://${lead.website}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-semibold text-orange-600 hover:underline"
+                              className="font-semibold text-accent hover:underline"
                             >
                               {lead.website}
                             </a>
                           ) : (
-                            <span className="font-normal text-gray-400">—</span>
+                            <span className="font-normal text-ink-3">—</span>
                           )}
                         </InfoRow>
                         <InfoRow label="Phone" icon={Phone} value={lead.phone || ''} />
@@ -1920,11 +1920,11 @@ export default function LeadCompanyDetailPage() {
                         />
                       </div>
                       {canEditLeadCompany ? (
-                        <p className="mt-4 border-t border-gray-100 pt-3 text-center text-sm text-gray-500">
+                        <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-2">
                           <button
                             type="button"
                             onClick={openContactInfoEdit}
-                            className="font-medium text-orange-600 hover:underline"
+                            className="font-medium text-accent hover:underline"
                           >
                             Edit contact details
                           </button>
@@ -1933,7 +1933,7 @@ export default function LeadCompanyDetailPage() {
                           </span>
                           <Link
                             href={`/sales/lead-companies/${id}/edit`}
-                            className="font-medium text-gray-500 hover:text-orange-600 hover:underline"
+                            className="font-medium text-ink-2 hover:text-accent hover:underline"
                           >
                             Full edit page
                           </Link>
@@ -1946,20 +1946,20 @@ export default function LeadCompanyDetailPage() {
 
               <div className="space-y-4">
                 <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-3 text-xl font-semibold text-gray-900">Lead Owner</h2>
+                  <h2 className="mb-3 text-xl font-semibold text-ink">Lead Owner</h2>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar
                         fallback={assigneeInitials(lead.assignedTo)}
                         alt={assigneeName(lead.assignedTo)}
                         size="lg"
-                        className="!bg-brand-primary font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
+                        className="!bg-accent font-semibold text-white shadow-sm ring-2 ring-brand-primary/25"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-gray-900">
+                        <p className="truncate text-base font-semibold text-ink">
                           {assigneeName(lead.assignedTo)}
                         </p>
-                        <p className="text-sm text-gray-500">{assigneeRole(lead.assignedTo)}</p>
+                        <p className="text-sm text-ink-2">{assigneeRole(lead.assignedTo)}</p>
                       </div>
                     </div>
                     {canManageLeadCompanies ? (
@@ -1967,10 +1967,10 @@ export default function LeadCompanyDetailPage() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="w-full shrink-0 gap-2 !border-gray-300 bg-white !text-gray-700 shadow-sm hover:bg-gray-50 hover:!text-gray-900 sm:w-auto"
+                        className="w-full shrink-0 gap-2 !border-line bg-white !text-ink-2 shadow-sm hover:bg-canvas hover:!text-ink sm:w-auto"
                         onClick={openChangeAssigneeModal}
                       >
-                        <User className="h-4 w-4 shrink-0 text-gray-600" strokeWidth={1.75} />
+                        <User className="h-4 w-4 shrink-0 text-ink-2" strokeWidth={1.75} />
                         Change Assignee
                       </Button>
                     ) : null}
@@ -1979,7 +1979,7 @@ export default function LeadCompanyDetailPage() {
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-gray-900">Lead Health</h2>
+                    <h2 className="text-xl font-semibold text-ink">Lead Health</h2>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${healthVisual.chipClass}`}
                     >
@@ -1987,32 +1987,32 @@ export default function LeadCompanyDetailPage() {
                     </span>
                   </div>
 
-                  <div className="rounded-xl bg-gradient-to-br from-slate-50 to-gray-50/90 p-4 ring-1 ring-gray-100">
+                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                       <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-gray-500 sm:hidden">
+                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
                           Health score
                         </p>
                         <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-100/80 ${healthVisual.accentClass}`}
+                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${healthVisual.accentClass}`}
                         >
                           <span className="text-3xl font-bold tabular-nums leading-none">
                             {healthPercent}%
                           </span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
                             Score
                           </span>
                         </div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-gray-500 sm:block">
+                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
                           Health score
                         </p>
-                        <p className="mt-0 text-sm text-gray-600 sm:mt-1">
+                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
                           Derived from the health score stored on this lead.
                         </p>
                         <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-gray-100/80"
+                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
                           role="progressbar"
                           aria-valuenow={healthPercent}
                           aria-valuemin={0}
@@ -2030,60 +2030,60 @@ export default function LeadCompanyDetailPage() {
 
                   <div className="mt-5 space-y-5">
                     <div>
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Activity className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Engagement
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Last activity</p>
-                          <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Last activity</p>
+                          <p className="mt-1 text-sm font-semibold leading-snug text-ink">
                             {lastActivityDisplay}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Total activities</p>
-                          <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Total activities</p>
+                          <p className="mt-1 text-sm font-semibold tabular-nums text-ink">
                             {activityCount}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-100 pt-5">
-                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        <Calendar className="h-3.5 w-3.5 text-gray-400" aria-hidden />
+                    <div className="border-t border-line pt-5">
+                      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
+                        <Calendar className="h-3.5 w-3.5 text-ink-3" aria-hidden />
                         Record & segment
                       </h3>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Next connect</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Next connect</p>
                           <div className="mt-1.5">
                             {lead.nextConnectDate ? (
                               <TableCellNextConnect date={lead.nextConnectDate} />
                             ) : (
-                              <span className="text-sm font-semibold text-gray-400">Not scheduled</span>
+                              <span className="text-sm font-semibold text-ink-3">Not scheduled</span>
                             )}
                           </div>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Created</p>
-                          <p className="mt-1 text-sm font-semibold text-gray-900">
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Created</p>
+                          <p className="mt-1 text-sm font-semibold text-ink">
                             {formatDate(lead.createdAt)}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-gray-100 bg-white px-3.5 py-3 shadow-sm">
-                          <p className="text-xs font-medium text-gray-500">Segment</p>
+                        <div className="rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                          <p className="text-xs font-medium text-ink-2">Segment</p>
                           <div className="mt-1.5">
                             {lead.segment ? (
                               <Badge
                                 variant="primary"
-                                className="border border-orange-200 bg-orange-50 text-orange-800"
+                                className="border border-accent-soft bg-accent-soft text-orange-800"
                               >
                                 {(lead.segment || '').toString()}
                               </Badge>
                             ) : (
-                              <span className="text-sm font-semibold text-gray-400">—</span>
+                              <span className="text-sm font-semibold text-ink-3">—</span>
                             )}
                           </div>
                         </div>
@@ -2098,13 +2098,13 @@ export default function LeadCompanyDetailPage() {
           {detailTab === 'contacts' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="text-sm text-gray-600 min-h-[1.25rem]">
+                <div className="text-sm text-ink-2 min-h-[1.25rem]">
                   {contactsLoading ? (
-                    <span className="text-gray-400">Loading contacts…</span>
+                    <span className="text-ink-3">Loading contacts…</span>
                   ) : (
                     <>
                       Showing{' '}
-                      <span className="font-semibold text-gray-900">{linkedContacts.length}</span> result
+                      <span className="font-semibold text-ink">{linkedContacts.length}</span> result
                       {linkedContacts.length !== 1 ? 's' : ''}
                     </>
                   )}
@@ -2113,14 +2113,14 @@ export default function LeadCompanyDetailPage() {
                   <button
                     type="button"
                     onClick={openAddContactModal}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-pink-500 shadow-md hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-accent shadow-card hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
                   >
                     <Plus className="h-4 w-4 shrink-0" aria-hidden />
                     Add Contact
                   </button>
                 ) : null}
               </div>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {contactsLoading ? (
                   <div className="p-12 flex flex-col items-center justify-center">
                     <LoadingSpinner size="lg" message="Loading contacts..." />
@@ -2137,7 +2137,7 @@ export default function LeadCompanyDetailPage() {
                             <Button
                               type="button"
                               onClick={openAddContactModal}
-                              className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-pink-500 border-0 text-white shadow-md hover:opacity-95"
+                              className="w-full sm:w-auto bg-accent border-0 text-white shadow-card hover:opacity-95"
                             >
                               <Plus className="h-4 w-4 shrink-0 inline mr-2 align-text-bottom" aria-hidden />
                               Add contact
@@ -2170,40 +2170,40 @@ export default function LeadCompanyDetailPage() {
               {/* Left: Quick summary */}
               <div className="lg:col-span-2 space-y-4">
                 <Card variant="elevated" className="rounded-xl p-5">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-orange-500" />
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-2 mb-4 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-accent" />
                     Activity Summary
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between rounded-xl bg-orange-50/70 border border-orange-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-orange-700">Total events</span>
+                    <div className="flex items-center justify-between rounded-xl bg-accent-soft/70 border border-accent-soft px-3 py-2.5">
+                      <span className="text-xs font-medium text-accent">Total events</span>
                       <span className="text-lg font-bold text-orange-900 tabular-nums">{activityCount}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Last activity</span>
-                      <span className="text-xs font-semibold text-gray-800">{lastActivityDisplay}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Last activity</span>
+                      <span className="text-xs font-semibold text-ink">{lastActivityDisplay}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Contacts</span>
-                      <span className="text-xs font-semibold text-gray-800">{contactsCount}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Contacts</span>
+                      <span className="text-xs font-semibold text-ink">{contactsCount}</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Active deals</span>
-                      <span className="text-xs font-semibold text-gray-800">
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Active deals</span>
+                      <span className="text-xs font-semibold text-ink">
                         {linkedDeals.filter((d) => d.stage !== 'won' && d.stage !== 'lost').length}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
-                      <span className="text-xs font-medium text-gray-600">Created</span>
-                      <span className="text-xs font-semibold text-gray-800">{formatDate(lead?.createdAt)}</span>
+                    <div className="flex items-center justify-between rounded-xl bg-canvas border border-line px-3 py-2.5">
+                      <span className="text-xs font-medium text-ink-2">Created</span>
+                      <span className="text-xs font-semibold text-ink">{formatDate(lead?.createdAt)}</span>
                     </div>
                   </div>
-                  <div className="mt-4 pt-4 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 text-center">
+                  <div className="mt-4 pt-4 border-t border-line">
+                    <p className="text-xs text-ink-2 text-center">
                       Activity and chat messages are linked to the{' '}
                       <button
                         type="button"
-                        className="text-orange-500 font-medium hover:underline"
+                        className="text-accent font-medium hover:underline"
                         onClick={() => setDetailTab('contacts')}
                       >
                         quick-chat
@@ -2240,13 +2240,13 @@ export default function LeadCompanyDetailPage() {
           {detailTab === 'deals' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="text-sm text-gray-600 min-h-[1.25rem]">
+                <div className="text-sm text-ink-2 min-h-[1.25rem]">
                   {dealsLoading ? (
-                    <span className="text-gray-400">Loading deals…</span>
+                    <span className="text-ink-3">Loading deals…</span>
                   ) : (
                     <>
                       Showing{' '}
-                      <span className="font-semibold text-gray-900">{linkedDeals.length}</span> result
+                      <span className="font-semibold text-ink">{linkedDeals.length}</span> result
                       {linkedDeals.length !== 1 ? 's' : ''}
                     </>
                   )}
@@ -2254,13 +2254,13 @@ export default function LeadCompanyDetailPage() {
                 <button
                   type="button"
                   onClick={() => router.push(`/sales/deals/new?leadCompany=${id}`)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-pink-500 shadow-md hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-accent shadow-card hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
                   Add Deal
                 </button>
               </div>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {dealsLoading ? (
                   <div className="p-12 flex flex-col items-center justify-center">
                     <LoadingSpinner size="lg" message="Loading deals..." />
@@ -2275,7 +2275,7 @@ export default function LeadCompanyDetailPage() {
                         <Button
                           type="button"
                           onClick={() => router.push(`/sales/deals/new?leadCompany=${id}`)}
-                          className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-pink-500 border-0 text-white shadow-md hover:opacity-95"
+                          className="w-full sm:w-auto bg-accent border-0 text-white shadow-card hover:opacity-95"
                         >
                           <Plus className="h-4 w-4 shrink-0 inline mr-2 align-text-bottom" aria-hidden />
                           Add deal
@@ -2299,13 +2299,13 @@ export default function LeadCompanyDetailPage() {
           {detailTab === 'proposals' && (
             <div className="space-y-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-h-[1.25rem] text-sm text-gray-600">
+                <div className="min-h-[1.25rem] text-sm text-ink-2">
                   {proposalsLoading ? (
-                    <span className="text-gray-400">Loading proposals…</span>
+                    <span className="text-ink-3">Loading proposals…</span>
                   ) : (
                     <>
                       Showing{' '}
-                      <span className="font-semibold text-gray-900">{linkedProposals.length}</span> result
+                      <span className="font-semibold text-ink">{linkedProposals.length}</span> result
                       {linkedProposals.length !== 1 ? 's' : ''}
                     </>
                   )}
@@ -2313,13 +2313,13 @@ export default function LeadCompanyDetailPage() {
                 <button
                   type="button"
                   onClick={() => router.push(`/clients/proposals/new?leadCompany=${id}`)}
-                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-95 sm:w-auto"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-card transition-opacity hover:opacity-95 sm:w-auto"
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden />
                   New proposal
                 </button>
               </div>
-              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {proposalsLoading ? (
                   <div className="flex flex-col items-center justify-center p-12">
                     <LoadingSpinner size="lg" message="Loading proposals..." />
@@ -2334,7 +2334,7 @@ export default function LeadCompanyDetailPage() {
                         <Button
                           type="button"
                           onClick={() => router.push(`/clients/proposals/new?leadCompany=${id}`)}
-                          className="w-full border-0 bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md hover:opacity-95 sm:w-auto"
+                          className="w-full border-0 bg-accent text-white shadow-card hover:opacity-95 sm:w-auto"
                         >
                           <Plus className="mr-2 inline h-4 w-4 shrink-0 align-text-bottom" aria-hidden />
                           New proposal
@@ -2382,35 +2382,35 @@ export default function LeadCompanyDetailPage() {
                 >
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setContactActionMenu(null);
                       console.log('Create meet for contact', row.id);
                     }}
                   >
-                    <Video className="h-4 w-4 shrink-0 text-teal-600" />
+                    <Video className="h-4 w-4 shrink-0 text-sage-ink" />
                     Create Meet
                   </button>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setContactActionMenu(null);
                       console.log('Create task for contact', row.id);
                     }}
                   >
-                    <ClipboardList className="h-4 w-4 shrink-0 text-teal-600" />
+                    <ClipboardList className="h-4 w-4 shrink-0 text-sage-ink" />
                     Create Task
                   </button>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                     onClick={() => {
                       setContactActionMenu(null);
                       navigator.clipboard.writeText(`${window.location.origin}/sales/contacts/${row.id}`);
                     }}
                   >
-                    <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                    <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                     Copy URL
                   </button>
                 </TableRowActionMenuPortal>
@@ -2425,10 +2425,10 @@ export default function LeadCompanyDetailPage() {
             closeOnBackdrop={!savingAssignee}
           >
             <div className="space-y-5">
-              <p className="text-sm text-gray-500">Assign lead to a team member</p>
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-ink-2">Assign lead to a team member</p>
+              <p className="text-sm text-ink-2">
                 Select a user to assign{' '}
-                <span className="font-semibold text-gray-900">{name}</span> to:
+                <span className="font-semibold text-ink">{name}</span> to:
               </p>
               {assigneeUsersLoading ? (
                 <div className="flex justify-center py-10">
@@ -2444,11 +2444,11 @@ export default function LeadCompanyDetailPage() {
                 />
               )}
               {assigneeModalError ? (
-                <p className="text-sm text-red-600 text-center" role="alert">
+                <p className="text-sm text-rose-ink text-center" role="alert">
                   {assigneeModalError}
                 </p>
               ) : null}
-              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="muted"
@@ -2463,7 +2463,7 @@ export default function LeadCompanyDetailPage() {
                   disabled={savingAssignee || assigneeUsersLoading || !assigneePickUserId}
                   rounded="default"
                   onClick={saveAssigneePick}
-                  className="w-full min-w-[8.5rem] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60 sm:w-auto"
+                  className="w-full min-w-[8.5rem] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
                 >
                   {savingAssignee ? 'Updating…' : 'Update Assignee'}
                 </Button>
@@ -2480,19 +2480,19 @@ export default function LeadCompanyDetailPage() {
             closeOnBackdrop={!converting}
           >
             <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
+              <div className="flex items-start gap-3 rounded-xl border border-accent-soft bg-accent-soft p-4">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                 <p className="text-sm text-orange-900">
                   <span className="font-semibold">You will continue on the Add Client page</span>
                   {' '}with this lead&apos;s details filled in.
                 </p>
               </div>
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-ink-2">
                 Convert{' '}
-                <span className="font-semibold text-gray-900">{name}</span> to a client account?
+                <span className="font-semibold text-ink">{name}</span> to a client account?
               </p>
-              <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-orange-700">
+              <div className="rounded-xl border border-accent-soft bg-accent-soft/60 p-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
                   This will:
                 </p>
                 <ul className="space-y-1 text-sm text-orange-900">
@@ -2503,11 +2503,11 @@ export default function LeadCompanyDetailPage() {
                 </ul>
               </div>
               {convertError ? (
-                <p className="text-sm text-red-600 text-center" role="alert">
+                <p className="text-sm text-rose-ink text-center" role="alert">
                   {convertError}
                 </p>
               ) : null}
-              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="muted"
@@ -2522,10 +2522,10 @@ export default function LeadCompanyDetailPage() {
                   disabled={converting}
                   onClick={handleConvertToClient}
                   rounded="default"
-                  className="w-full min-w-[10rem] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60 sm:w-auto"
+                  className="w-full min-w-[10rem] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
                 >
                   {converting ? (
-                    'Opening…'
+ 'Opening…'
                   ) : (
                     <>
                       <CheckCircle2 className="mr-2 h-4 w-4" />
@@ -2596,9 +2596,9 @@ export default function LeadCompanyDetailPage() {
                 />
               </div>
               {addContactErrors.submit ? (
-                <p className="text-sm text-red-600 text-center">{addContactErrors.submit}</p>
+                <p className="text-sm text-rose-ink text-center">{addContactErrors.submit}</p>
               ) : null}
-              <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 mt-1 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 mt-1 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="muted"
@@ -2612,7 +2612,7 @@ export default function LeadCompanyDetailPage() {
                   type="submit"
                   disabled={addContactSubmitting}
                   rounded="default"
-                  className="w-full sm:w-auto min-w-[8.5rem] rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 border-0 text-white font-semibold shadow-md hover:opacity-95 disabled:opacity-60 py-2.5"
+                  className="w-full sm:w-auto min-w-[8.5rem] rounded-xl bg-accent border-0 text-white font-semibold shadow-card hover:opacity-95 disabled:opacity-60 py-2.5"
                 >
                   {addContactSubmitting ? 'Adding…' : 'Add Contact'}
                 </Button>

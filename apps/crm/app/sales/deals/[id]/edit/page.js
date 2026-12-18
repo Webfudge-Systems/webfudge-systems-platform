@@ -106,16 +106,16 @@ export default function EditDealPage() {
       const [lcRes, caRes, cRes] = await Promise.allSettled([
         leadCompanyService.getAll({
           sort: 'companyName:asc',
-          'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           populate: ['convertedAccount'],
         }),
         clientAccountService.getAll({
           sort: 'companyName:asc',
-          'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
         }),
         contactService.getAll({
           sort: 'createdAt:desc',
-          'pagination[pageSize]': 500,
+ 'pagination[pageSize]': 500,
           populate: ['leadCompany', 'clientAccount'],
         }),
       ]);
@@ -151,8 +151,8 @@ export default function EditDealPage() {
         let hasMore = true;
         while (hasMore && !cancelled) {
           const response = await strapiClient.getOrganizationUsers({
-            'pagination[page]': page,
-            'pagination[pageSize]': 100,
+ 'pagination[page]': page,
+ 'pagination[pageSize]': 100,
             populate: 'primaryRole,userRoles',
           });
           const usersData = response?.data ?? response ?? [];
@@ -478,17 +478,17 @@ export default function EditDealPage() {
   const busy = loading || loadingRefs;
 
   const submitButtonClassName =
-    'min-w-[180px] rounded-xl border-0 bg-gradient-to-r from-orange-500 to-pink-500 py-2.5 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60';
+ 'min-w-[180px] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60';
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Success!</h2>
-          <p className="mb-4 text-gray-600">Deal updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting…</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
+          <p className="mb-4 text-ink-2">Deal updated successfully</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
     );
@@ -509,8 +509,8 @@ export default function EditDealPage() {
           ]}
         />
         <Card variant="elevated" className="rounded-xl p-8 text-center">
-          <h2 className="text-xl font-semibold text-gray-900">You can view this deal, but cannot edit it.</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600">
+          <h2 className="text-xl font-semibold text-ink">You can view this deal, but cannot edit it.</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-2">
             Members can edit only deals assigned to them. Managers and admins can manage deals across the team.
           </p>
           <Link href={`/sales/deals/${id}`} className="mt-6 inline-flex">
@@ -544,7 +544,7 @@ export default function EditDealPage() {
                 <Button
                   type="button"
                   variant="secondary"
-                  className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-gray-700"
+                  className="rounded-xl border border-line bg-white px-5 py-2.5 text-ink-2"
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Cancel
@@ -569,7 +569,7 @@ export default function EditDealPage() {
           </Card>
         ) : notFound ? (
           <Card variant="default" className="mx-auto mt-6 max-w-lg rounded-xl p-10 text-center">
-            <p className="text-gray-600">This deal could not be found.</p>
+            <p className="text-ink-2">This deal could not be found.</p>
             <Link href="/sales/deals" className="mt-4 inline-block">
               <Button variant="primary" className={submitButtonClassName}>
                 Back to deals
@@ -579,7 +579,7 @@ export default function EditDealPage() {
         ) : (
           <div className="mt-6 space-y-6">
             {submitError ? (
-              <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-600">
+              <p className="rounded-xl border border-rose-soft bg-rose-soft p-4 text-center text-sm text-rose-ink">
                 {submitError}
               </p>
             ) : null}
@@ -589,7 +589,7 @@ export default function EditDealPage() {
               title="Deal Information"
               description="Basic deal details and status."
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <div className="lg:col-span-3">
@@ -696,7 +696,7 @@ export default function EditDealPage() {
               title="Company & contact association"
               description="Link the deal to companies and contacts."
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Select
@@ -716,7 +716,7 @@ export default function EditDealPage() {
                     placeholder="Select client account"
                     disabled={Boolean(form.leadCompany)}
                   />
-                  <p className="mt-1 text-xs text-gray-500">Clear lead company to select client account.</p>
+                  <p className="mt-1 text-xs text-ink-2">Clear lead company to select client account.</p>
                 </div>
                 <div className="md:col-span-2">
                   <Select
@@ -732,7 +732,7 @@ export default function EditDealPage() {
                     disabled={!form.leadCompany && !form.clientAccount}
                   />
                   {(form.leadCompany || form.clientAccount) && contactOptions.length === 0 ? (
-                    <p className="mt-1 text-xs text-gray-500">No contacts linked to this company yet.</p>
+                    <p className="mt-1 text-xs text-ink-2">No contacts linked to this company yet.</p>
                   ) : null}
                 </div>
               </div>
@@ -743,7 +743,7 @@ export default function EditDealPage() {
               title="Additional information"
               description="Internal notes and context."
               cardClassName="rounded-xl p-6"
-              iconContainerClassName="bg-brand-primary shadow-sm"
+              iconContainerClassName="bg-accent shadow-sm"
             >
               <Textarea
                 label="Notes"

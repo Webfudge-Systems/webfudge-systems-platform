@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { Card, ActivitiesTimeline } from '@webfudge/ui'
-import { Activity, ChevronRight } from 'lucide-react'
+import { Activity, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { fetchGlobalActivityFeed } from '../../lib/api/crmActivityService'
 
 const LIMIT = 12
@@ -23,16 +23,16 @@ function entityHrefForRow(row) {
 }
 
 const MANAGER_SUBJECT_TYPES = new Set([
-  'task',
-  'meeting',
-  'lead_company',
-  'contact',
+ 'task',
+ 'meeting',
+ 'lead_company',
+ 'contact',
 ])
 
 const MANAGER_ACTIONS = new Set([
-  'create',
-  'update',
-  'comment',
+ 'create',
+ 'update',
+ 'comment',
 ])
 
 /**
@@ -89,19 +89,19 @@ export default function DashboardActivityFeedWidget({
       : 'Tasks, meetings, proposals, invoices, and leads'
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-          <p className="mt-0.5 text-sm text-gray-600">{subtitle}</p>
+          <h2 className="text-xl font-semibold text-ink">{title}</h2>
+          <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-            <Activity className="h-[22px] w-[22px] text-orange-600" aria-hidden />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </span>
           <Link
             href="/activities"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
           >
             View all
             <ChevronRight className="h-4 w-4" aria-hidden />

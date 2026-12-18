@@ -21,7 +21,7 @@ export default function SalesAccountDetailPage() {
       />
       <Container>
         <Card variant="default" padding title="Overview">
-          <p className="text-gray-500">Account detail will appear here.</p>
+          <p className="text-ink-2">Account detail will appear here.</p>
           <Button as={Link} href={`/sales/accounts/${id}/edit`} variant="outline" className="mt-4">
             Edit
           </Button>

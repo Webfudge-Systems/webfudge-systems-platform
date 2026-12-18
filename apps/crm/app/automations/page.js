@@ -336,13 +336,13 @@ export default function AutomationsPage() {
         fixed: true,
         render: (_, row) => (
           <div className="flex min-w-[220px] items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-orange-100 bg-orange-50">
-              <GitBranch className="h-4 w-4 text-orange-500" />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft">
+              <GitBranch className="h-4 w-4 text-accent" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-gray-900">{row?.name || 'Untitled'}</p>
+              <p className="truncate text-sm font-semibold text-ink">{row?.name || 'Untitled'}</p>
               {row?.description ? (
-                <p className="truncate text-xs text-gray-400">{row.description}</p>
+                <p className="truncate text-xs text-ink-3">{row.description}</p>
               ) : null}
             </div>
           </div>
@@ -360,7 +360,7 @@ export default function AutomationsPage() {
         visibilityKey: 'trigger',
         label: 'TRIGGER',
         render: (_, row) => (
-          <span className="text-sm text-gray-600">{getTriggerLabel(row)}</span>
+          <span className="text-sm text-ink-2">{getTriggerLabel(row)}</span>
         ),
       },
       {
@@ -368,7 +368,7 @@ export default function AutomationsPage() {
         visibilityKey: 'version',
         label: 'VERSION',
         render: (_, row) => (
-          <span className="rounded-full border border-gray-100 bg-gray-50 px-2 py-0.5 text-xs text-gray-500">
+          <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-ink-2">
             v{row?.version || 1}
           </span>
         ),
@@ -395,10 +395,10 @@ export default function AutomationsPage() {
             ? formatRelative(row.lastRunAt)
             : 'Never';
           return (
-            <div className="text-sm text-gray-600">
-              <span className="font-medium text-gray-800">{runs}</span>
-              <span className="text-gray-400"> · </span>
-              <span className="text-gray-500">{last}</span>
+            <div className="text-sm text-ink-2">
+              <span className="font-medium text-ink">{runs}</span>
+              <span className="text-ink-3"> · </span>
+              <span className="text-ink-2">{last}</span>
             </div>
           );
         },
@@ -418,7 +418,7 @@ export default function AutomationsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-teal-600 hover:bg-teal-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="More options"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -435,7 +435,7 @@ export default function AutomationsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-indigo-600 hover:bg-indigo-50"
+                className="p-2 text-sky-ink hover:bg-sky-soft"
                 title={isActive ? 'Pause workflow' : 'Activate workflow'}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -447,7 +447,7 @@ export default function AutomationsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-emerald-600 hover:bg-emerald-50"
+                className="p-2 text-sage-ink hover:bg-sage"
                 title="Edit workflow"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -459,7 +459,7 @@ export default function AutomationsPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="p-2 text-red-600 hover:bg-red-50"
+                className="p-2 text-rose-ink hover:bg-rose-soft"
                 title="Delete workflow"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -598,7 +598,7 @@ export default function AutomationsPage() {
 
       <TableResultsCount count={filteredWorkflows.length} />
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-12">
             <LoadingSpinner size="lg" message="Loading automations..." />
@@ -633,7 +633,7 @@ export default function AutomationsPage() {
               />
             ) : null}
             {totalPages > 1 ? (
-              <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+              <div className="border-t border-line bg-canvas px-6 py-4">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
@@ -649,21 +649,21 @@ export default function AutomationsPage() {
 
       <Card
         variant="outlined"
-        className="border-dashed border-orange-200 bg-orange-50/30"
+        className="border-dashed border-accent-soft bg-accent-soft/30"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100">
-              <Zap className="h-5 w-5 text-orange-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft">
+              <Zap className="h-5 w-5 text-accent" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-gray-900">Workflow Templates</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-semibold text-ink">Workflow Templates</p>
+              <p className="text-xs text-ink-2">
                 Pre-built automations for common CRM workflows — coming soon
               </p>
             </div>
           </div>
-          <span className="rounded-full border border-orange-200 bg-orange-100 px-2.5 py-1 text-xs font-medium text-orange-600">
+          <span className="rounded-full border border-accent-soft bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
             Coming Soon
           </span>
         </div>
@@ -671,34 +671,34 @@ export default function AutomationsPage() {
 
       <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter Workflows" size="lg">
         <div className="space-y-5">
-          <p className="text-sm text-gray-600">Refine the workflow list (tabs and search still apply).</p>
+          <p className="text-sm text-ink-2">Refine the workflow list (tabs and search still apply).</p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Name contains</span>
+              <span className="text-sm font-medium text-ink-2">Name contains</span>
               <input
                 type="text"
                 value={draftFilters.nameQuery}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, nameQuery: e.target.value }))}
                 placeholder="Filter by workflow name"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-medium text-gray-700">Trigger contains</span>
+              <span className="text-sm font-medium text-ink-2">Trigger contains</span>
               <input
                 type="text"
                 value={draftFilters.triggerQuery}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, triggerQuery: e.target.value }))}
                 placeholder="Filter by trigger label"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
             </label>
             <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-gray-700">Created</span>
+              <span className="text-sm font-medium text-ink-2">Created</span>
               <select
                 value={draftFilters.dateRange}
                 onChange={(e) => setDraftFilters((p) => ({ ...p, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
                 <option value="">Any time</option>
                 <option value="last7">Last 7 days</option>
@@ -708,7 +708,7 @@ export default function AutomationsPage() {
               </select>
             </label>
           </div>
-          <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <Button type="button" variant="outline" onClick={clearAllFilters}>
               Clear all
             </Button>
@@ -726,11 +726,11 @@ export default function AutomationsPage() {
 
       <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete Workflow">
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+          <div className="flex items-start gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
             <Trash2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" />
             <div>
-              <p className="text-sm font-semibold text-red-800">This action cannot be undone</p>
-              <p className="mt-1 text-sm text-red-600">
+              <p className="text-sm font-semibold text-rose-ink">This action cannot be undone</p>
+              <p className="mt-1 text-sm text-rose-ink">
                 The workflow <strong>&quot;{deleteTarget?.name || 'Untitled'}&quot;</strong> and all its
                 configuration will be permanently deleted.
               </p>
@@ -764,29 +764,29 @@ export default function AutomationsPage() {
             >
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   handleEdit(wf);
                 }}
               >
-                <Pencil className="h-4 w-4 shrink-0 text-teal-600" />
+                <Pencil className="h-4 w-4 shrink-0 text-sage-ink" />
                 Open builder
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
                 }}
               >
-                <ExternalLink className="h-4 w-4 shrink-0 text-teal-600" />
+                <ExternalLink className="h-4 w-4 shrink-0 text-sage-ink" />
                 Open in new tab
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
                 onClick={() => {
                   setMoreActionMenu(null);
                   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -794,7 +794,7 @@ export default function AutomationsPage() {
                   }
                 }}
               >
-                <Link2 className="h-4 w-4 shrink-0 text-teal-600" />
+                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
                 Copy link
               </button>
             </TableRowActionMenuPortal>

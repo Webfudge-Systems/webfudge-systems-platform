@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { BellRing, ChevronRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Card } from '@webfudge/ui'
 import leadCompanyService from '../../lib/api/leadCompanyService'
 import { currentStrapiUserId } from '../../lib/rbac'
+import { InitialsAvatar } from '../KanbanParts'
 
 const DAYS_AHEAD = 7
 const CLOSED_STATUSES = ['LOST', 'CONVERTED']
@@ -45,7 +46,7 @@ export default function FollowUpsDueWidget({ className = '' }) {
       try {
         const res = await leadCompanyService.getAll({
           sort: 'nextConnectDate:asc',
-          'pagination[pageSize]': 20,
+ 'pagination[pageSize]': 20,
           filters: {
             assignedTo: { id: { $eq: uid } },
             nextConnectDate: { $notNull: true, $lte: until.toISOString().slice(0, 10) },
@@ -65,25 +66,29 @@ export default function FollowUpsDueWidget({ className = '' }) {
   }, [])
 
   return (
-    <Card className={`flex flex-col p-6 shadow-lg ${className}`}>
+    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-gray-900">Follow-ups due</h2>
-          <p className="mt-0.5 text-sm text-gray-600">Your leads to connect with in the next {DAYS_AHEAD} days</p>
+          <h2 className="text-xl font-semibold text-ink">Follow-ups due</h2>
+          <p className="mt-0.5 text-sm text-ink-2">Your leads to connect with in the next {DAYS_AHEAD} days</p>
         </div>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 shadow-sm">
-          <BellRing className="h-[22px] w-[22px] text-orange-600" aria-hidden />
-        </div>
+        <Link
+          href="/sales/lead-companies"
+          aria-label="All leads"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
+        </Link>
       </div>
 
       {loading ? (
-        <p className="py-6 text-sm text-gray-500">Loading follow-ups…</p>
+        <p className="py-6 text-sm text-ink-2">Loading follow-ups…</p>
       ) : error ? (
-        <p className="py-6 text-sm text-red-600">{error}</p>
+        <p className="py-6 text-sm text-rose-ink">{error}</p>
       ) : leads.length === 0 ? (
-        <p className="py-6 text-sm text-gray-500">No follow-ups due. You&apos;re all caught up.</p>
+        <p className="py-6 text-sm text-ink-2">No follow-ups due. You&apos;re all caught up.</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-line">
           {leads.map((lead) => {
             const label = dueLabel(lead.nextConnectDate)
             const overdue = label.includes('overdue')
@@ -91,15 +96,16 @@ export default function FollowUpsDueWidget({ className = '' }) {
               <li key={lead.id}>
                 <Link
                   href={`/sales/lead-companies/${lead.id}`}
-                  className="flex items-center justify-between gap-3 py-3 hover:bg-gray-50"
+                  className="flex items-center gap-3 py-3 hover:bg-canvas"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-900">{lead.companyName || 'Lead'}</p>
-                    <p className="truncate text-xs text-gray-500">{String(lead.status || '').replace(/_/g, ' ')}</p>
+                  <InitialsAvatar name={lead.companyName || 'Lead'} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{lead.companyName || 'Lead'}</p>
+                    <p className="truncate text-xs capitalize text-ink-3">{String(lead.status || '').replace(/_/g, ' ')}</p>
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      overdue ? 'bg-red-50 text-red-700' : 'bg-orange-50 text-orange-700'
+                      overdue ? 'bg-rose-soft text-rose-ink' : 'bg-sage text-sage-ink'
                     }`}
                   >
                     {label}
@@ -111,13 +117,6 @@ export default function FollowUpsDueWidget({ className = '' }) {
         </ul>
       )}
 
-      <Link
-        href="/sales/lead-companies"
-        className="mt-4 inline-flex items-center gap-1 self-end text-sm font-semibold text-orange-600 hover:text-orange-700"
-      >
-        All leads
-        <ChevronRight className="h-4 w-4" aria-hidden />
-      </Link>
     </Card>
   )
 }

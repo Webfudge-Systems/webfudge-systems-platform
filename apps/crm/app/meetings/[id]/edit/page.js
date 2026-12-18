@@ -44,7 +44,7 @@ import {
 } from 'lucide-react';
 
 const SECTION_CARD_CLASS =
-  'rounded-2xl bg-gradient-to-br from-white/70 to-white/40 backdrop-blur-xl border border-white/30 shadow-xl p-6';
+ 'rounded-2xl bg-white backdrop-blur-xl border border-white/30 shadow-card p-6';
 
 const MEETING_TYPE_OPTIONS = [
   { value: 'discovery', label: 'Discovery' },
@@ -241,7 +241,7 @@ export default function EditMeetingPage() {
         const [dealsRes, lcRes, caRes, cRes] = await Promise.allSettled([
           dealService.getAll({
             sort: 'name:asc',
-            'pagination[pageSize]': 100,
+ 'pagination[pageSize]': 100,
             populate: ['leadCompany', 'clientAccount'],
           }),
           leadCompanyService.getAll({ sort: 'companyName:asc', 'pagination[pageSize]': 100 }),
@@ -519,13 +519,13 @@ export default function EditMeetingPage() {
 
   if (showSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Meeting Updated!</h2>
-          <p className="mb-4 text-gray-600">Your changes have been saved successfully.</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-orange-500" />
-          <p className="mt-2 text-sm text-gray-500">Redirecting to meeting details…</p>
+          <h2 className="mb-2 text-2xl font-bold text-ink">Meeting Updated!</h2>
+          <p className="mb-4 text-ink-2">Your changes have been saved successfully.</p>
+          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <p className="mt-2 text-sm text-ink-2">Redirecting to meeting details…</p>
         </div>
       </div>
     );
@@ -534,7 +534,7 @@ export default function EditMeetingPage() {
   const isLoading = loadingMeeting || loadingRefs;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Validation modal */}
       <Modal
         isOpen={showValidationModal}
@@ -544,23 +544,23 @@ export default function EditMeetingPage() {
       >
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-soft">
+              <AlertCircle className="h-6 w-6 text-rose-ink" />
             </div>
             <div>
-              <h4 className="mb-2 text-lg font-semibold text-gray-900">Please fill in all required fields</h4>
-              <ul className="list-inside list-disc space-y-1 text-gray-700">
-                {errors.title && <li className="font-medium text-red-700">Meeting title</li>}
-                {errors.startTime && <li className="font-medium text-red-700">Start time</li>}
-                {errors.endTime && <li className="font-medium text-red-700">{errors.endTime}</li>}
-                {errors.crmLink && <li className="font-medium text-red-700">CRM link (account or lead)</li>}
+              <h4 className="mb-2 text-lg font-semibold text-ink">Please fill in all required fields</h4>
+              <ul className="list-inside list-disc space-y-1 text-ink-2">
+                {errors.title && <li className="font-medium text-rose-ink">Meeting title</li>}
+                {errors.startTime && <li className="font-medium text-rose-ink">Start time</li>}
+                {errors.endTime && <li className="font-medium text-rose-ink">{errors.endTime}</li>}
+                {errors.crmLink && <li className="font-medium text-rose-ink">CRM link (account or lead)</li>}
               </ul>
             </div>
           </div>
-          <div className="flex justify-end border-t border-gray-200 pt-4">
+          <div className="flex justify-end border-t border-line pt-4">
             <Button
               onClick={() => setShowValidationModal(false)}
-              className="bg-gradient-to-r from-orange-500 to-pink-500 text-white hover:from-orange-600 hover:to-pink-600"
+              className="bg-accent text-white hover:from-orange-600 hover:to-pink-600"
             >
               Got it, I&apos;ll fix these
             </Button>
@@ -590,9 +590,9 @@ export default function EditMeetingPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {errors.submit && (
-              <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+              <div className="flex items-center gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
                 <AlertCircle className="h-5 w-5 shrink-0 text-red-500" />
-                <p className="text-red-700">{errors.submit}</p>
+                <p className="text-rose-ink">{errors.submit}</p>
               </div>
             )}
 
@@ -652,59 +652,59 @@ export default function EditMeetingPage() {
             >
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div>
-                  <label className="block mb-1.5 text-sm font-medium text-gray-700">
+                  <label className="block mb-1.5 text-sm font-medium text-ink-2">
                     Start date &amp; time <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="datetime-local"
                     value={form.startTime}
                     onChange={(e) => setField('startTime', e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors ${
-                      errors.startTime ? 'border-red-400 bg-red-50' : 'border-gray-300'
+                    className={`w-full rounded-xl border px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors ${
+                      errors.startTime ? 'border-red-400 bg-rose-soft' : 'border-line'
                     }`}
                   />
                   {errors.startTime && (
-                    <p className="mt-1 text-xs text-red-600">{errors.startTime}</p>
+                    <p className="mt-1 text-xs text-rose-ink">{errors.startTime}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block mb-1.5 text-sm font-medium text-gray-700">
+                  <label className="block mb-1.5 text-sm font-medium text-ink-2">
                     End date &amp; time
                   </label>
                   <input
                     type="datetime-local"
                     value={form.endTime}
                     onChange={(e) => setField('endTime', e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-colors ${
-                      errors.endTime ? 'border-red-400 bg-red-50' : 'border-gray-300'
+                    className={`w-full rounded-xl border px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors ${
+                      errors.endTime ? 'border-red-400 bg-rose-soft' : 'border-line'
                     }`}
                   />
                   {errors.endTime && (
-                    <p className="mt-1 text-xs text-red-600">{errors.endTime}</p>
+                    <p className="mt-1 text-xs text-rose-ink">{errors.endTime}</p>
                   )}
                 </div>
               </div>
 
               {durationLabel && (
-                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5">
-                  <Clock className="h-3.5 w-3.5 text-orange-500" />
-                  <span className="text-xs font-semibold text-orange-700">Duration: {durationLabel}</span>
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-accent-soft bg-accent-soft px-3 py-1.5">
+                  <Clock className="h-3.5 w-3.5 text-accent" />
+                  <span className="text-xs font-semibold text-accent">Duration: {durationLabel}</span>
                 </div>
               )}
 
               {conflicts.length > 0 && (
-                <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div className="mt-3 flex items-start gap-3 rounded-xl border border-sand-soft bg-sand-soft px-4 py-3">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-sand-ink" />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-amber-800">Scheduling conflict detected</p>
+                    <p className="text-sm font-semibold text-sand-ink">Scheduling conflict detected</p>
                     <ul className="mt-1 space-y-0.5">
                       {conflicts.map((c) => (
-                        <li key={c.id} className="text-xs text-amber-700">
+                        <li key={c.id} className="text-xs text-sand-ink">
                           &ldquo;{c.title || 'Untitled'}&rdquo; overlaps this time slot
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-1 text-xs text-amber-600">You can still save — this is just a heads-up.</p>
+                    <p className="mt-1 text-xs text-sand-ink">You can still save — this is just a heads-up.</p>
                   </div>
                 </div>
               )}
@@ -734,9 +734,9 @@ export default function EditMeetingPage() {
                       type="checkbox"
                       checked={form.isVirtual}
                       onChange={(e) => setField('isVirtual', e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+                      className="h-4 w-4 rounded border-line text-accent focus:ring-accent"
                     />
-                    <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-ink-2">
                       <Video className="h-4 w-4 text-sky-500" />
                       Virtual / Online meeting
                     </span>
@@ -789,7 +789,7 @@ export default function EditMeetingPage() {
                 />
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-gray-700">Additional attendees</p>
+                  <p className="mb-2 text-sm font-medium text-ink-2">Additional attendees</p>
                   <div className="flex items-end gap-3 flex-wrap">
                     <div className="flex-1 min-w-[200px]">
                       <Select
@@ -813,7 +813,7 @@ export default function EditMeetingPage() {
                       variant="outline"
                       onClick={addAttendee}
                       disabled={!attendeePickerContact}
-                      className="h-[42px] border-orange-300 text-orange-700 hover:bg-orange-50"
+                      className="h-[42px] border-accent-soft text-accent hover:bg-accent-soft"
                     >
                       + Add
                     </Button>
@@ -823,18 +823,18 @@ export default function EditMeetingPage() {
                 {form.attendees.length > 0 && (
                   <div className="space-y-2">
                     {form.attendees.map((a) => (
-                      <div key={a.contactId} className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/50 px-3 py-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-[10px] font-bold text-white">
+                      <div key={a.contactId} className="flex items-center gap-3 rounded-xl border border-line bg-canvas/50 px-3 py-2">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
                           {a.name?.slice(0, 2).toUpperCase() || 'AT'}
                         </div>
-                        <span className="flex-1 truncate text-sm text-gray-700">{a.name}</span>
-                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-700 capitalize">
+                        <span className="flex-1 truncate text-sm text-ink-2">{a.name}</span>
+                        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent capitalize">
                           {a.role}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeAttendee(a.contactId)}
-                          className="text-gray-400 hover:text-red-500 transition-colors text-xs"
+                          className="text-ink-3 hover:text-red-500 transition-colors text-xs"
                         >
                           ✕
                         </button>
@@ -881,7 +881,7 @@ export default function EditMeetingPage() {
                 />
               </div>
               {!hasCrmAnchor && (
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-3 text-sm text-ink-2">
                   Pick a client account or a lead company to enable deal linking.
                 </p>
               )}
@@ -914,7 +914,7 @@ export default function EditMeetingPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity"
+                className="inline-flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 transition-opacity"
               >
                 {isSubmitting ? (
                   <>
