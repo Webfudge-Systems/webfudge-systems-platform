@@ -11,16 +11,15 @@ import {
   Area,
   XAxis,
   YAxis,
-  CartesianGrid,
   ReferenceLine,
 } from 'recharts'
+import { CHART, CHART_AXIS } from '@webfudge/ui'
 import { formatINR, formatINRCompact, formatPct, formatPrice, formatDate, KIND_COLORS, KIND_LABELS } from '../lib/format'
 
-const AXIS = { fontSize: 11, fill: '#6b7280' }
-const GRID = '#f1f1f1'
+const AXIS = CHART_AXIS.tick
 
 function TooltipBox({ children }) {
-  return <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-card">{children}</div>
+  return <div className="rounded-ctl bg-ink px-3 py-2 text-xs text-white">{children}</div>
 }
 
 /** Donut of current value by instrument kind, with a legend + values beside it. */
@@ -32,7 +31,7 @@ export function AllocationDonut({ rows }) {
       <div className="h-48 w-48 shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={rows} dataKey="currentValue" nameKey="kind" innerRadius="62%" outerRadius="100%" stroke="#fff" strokeWidth={2} isAnimationActive={false}>
+            <Pie data={rows} dataKey="currentValue" nameKey="kind" innerRadius="62%" outerRadius="100%" stroke="#fff" strokeWidth={3} isAnimationActive={false}>
               {rows.map((r) => (
                 <Cell key={r.kind} fill={KIND_COLORS[r.kind] || KIND_COLORS.other} />
               ))}
@@ -77,15 +76,14 @@ export function InvestedAreaChart({ series }) {
         <AreaChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="investedFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F5630F" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="#F5630F" stopOpacity={0.02} />
+              <stop offset="0%" stopColor={CHART.accent} stopOpacity={0.14} />
+              <stop offset="100%" stopColor={CHART.accent} stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" tick={AXIS} tickLine={false} axisLine={false} minTickGap={24} />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} tickFormatter={formatINRCompact} />
           <Tooltip
-            cursor={{ stroke: '#d1d5db' }}
+            cursor={{ stroke: CHART.hatch }}
             content={({ active, payload }) =>
               active && payload?.length ? (
                 <TooltipBox>
@@ -96,7 +94,7 @@ export function InvestedAreaChart({ series }) {
               ) : null
             }
           />
-          <Area type="monotone" dataKey="net" stroke="#F5630F" strokeWidth={2} fill="url(#investedFill)" isAnimationActive={false} />
+          <Area type="monotone" dataKey="net" stroke={CHART.accent} strokeWidth={1.6} fill="url(#investedFill)" isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -120,7 +118,7 @@ export function PriceHistoryChart({ history, avgCost, purchases = [] }) {
   }, [history, purchases])
   if (data.length < 2) return <p className="py-16 text-center text-sm text-ink-2">No price history available for this range.</p>
   const up = data[data.length - 1].price >= data[0].price
-  const stroke = up ? '#047857' : '#dc2626'
+  const stroke = up ? CHART.sageInk : CHART.roseInk
   return (
     <div className="h-72">
       <ResponsiveContainer width="100%" height="100%">
@@ -131,11 +129,10 @@ export function PriceHistoryChart({ history, avgCost, purchases = [] }) {
               <stop offset="100%" stopColor={stroke} stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={false} minTickGap={40} tickFormatter={(d) => formatDate(d).replace(/^\d+ /, '')} />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} width={64} domain={['auto', 'auto']} tickFormatter={(v) => formatINRCompact(v)} />
           <Tooltip
-            cursor={{ stroke: '#d1d5db' }}
+            cursor={{ stroke: CHART.hatch }}
             content={({ active, payload }) =>
               active && payload?.length ? (
                 <TooltipBox>
@@ -146,16 +143,16 @@ export function PriceHistoryChart({ history, avgCost, purchases = [] }) {
               ) : null
             }
           />
-          <Area type="monotone" dataKey="price" stroke={stroke} strokeWidth={2} fill="url(#priceFill)" isAnimationActive={false} />
+          <Area type="monotone" dataKey="price" stroke={stroke} strokeWidth={1.6} fill="url(#priceFill)" isAnimationActive={false} />
           {avgCost ? (
             <ReferenceLine
               y={avgCost}
-              stroke="#F5630F"
+              stroke={CHART.accent}
               strokeDasharray="4 4"
-              label={{ value: `Avg cost ${formatPrice(avgCost)}`, position: 'insideTopLeft', fill: '#9a3412', fontSize: 11 }}
+              label={{ value: `Avg cost ${formatPrice(avgCost)}`, position: 'insideTopLeft', fill: CHART.ink2, fontSize: 11 }}
             />
           ) : null}
-          <Area dataKey="buy" stroke="none" fill="none" connectNulls={false} isAnimationActive={false} activeDot={false} dot={{ r: 4, fill: '#F5630F', stroke: '#fff', strokeWidth: 2 }} />
+          <Area dataKey="buy" stroke="none" fill="none" connectNulls={false} isAnimationActive={false} activeDot={false} dot={{ r: 4, fill: CHART.accent, stroke: '#fff', strokeWidth: 2 }} />
 
         </AreaChart>
       </ResponsiveContainer>
