@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { Button, Card } from '@webfudge/ui';
+import { Button, Card, SelectField } from '@webfudge/ui';
 import callCoachService, { coachErrorMessage } from '../lib/api/callCoachService';
 import { CoachView } from './CallCoach';
 
@@ -45,11 +45,11 @@ export default function MeetingAiPanel({ meeting, canEdit, onSaved }) {
         <div className="mt-4 space-y-2">
           <textarea className="w-full rounded-lg border border-line px-3 py-2 text-sm" rows={4} value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Paste the meeting transcript (optional if the meeting has a recording link)" aria-label="Meeting transcript" disabled={busy} />
           <div className="flex flex-wrap items-center gap-2">
-            <select className="rounded-md border border-line px-2 py-2 text-sm" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Summary language" disabled={busy}>
+            <SelectField className="rounded-md border border-line px-2 py-2 text-sm" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Summary language" disabled={busy}>
               <option value="auto">Same language as the meeting</option>
               <option value="en">English</option>
               <option value="hi">हिन्दी (Hindi)</option>
-            </select>
+            </SelectField>
             <Button onClick={run} disabled={busy || (!transcript.trim() && !meeting.recordingUrl)}>{busy ? 'Summarizing…' : meeting.aiSummary ? 'Summarize again' : 'Summarize meeting'}</Button>
           </div>
           {error ? <p className="text-sm text-rose-ink" role="alert">{error}</p> : null}

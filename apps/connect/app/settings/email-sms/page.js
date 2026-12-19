@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Mail, MessageSquareText } from 'lucide-react'
 import { request } from '../../../lib/api'
@@ -183,7 +184,7 @@ export default function EmailSmsPage() {
                 <input aria-label="DLT template id" required placeholder="DLT template id" value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} className={input} />
                 <input aria-label="Template name" placeholder="Name" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} className={input} />
                 <textarea aria-label="Registered template text" required placeholder="Registered text, with {#var#} where the values go" value={tpl.body} onChange={(e) => setTpl({ ...tpl, body: e.target.value })} rows={3} className={`${input} sm:col-span-2`} />
-                <select aria-label="Template category" value={tpl.category} onChange={(e) => setTpl({ ...tpl, category: e.target.value })} className={input}>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                <SelectField aria-label="Template category" value={tpl.category} onChange={(e) => setTpl({ ...tpl, category: e.target.value })} className={input}>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
                 <div className="flex gap-2"><button disabled={busy} className={primary}>Save template</button><button type="button" onClick={() => setTpl({ ...tpl, channel: null })} className={ghost}>Cancel</button></div>
               </form>
             ) : <button onClick={() => setTpl({ ...tpl, channel: c.id })} className={`${ghost} mt-2`}>Add DLT template</button>}

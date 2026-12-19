@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FileText, Plus, Search } from 'lucide-react';
-import { Button, Card, EmptyState, LoadingSpinner, Modal } from '@webfudge/ui';
+import { Button, Card, EmptyState, LoadingSpinner, Modal, SelectField } from '@webfudge/ui';
 import docService, { DOC_TYPES, docTypeLabel, templateFor } from '../../lib/api/docService';
 
 const inputClass =
@@ -97,12 +97,12 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search docs" aria-label="Search docs" className={`${inputClass} pl-9`} />
         </div>
-        <select value={docType} onChange={(e) => setDocType(e.target.value)} aria-label="Filter by type" className={`${inputClass} w-auto`}>
+        <SelectField value={docType} onChange={(e) => setDocType(e.target.value)} aria-label="Filter by type" className={`${inputClass} w-auto`}>
           <option value="">All types</option>
           {DOC_TYPES.map((t) => (
             <option key={t.value} value={t.value}>{t.label}</option>
           ))}
-        </select>
+        </SelectField>
         {canCreate ? (
           <Button onClick={() => openCreate()}>
             <Plus className="mr-1.5 h-4 w-4" /> New doc
@@ -161,11 +161,11 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
         <form className="space-y-4" onSubmit={create}>
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink-2">Type</span>
-            <select value={form.docType} onChange={(e) => setForm((f) => ({ ...f, docType: e.target.value }))} className={inputClass}>
+            <SelectField value={form.docType} onChange={(e) => setForm((f) => ({ ...f, docType: e.target.value }))} className={inputClass}>
               {DOC_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink-2">Title</span>
@@ -181,7 +181,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
           {!projectId ? (
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink-2">Lives in</span>
-              <select value={form.scope} onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))} className={inputClass} required>
+              <SelectField value={form.scope} onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))} className={inputClass} required>
                 <option value="">Choose a project or workspace…</option>
                 {projects.length ? (
                   <optgroup label="Projects">
@@ -197,7 +197,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
                     ))}
                   </optgroup>
                 ) : null}
-              </select>
+              </SelectField>
               <span className="mt-1 block text-xs text-ink-2">Tasks can be created from lines of project docs.</span>
             </label>
           ) : null}

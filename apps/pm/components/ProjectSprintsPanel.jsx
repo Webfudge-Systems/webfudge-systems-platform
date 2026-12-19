@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Bar, BarChart, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Play, Plus, Flag, CheckCircle2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, CHART, CHART_AXIS } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, CHART, CHART_AXIS, Select } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const inputClass =
@@ -197,14 +197,7 @@ export default function ProjectSprintsPanel({ projectId }) {
               ) : null}
               {canPlan && sprint.status === 'active' ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <select className={`${inputClass} w-auto`} value={carryTo} onChange={(e) => setCarryTo(e.target.value)} aria-label="Move unfinished tasks to">
-                    <option value="backlog">Unfinished → backlog</option>
-                    {planned.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        Unfinished → {s.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={carryTo} onChange={(v) => setCarryTo(v)} options={[{ value: 'backlog', label: 'Unfinished → backlog' }, ...(planned).map((s) => ({ value: s.id, label: `Unfinished → ${s.name}` }))]} allowEmpty={false} aria-label="Move unfinished tasks to" />
                   <Button onClick={() => run(() => strapiClient.post(`/sprints/${sprint.id}/complete`, { data: { carryTo } }))} disabled={busy}>
                     <CheckCircle2 className="mr-1 h-4 w-4" aria-hidden />
                     Complete sprint

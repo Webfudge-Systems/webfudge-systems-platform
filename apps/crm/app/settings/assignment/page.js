@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import strapiClient from '../../../lib/strapiClient';
 import assignmentService, { ASSIGNMENT_STRATEGIES, MATCH_FIELDS } from '../../../lib/api/assignmentService';
@@ -66,13 +66,7 @@ function RuleForm({ initial, users, busy, onSave, onCancel }) {
         </label>
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-ink-2">How to pick the owner</span>
-          <select className={inputClass} value={draft.strategy} onChange={(e) => set({ strategy: e.target.value })}>
-            {ASSIGNMENT_STRATEGIES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <Select value={draft.strategy} onChange={(v) => set({ strategy: v })} options={[...(ASSIGNMENT_STRATEGIES).map((s) => ({ value: s.value, label: s.label }))]} allowEmpty={false} />
           <span className="mt-1 block text-xs text-ink-2">{ASSIGNMENT_STRATEGIES.find((s) => s.value === draft.strategy)?.hint}</span>
         </label>
       </div>

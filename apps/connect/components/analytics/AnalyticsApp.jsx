@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analyticsApi, inboxApi } from '../../lib/api'
 import CtwaReport from './CtwaReport'
@@ -130,14 +131,14 @@ export default function AnalyticsApp() {
               <input type="date" aria-label="To" value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className={field} />
             </>
           )}
-          <select aria-label="Channel" value={channelId} onChange={(e) => setChannelId(e.target.value)} className={field}>
+          <SelectField aria-label="Channel" value={channelId} onChange={(e) => setChannelId(e.target.value)} className={field}>
             <option value="">All channels</option>
             {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <select aria-label="Agent" value={agentId} onChange={(e) => setAgentId(e.target.value)} className={field}>
+          </SelectField>
+          <SelectField aria-label="Agent" value={agentId} onChange={(e) => setAgentId(e.target.value)} className={field}>
             <option value="">All agents</option>
             {agents.map((a) => <option key={a.id} value={a.id}>{[a.firstName, a.lastName].filter(Boolean).join(' ') || a.username}</option>)}
-          </select>
+          </SelectField>
         </div>
       </header>
 

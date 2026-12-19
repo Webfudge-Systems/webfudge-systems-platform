@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, Pencil, Plus, Target, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, SelectField } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 import goalService from '../../lib/api/goalService';
@@ -44,14 +44,14 @@ function ObjectiveForm({ initial, users, busy, onSave, onCancel }) {
       </label>
       <label className="text-sm md:col-span-2">
         <span className="mb-1 block font-medium text-ink-2">Owner</span>
-        <select className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
+        <SelectField className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
           <option value="">{initial ? 'Nobody' : 'Me'}</option>
           {users.map((u) => (
             <option key={u.id} value={u.id}>
               {userName(u)}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">Starts</span>
@@ -63,19 +63,19 @@ function ObjectiveForm({ initial, users, busy, onSave, onCancel }) {
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">Visible to</span>
-        <select className={inputClass} value={d.visibility} onChange={(e) => set('visibility', e.target.value)}>
+        <SelectField className={inputClass} value={d.visibility} onChange={(e) => set('visibility', e.target.value)}>
           <option value="organization">Everyone</option>
           <option value="private">Owner and admins</option>
-        </select>
+        </SelectField>
       </label>
       {initial ? (
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink-2">Status</span>
-          <select className={inputClass} value={d.status} onChange={(e) => set('status', e.target.value)}>
+          <SelectField className={inputClass} value={d.status} onChange={(e) => set('status', e.target.value)}>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
             <option value="archived">Archived</option>
-          </select>
+          </SelectField>
         </label>
       ) : null}
       <div className="flex items-end justify-end gap-2 md:col-span-6">
@@ -280,24 +280,24 @@ export default function GoalsPage() {
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink-2">Period</span>
-          <select className={inputClass} value={period} onChange={(e) => setPeriod(e.target.value)}>
+          <SelectField className={inputClass} value={period} onChange={(e) => setPeriod(e.target.value)}>
             <option value="">All periods</option>
             {periods.map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink-2">Status</span>
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <SelectField className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">Active and completed</option>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
             <option value="archived">Archived</option>
             <option value="all">All</option>
-          </select>
+          </SelectField>
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm text-ink-2">
           <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />

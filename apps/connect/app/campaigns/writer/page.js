@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Clock, Copy, PenLine } from 'lucide-react'
-import { PlanGate } from '@webfudge/ui'
+import { PlanGate, SelectField } from '@webfudge/ui'
 import { aiFeaturesApi } from '../../../lib/aiFeaturesApi'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
@@ -34,8 +34,8 @@ function Writer() {
           <Field label="Tone"><input className={input} value={f.tone} onChange={set('tone')} /></Field>
           <Field label="Offer or details (only facts you want used)"><input className={input} value={f.offer} onChange={set('offer')} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Category"><select className={input} value={f.category} onChange={set('category')}><option value="marketing">Marketing</option><option value="utility">Utility</option></select></Field>
-            <Field label="Variants per language"><select className={input} value={f.count} onChange={set('count')}>{[1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select></Field>
+            <Field label="Category"><SelectField className={input} value={f.category} onChange={set('category')}><option value="marketing">Marketing</option><option value="utility">Utility</option></SelectField></Field>
+            <Field label="Variants per language"><SelectField className={input} value={f.count} onChange={set('count')}>{[1, 2, 3].map((n) => <option key={n}>{n}</option>)}</SelectField></Field>
           </div>
         </div>
         <fieldset className="flex flex-wrap gap-3"><legend className="mb-1 text-sm font-medium">Languages</legend>

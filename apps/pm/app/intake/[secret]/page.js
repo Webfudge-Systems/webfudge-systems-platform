@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectField } from '@webfudge/ui';
 /**
  * Public intake form (W13). No login. Submits to the API, which creates a task in the project.
  * The hidden "website" field is a honeypot; startedAt lets the API drop instant (bot) submissions.
@@ -17,14 +18,14 @@ function Field({ f, value, error, onChange }) {
   if (f.type === 'textarea') control = <textarea rows={5} {...common} />;
   else if (f.type === 'select')
     control = (
-      <select {...common}>
+      <SelectField {...common}>
         <option value="">Choose…</option>
         {f.options.map((o) => (
           <option key={o} value={o}>
             {o}
           </option>
         ))}
-      </select>
+      </SelectField>
     );
   else control = <input type={{ phone: 'tel' }[f.type] || f.type} {...common} />;
   return (

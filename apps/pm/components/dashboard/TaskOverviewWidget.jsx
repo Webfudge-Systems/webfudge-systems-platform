@@ -2,7 +2,7 @@
 
 import { EmptyState } from '@webfudge/ui';
 import { CheckSquare } from 'lucide-react';
-import { DashboardInsightShell, InsightCountBadge, CHART } from '@webfudge/ui';
+import { DashboardInsightShell, CHART } from '@webfudge/ui';
 import TaskActivityAreaChart from './TaskActivityAreaChart';
 
 const SEGMENTS = [
@@ -42,7 +42,7 @@ function TaskDonutChart({ stats }) {
   });
 
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex items-center gap-6">
       <div className="relative shrink-0" style={{ width: DONUT_SIZE, height: DONUT_SIZE }}>
         <svg width={DONUT_SIZE} height={DONUT_SIZE} viewBox="0 0 120 120" className="block" aria-hidden>
           <circle cx="60" cy="60" r={RADIUS} fill="none" stroke={CHART.canvas2} strokeWidth={STROKE} />
@@ -64,20 +64,21 @@ function TaskDonutChart({ stats }) {
           )}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-2xl font-semibold tabular-nums leading-none text-ink">{total}</span>
+          <span className="text-3xl font-semibold tabular-nums leading-none text-ink">{total}</span>
           <span className="mt-1 text-xs text-ink-3">tasks</span>
         </div>
       </div>
 
-      <ul className="min-w-0 flex-1 space-y-1.5">
+      <ul className="min-w-0 flex-1 divide-y divide-line">
         {arcs.map((arc) => (
-          <li key={arc.key} className="flex items-center justify-between gap-2 text-sm">
+          <li key={arc.key} className="flex items-center justify-between gap-2 py-2 text-sm first:pt-0 last:pb-0">
             <span className="flex min-w-0 items-center gap-2">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: arc.color }} aria-hidden />
               <span className="truncate text-ink-2">{arc.label}</span>
             </span>
-            <span className={`shrink-0 rounded-pill px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${arc.pill}`}>
-              {arc.value} · {arc.percent}%
+            <span className="shrink-0 tabular-nums">
+              <span className="font-semibold text-ink">{arc.value}</span>
+              <span className="ml-2 text-xs text-ink-3">{arc.percent}%</span>
             </span>
           </li>
         ))}
@@ -94,8 +95,8 @@ export default function TaskOverviewWidget({ stats, tasks = [], className = '' }
     <DashboardInsightShell
       className={className}
       title="Task Overview"
-      badge={total > 0 ? <InsightCountBadge tone="orange">{total}</InsightCountBadge> : null}
-      subtitle="Status breakdown"
+      subtitle="Status breakdown and weekly activity"
+      viewAllHref="/my-tasks"
     >
       {total === 0 ? (
         <EmptyState
@@ -105,7 +106,7 @@ export default function TaskOverviewWidget({ stats, tasks = [], className = '' }
           className="py-5"
         />
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <TaskDonutChart stats={stats} />
           <TaskActivityAreaChart tasks={tasks} days={7} />
         </div>

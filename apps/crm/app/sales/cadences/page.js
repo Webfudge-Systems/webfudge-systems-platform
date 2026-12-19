@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUp, CalendarDays, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import cadenceService, { STEP_TYPE_LABELS, STOP_REASON_LABELS } from '../../../lib/api/cadenceService';
 import { canWriteCRM } from '../../../lib/rbac';
@@ -28,11 +28,11 @@ function StepEditor({ step, index, count, channels, onChange, onMove, onRemove }
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-ink-2">Day</span>
         <input type="number" min={1} max={90} value={step.day} onChange={(e) => onChange({ day: Number(e.target.value) })} className="w-16 rounded-lg border border-line px-2 py-1 text-sm" aria-label="Day" />
-        <select value={step.type} onChange={(e) => onChange({ type: e.target.value })} className="rounded-lg border border-line px-2 py-1 text-sm" aria-label="Step type">
+        <SelectField value={step.type} onChange={(e) => onChange({ type: e.target.value })} className="rounded-lg border border-line px-2 py-1 text-sm" aria-label="Step type">
           {Object.entries(STEP_TYPE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}{channels.find((c) => c.key === k && c.available === false) ? ' (not available yet)' : ''}</option>
           ))}
-        </select>
+        </SelectField>
         <div className="ml-auto flex gap-1">
           <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="p-1 text-ink-3 hover:text-ink-2 disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-4 w-4" /></button>
           <button type="button" disabled={index === count - 1} onClick={() => onMove(1)} className="p-1 text-ink-3 hover:text-ink-2 disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-4 w-4" /></button>

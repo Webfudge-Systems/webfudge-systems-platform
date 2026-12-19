@@ -1,4 +1,4 @@
-import { fetchProjectDirectoryUsers } from './messageService';
+import { fetchProjectDirectoryUsers } from './pmUsers';
 
 /** Organization roster for @mentions in PM chats. */
 export async function fetchChatMentionUsers() {

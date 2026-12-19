@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, RefreshCw, RotateCcw } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import leadCaptureService from '../../../lib/api/leadCaptureService';
 import { buildFormSnippet, sampleRequest } from '../../../lib/leadCaptureSnippet';
@@ -267,14 +267,14 @@ function EventLog({ events, sources }) {
     <Card className="border border-line p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Recent events</h2>
-        <select className={`${inputClass} w-auto`} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by source">
+        <SelectField className={`${inputClass} w-auto`} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by source">
           <option value="">All sources</option>
           {sources.map((s) => (
             <option key={s.key} value={s.key}>
               {s.label}
             </option>
           ))}
-        </select>
+        </SelectField>
       </div>
       {rows.length ? (
         <div className="overflow-x-auto">

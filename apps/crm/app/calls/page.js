@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import callingService, { errorMessage } from '../../lib/api/callingService';
 import { CallDetails, CallIcon, STATUS_LABEL, STATUS_TONE, duration, when } from '../../components/CallPanel';
@@ -67,9 +67,9 @@ export default function CallsPage() {
           <div className="flex items-center justify-between gap-3">
             <label className="text-sm text-ink-2">
               Period{' '}
-              <select className={selectClass} value={days} onChange={(e) => { setDays(Number(e.target.value)); setPage(1); }}>
+              <SelectField className={selectClass} value={days} onChange={(e) => { setDays(Number(e.target.value)); setPage(1); }}>
                 {[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}
-              </select>
+              </SelectField>
             </label>
             <Link href="/settings/calling" className="text-sm font-medium text-accent hover:underline">Calling settings</Link>
           </div>
@@ -96,13 +96,13 @@ export default function CallsPage() {
           <Card className="border border-line p-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <h2 className="mr-auto text-base font-semibold text-ink">Call log</h2>
-              <select className={selectClass} aria-label="Direction" value={filters.direction} onChange={(e) => { setFilters({ ...filters, direction: e.target.value }); setPage(1); }}>
+              <SelectField className={selectClass} aria-label="Direction" value={filters.direction} onChange={(e) => { setFilters({ ...filters, direction: e.target.value }); setPage(1); }}>
                 <option value="">All calls</option><option value="outbound">Outgoing</option><option value="inbound">Incoming</option>
-              </select>
-              <select className={selectClass} aria-label="Status" value={filters.status} onChange={(e) => { setFilters({ ...filters, status: e.target.value }); setPage(1); }}>
+              </SelectField>
+              <SelectField className={selectClass} aria-label="Status" value={filters.status} onChange={(e) => { setFilters({ ...filters, status: e.target.value }); setPage(1); }}>
                 <option value="">Any status</option>
                 {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
+              </SelectField>
             </div>
             {list.calls.length ? (
               <ul className="divide-y divide-line">

@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { broadcastsApi, inboxApi } from '../../lib/api'
@@ -66,29 +67,29 @@ function Composer({ channels, onCreated, onCancel }) {
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Name"><input required className={input} value={f.name} onChange={set('name')} placeholder="Diwali offer" /></Field>
         <Field label="WhatsApp number">
-          <select className={input} value={f.channelId} onChange={set('channelId')} required>
+          <SelectField className={input} value={f.channelId} onChange={set('channelId')} required>
             {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </SelectField>
         </Field>
       </div>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold">Audience</legend>
-        <select className={input} value={f.audienceType} onChange={set('audienceType')} aria-label="Audience type">
+        <SelectField className={input} value={f.audienceType} onChange={set('audienceType')} aria-label="Audience type">
           <option value="filter">Grow contacts (filter)</option>
           <option value="saved_view" disabled={!views.length}>Saved view{views.length ? '' : ' (none saved)'}</option>
           <option value="csv">Upload CSV</option>
-        </select>
+        </SelectField>
         {f.audienceType === 'filter' && (
           <div className="grid gap-3 md:grid-cols-3">
-            <Field label="Source"><select className={input} value={f.source} onChange={set('source')}><option value="">Any</option>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select></Field>
+            <Field label="Source"><SelectField className={input} value={f.source} onChange={set('source')}><option value="">Any</option>{SOURCES.map((s) => <option key={s}>{s}</option>)}</SelectField></Field>
             <Field label="City"><input className={input} value={f.city} onChange={set('city')} /></Field>
             <Field label="Search name / phone / email"><input className={input} value={f.search} onChange={set('search')} /></Field>
           </div>
         )}
         {f.audienceType === 'saved_view' && (
           <Field label="Saved view" hint="Only the simple field filters of a view are used (status, source, city, state, country, assigned to).">
-            <select className={input} value={f.savedViewId} onChange={set('savedViewId')} required><option value="">Choose…</option>{views.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
+            <SelectField className={input} value={f.savedViewId} onChange={set('savedViewId')} required><option value="">Choose…</option>{views.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</SelectField>
           </Field>
         )}
         {f.audienceType === 'csv' && (
@@ -116,19 +117,19 @@ function Composer({ channels, onCreated, onCancel }) {
           <Field label="Template id"><input required className={input} value={f.templateId} onChange={set('templateId')} /></Field>
           <Field label="Template name"><input className={input} value={f.templateName} onChange={set('templateName')} /></Field>
           <Field label="Language"><input className={input} value={f.language} onChange={set('language')} /></Field>
-          <Field label="Category"><select className={input} value={f.category} onChange={set('category')}><option>marketing</option><option>utility</option></select></Field>
+          <Field label="Category"><SelectField className={input} value={f.category} onChange={set('category')}><option>marketing</option><option>utility</option></SelectField></Field>
         </div>
         <div className="space-y-2">
           {f.vars.map((v, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="w-12 text-sm text-ink-2">{`{{${i + 1}}}`}</span>
-              <select className={`${input} max-w-[10rem]`} value={v.source} onChange={(e) => setVar(i, { source: e.target.value, value: e.target.value === 'field' ? 'firstName' : '' })}>
+              <SelectField className={`${input} max-w-[10rem]`} value={v.source} onChange={(e) => setVar(i, { source: e.target.value, value: e.target.value === 'field' ? 'firstName' : '' })}>
                 <option value="field">Contact field</option><option value="static">Fixed text</option>{csvCols.length > 0 && <option value="csv">CSV column</option>}
-              </select>
+              </SelectField>
               {v.source === 'field' ? (
-                <select className={input} value={v.value} onChange={(e) => setVar(i, { value: e.target.value })}>{FIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                <SelectField className={input} value={v.value} onChange={(e) => setVar(i, { value: e.target.value })}>{FIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
               ) : v.source === 'csv' ? (
-                <select className={input} value={v.value} onChange={(e) => setVar(i, { value: e.target.value })}><option value="">Choose…</option>{csvCols.map((c) => <option key={c}>{c}</option>)}</select>
+                <SelectField className={input} value={v.value} onChange={(e) => setVar(i, { value: e.target.value })}><option value="">Choose…</option>{csvCols.map((c) => <option key={c}>{c}</option>)}</SelectField>
               ) : (
                 <input className={input} value={v.value} onChange={(e) => setVar(i, { value: e.target.value })} />
               )}
@@ -141,7 +142,7 @@ function Composer({ channels, onCreated, onCancel }) {
 
       <fieldset className="grid gap-3 md:grid-cols-3">
         <Field label="When">
-          <select className={input} value={f.when} onChange={set('when')}><option value="now">Send now</option><option value="later">Schedule</option><option value="draft">Save as draft</option></select>
+          <SelectField className={input} value={f.when} onChange={set('when')}><option value="now">Send now</option><option value="later">Schedule</option><option value="draft">Save as draft</option></SelectField>
         </Field>
         {f.when === 'later' && <Field label="Send at"><input type="datetime-local" required className={input} value={f.scheduledAt} onChange={set('scheduledAt')} /></Field>}
         <Field label="Messages per minute" hint="Keep within your number's messaging tier."><input type="number" min="1" max="1000" className={input} value={f.throttle} onChange={set('throttle')} /></Field>

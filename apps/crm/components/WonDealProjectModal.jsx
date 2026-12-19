@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Modal, Button, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Modal, Button, Select, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import { getPmAppBaseUrl } from '../lib/pmAppUrl';
 
@@ -86,15 +86,17 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="space-y-1">
               <span className="text-sm font-medium text-ink-2">Project template</span>
-              <select className={selectCls} value={templateKey} onChange={(e) => setTemplateKey(e.target.value)} disabled={busy}>
-                {IS_SAAS_PLATFORM && dealId ? <option value={AI_PLAN}>Plan with Fudge AI (from the deal and its SOW)</option> : null}
-                <option value="">Blank project</option>
-                {templates.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.name} ({t.taskCount} tasks)
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={templateKey}
+                onChange={(v) => setTemplateKey(v)}
+                allowEmpty
+                placeholder="Blank project"
+                disabled={busy}
+                options={[
+                  ...(IS_SAAS_PLATFORM && dealId ? [{ value: AI_PLAN, label: 'Plan with Fudge AI (from the deal and its SOW)' }] : []),
+                  ...templates.map((t) => ({ value: t.key, label: `${t.name} (${t.taskCount} tasks)` })),
+                ]}
+              />
             </label>
             <label className="space-y-1">
               <span className="text-sm font-medium text-ink-2">Start date</span>
@@ -122,11 +124,7 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
 
         <label className="block space-y-1">
           <span className="text-sm font-medium text-ink-2">Invoice</span>
-          <select className={selectCls} value={invoicePlan} onChange={(e) => setInvoicePlan(e.target.value)} disabled={busy}>
-            <option value="full">Draft invoice for the full deal value</option>
-            <option value="split50">Two drafts: 50% advance now, 50% on delivery</option>
-            <option value="none">No invoice</option>
-          </select>
+          <Select value={invoicePlan} onChange={(v) => setInvoicePlan(v)} options={[{ value: 'full', label: 'Draft invoice for the full deal value' }, { value: 'split50', label: 'Two drafts: 50% advance now, 50% on delivery' }, { value: 'none', label: 'No invoice' }]} allowEmpty={false} disabled={busy} />
           <span className="block text-xs text-ink-2">Drafts are not sent. Review them under Clients → Invoices.</span>
         </label>
       </div>

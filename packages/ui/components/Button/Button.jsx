@@ -21,7 +21,7 @@ export function Button({
 
   const sizes = {
     sm: 'px-3.5 py-1.5 text-[13px]',
-    md: 'px-5 py-2 text-sm',
+    md: 'h-10 px-5 text-[13px]',
     lg: 'px-6 py-3 text-base',
   }
 

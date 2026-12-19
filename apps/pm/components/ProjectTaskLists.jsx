@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Button } from '@webfudge/ui'
+import { Button, SelectField } from '@webfudge/ui'
 import { ArrowDown, ArrowUp, Check, ChevronDown, FolderInput, Pencil, Plus, Trash2, X } from 'lucide-react'
 import taskListService from '../lib/api/taskListService'
 import taskService from '../lib/api/taskService'
@@ -237,7 +237,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
                         {canEdit && lists.length > 1 ? (
                           <label className="relative flex items-center">
                             <FolderInput className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-ink-3" />
-                            <select
+                            <SelectField
                               value={list.id}
                               disabled={busy}
                               onChange={(e) => moveTask(task, Number(e.target.value))}
@@ -249,7 +249,7 @@ export default function ProjectTaskLists({ projectId, tasks = [], tasksLoading =
                                   {l.id === list.id ? `In: ${l.name}` : `Move to ${l.name}`}
                                 </option>
                               ))}
-                            </select>
+                            </SelectField>
                           </label>
                         ) : null}
                       </div>
