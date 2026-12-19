@@ -202,10 +202,8 @@ export default function RetainersPage() {
       <PMPageHeader
         title="Retainers"
         subtitle="Monthly client retainers: hours or deliverables used vs contracted. Account managers are alerted at 80% and 100%."
-        breadcrumb={[
-          { label: 'Dashboard', href: '/' },
-          { label: 'Retainers', href: '/retainers' },
-        ]}
+        showBack={false}
+        hideBreadcrumb
       />
       {rows && rows.length ? (
         <DashboardKpiRow

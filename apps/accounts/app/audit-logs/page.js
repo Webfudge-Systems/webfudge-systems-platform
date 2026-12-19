@@ -38,8 +38,7 @@ import {
   ownerDisplayFromUser,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow,
-} from '@webfudge/ui'
+  TableEmptyBelow, Select } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { auditService } from '../../lib/api'
 
@@ -982,31 +981,13 @@ export default function AuditLogsPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Primary filters</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <FilterField label="Date range">
-                <select value={dateRange} onChange={(e) => setDateRange(e.target.value)} className={selectClassName}>
-                  <option value="all">All dates</option>
-                  <option value="today">Today</option>
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                </select>
+                <Select value={dateRange} onChange={(v) => setDateRange(v)} options={[{ value: 'all', label: 'All dates' }, { value: 'today', label: 'Today' }, { value: '7d', label: 'Last 7 days' }, { value: '30d', label: 'Last 30 days' }]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Module">
-                <select value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All modules</option>
-                  {filterOptions.modules.map((item) => (
-                    <option key={item} value={item}>
-                      {item.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
+                <Select value={moduleFilter} onChange={(v) => setModuleFilter(v)} options={[{ value: 'all', label: 'All modules' }, ...(filterOptions.modules).map((item) => ({ value: item, label: item.toUpperCase() }))]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Severity">
-                <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All severities</option>
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                <Select value={severityFilter} onChange={(v) => setSeverityFilter(v)} options={[{ value: 'all', label: 'All severities' }, { value: 'critical', label: 'Critical' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Search">
                 <Input
@@ -1024,43 +1005,16 @@ export default function AuditLogsPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Secondary filters</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <FilterField label="User">
-                <select value={actorFilter} onChange={(e) => setActorFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All users</option>
-                  {filterOptions.actors.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                <Select value={actorFilter} onChange={(v) => setActorFilter(v)} options={[{ value: 'all', label: 'All users' }, ...(filterOptions.actors).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Action">
-                <select value={actionFilter} onChange={(e) => setActionFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All actions</option>
-                  {filterOptions.actions.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                <Select value={actionFilter} onChange={(v) => setActionFilter(v)} options={[{ value: 'all', label: 'All actions' }, ...(filterOptions.actions).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Entity">
-                <select value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All entity types</option>
-                  {filterOptions.entities.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                <Select value={entityFilter} onChange={(v) => setEntityFilter(v)} options={[{ value: 'all', label: 'All entity types' }, ...(filterOptions.entities).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
               </FilterField>
               <FilterField label="Event type">
-                <select value={eventTypeFilter} onChange={(e) => setEventTypeFilter(e.target.value)} className={selectClassName}>
-                  <option value="all">All event types ({counts.total})</option>
-                  <option value="authentication">Authentication ({counts.auth})</option>
-                  <option value="access">User &amp; role changes ({counts.access})</option>
-                  <option value="data-change">Data changes ({counts.dataChange})</option>
-                  <option value="workspace">Other / workspace</option>
-                </select>
+                <Select value={eventTypeFilter} onChange={(v) => setEventTypeFilter(v)} options={[{ value: 'all', label: `All event types (${counts.total})` }, { value: 'authentication', label: `Authentication (${counts.auth})` }, { value: 'access', label: `User &amp; role changes (${counts.access})` }, { value: 'data-change', label: `Data changes (${counts.dataChange})` }, { value: 'workspace', label: 'Other / workspace' }]} allowEmpty={false} />
               </FilterField>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import customFieldService, { CUSTOM_FIELD_ENTITIES, CUSTOM_FIELD_TYPES } from '../../../lib/api/customFieldService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -178,13 +178,7 @@ export default function CustomFieldsSettingsPage() {
               <label className="mb-1 block text-sm font-medium text-ink-2" htmlFor="cf-new-type">
                 Type
               </label>
-              <select id="cf-new-type" className={inputClass} value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))}>
-                {CUSTOM_FIELD_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draft.type} onChange={(v) => setDraft((d) => ({ ...d, type: v }))} options={[...(CUSTOM_FIELD_TYPES).map((t) => ({ value: t.value, label: t.label }))]} allowEmpty={false} id="cf-new-type" />
             </div>
             <div className="flex flex-wrap items-center gap-4 md:col-span-3">
               <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">

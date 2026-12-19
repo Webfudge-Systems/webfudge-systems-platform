@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Select } from '@webfudge/ui'
 import { Plus, Play } from 'lucide-react'
 import { recurringApi, customersApi, itemsApi } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -56,8 +57,8 @@ export default function RecurringPage() {
       <Modal open={open} onClose={() => setOpen(false)} title="New recurring invoice" footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={busy} onClick={save}>Create</Button></>}>
         <div className="space-y-3">
           <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Monthly retainer — Acme" /></Field>
-          <Field label="Customer"><select className={inputCls} value={f.customerId} onChange={(e) => setF({ ...f, customerId: e.target.value })}><option value="">Select…</option>{(customers.data?.data || []).map((c) => <option key={c.id} value={c.id}>{c.company || c.name}</option>)}</select></Field>
-          <Field label="Item"><select className={inputCls} value={f.itemId} onChange={(e) => setF({ ...f, itemId: e.target.value })}><option value="">Select…</option>{(items.data?.data || []).map((c) => <option key={c.id} value={c.id}>{c.name} ({money(c.rate)})</option>)}</select></Field>
+          <Field label="Customer"><Select value={f.customerId} onChange={(v) => setF({ ...f, customerId: v })} options={[...((customers.data?.data || [])).map((c) => ({ value: c.id, label: c.company || c.name }))]} placeholder='Select…' /></Field>
+          <Field label="Item"><Select value={f.itemId} onChange={(v) => setF({ ...f, itemId: v })} options={[...((items.data?.data || [])).map((c) => ({ value: c.id, label: `${c.name} (${money(c.rate)})` }))]} placeholder='Select…' /></Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="Quantity"><input type="number" min="1" className={inputCls} value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field>
             <Field label="Repeats"><select className={inputCls} value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}>{FREQ.map((x) => <option key={x}>{x}</option>)}</select></Field>
