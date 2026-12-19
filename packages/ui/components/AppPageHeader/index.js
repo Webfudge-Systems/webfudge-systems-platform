@@ -42,6 +42,7 @@ export function AppPageHeader({
   title,
   subtitle,
   breadcrumb = [],
+  hideContext = false,
   showSearch = false,
   showActions = false,
   showProfile = true,
@@ -71,6 +72,7 @@ export function AppPageHeader({
       titleClassName={titleClassName}
       subtitle={subtitle}
       breadcrumb={breadcrumb}
+      hideContext={hideContext}
       showSearch={showSearch}
       showActions={showActions}
       showProfile={showProfile}

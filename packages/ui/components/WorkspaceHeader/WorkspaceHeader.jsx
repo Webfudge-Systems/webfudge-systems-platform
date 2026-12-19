@@ -32,6 +32,7 @@ export function WorkspaceHeader({
   title,
   subtitle,
   breadcrumb = [],
+  hideContext = false,
   showSearch = false,
   showActions = false,
   showProfile = true,
@@ -236,6 +237,14 @@ export function WorkspaceHeader({
   const profileMenuIconClass = 'h-[18px] w-[18px] shrink-0 text-brand-text-light stroke-[2.2]'
   const handleBack = onBack ?? (() => router.back())
 
+  // Quiet context line (today's date and the active workspace) for pages with no breadcrumb row.
+  const contextLine = [
+    new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }),
+    currentOrg?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <Card variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
       <div className="flex items-center justify-between">
@@ -266,11 +275,15 @@ export function WorkspaceHeader({
                 </div>
               ))}
             </div>
+          ) : !hideContext ? (
+            <p className="mb-1 max-w-[18rem] truncate whitespace-nowrap text-xs text-ink-3" suppressHydrationWarning>
+              {contextLine}
+            </p>
           ) : null}
           <h1
             className={
               titleClassName ||
-              'text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
+              'whitespace-nowrap text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
             }
           >
             {title}
