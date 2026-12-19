@@ -20,8 +20,7 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow,
-} from '@webfudge/ui'
+  TableEmptyBelow, Select } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import DepartmentPillMultiSelect from '../../components/DepartmentPillMultiSelect'
 import TransferUserSelect from '../../components/TransferUserSelect'
@@ -868,18 +867,7 @@ export default function UsersPage() {
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-ink-2">Role</label>
-            <select
-              value={inviteRoleSelection}
-              onChange={(e) => setInviteRoleSelection(e.target.value)}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
-            >
-              {roles.map((role) => (
-                <option key={roleOptionValue(role)} value={roleOptionValue(role)}>
-                  {role.name}
-                  {role?.isSystem === false ? ' · Custom' : ''}
-                </option>
-              ))}
-            </select>
+            <Select value={inviteRoleSelection} onChange={(v) => setInviteRoleSelection(v)} options={[...(roles).map((role) => ({ value: roleOptionValue(role), label: `${role.name} ${role?.isSystem === false ? ' · Custom' : ''}` }))]} allowEmpty={false} />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-ink-2">Departments</label>
@@ -1002,18 +990,7 @@ export default function UsersPage() {
           ) : null}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-ink-2">Role</label>
-            <select
-              value={editRoleSelection}
-              onChange={(e) => setEditRoleSelection(e.target.value)}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
-            >
-              {roles.map((role) => (
-                <option key={roleOptionValue(role)} value={roleOptionValue(role)}>
-                  {role.name}
-                  {role?.isSystem === false ? ' · Custom' : ''}
-                </option>
-              ))}
-            </select>
+            <Select value={editRoleSelection} onChange={(v) => setEditRoleSelection(v)} options={[...(roles).map((role) => ({ value: roleOptionValue(role), label: `${role.name} ${role?.isSystem === false ? ' · Custom' : ''}` }))]} allowEmpty={false} />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-ink-2">Departments</label>
@@ -1027,17 +1004,10 @@ export default function UsersPage() {
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-ink-2">Status</label>
-            <select
-              value={editStatus}
-              onChange={(e) => {
-                setEditStatus(e.target.value)
-                if (e.target.value !== 'suspended') setEditTransferToUserId('')
-              }}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
-            >
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
-            </select>
+            <Select value={editStatus} onChange={(v) => {
+                setEditStatus(v)
+                if (v !== 'suspended') setEditTransferToUserId('')
+              }} options={[{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }]} allowEmpty={false} />
           </div>
           {editRequiresTransfer ? (
             <TransferUserSelect

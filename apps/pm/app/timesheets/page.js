@@ -1,19 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Download, Lock, Plus, Send, X } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Check, ChevronLeft, ChevronRight, ClipboardList, Download, Lock, Plus, Send, X } from 'lucide-react';
+import { Button, Card, KPICard, LoadingSpinner, Select, Input, Table, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import taskService from '../../lib/api/taskService';
 import timesheetService, { addDays, downloadCsv, mondayOf, ymd } from '../../lib/api/timesheetService';
 
-const inputClass =
- 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const cellClass =
- 'w-16 rounded-md border border-line px-2 py-1.5 text-right text-sm tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:border-transparent disabled:bg-transparent';
+ 'h-10 w-[4.5rem] rounded-ctl border border-line bg-white px-2 text-right text-[13px] tabular-nums hover:border-ink-3 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:border-transparent disabled:bg-transparent';
 
 const STATUS = {
-  draft: { label: 'Draft', cls: 'bg-canvas text-ink-2' },
+  draft: { label: 'Draft', cls: 'bg-canvas-2 text-ink-2' },
   submitted: { label: 'Submitted, waiting for approval', cls: 'bg-sand-soft text-sand-ink' },
   approved: { label: 'Approved', cls: 'bg-sage text-sage-ink' },
   rejected: { label: 'Sent back', cls: 'bg-rose-soft text-rose-ink' },
@@ -22,12 +21,7 @@ const fmtH = (h) => (Number(h) || 0).toLocaleString('en-IN', { maximumFractionDi
 const dayLabel = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
 
 function Banner({ tone = 'error', children }) {
-  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
-  return (
-    <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
-      {children}
-    </p>
-  );
+  return <InlineNotice tone={tone === 'error' ? 'error' : 'success'}>{children}</InlineNotice>;
 }
 
 /** Rows (one per task) from the week's entries plus rows the user added. */
@@ -175,42 +169,171 @@ function WeekTab({ initialWeek }) {
   };
 
   const st = STATUS[status] || STATUS.draft;
+  const todayKey = ymd(new Date());
+  const isWeekend = (d) => {
+    const g = new Date(`${d}T00:00:00`).getDay();
+    return g === 0 || g === 6;
+  };
+  const rangeLabel = `${new Date(`${weekStart}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – ${new Date(`${addDays(weekStart, 6)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const isThisWeek = weekStart === ymd(mondayOf());
+  const addOptions = tasks
+    .filter((t) => !rows.some((r) => r.taskId === t.id))
+    .map((t) => ({ value: String(t.id), label: `${t.name}${t.project ? ` · ${t.project}` : ''}` }));
+  const canSubmit = canEdit && !busy && total > 0;
+
+  const dayColumns = days.map((d) => {
+    const weekend = isWeekend(d);
+    const today = d === todayKey;
+    return {
+      key: `d-${d}`,
+      label: (
+        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-[13px] ${today ? 'bg-accent font-semibold text-white' : weekend ? 'text-ink-3' : 'font-medium text-ink-2'}`}>
+          {dayLabel(d)}
+        </span>
+      ),
+      headerClassName: `!text-right ${weekend ? 'bg-canvas/70' : ''}`,
+      className: `text-right ${weekend ? 'bg-canvas/70' : ''}`,
+      render: (_v, r) => {
+        const key = `${r.taskId}|${d}`;
+        const value = key in drafts ? drafts[key] : r.hours[d] ? String(r.hours[d]) : '';
+        return (
+          <input
+            className={`${cellClass} ${today ? 'border-accent/50' : ''}`}
+            inputMode="decimal"
+            value={value}
+            placeholder={canEdit ? '–' : ''}
+            disabled={!canEdit}
+            aria-label={`${r.name} ${d}`}
+            onChange={(e) => setDrafts((x) => ({ ...x, [key]: e.target.value }))}
+            onBlur={() => saveCell(r, d)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        );
+      },
+    };
+  });
+
+  const columns = [
+    {
+      key: 'name',
+      label: 'Task',
+      className: 'min-w-[16rem]',
+      render: (_v, r) => (
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-semibold text-ink">{r.name}</p>
+          {r.project ? <p className="truncate text-[13px] text-ink-3">{r.project}</p> : null}
+        </div>
+      ),
+    },
+    {
+      key: 'billable',
+      label: 'Billable',
+      render: (_v, r) => (
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-[var(--color-accent,#ff6a00)]"
+          checked={r.billable}
+          disabled={!canEdit}
+          onChange={() => toggleBillable(r)}
+          aria-label={`${r.name} billable`}
+        />
+      ),
+    },
+    ...dayColumns,
+    {
+      key: 'total',
+      label: 'Total',
+      headerClassName: '!text-right',
+      className: 'text-right',
+      render: (_v, r) => <span className="text-[14px] font-semibold tabular-nums text-ink">{fmtH(Object.values(r.hours).reduce((a, b) => a + b, 0))}</span>,
+    },
+  ];
+
+  const footer = (
+    <tr className="text-[14px] font-semibold text-ink">
+      <td className="px-4 py-3" colSpan={2}>
+        Total <span className="ml-2 text-[13px] font-normal text-ink-3">{fmtH(billable)} h billable</span>
+      </td>
+      {dayTotals.map((t, i) => (
+        <td key={days[i]} className={`px-4 py-3 text-right tabular-nums ${isWeekend(days[i]) ? 'bg-canvas/70' : ''}`}>
+          {t ? fmtH(t) : <span className="font-normal text-ink-3">–</span>}
+        </td>
+      ))}
+      <td className="px-4 py-3 text-right tabular-nums">{fmtH(total)}</td>
+    </tr>
+  );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
+        <div className="inline-flex items-center gap-1 rounded-pill bg-white p-1 shadow-card" role="group" aria-label="Week">
+          <button
+            type="button"
+            onClick={() => setWeekStart((w) => addDays(w, -7))}
+            aria-label="Previous week"
+            className="grid h-8 w-8 place-items-center rounded-pill text-ink-2 transition-colors hover:bg-canvas hover:text-ink"
+          >
             <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="min-w-[11rem] text-center text-sm font-medium text-ink">
-            {new Date(`${weekStart}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} –{' '}
-            {new Date(`${addDays(weekStart, 6)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
-          </span>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, 7))} aria-label="Next week">
+          </button>
+          <span className="min-w-[11rem] px-2 text-center text-[13px] font-semibold tabular-nums text-ink">{rangeLabel}</span>
+          <button
+            type="button"
+            onClick={() => setWeekStart((w) => addDays(w, 7))}
+            aria-label="Next week"
+            className="grid h-8 w-8 place-items-center rounded-pill text-ink-2 transition-colors hover:bg-canvas hover:text-ink"
+          >
             <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart(ymd(mondayOf()))}>
-            This week
-          </Button>
+          </button>
         </div>
-        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${st.cls}`}>
-          {status === 'approved' || status === 'submitted' ? <Lock className="h-3 w-3" aria-hidden /> : null}
+        <Button variant="outline" rounded="pill" onClick={() => setWeekStart(ymd(mondayOf()))} disabled={isThisWeek} className={isThisWeek ? '!opacity-100 !text-ink-3' : ''}>
+          This week
+        </Button>
+        <span className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[13px] font-medium ${st.cls}`}>
+          {status === 'approved' || status === 'submitted' ? <Lock className="h-3.5 w-3.5" aria-hidden /> : null}
           {st.label}
         </span>
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" onClick={exportWeek} disabled={!rows.length}>
-            <Download className="mr-1 h-4 w-4" aria-hidden />
-            CSV
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" onClick={exportWeek} disabled={!rows.length} className={!rows.length ? '!opacity-100 !text-ink-3' : ''}>
+            <Download className="mr-1.5 h-4 w-4" aria-hidden />
+            Export CSV
           </Button>
           {canEdit ? (
-            <Button onClick={submit} disabled={busy || !total}>
-              <Send className="mr-1 h-4 w-4" aria-hidden />
+            <Button onClick={submit} disabled={!canSubmit} className={!canSubmit ? '!bg-canvas-2 !text-ink-3 !opacity-100' : ''}>
+              <Send className="mr-1.5 h-4 w-4" aria-hidden />
               Submit week
             </Button>
           ) : null}
         </div>
       </div>
+
+      {week ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <KPICard
+            title="Hours this week"
+            value={fmtH(total)}
+            subtitle={`${rows.length} ${rows.length === 1 ? 'task' : 'tasks'}`}
+            trend={dayTotals.some(Boolean) ? dayTotals : undefined}
+          />
+          <KPICard
+            title="Billable"
+            value={fmtH(billable)}
+            subtitle={total ? `${ratioPercent(billable, total)}% of logged hours` : 'No hours yet'}
+            progress={ratioPercent(billable, total)}
+          />
+          <KPICard
+            title="Non-billable"
+            value={fmtH(Math.max(0, total - billable))}
+            subtitle="Internal and unpaid time"
+            progress={ratioPercent(Math.max(0, total - billable), total)}
+          />
+          <KPICard
+            title="Days logged"
+            value={dayTotals.filter(Boolean).length}
+            subtitle={`of ${days.length} days`}
+            progress={ratioPercent(dayTotals.filter(Boolean).length, days.length)}
+          />
+        </div>
+      ) : null}
 
       {status === 'rejected' && week?.sheet?.decisionNote ? (
         <Banner>
@@ -225,104 +348,46 @@ function WeekTab({ initialWeek }) {
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="overflow-x-auto border border-line p-0">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
-                <th className="px-3 py-2 font-medium">Task</th>
-                <th className="px-2 py-2 font-medium">Billable</th>
-                {days.map((d) => (
-                  <th key={d} className="px-2 py-2 text-right font-medium">
-                    {dayLabel(d)}
-                  </th>
-                ))}
-                <th className="px-3 py-2 text-right font-medium">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const rowTotal = Object.values(r.hours).reduce((a, b) => a + b, 0);
-                return (
-                  <tr key={r.taskId} className="border-b border-line">
-                    <td className="px-3 py-2">
-                      <p className="font-medium text-ink">{r.name}</p>
-                      {r.project ? <p className="text-xs text-ink-2">{r.project}</p> : null}
-                    </td>
-                    <td className="px-2 py-2">
-                      <input
-                        type="checkbox"
-                        checked={r.billable}
-                        disabled={!canEdit}
-                        onChange={() => toggleBillable(r)}
-                        aria-label={`${r.name} billable`}
-                      />
-                    </td>
-                    {days.map((d) => {
-                      const key = `${r.taskId}|${d}`;
-                      const value = key in drafts ? drafts[key] : r.hours[d] ? String(r.hours[d]) : '';
-                      return (
-                        <td key={d} className="px-2 py-2 text-right">
-                          <input
-                            className={cellClass}
-                            inputMode="decimal"
-                            value={value}
-                            disabled={!canEdit}
-                            aria-label={`${r.name} ${d}`}
-                            onChange={(e) => setDrafts((x) => ({ ...x, [key]: e.target.value }))}
-                            onBlur={() => saveCell(r, d)}
-                            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-                          />
-                        </td>
-                      );
-                    })}
-                    <td className="px-3 py-2 text-right font-medium tabular-nums text-ink">{fmtH(rowTotal)}</td>
-                  </tr>
-                );
-              })}
-              {!rows.length ? (
-                <tr>
-                  <td colSpan={days.length + 3} className="px-3 py-8 text-center text-sm text-ink-2">
-                    No time this week yet. {canEdit ? 'Add a task below, or start a timer on any task.' : ''}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-            <tfoot>
-              <tr className="bg-canvas font-medium text-ink">
-                <td className="px-3 py-2" colSpan={2}>
-                  Total <span className="ml-2 text-xs font-normal text-ink-2">{fmtH(billable)} h billable</span>
-                </td>
-                {dayTotals.map((t, i) => (
-                  <td key={days[i]} className="px-2 py-2 text-right tabular-nums">
-                    {t ? fmtH(t) : ''}
-                  </td>
-                ))}
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(total)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </Card>
-      )}
-
-      {canEdit ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <select className={inputClass} value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Add a task row">
-            <option value="">Add a task…</option>
-            {tasks
-              .filter((t) => !rows.some((r) => r.taskId === t.id))
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                  {t.project ? ` · ${t.project}` : ''}
-                </option>
-              ))}
-          </select>
-          <Button variant="outline" onClick={addRow} disabled={!pick}>
-            <Plus className="mr-1 h-4 w-4" aria-hidden />
-            Add row
-          </Button>
+        <div className="overflow-hidden rounded-card bg-white shadow-card">
+          {rows.length ? (
+            <Table variant="modernEmbedded" keyField="taskId" columns={columns} data={rows} footer={footer} />
+          ) : (
+            <EmptyState
+              icon={ClipboardList}
+              title="No time logged this week"
+              description={canEdit ? 'Add a task to start logging hours, or start a timer on any task.' : 'Nothing was logged for this week.'}
+              action={
+                canEdit ? (
+                  <Button onClick={() => document.getElementById('ts-add-task')?.focus()}>
+                    <Plus className="mr-1.5 h-4 w-4" aria-hidden />
+                    Add a task
+                  </Button>
+                ) : null
+              }
+              className="py-14"
+            />
+          )}
+          {canEdit ? (
+            <div className="flex flex-wrap items-end gap-3 border-t border-line bg-canvas/50 p-4">
+              <Select
+                id="ts-add-task"
+                label="Add a task row"
+                containerClassName="w-full max-w-md"
+                value={pick}
+                onChange={setPick}
+                searchable
+                searchPlaceholder="Search tasks…"
+                placeholder="Search tasks to add…"
+                options={addOptions}
+              />
+              <Button variant="outline" onClick={addRow} disabled={!pick} className={!pick ? '!opacity-100 !text-ink-3' : ''}>
+                <Plus className="mr-1.5 h-4 w-4" aria-hidden />
+                Add row
+              </Button>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -367,15 +432,18 @@ function ApprovalsTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <label className="text-sm text-ink-2" htmlFor="ts-status">
-          Show
-        </label>
-        <select id="ts-status" className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="submitted">Waiting for approval</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Sent back</option>
-          <option value="all">All</option>
-        </select>
+        <SegmentedControl
+          size="sm"
+          aria-label="Timesheet status"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'submitted', label: 'Waiting for approval' },
+            { value: 'approved', label: 'Approved' },
+            { value: 'rejected', label: 'Sent back' },
+            { value: 'all', label: 'All' },
+          ]}
+        />
       </div>
       {error ? <Banner>{error}</Banner> : null}
       {ok ? <Banner tone="ok">{ok}</Banner> : null}
@@ -384,9 +452,11 @@ function ApprovalsTab() {
           <LoadingSpinner />
         </div>
       ) : !rows.length ? (
-        <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-ink-2">Nothing here.</p>
+        <Card>
+          <EmptyState icon={ClipboardList} title="Nothing here" description="No timesheets match this filter." className="py-8" />
+        </Card>
       ) : (
-        <Card className="divide-y divide-line border border-line p-0">
+        <Card className="divide-y divide-line p-0">
           {rows.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
@@ -397,7 +467,7 @@ function ApprovalsTab() {
                   {s.decisionNote ? ` · "${s.decisionNote}"` : ''}
                 </p>
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${(STATUS[s.status] || STATUS.draft).cls}`}>{(STATUS[s.status] || STATUS.draft).label.split(',')[0]}</span>
+              <span className={`rounded-pill px-2.5 py-1 text-[11px] font-semibold ${(STATUS[s.status] || STATUS.draft).cls}`}>{(STATUS[s.status] || STATUS.draft).label.split(',')[0]}</span>
               {s.status === 'submitted' ? (
                 rejecting === s.id ? (
                   <form
@@ -407,7 +477,7 @@ function ApprovalsTab() {
                       act(() => timesheetService.reject(s.id, note), `Sent back to ${s.user?.name}.`);
                     }}
                   >
-                    <input className={`${inputClass} flex-1`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What needs fixing?" aria-label="Reason" required />
+                    <Input containerClassName="min-w-[14rem] flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What needs fixing?" aria-label="Reason" required />
                     <Button type="submit" variant="outline">
                       Send back
                     </Button>
@@ -475,30 +545,34 @@ function ReportTab({ isApprover }) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">From</span>
-          <input type="date" className={inputClass} value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">To</span>
-          <input type="date" className={inputClass} value={to} min={from} onChange={(e) => setTo(e.target.value)} />
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">Group by</span>
-          <select className={inputClass} value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
-            <option value="client">Client</option>
-            <option value="project">Project</option>
-            <option value="person">Person</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">Hours</span>
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="approved">Approved only</option>
-            <option value="all">All (incl. not yet approved)</option>
-          </select>
-        </label>
+      <Card className="flex flex-wrap items-end gap-3 p-4">
+        <Input label="From" type="date" containerClassName="w-44" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+        <Input label="To" type="date" containerClassName="w-44" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        <div className="w-44">
+          <Select
+            label="Group by"
+            value={groupBy}
+            allowEmpty={false}
+            onChange={setGroupBy}
+            options={[
+              { value: 'client', label: 'Client' },
+              { value: 'project', label: 'Project' },
+              { value: 'person', label: 'Person' },
+            ]}
+          />
+        </div>
+        <div className="w-56">
+          <Select
+            label="Hours"
+            value={status}
+            allowEmpty={false}
+            onChange={setStatus}
+            options={[
+              { value: 'approved', label: 'Approved only' },
+              { value: 'all', label: 'All (incl. not yet approved)' },
+            ]}
+          />
+        </div>
         <div className="ml-auto">
           <Button variant="outline" onClick={exportEntries}>
             <Download className="mr-1 h-4 w-4" aria-hidden />
@@ -509,47 +583,38 @@ function ReportTab({ isApprover }) {
       {!isApprover ? <p className="text-sm text-ink-2">Showing your own hours. Managers see the whole team.</p> : null}
       {error ? <Banner>{error}</Banner> : null}
       {report ? (
-        <Card className="overflow-x-auto border border-line p-0">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
-                <th className="px-3 py-2 font-medium">{label}</th>
-                <th className="px-3 py-2 text-right font-medium">Hours</th>
-                <th className="px-3 py-2 text-right font-medium">Billable</th>
-                <th className="px-3 py-2 text-right font-medium">Non-billable</th>
-                <th className="px-3 py-2 text-right font-medium">Billable %</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.rows.map((r) => (
-                <tr key={r.key} className="border-b border-line">
-                  <td className="px-3 py-2 text-ink">{r.label}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.hours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.billableHours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.nonBillableHours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.billablePct}%</td>
-                </tr>
-              ))}
-              {!report.rows.length ? (
-                <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-ink-2">
-                    {status === 'approved' ? 'No approved hours in this period.' : 'No hours in this period.'}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-            <tfoot>
-              <tr className="bg-canvas font-medium text-ink">
-                <td className="px-3 py-2">Total</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.hours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.billableHours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.nonBillableHours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">
-                  {report.totals.hours ? Math.round((report.totals.billableHours / report.totals.hours) * 100) : 0}%
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+        <Card className="p-3">
+          {!report.rows.length ? (
+            <EmptyState
+              icon={ClipboardList}
+              title={status === 'approved' ? 'No approved hours in this period' : 'No hours in this period'}
+              description="Try a wider date range."
+              className="py-8"
+            />
+          ) : (
+            <Table
+              variant="modernEmbedded"
+              keyField="key"
+              columns={[
+                { key: 'label', label: label },
+                { key: 'hours', label: 'Hours', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'billableHours', label: 'Billable', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'nonBillableHours', label: 'Non-billable', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'billablePct', label: 'Billable %', render: (v) => <span className="tabular-nums">{v}%</span> },
+              ]}
+              data={[
+                ...report.rows,
+                {
+                  key: '__total',
+                  label: 'Total',
+                  hours: report.totals.hours,
+                  billableHours: report.totals.billableHours,
+                  nonBillableHours: report.totals.nonBillableHours,
+                  billablePct: report.totals.hours ? Math.round((report.totals.billableHours / report.totals.hours) * 100) : 0,
+                },
+              ]}
+            />
+          )}
         </Card>
       ) : null}
     </div>
@@ -583,26 +648,16 @@ export default function TimesheetsPage() {
     <div className="p-4 md:p-6 space-y-6">
       <PMPageHeader
         title="Timesheets"
-        subtitle="Log your week, submit it for approval, and report billable hours by client, project or person"
-        breadcrumb={[
-          { label: 'Dashboard', href: '/' },
-          { label: 'Timesheets', href: '/timesheets' },
-        ]}
+        subtitle="Log your week, submit it for approval, report billable hours"
+        showBack={false}
+        hideBreadcrumb
       />
-      <div className="flex gap-1 border-b border-line" role="tablist">
-        {tabs.map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? 'border-accent text-accent' : 'border-transparent text-ink-2 hover:text-ink'}`}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="Timesheet views"
+        value={tab}
+        onChange={setTab}
+        options={tabs.map(([value, label]) => ({ value, label }))}
+      />
       {tab === 'week' && initialWeek ? <WeekTab initialWeek={initialWeek} /> : null}
       {tab === 'approvals' && isApprover ? <ApprovalsTab /> : null}
       {tab === 'report' ? <ReportTab isApprover={isApprover} /> : null}

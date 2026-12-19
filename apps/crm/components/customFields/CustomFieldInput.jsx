@@ -1,4 +1,5 @@
 'use client';
+import { Select } from '@webfudge/ui'
 
 const inputClass =
  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
@@ -25,14 +26,7 @@ export default function CustomFieldInput({ field, value, onChange, users = [], i
       );
     case 'select':
       return (
-        <select id={inputId} className={inputClass} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-          <option value="">—</option>
-          {(field.options || []).map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
+        <Select value={value ?? ''} onChange={(v) => onChange(v || null)} options={[...((field.options || [])).map((o) => ({ value: o, label: o }))]} placeholder='—' id={inputId} />
       );
     case 'multiselect': {
       const selected = new Set(Array.isArray(value) ? value : []);
@@ -64,14 +58,7 @@ export default function CustomFieldInput({ field, value, onChange, users = [], i
     }
     case 'user':
       return (
-        <select id={inputId} className={inputClass} value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">—</option>
-          {users.map((u) => (
-            <option key={u.id} value={u.id}>
-              {[u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email}
-            </option>
-          ))}
-        </select>
+        <Select value={value ?? ''} onChange={(v) => onChange(v ? Number(v) : null)} options={[...(users).map((u) => ({ value: u.id, label: [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email }))]} placeholder='—' id={inputId} />
       );
     case 'number':
     case 'currency':

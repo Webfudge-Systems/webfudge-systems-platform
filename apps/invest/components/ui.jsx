@@ -13,8 +13,7 @@ import {
   TableResultsCount,
   TableEmptyBelow,
   Pagination,
-  LoadingSpinner,
-} from '@webfudge/ui'
+  LoadingSpinner, Select } from '@webfudge/ui'
 import { formatINR, formatPct, relativeAge, KIND_LABELS, KIND_COLORS } from '../lib/format'
 import { useInvest } from './InvestDataProvider'
 
@@ -344,14 +343,7 @@ export function FilterModal({ isOpen, onClose, title, description, fields, value
               {f.type === 'date' ? (
                 <input type="date" className={SELECT_CLASS} value={draft[f.key] || ''} onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))} />
               ) : (
-                <select className={SELECT_CLASS} value={draft[f.key] || ''} onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))}>
-                  <option value="">{f.placeholder || 'Any'}</option>
-                  {f.options.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                <Select value={draft[f.key] || ''} onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))} options={[{ value: '', label: f.placeholder || 'Any' }, ...(f.options).map((o) => ({ value: o.value, label: o.label }))]} allowEmpty={false} />
               )}
             </label>
           ))}

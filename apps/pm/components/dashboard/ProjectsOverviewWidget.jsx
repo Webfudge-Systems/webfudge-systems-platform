@@ -1,9 +1,26 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Button, EmptyState } from '@webfudge/ui';
+import { EmptyState } from '@webfudge/ui';
 import { FolderOpen } from 'lucide-react';
-import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow } from '@webfudge/ui';
+import { DashboardInsightShell, DashboardProgressRow } from '@webfudge/ui';
+
+const STATUS_PILL = {
+  COMPLETED: { label: 'Completed', cls: 'bg-sage text-sage-ink' },
+  ACTIVE: { label: 'Active', cls: 'bg-sky-soft text-sky-ink' },
+  IN_PROGRESS: { label: 'In progress', cls: 'bg-sky-soft text-sky-ink' },
+  PLANNING: { label: 'Planning', cls: 'bg-sand-soft text-sand-ink' },
+  ON_HOLD: { label: 'On hold', cls: 'bg-sand-soft text-sand-ink' },
+  CANCELLED: { label: 'Cancelled', cls: 'bg-rose-soft text-rose-ink' },
+};
+
+function statusPill(status) {
+  const key = String(status || '').toUpperCase().replace(/[\s-]+/g, '_');
+  if (STATUS_PILL[key]) return STATUS_PILL[key];
+  if (!key) return { label: 'No status', cls: 'bg-canvas text-ink-2' };
+  const label = key.replace(/_/g, ' ').toLowerCase();
+  return { label: label.charAt(0).toUpperCase() + label.slice(1), cls: 'bg-canvas text-ink-2' };
+}
 
 export default function ProjectsOverviewWidget({
   projects = [],
@@ -18,27 +35,8 @@ export default function ProjectsOverviewWidget({
     <DashboardInsightShell
       className={className}
       title="Projects Overview"
-      badge={
-        items.length > 0 ? (
-          <InsightCountBadge tone="violet">
-            {items.length}
-            {total > items.length ? `/${total}` : ''}
-          </InsightCountBadge>
-        ) : null
-      }
-      subtitle="Top projects by activity"
-      action={
-        canViewProjects ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push('/projects')}
-            className="!h-7 !px-2 text-[11px] font-semibold text-accent hover:text-accent"
-          >
-            View all
-          </Button>
-        ) : null
-      }
+      subtitle={total > 0 ? `Top ${items.length} of ${total} by activity` : 'Top projects by activity'}
+      viewAllHref={canViewProjects ? '/projects' : undefined}
       panelClassName="divide-y divide-line"
     >
       {items.length === 0 ? (
@@ -49,24 +47,28 @@ export default function ProjectsOverviewWidget({
           className="py-5"
         />
       ) : (
-        items.map((project, index) => (
+        items.map((project, index) => {
+          const pill = statusPill(project.status);
+          return (
           <button
             key={project.id}
             type="button"
             onClick={() => router.push(`/projects/${project.slug || project.id}`)}
-            className="block w-full py-3 text-left first:pt-0 last:pb-0"
+            className="block w-full py-3.5 text-left first:pt-0 last:pb-0"
           >
             <DashboardProgressRow
               label={project.name}
-              meta={project.status ? String(project.status).replace(/_/g, ' ').toLowerCase() : undefined}
-              pill={(project.progress ?? 0) > 0 ? `${Math.round(project.progress)}% done` : 'Not started'}
+              meta={(project.progress ?? 0) > 0 ? `${Math.round(project.progress)}% done` : 'Not started'}
+              pill={pill.label}
+              pillClassName={pill.cls}
               highlight={index === 0 && (project.progress ?? 0) > 0}
               percent={project.progress ?? 0}
               avatarFallback={(project.icon || project.name?.charAt(0) || 'P').toUpperCase()}
 
             />
           </button>
-        ))
+          );
+        })
       )}
     </DashboardInsightShell>
   );

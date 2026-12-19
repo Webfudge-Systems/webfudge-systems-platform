@@ -26,7 +26,7 @@ import PMPageHeader from '../../../../components/PMPageHeader';
 import TaskAssigneesPicker from '../../../../components/TaskAssigneesPicker';
 import projectService from '../../../../lib/api/projectService';
 import { fetchProjectClientOptions, mapProjectClientSelectOptions } from '../../../../lib/api/projectClientOptions';
-import { fetchProjectDirectoryUsers } from '../../../../lib/api/messageService';
+import { fetchProjectDirectoryUsers } from '../../../../lib/api/pmUsers';
 import { transformProject, transformUser } from '../../../../lib/api/dataTransformers';
 import { canEditProjectInPm, getPmOrgRoleKind, canToggleProjectPrivacy } from '../../../../lib/pmOrgRoles';
 

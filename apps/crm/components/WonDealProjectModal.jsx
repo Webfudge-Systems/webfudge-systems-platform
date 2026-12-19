@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Modal, Button } from '@webfudge/ui';
+import { Modal, Button, Select } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 /** Suggest a Work template from the deal name (G23). */
@@ -71,14 +71,7 @@ export default function WonDealProjectModal({ open, dealName, busy = false, onCl
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="space-y-1">
               <span className="text-sm font-medium text-ink-2">Project template</span>
-              <select className={selectCls} value={templateKey} onChange={(e) => setTemplateKey(e.target.value)} disabled={busy}>
-                <option value="">Blank project</option>
-                {templates.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.name} ({t.taskCount} tasks)
-                  </option>
-                ))}
-              </select>
+              <Select value={templateKey} onChange={(v) => setTemplateKey(v)} options={[...(templates).map((t) => ({ value: t.key, label: `${t.name} (${t.taskCount} tasks)` }))]} placeholder='Blank project' disabled={busy} />
             </label>
             <label className="space-y-1">
               <span className="text-sm font-medium text-ink-2">Start date</span>
@@ -101,11 +94,7 @@ export default function WonDealProjectModal({ open, dealName, busy = false, onCl
 
         <label className="block space-y-1">
           <span className="text-sm font-medium text-ink-2">Invoice</span>
-          <select className={selectCls} value={invoicePlan} onChange={(e) => setInvoicePlan(e.target.value)} disabled={busy}>
-            <option value="full">Draft invoice for the full deal value</option>
-            <option value="split50">Two drafts: 50% advance now, 50% on delivery</option>
-            <option value="none">No invoice</option>
-          </select>
+          <Select value={invoicePlan} onChange={(v) => setInvoicePlan(v)} options={[{ value: 'full', label: 'Draft invoice for the full deal value' }, { value: 'split50', label: 'Two drafts: 50% advance now, 50% on delivery' }, { value: 'none', label: 'No invoice' }]} allowEmpty={false} disabled={busy} />
           <span className="block text-xs text-ink-2">Drafts are not sent. Review them under Clients → Invoices.</span>
         </label>
       </div>

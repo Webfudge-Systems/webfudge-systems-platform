@@ -49,8 +49,7 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow,
-} from '@webfudge/ui';
+  TableEmptyBelow, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
 import { DealsKanbanBoard, DEAL_PIPELINE_STAGES } from '../../../components/DealsKanbanBoard';
@@ -1241,75 +1240,23 @@ export default function DealsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Stage</span>
-              <select
-                value={draftFilters.stage}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, stage: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any stage</option>
-                {DEAL_PIPELINE_STAGES.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.stage} onChange={(v) => setDraftFilters((p) => ({ ...p, stage: v }))} options={[...(DEAL_PIPELINE_STAGES).map((s) => ({ value: s.key, label: s.label }))]} placeholder='Any stage' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Priority</span>
-              <select
-                value={draftFilters.priority}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, priority: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any priority</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
+              <Select value={draftFilters.priority} onChange={(v) => setDraftFilters((p) => ({ ...p, priority: v }))} options={[{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} placeholder='Any priority' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Assigned to</span>
-              <select
-                value={draftFilters.assignedToId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, assignedToId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Anyone</option>
-                {assigneeFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.assignedToId} onChange={(v) => setDraftFilters((p) => ({ ...p, assignedToId: v }))} options={[...(assigneeFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Anyone' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Deal value</span>
-              <select
-                value={draftFilters.valueRange}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, valueRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any value</option>
-                <option value="lt100k">Under ₹1 lakh</option>
-                <option value="100k_1m">₹1 lakh – ₹10 lakh</option>
-                <option value="1m_5m">₹10 lakh – ₹50 lakh</option>
-                <option value="gt5m">Above ₹50 lakh</option>
-              </select>
+              <Select value={draftFilters.valueRange} onChange={(v) => setDraftFilters((p) => ({ ...p, valueRange: v }))} options={[{ value: 'lt100k', label: 'Under ₹1 lakh' }, { value: '100k_1m', label: '₹1 lakh – ₹10 lakh' }, { value: '1m_5m', label: '₹10 lakh – ₹50 lakh' }, { value: 'gt5m', label: 'Above ₹50 lakh' }]} placeholder='Any value' />
             </label>
             <label className="space-y-1.5 md:col-span-2">
               <span className="text-sm font-medium text-ink-2">Expected close</span>
-              <select
-                value={draftFilters.closeDateRange}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, closeDateRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any time</option>
-                <option value="overdue">Past due</option>
-                <option value="today">Closing today</option>
-                <option value="week">Within 7 days</option>
-                <option value="next30">Within 30 days</option>
-                <option value="noDate">No close date</option>
-              </select>
+              <Select value={draftFilters.closeDateRange} onChange={(v) => setDraftFilters((p) => ({ ...p, closeDateRange: v }))} options={[{ value: 'overdue', label: 'Past due' }, { value: 'today', label: 'Closing today' }, { value: 'week', label: 'Within 7 days' }, { value: 'next30', label: 'Within 30 days' }, { value: 'noDate', label: 'No close date' }]} placeholder='Any time' />
             </label>
             <label className="space-y-1.5 md:col-span-2">
               <span className="text-sm font-medium text-ink-2">Company contains</span>

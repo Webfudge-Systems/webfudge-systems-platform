@@ -44,8 +44,7 @@ import {
   TableColumnPicker,
   TableSortDropdown as CrmTableSortDropdown,
   TableResultsCount,
-  TableEmptyBelow,
-} from '@webfudge/ui';
+  TableEmptyBelow, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import clientAccountService from '../../../lib/api/clientAccountService';
 import contactService from '../../../lib/api/contactService';
@@ -1128,84 +1127,23 @@ export default function ClientAccountsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <select
-                value={draftFilters.status}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select status</option>
-                {statusFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.status} onChange={(v) => setDraftFilters((prev) => ({ ...prev, status: v }))} options={[...(statusFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select status' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Industry</span>
-              <select
-                value={draftFilters.industry}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, industry: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select industry</option>
-                {industryFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.industry} onChange={(v) => setDraftFilters((prev) => ({ ...prev, industry: v }))} options={[...(industryFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select industry' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Account Type</span>
-              <select
-                value={draftFilters.accountType}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, accountType: e.target.value }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select account type</option>
-                {accountTypeFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.accountType} onChange={(v) => setDraftFilters((prev) => ({ ...prev, accountType: v }))} options={[...(accountTypeFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select account type' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Billing Cycle</span>
-              <select
-                value={draftFilters.billingCycle}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, billingCycle: e.target.value }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select billing cycle</option>
-                {billingCycleFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.billingCycle} onChange={(v) => setDraftFilters((prev) => ({ ...prev, billingCycle: v }))} options={[...(billingCycleFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select billing cycle' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Assigned To</span>
-              <select
-                value={draftFilters.assignedToId}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, assignedToId: e.target.value }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select assignee</option>
-                {assigneeFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.assignedToId} onChange={(v) => setDraftFilters((prev) => ({ ...prev, assignedToId: v }))} options={[...(assigneeFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select assignee' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Company</span>
@@ -1220,46 +1158,15 @@ export default function ClientAccountsPage() {
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Date Range</span>
-              <select
-                value={draftFilters.dateRange}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select date range</option>
-                <option value="last7">Last 7 days</option>
-                <option value="last30">Last 30 days</option>
-                <option value="last90">Last 90 days</option>
-                <option value="thisYear">This year</option>
-              </select>
+              <Select value={draftFilters.dateRange} onChange={(v) => setDraftFilters((prev) => ({ ...prev, dateRange: v }))} options={[{ value: 'last7', label: 'Last 7 days' }, { value: 'last30', label: 'Last 30 days' }, { value: 'last90', label: 'Last 90 days' }, { value: 'thisYear', label: 'This year' }]} placeholder='Select date range' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Value Range</span>
-              <select
-                value={draftFilters.valueRange}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, valueRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select value range</option>
-                <option value="lt100k">Below 1 lakh</option>
-                <option value="100k_1m">1 lakh to 10 lakh</option>
-                <option value="1m_5m">10 lakh to 50 lakh</option>
-                <option value="gt5m">Above 50 lakh</option>
-              </select>
+              <Select value={draftFilters.valueRange} onChange={(v) => setDraftFilters((prev) => ({ ...prev, valueRange: v }))} options={[{ value: 'lt100k', label: 'Below 1 lakh' }, { value: '100k_1m', label: '1 lakh to 10 lakh' }, { value: '1m_5m', label: '10 lakh to 50 lakh' }, { value: 'gt5m', label: 'Above 50 lakh' }]} placeholder='Select value range' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Health Score</span>
-              <select
-                value={draftFilters.healthRange}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, healthRange: e.target.value }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select health range</option>
-                <option value="0_49">0 - 49</option>
-                <option value="50_74">50 - 74</option>
-                <option value="75_100">75 - 100</option>
-              </select>
+              <Select value={draftFilters.healthRange} onChange={(v) => setDraftFilters((prev) => ({ ...prev, healthRange: v }))} options={[{ value: '0_49', label: '0 - 49' }, { value: '50_74', label: '50 - 74' }, { value: '75_100', label: '75 - 100' }]} placeholder='Select health range' />
             </label>
           </div>
           <div className="flex items-center justify-between border-t border-line pt-4">
