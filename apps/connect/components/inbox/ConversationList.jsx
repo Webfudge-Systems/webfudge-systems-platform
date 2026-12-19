@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { Search } from 'lucide-react'
 import { contactName, personName } from '../../lib/inbox'
 import { Avatar, SentimentBadge, SlaBadge } from './bits'
@@ -34,17 +35,17 @@ export default function ConversationList({ items, loading, activeId, onSelect, f
             className="w-full rounded-lg border border-line bg-white py-1.5 pl-8 pr-2 text-sm dark:border-neutral-700 dark:bg-neutral-900" />
         </label>
         <div className="flex flex-wrap gap-2">
-          <select aria-label="Status" className={sel} value={filters.status || ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+          <SelectField aria-label="Status" className={sel} value={filters.status || ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
             <option value="">Any status</option><option value="open">Open</option><option value="pending">Pending</option><option value="resolved">Resolved</option>
-          </select>
-          <select aria-label="Channel" className={sel} value={filters.channel || ''} onChange={(e) => setFilters({ ...filters, channel: e.target.value })}>
+          </SelectField>
+          <SelectField aria-label="Channel" className={sel} value={filters.channel || ''} onChange={(e) => setFilters({ ...filters, channel: e.target.value })}>
             <option value="">All channels</option>
             {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <select aria-label="Tag" className={sel} value={filters.tag || ''} onChange={(e) => setFilters({ ...filters, tag: e.target.value })}>
+          </SelectField>
+          <SelectField aria-label="Tag" className={sel} value={filters.tag || ''} onChange={(e) => setFilters({ ...filters, tag: e.target.value })}>
             <option value="">Any tag</option>
             {tags.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
+          </SelectField>
         </div>
         {role === 'agent' ? <p className="text-[11px] text-ink-2 dark:text-neutral-500">You see your conversations and unassigned ones.</p> : null}
       </div>

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Upload } from 'lucide-react';
-import { Button, Card, PlanLimitNotice, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { Button, Card, PlanLimitNotice, Select, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import importService, { IMPORT_FIELDS, guessField } from '../../../lib/api/importService';
 import useCustomFields from '../../../lib/useCustomFields';
@@ -214,19 +214,7 @@ export default function ImportPage() {
                     <td className="py-2 pr-4 font-medium text-ink">{h}</td>
                     <td className="max-w-[220px] truncate py-2 pr-4 text-ink-2">{sheet.rows.find((r) => r[i])?.[i] || '—'}</td>
                     <td className="w-64 py-2">
-                      <select
-                        aria-label={`Import ${h} as`}
-                        className={selectCls}
-                        value={mapping[i] || ''}
-                        onChange={(e) => setMapping((m) => m.map((v, j) => (j === i ? e.target.value : v)))}
-                      >
-                        <option value="">Don&apos;t import</option>
-                        {fieldOptions.map((o) => (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={mapping[i] || ''} onChange={(v) => setMapping((m) => m.map((v, j) => (j === i ? v : v)))} options={[...(fieldOptions).map((o) => ({ value: o.value, label: o.label }))]} placeholder='Don&apos;t import' aria-label={`Import ${h} as`} />
                     </td>
                   </tr>
                 ))}

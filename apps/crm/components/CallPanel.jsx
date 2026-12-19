@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Phone, PhoneIncoming, PhoneOutgoing, PhoneMissed, Ban } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import callingService, { errorMessage } from '../lib/api/callingService';
 import CallCoach from './CallCoach'; // G18 (renders nothing off SaaS)
 
@@ -66,12 +66,12 @@ export function CallDetails({ call, outcomes, canEdit, onSaved }) {
         <div className="space-y-2 rounded-lg border border-line bg-canvas p-3">
           <label className="block text-xs font-medium text-ink-2">
             Outcome
-            <select className={`${inputClass} mt-1`} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+            <SelectField className={`${inputClass} mt-1`} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
               <option value="">Not set</option>
               {(outcomes || []).map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="block text-xs font-medium text-ink-2">
             Notes

@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { Plus, X } from 'lucide-react'
 
 const ROLES = [
@@ -25,7 +26,7 @@ export default function InviteRows({ rows, setRows, disabled }) {
             className="min-h-[48px] min-w-0 flex-1 rounded-card border border-line bg-white px-3.5 text-[15px] outline-none focus:border-accent-soft focus:ring-4 focus:ring-orange-500/20"
           />
           <label className="sr-only" htmlFor={`invite-role-${i}`}>Role</label>
-          <select
+          <SelectField
             id={`invite-role-${i}`}
             value={row.role}
             disabled={disabled}
@@ -35,7 +36,7 @@ export default function InviteRows({ rows, setRows, disabled }) {
             {ROLES.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
-          </select>
+          </SelectField>
           {rows.length > 1 && (
             <button type="button" onClick={() => setRows((r) => r.filter((_, j) => j !== i))} className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-card text-ink-2 hover:bg-canvas" aria-label={`Remove teammate ${i + 1}`}>
               <X className="h-4 w-4" />

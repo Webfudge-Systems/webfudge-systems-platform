@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Circle, History, Pencil, Trash2, Link2 } from 'lucide-react';
-import { Button } from '@webfudge/ui';
+import { Button, SelectField } from '@webfudge/ui';
 import goalService from '../../lib/api/goalService';
 import { HealthChip, ProgressBar, inputClass, krValueText, relativeTime, METRIC_LABEL } from './goalUi';
 import KeyResultForm from './KeyResultForm';
@@ -35,13 +35,13 @@ function CheckInForm({ kr, busy, onSubmit, onCancel }) {
       ) : null}
       <label className="text-sm md:col-span-1">
         <span className="mb-1 block font-medium text-ink-2">Confidence</span>
-        <select className={inputClass} value={confidence} onChange={(e) => setConfidence(e.target.value)}>
+        <SelectField className={inputClass} value={confidence} onChange={(e) => setConfidence(e.target.value)}>
           {CONFIDENCE_OPTIONS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}
             </option>
           ))}
-        </select>
+        </SelectField>
       </label>
       <label className={`text-sm ${isTasks ? 'md:col-span-5' : 'md:col-span-4'}`}>
         <span className="mb-1 block font-medium text-ink-2">Note {isTasks ? '' : '(optional)'}</span>

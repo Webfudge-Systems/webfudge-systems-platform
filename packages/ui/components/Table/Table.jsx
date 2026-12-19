@@ -78,6 +78,11 @@ export function Table({
   /** Called once when a resize drag ends (useful for persisting without writing every mousemove). */
   onColumnResizeEnd,
   minColumnWidth = DEFAULT_MIN_COL_WIDTH,
+  /** Keep the header row pinned while the body scrolls (pass `maxHeightClass`, e.g. max-h-[560px]). */
+  stickyHeader = false,
+  maxHeightClass = 'max-h-[600px]',
+  /** Optional `<tr>` rows rendered in a `<tfoot>` (totals). */
+  footer = null,
   ...props
 }) {
   const resizingRef = useRef(null)
@@ -192,7 +197,7 @@ export function Table({
   }, [columns, resizableColumns, resolveWidthPx])
 
   return (
-    <div className={clsx(styles.container, 'transition-shadow duration-300')}>
+    <div className={clsx(styles.container, stickyHeader && clsx('overflow-y-auto', maxHeightClass), 'transition-shadow duration-300')}>
       <table
         className={clsx(styles.table, resizableColumns && 'table-fixed')}
         style={
@@ -220,6 +225,7 @@ export function Table({
                   key={key}
                   className={clsx(
                     styles.headerCell,
+                    stickyHeader && 'sticky top-0 z-10 bg-white',
                     isSortable && 'group/th',
                     canResize && 'relative select-none',
                     column.headerClassName
@@ -318,6 +324,7 @@ export function Table({
             )
           })}
         </tbody>
+        {footer ? <tfoot className="border-t border-line bg-white">{footer}</tfoot> : null}
       </table>
     </div>
   )

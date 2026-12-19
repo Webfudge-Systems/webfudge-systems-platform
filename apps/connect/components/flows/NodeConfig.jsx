@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { Plus, Trash2 } from 'lucide-react'
 import { NODE_META, TRIGGERS, uid } from './nodeMeta'
 
@@ -35,9 +36,9 @@ export function TriggerConfig({ flow, onChange }) {
   return (
     <div>
       <F label="This flow starts on">
-        <select className={inputCls} value={flow.triggerType} onChange={(e) => onChange({ triggerType: e.target.value, triggerConfig: {} })}>
+        <SelectField className={inputCls} value={flow.triggerType} onChange={(e) => onChange({ triggerType: e.target.value, triggerConfig: {} })}>
           {TRIGGERS.map((t) => <option key={t.value} value={t.value} disabled={t.unavailable}>{t.label}{t.unavailable ? ' (coming soon)' : ''}</option>)}
-        </select>
+        </SelectField>
       </F>
       {flow.triggerType === 'keyword' && (
         <>
@@ -45,10 +46,10 @@ export function TriggerConfig({ flow, onChange }) {
             <input className={inputCls} value={(cfg.keywords || []).join(', ')} onChange={(e) => setCfg({ keywords: e.target.value.split(',').map((k) => k.trim()).filter(Boolean) })} />
           </F>
           <F label="Match">
-            <select className={inputCls} value={cfg.match || 'contains'} onChange={(e) => setCfg({ match: e.target.value })}>
+            <SelectField className={inputCls} value={cfg.match || 'contains'} onChange={(e) => setCfg({ match: e.target.value })}>
               <option value="contains">Message contains the keyword</option>
               <option value="exact">Message is exactly the keyword</option>
-            </select>
+            </SelectField>
           </F>
         </>
       )}
@@ -88,11 +89,11 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
     const std = fields?.standard?.[ent] || []
     const custom = fields?.custom?.[ent] || []
     return (
-      <select className={inputCls} value={c.saveTo?.field || ''} onChange={(e) => set({ saveTo: { entity: ent, field: e.target.value } })}>
+      <SelectField className={inputCls} value={c.saveTo?.field || ''} onChange={(e) => set({ saveTo: { entity: ent, field: e.target.value } })}>
         <option value="">Do not save to Grow</option>
         {std.map((f) => <option key={f} value={f}>{f === 'fullName' ? 'Full name' : f}</option>)}
         {custom.map((f) => <option key={f.key} value={`custom:${f.key}`}>{f.label} (custom)</option>)}
-      </select>
+      </SelectField>
     )
   }
   return (
@@ -112,10 +113,10 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
         <>
           <F label="Message"><textarea className={inputCls} rows={3} maxLength={1000} value={c.text || ''} onChange={(e) => set({ text: e.target.value })} /></F>
           <F label="Show as">
-            <select className={inputCls} value={c.style || 'buttons'} onChange={(e) => set({ style: e.target.value })}>
+            <SelectField className={inputCls} value={c.style || 'buttons'} onChange={(e) => set({ style: e.target.value })}>
               <option value="buttons">Buttons (up to 3)</option>
               <option value="list">List</option>
-            </select>
+            </SelectField>
           </F>
           <F label="Save choice as variable (optional)"><input className={inputCls} value={c.variable || ''} onChange={(e) => set({ variable: e.target.value.replace(/\W/g, '') })} /></F>
           <span className="mb-1 block text-xs font-medium">Options</span>
@@ -134,16 +135,16 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
           <F label="Question"><textarea className={inputCls} rows={3} maxLength={1000} value={c.text || ''} onChange={(e) => set({ text: e.target.value })} /></F>
           <F label="Store the answer as" hint="Used later as {{variable}}"><input className={inputCls} value={c.variable || ''} onChange={(e) => set({ variable: e.target.value.replace(/\W/g, '') })} /></F>
           <F label="Accepted answer">
-            <select className={inputCls} value={c.validate || 'text'} onChange={(e) => set({ validate: e.target.value })}>
+            <SelectField className={inputCls} value={c.validate || 'text'} onChange={(e) => set({ validate: e.target.value })}>
               <option value="text">Any text</option><option value="number">Number</option><option value="phone">Phone number</option><option value="email">Email address</option><option value="choice">One of the choices</option>
-            </select>
+            </SelectField>
           </F>
           {c.validate === 'choice' && <F label="Choices" hint="Comma separated"><input className={inputCls} value={(c.choices || []).join(', ')} onChange={(e) => set({ choices: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} /></F>}
           <F label="Message when the answer is not valid (optional)"><input className={inputCls} value={c.retryText || ''} onChange={(e) => set({ retryText: e.target.value })} /></F>
           <F label="Also save the answer to Grow">
-            <select className={`${inputCls} mb-1.5`} aria-label="Grow record" value={c.saveTo?.entity || 'contact'} onChange={(e) => set({ saveTo: { entity: e.target.value, field: '' } })}>
+            <SelectField className={`${inputCls} mb-1.5`} aria-label="Grow record" value={c.saveTo?.entity || 'contact'} onChange={(e) => set({ saveTo: { entity: e.target.value, field: '' } })}>
               <option value="contact">Contact</option><option value="lead">Lead (saved once the lead exists)</option><option value="deal">Deal (saved once the deal exists)</option>
-            </select>
+            </SelectField>
             {fieldOptions()}
           </F>
         </>
@@ -157,24 +158,24 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
                 <input className={inputCls} value={b.label} aria-label="Branch name" onChange={(e) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, label: e.target.value } : x)) })} />
                 <button className="rounded p-1.5 text-ink-2 hover:bg-canvas dark:hover:bg-neutral-800" aria-label="Remove branch" onClick={() => set({ branches: c.branches.filter((_, i) => i !== bi) })}><Trash2 className="h-4 w-4" /></button>
               </div>
-              <select className={`${inputCls} mb-1.5`} value={b.match || 'all'} onChange={(e) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, match: e.target.value } : x)) })}>
+              <SelectField className={`${inputCls} mb-1.5`} value={b.match || 'all'} onChange={(e) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, match: e.target.value } : x)) })}>
                 <option value="all">All rules match</option><option value="any">Any rule matches</option>
-              </select>
+              </SelectField>
               {(b.rules || []).map((r, ri) => {
                 const upd = (patch) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, rules: x.rules.map((y, j) => (j === ri ? { ...y, ...patch } : y)) } : x)) })
                 return (
                   <div key={ri} className="mb-1.5 space-y-1 rounded bg-canvas p-1.5 dark:bg-neutral-800">
-                    <select className={inputCls} value={r.kind || 'var'} onChange={(e) => upd({ kind: e.target.value })}>
+                    <SelectField className={inputCls} value={r.kind || 'var'} onChange={(e) => upd({ kind: e.target.value })}>
                       <option value="var">An answer</option><option value="contact">A contact field</option><option value="hours">Business hours</option>
-                    </select>
+                    </SelectField>
                     {r.kind === 'hours' ? (
-                      <select className={inputCls} value={r.is || 'open'} onChange={(e) => upd({ is: e.target.value })}><option value="open">We are open</option><option value="closed">We are closed</option></select>
+                      <SelectField className={inputCls} value={r.is || 'open'} onChange={(e) => upd({ is: e.target.value })}><option value="open">We are open</option><option value="closed">We are closed</option></SelectField>
                     ) : (
                       <>
                         {r.kind === 'contact'
-                          ? <select className={inputCls} value={r.field || ''} onChange={(e) => upd({ field: e.target.value })}><option value="">Field…</option>{['firstName', 'lastName', 'email', 'phone', 'companyName', 'city'].map((f) => <option key={f}>{f}</option>)}</select>
+                          ? <SelectField className={inputCls} value={r.field || ''} onChange={(e) => upd({ field: e.target.value })}><option value="">Field…</option>{['firstName', 'lastName', 'email', 'phone', 'companyName', 'city'].map((f) => <option key={f}>{f}</option>)}</SelectField>
                           : <input className={inputCls} list="flow-vars" placeholder="variable" value={r.name || ''} onChange={(e) => upd({ name: e.target.value })} />}
-                        <select className={inputCls} value={r.op || 'eq'} onChange={(e) => upd({ op: e.target.value })}>{OPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                        <SelectField className={inputCls} value={r.op || 'eq'} onChange={(e) => upd({ op: e.target.value })}>{OPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
                         {!['exists', 'empty'].includes(r.op) && <input className={inputCls} placeholder="value" value={r.value ?? ''} onChange={(e) => upd({ value: e.target.value })} />}
                       </>
                     )}
@@ -191,7 +192,7 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
 
       {node.type === 'api_call' && (
         <>
-          <F label="Method"><select className={inputCls} value={c.method || 'GET'} onChange={(e) => set({ method: e.target.value })}>{['GET', 'POST', 'PUT', 'PATCH'].map((m) => <option key={m}>{m}</option>)}</select></F>
+          <F label="Method"><SelectField className={inputCls} value={c.method || 'GET'} onChange={(e) => set({ method: e.target.value })}>{['GET', 'POST', 'PUT', 'PATCH'].map((m) => <option key={m}>{m}</option>)}</SelectField></F>
           <F label="Address" hint="Public https address only. Private networks are blocked. Answers can be used as {{order}}."><input className={inputCls} value={c.url || ''} onChange={(e) => set({ url: e.target.value })} /></F>
           <F label="Headers (JSON, optional)" hint="Stored with the flow. Keep long-lived secrets out of flows where possible."><input className={inputCls} value={c.headers || ''} onChange={(e) => set({ headers: e.target.value })} /></F>
           {c.method && c.method !== 'GET' && <F label="Body (JSON)"><textarea className={inputCls} rows={3} value={c.body || ''} onChange={(e) => set({ body: e.target.value })} /></F>}
@@ -205,10 +206,10 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
         <>
           <F label="Message before handing over (optional)"><textarea className={inputCls} rows={2} value={c.message || ''} onChange={(e) => set({ message: e.target.value })} /></F>
           <F label="Assign to">
-            <select className={inputCls} value={c.userId || ''} onChange={(e) => set({ userId: e.target.value ? Number(e.target.value) : null })}>
+            <SelectField className={inputCls} value={c.userId || ''} onChange={(e) => set({ userId: e.target.value ? Number(e.target.value) : null })}>
               <option value="">Least busy agent</option>
               {(agents || []).map((a) => <option key={a.id} value={a.id}>{[a.firstName, a.lastName].filter(Boolean).join(' ') || a.username || a.email}</option>)}
-            </select>
+            </SelectField>
           </F>
           <p className="text-[11px] text-ink-2 dark:text-neutral-400">The bot stops and the chat goes to the inbox.</p>
         </>
@@ -230,7 +231,7 @@ export default function NodeConfig({ node, graph, fields, agents, onChange, onDe
       {node.type === 'delay' && (
         <div className="flex gap-2">
           <F label="Wait"><input type="number" min="1" className={inputCls} value={c.duration || ''} onChange={(e) => set({ duration: Number(e.target.value) })} /></F>
-          <F label="Unit"><select className={inputCls} value={c.unit || 'minutes'} onChange={(e) => set({ unit: e.target.value })}>{['minutes', 'hours', 'days'].map((u) => <option key={u}>{u}</option>)}</select></F>
+          <F label="Unit"><SelectField className={inputCls} value={c.unit || 'minutes'} onChange={(e) => set({ unit: e.target.value })}>{['minutes', 'hours', 'days'].map((u) => <option key={u}>{u}</option>)}</SelectField></F>
         </div>
       )}
     </div>

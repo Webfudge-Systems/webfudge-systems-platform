@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Sparkles, ChevronDown, ChevronUp, CheckCircle2, Circle } from 'lucide-react';
-import { Button, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import callCoachService, { coachErrorMessage } from '../lib/api/callCoachService';
 
 const LANGS = [
@@ -136,9 +136,9 @@ export default function CallCoach({ call, canEdit, onChanged }) {
         <p className="flex items-center gap-1.5 text-xs font-semibold text-sky-ink"><Sparkles className="h-3.5 w-3.5" aria-hidden /> AI call coach</p>
         {canEdit ? (
           <div className="flex items-center gap-2">
-            <select className="rounded-md border border-line px-2 py-1 text-xs" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Summary language" disabled={busy}>
+            <SelectField className="rounded-md border border-line px-2 py-1 text-xs" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Summary language" disabled={busy}>
               {LANGS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-            </select>
+            </SelectField>
             <Button onClick={() => run(hasResult)} disabled={busy}>{busy ? 'Analyzing…' : hasResult ? 'Re-run' : 'Analyze call'}</Button>
           </div>
         ) : null}

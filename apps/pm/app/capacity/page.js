@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, GripVertical } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { ChevronLeft, ChevronRight, GripVertical, Users } from 'lucide-react';
+import { Button, Card, KPICard, LoadingSpinner, Select, Input, FilterBar, FilterField, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
-const inputClass =
- 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const mondayOf = (d = new Date()) => ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
 const addDays = (day, n) => {
@@ -17,10 +16,10 @@ const addDays = (day, n) => {
 };
 const weekLabel = (ws) => new Date(`${ws}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 const STATE = {
-  over: 'bg-rose-soft border-rose-soft',
-  full: 'bg-sand-soft border-sand-soft',
-  ok: 'bg-sage/60 border-sage',
-  off: 'bg-canvas border-line',
+  over: 'bg-rose-soft',
+  full: 'bg-sand-soft',
+  ok: 'bg-canvas',
+  off: 'bg-canvas/60',
 };
 
 export default function CapacityPage() {
@@ -66,6 +65,27 @@ export default function CapacityPage() {
     if (i < 0) return [];
     return plan.rows.filter((r) => r.cells[i]?.state === 'over').map((r) => r.name);
   }, [plan]);
+
+  const kpis = useMemo(() => {
+    if (!plan?.rows?.length) return null;
+    let allocated = 0;
+    let available = 0;
+    let unestimated = 0;
+    let overPeople = 0;
+    for (const r of plan.rows) {
+      let over = false;
+      for (const c of r.cells) {
+        allocated += c.allocated || 0;
+        available += r.capacity || 0;
+        unestimated += c.unestimated || 0;
+        if (c.state === 'over') over = true;
+      }
+      if (over) overPeople += 1;
+    }
+    return { people: plan.rows.length, allocated, available, unestimated, overPeople };
+  }, [plan]);
+
+  const thisWeek = mondayOf();
 
   const act = async (fn, msg) => {
     setError('');
@@ -118,92 +138,103 @@ export default function CapacityPage() {
       <PMPageHeader
         title="Capacity"
         subtitle="Who has room and who is over capacity: estimated hours per person per week. Drag a task to another person or week to rebalance."
-        breadcrumb={[
-          { label: 'Dashboard', href: '/' },
-          { label: 'Capacity', href: '/capacity' },
-        ]}
+        showBack={false}
+        hideBreadcrumb
       />
 
-      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
-        <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="min-w-[8rem] text-center text-sm font-medium">From {weekLabel(weekStart)}</span>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, 7))} aria-label="Next week">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart(mondayOf())}>
-            This week
-          </Button>
+      {kpis ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <KPICard
+            title="People"
+            value={kpis.people}
+            subtitle={`${plan.weekStarts.length} weeks shown`}
+          />
+          <KPICard
+            title="Booked hours"
+            value={`${Math.round(kpis.allocated)}h`}
+            subtitle={`of ${Math.round(kpis.available)}h capacity`}
+            progress={ratioPercent(kpis.allocated, kpis.available)}
+          />
+          <KPICard
+            title="Over capacity"
+            value={kpis.overPeople}
+            subtitle={kpis.overPeople === 1 ? 'person has an over-booked week' : 'people have an over-booked week'}
+            progress={ratioPercent(kpis.overPeople, kpis.people)}
+          />
+          <KPICard
+            title="Without estimate"
+            value={kpis.unestimated}
+            subtitle="open tasks missing hours"
+          />
         </div>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">Weeks</span>
-          <select className={inputClass} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
-            {[2, 4, 6, 8].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
+      ) : null}
+
+      <FilterBar>
+        <FilterField label="Period">
+          <div className="flex items-center gap-1">
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="min-w-[8rem] text-center text-[13px] font-medium text-ink">From {weekLabel(weekStart)}</span>
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart((w) => addDays(w, 7))} aria-label="Next week">
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart(mondayOf())}>
+              This week
+            </Button>
+          </div>
+        </FilterField>
+        <FilterField label="Weeks">
+          <SegmentedControl
+            aria-label="Weeks shown"
+            value={String(weeks)}
+            onChange={(v) => setWeeks(Number(v))}
+            options={[2, 4, 6, 8].map((n) => ({ value: String(n), label: String(n) }))}
+          />
+        </FilterField>
         {manager ? (
           <>
-            <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink-2">Team</span>
-              <select className={inputClass} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-                <option value="">Everyone</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm">
-              <span className="mb-1 block font-medium text-ink-2">Role</span>
-              <select className={inputClass} value={jobRole} onChange={(e) => setJobRole(e.target.value)}>
-                <option value="">All roles</option>
-                {(plan?.jobRoles || []).map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Team"
+              containerClassName="w-48"
+              value={departmentId}
+              onChange={setDepartmentId}
+              placeholder="Everyone"
+              options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
+            />
+            <Select
+              label="Role"
+              containerClassName="w-48"
+              value={jobRole}
+              onChange={setJobRole}
+              placeholder="All roles"
+              options={(plan?.jobRoles || []).map((r) => ({ value: r, label: r }))}
+            />
           </>
         ) : null}
-      </Card>
+      </FilterBar>
 
       {nextWeekOver.length ? (
-        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="status">
+        <InlineNotice tone="warning">
           Over capacity next week: <span className="font-semibold">{nextWeekOver.join(', ')}</span>. Drag some of their tasks to someone with room.
-        </p>
+        </InlineNotice>
       ) : null}
-      {error ? (
-        <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {ok ? (
-        <p className="rounded-lg border border-sage bg-sage px-4 py-2.5 text-sm text-sage-ink" role="status">
-          {ok}
-        </p>
-      ) : null}
+      {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
+      {ok ? <InlineNotice tone="success">{ok}</InlineNotice> : null}
 
       {!plan ? (
         <div className="flex justify-center py-12">
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="overflow-x-auto border border-line p-0">
+        <Card className="overflow-x-auto p-3">
           <table className="min-w-full border-separate border-spacing-1 text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink-2">
+              <tr className="text-left text-xs text-ink-3">
                 <th className="min-w-[12rem] px-2 py-2 font-medium">Person</th>
                 {plan.weekStarts.map((ws) => (
                   <th key={ws} className="min-w-[13rem] px-2 py-2 font-medium">
-                    Week of {weekLabel(ws)}
+                    <span className={ws === thisWeek ? 'rounded-pill bg-accent px-2.5 py-1 text-white' : ''}>Week of {weekLabel(ws)}</span>
                   </th>
                 ))}
               </tr>
@@ -218,7 +249,7 @@ export default function CapacityPage() {
                       <div className="mt-1 flex items-center gap-2 text-xs text-ink-2">
                         <label className="flex items-center gap-1">
                           <input
-                            className="w-14 rounded border border-line px-1.5 py-0.5 text-right"
+                            className="w-14 rounded-ctl border border-line bg-white px-1.5 py-0.5 text-right"
                             defaultValue={row.capacity}
                             inputMode="decimal"
                             aria-label={`${row.name} weekly capacity`}
@@ -230,7 +261,7 @@ export default function CapacityPage() {
                           h/week
                         </label>
                         <input
-                          className="w-24 rounded border border-line px-1.5 py-0.5"
+                          className="w-24 rounded-ctl border border-line bg-white px-1.5 py-0.5"
                           defaultValue={row.jobRole || ''}
                           placeholder="Role"
                           aria-label={`${row.name} job role`}
@@ -249,7 +280,7 @@ export default function CapacityPage() {
                     return (
                       <td
                         key={cell.weekStart}
-                        className={`rounded-lg border p-2 ${STATE[cell.state]} ${dragOver === key ? 'ring-2 ring-accent' : ''}`}
+                        className={`rounded-ctl p-2 ${STATE[cell.state]} ${cell.weekStart === thisWeek ? 'ring-1 ring-accent' : ''} ${dragOver === key ? 'ring-2 ring-accent' : ''}`}
                         onDragOver={(e) => {
                           if (!manager) return;
                           e.preventDefault();
@@ -277,7 +308,7 @@ export default function CapacityPage() {
                                   JSON.stringify({ taskId: t.id, name: t.name, userId: row.userId, weekStart: cell.weekStart, scheduledDate: t.scheduledDate })
                                 )
                               }
-                              className={`flex items-center gap-1 rounded-md border bg-white px-1.5 py-1 text-xs shadow-sm ${t.overdue ? 'border-rose-soft' : 'border-line'} ${manager ? 'cursor-grab' : ''}`}
+                              className={`flex items-center gap-1 rounded-ctl bg-white px-2 py-1 text-xs ${t.overdue ? 'text-rose-ink' : ''} ${manager ? 'cursor-grab' : ''}`}
                             >
                               {manager ? <GripVertical className="h-3 w-3 shrink-0 text-ink-3" aria-hidden /> : null}
                               <button
@@ -304,8 +335,8 @@ export default function CapacityPage() {
               ))}
               {!plan.rows.length ? (
                 <tr>
-                  <td colSpan={plan.weekStarts.length + 1} className="p-8 text-center text-ink-2">
-                    Nobody matches these filters.
+                  <td colSpan={plan.weekStarts.length + 1}>
+                    <EmptyState icon={Users} title="Nobody matches these filters" description="Try another team or role." className="py-8" />
                   </td>
                 </tr>
               ) : null}
@@ -315,7 +346,7 @@ export default function CapacityPage() {
       )}
 
       {selected ? (
-        <Card className="flex flex-wrap items-end gap-3 bg-accent-soft/40 p-4">
+        <Card className="flex flex-wrap items-end gap-3 p-4">
           <div className="min-w-0 flex-1">
             <p className="font-medium text-ink">{selected.name}</p>
             <p className="text-xs text-ink-2">
@@ -323,10 +354,14 @@ export default function CapacityPage() {
               {selected.overdue ? ' · overdue' : ''}
             </p>
           </div>
-          <label className="text-sm">
-            <span className="mb-1 block font-medium text-ink-2">Estimate (hours)</span>
-            <input className={`${inputClass} w-28`} value={estimate} onChange={(e) => setEstimate(e.target.value)} inputMode="decimal" autoFocus />
-          </label>
+          <Input
+            label="Estimate (hours)"
+            containerClassName="w-36"
+            value={estimate}
+            onChange={(e) => setEstimate(e.target.value)}
+            inputMode="decimal"
+            autoFocus
+          />
           <Button onClick={saveEstimate}>Save estimate</Button>
           <Link href={`/tasks/${selected.id}`} className="text-sm font-medium text-accent hover:text-accent">
             Open task
@@ -337,8 +372,8 @@ export default function CapacityPage() {
         </Card>
       ) : null}
 
-      <p className="text-xs text-ink-2">
-        Hours come from task estimates (click a task to set one). Overdue open tasks count in the first week. Green = room, amber = 80%+ booked, red = over capacity.
+      <p className="text-xs text-ink-3">
+        Hours come from task estimates (click a task to set one). Overdue open tasks count in the first week. Amber = 80%+ booked, red = over capacity. The current week is outlined in orange.
         {manager ? ' Drag a task onto another person to reassign it, or onto another week to move its due date.' : ''}
       </p>
     </div>

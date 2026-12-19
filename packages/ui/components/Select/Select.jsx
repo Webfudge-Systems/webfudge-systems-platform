@@ -16,7 +16,7 @@ const PREFERRED_LIST_MAX_PX = 208 // matches max-h-52
 
 /** Visible scrollbar for searchable dropdown lists (Windows overlay scrollbars, portaled menus). */
 const SCROLLABLE_OPTIONS_LIST_CLASS =
- 'min-h-0 overflow-y-scroll overscroll-contain [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:#CFCDC2_transparent] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CFCDC2] hover:[&::-webkit-scrollbar-thumb]:bg-ink-3'
+ 'min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:#CFCDC2_transparent] [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CFCDC2] hover:[&::-webkit-scrollbar-thumb]:bg-ink-3'
 
 function normalizeValue(value) {
   if (value == null) return ''
@@ -36,6 +36,7 @@ function SearchableSelect({
   onChange,
   value,
   disabled,
+  searchable = true,
   searchPlaceholder = 'Search…',
   listMaxHeight = DEFAULT_LIST_MAX_HEIGHT,
   listClassName,
@@ -59,6 +60,8 @@ function SearchableSelect({
   const [query, setQuery] = useState('')
   const [addMode, setAddMode] = useState(false)
   const [addInput, setAddInput] = useState('')
+  const [activeIdx, setActiveIdx] = useState(-1)
+  const listRef = useRef(null)
   const addInputRef = useRef(null)
   const [menuCoords, setMenuCoords] = useState({
     top: undefined,
@@ -77,6 +80,7 @@ function SearchableSelect({
       value: normalizeValue(option.value),
       label: option.label ?? option.value,
       disabled: Boolean(option.disabled),
+      leading: option.leading ?? null,
     }))
     if (!allowEmpty) return rows
     const hasEmpty = rows.some((row) => row.value === '')
@@ -87,7 +91,7 @@ function SearchableSelect({
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return allOptions
-    return allOptions.filter((row) => row.label.toLowerCase().includes(q))
+    return allOptions.filter((row) => String(row.label).toLowerCase().includes(q))
   }, [allOptions, query])
 
   const customAddLabel = useMemo(() => {
@@ -108,6 +112,7 @@ function SearchableSelect({
   )
 
   const displayLabel = selectedOption?.label || placeholder
+  const showSearch = searchable || allowCustom
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return undefined
@@ -202,12 +207,14 @@ function SearchableSelect({
     if (!open) return undefined
     const t = window.setTimeout(() => {
       if (addMode) addInputRef.current?.focus()
-      else searchRef.current?.focus()
+      else if (showSearch) searchRef.current?.focus()
+      else listRef.current?.focus()
     }, 0)
     return () => window.clearTimeout(t)
   }, [open, addMode])
 
   const resetMenuState = () => {
+    setActiveIdx(-1)
     setQuery('')
     setAddMode(false)
     setAddInput('')
@@ -236,16 +243,48 @@ function SearchableSelect({
     pick(v, { isCustom: true })
   }
 
+  useEffect(() => {
+    if (!open) return
+    const i = filteredOptions.findIndex((r) => r.value === normalizedValue)
+    setActiveIdx(i)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const onMenuKeyDown = (event) => {
+    if (addMode) return
+    const enabled = filteredOptions.map((r, i) => (r.disabled ? -1 : i)).filter((i) => i >= 0)
+    if (!enabled.length) return
+    const pos = enabled.indexOf(activeIdx)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIdx(enabled[Math.min(enabled.length - 1, pos + 1)])
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIdx(enabled[Math.max(0, pos - 1)])
+    } else if (event.key === 'Enter' && activeIdx >= 0) {
+      event.preventDefault()
+      pick(filteredOptions[activeIdx].value)
+    } else if (event.key === 'Tab') {
+      setOpen(false)
+      resetMenuState()
+    }
+  }
+
+  useEffect(() => {
+    if (!open || activeIdx < 0) return
+    listRef.current?.querySelector(`[data-idx="${activeIdx}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [open, activeIdx])
+
   const triggerClasses = twMerge(
- 'flex w-full items-center justify-between gap-2 rounded-ctl border border-line bg-white text-left text-ink ',
- 'py-2.5 pr-10',
+ 'flex h-10 w-full items-center justify-between gap-2 rounded-ctl border border-line bg-white text-left text-[13px] text-ink',
+ 'pr-9 hover:border-ink-3',
     Icon ? 'pl-10' : 'px-3',
  'focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/60',
- 'transition-colors duration-200',
- 'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2',
+ 'transition-colors duration-150',
+ 'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2 disabled:hover:border-line',
     error && 'border-rose-soft',
-    open && !className && 'border-accent ring-2 ring-accent/25',
-    !selectedOption && allowEmpty && 'text-ink-2',
+    open && !className && 'border-accent/60 ring-2 ring-accent/25',
+    (!selectedOption || selectedOption.value === '') && allowEmpty && 'text-ink-3',
     className
   )
 
@@ -253,7 +292,7 @@ function SearchableSelect({
     <div
       ref={menuRef}
       className={clsx(
- 'flex flex-col overflow-hidden rounded-ctl border border-line bg-white shadow-card',
+ 'flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_12px_32px_-8px_rgba(26,26,23,0.18)] outline-none',
         menuPortal
           ? 'fixed z-[200]'
           : clsx(
@@ -274,8 +313,10 @@ function SearchableSelect({
           : { maxHeight: menuCoords.maxHeight }
       }
       onMouseDown={(event) => event.stopPropagation()}
+      onKeyDown={onMenuKeyDown}
     >
-      <div className="shrink-0 border-b border-line p-2">
+      {showSearch ? (
+      <div className="mb-1 shrink-0">
         {addMode ? (
           <div className="flex items-center gap-2">
             <input
@@ -330,8 +371,7 @@ function SearchableSelect({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-ctl border border-line py-2 pl-8 pr-2 text-sm text-ink placeholder:text-ink-3 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent/25"
-                onKeyDown={(event) => event.stopPropagation()}
+                className="h-9 w-full rounded-ctl border border-line pl-8 pr-2 text-[13px] text-ink placeholder:text-ink-3 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25"
               />
             </div>
             {allowCustom ? (
@@ -351,11 +391,14 @@ function SearchableSelect({
           </div>
         )}
       </div>
+      ) : null}
       <ul
+        ref={listRef}
+        tabIndex={-1}
         id={listboxId}
         role="listbox"
         aria-label={label || 'Options'}
-        className={clsx('flex-1 py-1', SCROLLABLE_OPTIONS_LIST_CLASS, listMaxHeight)}
+        className={clsx('flex-1 space-y-0.5 outline-none', SCROLLABLE_OPTIONS_LIST_CLASS, listMaxHeight)}
         style={
           menuCoords.listMaxHeight != null
             ? { maxHeight: menuCoords.listMaxHeight }
@@ -363,22 +406,24 @@ function SearchableSelect({
         }
       >
         {filteredOptions.length === 0 && !customAddLabel ? (
-          <li className="px-3 py-2 text-sm text-ink-2">No matches</li>
+          <li className="px-3 py-2 text-[13px] text-ink-3">No matches</li>
         ) : (
-          filteredOptions.map((row) => {
+          filteredOptions.map((row, idx) => {
             const selected = row.value === normalizedValue
             return (
               <li key={row.value === '' ? '__empty__' : row.value} role="presentation">
                 <button
                   type="button"
                   role="option"
+                  data-idx={idx}
                   aria-selected={selected}
                   disabled={row.disabled}
+                  onMouseEnter={() => setActiveIdx(idx)}
                   className={clsx(
- 'flex w-full px-3 py-2 text-left text-sm',
-                    selected
-                      ? 'bg-accent-soft font-medium text-ink'
-                      : 'text-ink hover:bg-canvas',
+ 'flex h-9 w-full items-center gap-2 rounded-ctl px-3 text-left text-[13px] text-ink',
+                    selected && 'font-medium',
+                    activeIdx === idx ? 'bg-canvas' : 'hover:bg-canvas',
+                    row.value === '' && 'text-ink-3',
                     row.disabled && 'cursor-not-allowed opacity-50'
                   )}
                   onClick={() => {
@@ -386,7 +431,9 @@ function SearchableSelect({
                     pick(row.value)
                   }}
                 >
-                  <span className="min-w-0 truncate">{row.label}</span>
+                  {row.leading ? <span className="flex shrink-0 items-center">{row.leading}</span> : null}
+                  <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                  {selected ? <Check className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.25} aria-hidden /> : null}
                 </button>
               </li>
             )
@@ -398,7 +445,7 @@ function SearchableSelect({
               type="button"
               role="option"
               aria-selected={normalizedValue === customAddLabel}
-              className="flex w-full px-3 py-2 text-left text-sm font-medium text-accent hover:bg-accent-soft"
+              className="flex h-9 w-full items-center rounded-ctl px-3 text-left text-[13px] font-medium text-accent hover:bg-accent-soft"
               onClick={() => pick(customAddLabel, { isCustom: true })}
             >
               <span className="min-w-0 truncate">Add &ldquo;{customAddLabel}&rdquo;</span>
@@ -410,9 +457,9 @@ function SearchableSelect({
   )
 
   return (
-    <div className={clsx('w-full', containerClassName)} ref={rootRef} {...props}>
+    <div className={twMerge('w-full', containerClassName)} ref={rootRef} {...props}>
       {label ? (
-        <label htmlFor={controlId} className="mb-1 block text-sm font-medium text-ink-2">
+        <label htmlFor={controlId} className="mb-1.5 block text-xs font-medium text-ink-2">
           {label}
           {required ? <span className="ml-1 text-rose-ink">*</span> : null}
         </label>
@@ -420,7 +467,7 @@ function SearchableSelect({
       <div className="relative">
         {Icon ? (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Icon className="h-5 w-5 text-ink-3" />
+            <Icon className="h-4 w-4 text-ink-3" />
           </div>
         ) : null}
         <button
@@ -432,18 +479,25 @@ function SearchableSelect({
           aria-expanded={open}
           aria-controls={listboxId}
           className={triggerClasses}
+          onKeyDown={(e) => {
+            if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+              e.preventDefault()
+              setOpen(true)
+            }
+          }}
           onClick={() => {
             if (disabled) return
             setOpen((prev) => !prev)
             if (open) resetMenuState()
           }}
         >
+          {selectedOption?.leading ? <span className="flex shrink-0 items-center">{selectedOption.leading}</span> : null}
           <span className="min-w-0 flex-1 truncate">{displayLabel}</span>
         </button>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
           <ChevronDown
             className={clsx(
- 'h-5 w-5 transition-transform',
+ 'h-4 w-4 transition-transform',
               chevronClassName || 'text-ink-3',
               open && 'rotate-180'
             )}
@@ -454,7 +508,7 @@ function SearchableSelect({
       {open && menuPortal && typeof document !== 'undefined'
         ? createPortal(menuPanel, document.body)
         : null}
-      {error ? <p className="mt-1 text-sm text-rose-ink">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs text-rose-ink">{error}</p> : null}
     </div>
   )
 }
@@ -484,84 +538,32 @@ export function Select({
   disabled,
   ...props
 }) {
-  const useSearchable =
-    searchable ?? options.length >= SEARCHABLE_OPTION_THRESHOLD
-
-  if (useSearchable) {
-    return (
-      <SearchableSelect
-        label={label}
-        error={error}
-        options={options}
-        placeholder={placeholder}
-        allowEmpty={allowEmpty}
-        required={required}
-        className={className}
-        containerClassName={containerClassName}
-        icon={Icon}
-        onChange={onChange}
-        value={value}
-        disabled={disabled}
-        searchPlaceholder={searchPlaceholder}
-        listMaxHeight={listMaxHeight}
-        listClassName={listClassName}
-        menuPortal={menuPortal}
-        chevronClassName={chevronClassName}
-        allowCustom={allowCustom}
-        onCustomAdd={onCustomAdd}
-        {...props}
-      />
-    )
-  }
-
-  const handleChange = (e) => {
-    if (onChange) {
-      onChange(e.target.value)
-    }
-  }
+  const useSearchable = searchable ?? options.length >= SEARCHABLE_OPTION_THRESHOLD
 
   return (
-    <div className={clsx('w-full', containerClassName)}>
-      {label && (
-        <label className="block text-sm font-medium text-ink-2 mb-1">
-          {label}
-          {required && <span className="text-rose-ink ml-1">*</span>}
-        </label>
-      )}
-      <div className="relative">
-        {Icon && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Icon className="h-5 w-5 text-ink-3" />
-          </div>
-        )}
-        <select
-          className={twMerge(
- 'block w-full appearance-none rounded-ctl border border-line bg-white px-3 py-2.5 pr-10 text-sm text-ink shadow-none',
-            Icon && 'pl-10',
- 'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
- 'transition-colors duration-200',
- 'disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-2',
-            error && 'border-rose-soft',
-            className
-          )}
-          onChange={handleChange}
-          value={value}
-          disabled={disabled}
-          {...props}
-        >
-          {allowEmpty ? <option value="">{placeholder}</option> : null}
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-          <ChevronDown className="h-5 w-5 text-ink-3" />
-        </div>
-      </div>
-      {error && <p className="mt-1 text-sm text-rose-ink">{error}</p>}
-    </div>
+    <SearchableSelect
+      label={label}
+      error={error}
+      options={options}
+      placeholder={placeholder}
+      allowEmpty={allowEmpty}
+      required={required}
+      className={className}
+      containerClassName={containerClassName}
+      icon={Icon}
+      onChange={onChange}
+      value={value}
+      disabled={disabled}
+      searchable={useSearchable}
+      searchPlaceholder={searchPlaceholder}
+      listMaxHeight={listMaxHeight}
+      listClassName={listClassName}
+      menuPortal={menuPortal}
+      chevronClassName={chevronClassName}
+      allowCustom={allowCustom}
+      onCustomAdd={onCustomAdd}
+      {...props}
+    />
   )
 }
 

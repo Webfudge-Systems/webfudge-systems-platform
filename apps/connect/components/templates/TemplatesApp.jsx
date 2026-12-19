@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, RefreshCw, Trash2, Send } from 'lucide-react'
 import { useConnectRole } from '../../lib/useConnectRole'
@@ -70,13 +71,13 @@ export default function TemplatesApp() {
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="text-xs font-medium">Name<input aria-label="Name" className={field} value={form.name} onChange={(e) => set({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })} placeholder="order_update" disabled={Boolean(form.id) && form.status !== 'draft' && form.status !== 'rejected'} /></label>
               <label className="text-xs font-medium">Category
-                <select aria-label="Category" className={field} value={form.category} onChange={(e) => set({ category: e.target.value })}><option value="utility">Utility</option><option value="marketing">Marketing</option><option value="authentication">Authentication</option></select>
+                <SelectField aria-label="Category" className={field} value={form.category} onChange={(e) => set({ category: e.target.value })}><option value="utility">Utility</option><option value="marketing">Marketing</option><option value="authentication">Authentication</option></SelectField>
               </label>
               <label className="text-xs font-medium">Language<input aria-label="Language" className={field} value={form.language} onChange={(e) => set({ language: e.target.value })} /></label>
             </div>
             <label className="block text-xs font-medium">Header (optional)
               <div className="flex gap-2">
-                <select aria-label="Header type" className={`${field} w-32`} value={form.header?.type || 'none'} onChange={(e) => set({ header: { type: e.target.value } })}>{['none', 'text', 'image', 'video', 'document'].map((t) => <option key={t}>{t}</option>)}</select>
+                <SelectField aria-label="Header type" className={`${field} w-32`} value={form.header?.type || 'none'} onChange={(e) => set({ header: { type: e.target.value } })}>{['none', 'text', 'image', 'video', 'document'].map((t) => <option key={t}>{t}</option>)}</SelectField>
                 {form.header?.type === 'text' && <input aria-label="Header text" className={field} value={form.header.text || ''} onChange={(e) => set({ header: { type: 'text', text: e.target.value } })} />}
                 {form.header?.type && !['none', 'text'].includes(form.header.type) && <input aria-label="Sample media URL" placeholder="https://… sample file" className={field} value={form.header.mediaUrl || ''} onChange={(e) => set({ header: { type: form.header.type, mediaUrl: e.target.value } })} />}
               </div>
@@ -88,9 +89,9 @@ export default function TemplatesApp() {
               <div key={n} className="grid gap-2 sm:grid-cols-2">
                 <label className="text-xs font-medium">{`{{${n}}}`} sample value<input aria-label={`Sample for {{${n}}}`} className={field} value={form.examples?.body?.[i] || ''} onChange={(e) => setEx(i, e.target.value)} /></label>
                 <label className="text-xs font-medium">{`{{${n}}}`} fills from
-                  <select aria-label={`Source for {{${n}}}`} className={field} value={form.variableMapping?.[n] || ''} onChange={(e) => set({ variableMapping: { ...form.variableMapping, [n]: e.target.value } })}>
+                  <SelectField aria-label={`Source for {{${n}}}`} className={field} value={form.variableMapping?.[n] || ''} onChange={(e) => set({ variableMapping: { ...form.variableMapping, [n]: e.target.value } })}>
                     {MAPPING_SOURCES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
+                  </SelectField>
                 </label>
               </div>
             ))}
@@ -98,7 +99,7 @@ export default function TemplatesApp() {
             <div className="text-xs font-medium">Buttons (optional)
               {(form.buttons || []).map((b, i) => (
                 <div key={i} className="mt-1 flex gap-2">
-                  <select aria-label="Button type" className={`${field} w-32`} value={b.type} onChange={(e) => set({ buttons: form.buttons.map((x, j) => (j === i ? { type: e.target.value, text: x.text } : x)) })}><option value="quick_reply">Quick reply</option><option value="url">URL</option><option value="call">Call</option></select>
+                  <SelectField aria-label="Button type" className={`${field} w-32`} value={b.type} onChange={(e) => set({ buttons: form.buttons.map((x, j) => (j === i ? { type: e.target.value, text: x.text } : x)) })}><option value="quick_reply">Quick reply</option><option value="url">URL</option><option value="call">Call</option></SelectField>
                   <input aria-label="Button text" className={field} value={b.text} maxLength={25} onChange={(e) => set({ buttons: form.buttons.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
                   {b.type === 'url' && <input aria-label="Button URL" placeholder="https://" className={field} value={b.url || ''} onChange={(e) => set({ buttons: form.buttons.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />}
                   {b.type === 'call' && <input aria-label="Button phone" placeholder="+91…" className={field} value={b.phone || ''} onChange={(e) => set({ buttons: form.buttons.map((x, j) => (j === i ? { ...x, phone: e.target.value } : x)) })} />}

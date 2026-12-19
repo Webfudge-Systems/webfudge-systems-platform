@@ -1,6 +1,6 @@
 'use client';
 
-import { TableCellText } from '@webfudge/ui';
+import { TableCellText, Select } from '@webfudge/ui';
 import { formatCustomFieldValue } from '../../lib/api/customFieldService';
 
 /**
@@ -34,35 +34,12 @@ export function CustomFieldFilter({ fields, fieldKey, value, onChange }) {
     <div className="space-y-1.5 sm:col-span-2">
       <span className="text-sm font-medium text-ink-2">Custom field</span>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <select
-          aria-label="Custom field"
-          className={cls}
-          value={fieldKey}
-          onChange={(e) => onChange({ key: e.target.value, value: '' })}
-        >
-          <option value="">Any custom field</option>
-          {usable.map((f) => (
-            <option key={f.key} value={f.key}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        <Select value={fieldKey} onChange={(v) => onChange({ key: v, value: '' })} options={[...(usable).map((f) => ({ value: f.key, label: f.label }))]} placeholder='Any custom field' aria-label="Custom field" />
         {field ? (
           field.type === 'select' || field.type === 'multiselect' ? (
-            <select aria-label={`${field.label} value`} className={cls} value={value} onChange={(e) => onChange({ key: fieldKey, value: e.target.value })}>
-              <option value="">Select value</option>
-              {(field.options || []).map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
+            <Select value={value} onChange={(v) => onChange({ key: fieldKey, value: v })} options={[...((field.options || [])).map((o) => ({ value: o, label: o }))]} placeholder='Select value' aria-label={`${field.label} value`} />
           ) : field.type === 'checkbox' ? (
-            <select aria-label={`${field.label} value`} className={cls} value={value} onChange={(e) => onChange({ key: fieldKey, value: e.target.value })}>
-              <option value="">Select value</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
+            <Select value={value} onChange={(v) => onChange({ key: fieldKey, value: v })} options={[{ value: 'true', label: 'Yes' }, { value: 'false', label: 'No' }]} placeholder='Select value' aria-label={`${field.label} value`} />
           ) : (
             <input
               aria-label={`${field.label} value`}

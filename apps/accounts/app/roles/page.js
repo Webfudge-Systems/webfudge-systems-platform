@@ -13,8 +13,7 @@ import {
   TabsWithActions,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow,
-} from '@webfudge/ui'
+  TableEmptyBelow, Select } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import RoleTableCell from '../../components/RoleTableCell'
 import { rolesService } from '../../lib/api'
@@ -122,18 +121,7 @@ function ModuleMatrix({ draft, label, appKey, modules, onChange, readOnly }) {
               <span className="flex-1 text-sm text-ink truncate" title={title}>
                 {title}
               </span>
-              <select
-                disabled={readOnly}
-                value={current}
-                onChange={(e) => onChange(key, appKey, e.target.value)}
-                className="rounded-md border border-line bg-white px-2 py-1 text-xs shrink-0 focus:border-accent focus:outline-none disabled:bg-canvas"
-              >
-                {ACCESS_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={current} onChange={(v) => onChange(key, appKey, v)} options={[...(ACCESS_OPTIONS).map((o) => ({ value: o.value, label: o.label }))]} allowEmpty={false} disabled={readOnly} />
             </div>
           )
         })}

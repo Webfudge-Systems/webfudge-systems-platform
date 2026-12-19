@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   CheckSquare,
   Inbox,
-  MessageCircle,
   Plus,
   ChevronRight,
   PanelLeftClose,
@@ -22,6 +21,7 @@ import {
   Repeat,
   Sparkles,
   Megaphone,
+  Target,
 } from 'lucide-react'
 import projectService from '../lib/api/projectService'
 import { transformProject } from '../lib/api/dataTransformers'
@@ -38,7 +38,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const { inboxCount, messageCount } = usePmSidebarBadges()
+  const { inboxCount } = usePmSidebarBadges()
   const [projects, setProjects] = useState([])
   const [loadingProjects, setLoadingProjects] = useState(true)
   const [showAllProjects, setShowAllProjects] = useState(false)
@@ -113,14 +113,6 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
       icon: Inbox,
       href: '/inbox',
       badge: inboxCount,
-    },
-    {
-      id: 'message',
-      module: 'inbox',
-      label: 'Message',
-      icon: MessageCircle,
-      href: '/message',
-      badge: messageCount,
     },
     {
       id: 'timesheets',

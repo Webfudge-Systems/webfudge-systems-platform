@@ -6,7 +6,7 @@
 // FORM COMPONENTS
 export { Button } from './Button';
 export { Input, workspaceSearchInputClassName, WorkspaceSearchInput } from './Input';
-export { Select } from './Select';
+export { Select, SelectField } from './Select';
 export { Checkbox } from './Checkbox';
 export { Textarea } from './Textarea';
 
@@ -92,6 +92,10 @@ export { TableRowActionMenuPortal } from './TableRowActionMenuPortal';
 export { Tabs } from './Tabs';
 export { TabsWithActions } from './TabsWithActions';
 export { ViewToggleGroup, ViewToggleButton } from './ViewToggleGroup';
+export { SegmentedControl } from './SegmentedControl';
+export { InlineNotice } from './InlineNotice';
+export { FilterBar, FilterField } from './FilterBar';
+export { InfoPopover } from './InfoPopover';
 export { Modal } from './Modal';
 export { WorkspaceSearchModal } from './WorkspaceSearchModal';
 

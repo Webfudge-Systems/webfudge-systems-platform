@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Button, Modal } from '@webfudge/ui'
+import { Button, Modal, SelectField } from '@webfudge/ui'
 import { Lock, Search, Trash2, Users } from 'lucide-react'
 import workspaceService from '../lib/api/workspaceService'
-import { fetchPmAssignableUsers } from '../lib/api/messageService'
+import { fetchPmAssignableUsers } from '../lib/api/pmUsers'
 
 const KIND_OPTIONS = [
   { value: 'team', label: 'Team' },
@@ -134,7 +134,7 @@ export default function WorkspaceSettingsModal({ isOpen, onClose, workspace = nu
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-ink-2">Type</span>
-            <select
+            <SelectField
               className={fieldClass}
               value={isDefault ? 'general' : kind}
               onChange={(e) => setKind(e.target.value)}
@@ -146,7 +146,7 @@ export default function WorkspaceSettingsModal({ isOpen, onClose, workspace = nu
                   {o.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
         </div>
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, IS_SAAS_PLATFORM, PlanGate, planErrorDetails } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, PlanGate, planErrorDetails, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import sdrService, { STATUS_LABELS, REASON_LABELS } from '../../../lib/api/sdrService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -109,20 +109,20 @@ function SdrSettings() {
             <input className={input} value={s.businessName} disabled={dis} onChange={(e) => set({ businessName: e.target.value })} />
           </Field>
           <Field title="Before anything is sent" help="Approval mode holds every message until someone approves it on the lead.">
-            <select className={input} value={s.mode} disabled={dis} onChange={(e) => set({ mode: e.target.value })}>
+            <SelectField className={input} value={s.mode} disabled={dis} onChange={(e) => set({ mode: e.target.value })}>
               <option value="auto">Send automatically</option>
               <option value="approval">Ask a person to approve each message</option>
-            </select>
+            </SelectField>
           </Field>
         </div>
         <Field title="Opening message" help="Used when the lead has already messaged you in the last 24 hours. {{name}} and {{business}} are filled in.">
           <textarea className={input} rows={3} value={s.openerText} disabled={dis} onChange={(e) => set({ openerText: e.target.value })} />
         </Field>
         <Field title="Opening template" help="WhatsApp only lets you start a chat with an approved template. Pick one (Connect → Templates). Without it, a new lead who has not messaged you is handed to a person.">
-          <select className={input} value={s.openerTemplateId || ''} disabled={dis} onChange={(e) => set({ openerTemplateId: e.target.value ? Number(e.target.value) : null })}>
+          <SelectField className={input} value={s.openerTemplateId || ''} disabled={dis} onChange={(e) => set({ openerTemplateId: e.target.value ? Number(e.target.value) : null })}>
             <option value="">No template</option>
             {meta.templates.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.language}, {t.category})</option>)}
-          </select>
+          </SelectField>
         </Field>
       </Card>
 
@@ -132,11 +132,11 @@ function SdrSettings() {
         {s.questions.map((q, i) => (
           <div key={i} className="grid gap-2 md:grid-cols-[1fr_220px_auto_auto] md:items-center">
             <input className={input} value={q.text} disabled={dis} placeholder="Question to ask" onChange={(e) => setQ(i, { text: e.target.value })} />
-            <select className={input} value={q.field} disabled={dis} onChange={(e) => setQ(i, { field: e.target.value })}>
+            <SelectField className={input} value={q.field} disabled={dis} onChange={(e) => setQ(i, { field: e.target.value })}>
               <option value="">Do not save to a field</option>
               {meta.fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
               {q.field?.startsWith('custom:') && <option value={q.field}>Custom field {q.field.slice(7)}</option>}
-            </select>
+            </SelectField>
             <label className="flex items-center gap-1 text-xs text-ink-2"><input type="checkbox" checked={q.required} disabled={dis} onChange={(e) => setQ(i, { required: e.target.checked })} className="accent-orange-500" /> Required</label>
             <Button size="sm" variant="outline" disabled={dis} onClick={() => set({ questions: s.questions.filter((_, j) => j !== i) })}>Remove</Button>
           </div>
@@ -182,10 +182,10 @@ function SdrSettings() {
           </label>
           <Field title="Book when the score is at least"><input type="number" min={0} max={100} className={input} value={s.booking.minScore} disabled={dis} onChange={(e) => setIn('booking', { minScore: Number(e.target.value) })} /></Field>
           <Field title="Whose calendar" help="Needs an enabled booking page (Settings → Cadences & booking page).">
-            <select className={input} value={s.booking.pageUserId || ''} disabled={dis} onChange={(e) => setIn('booking', { pageUserId: e.target.value ? Number(e.target.value) : null })}>
+            <SelectField className={input} value={s.booking.pageUserId || ''} disabled={dis} onChange={(e) => setIn('booking', { pageUserId: e.target.value ? Number(e.target.value) : null })}>
               <option value="">The lead owner, else the first booking page</option>
               {meta.bookers.map((b) => <option key={b.userId} value={b.userId}>{b.name}</option>)}
-            </select>
+            </SelectField>
           </Field>
         </div>
         <div className="grid gap-4 md:grid-cols-3">

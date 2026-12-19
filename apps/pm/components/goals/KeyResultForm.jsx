@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Button } from '@webfudge/ui';
+import { Button, SelectField } from '@webfudge/ui';
 import taskService from '../../lib/api/taskService';
 import { inputClass, userName } from './goalUi';
 
@@ -71,22 +71,22 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
         </label>
         <label className="text-sm md:col-span-1">
           <span className="mb-1 block font-medium text-ink-2">Measured by</span>
-          <select className={inputClass} value={d.metricType} onChange={(e) => set('metricType', e.target.value)} disabled={!!initial}>
+          <SelectField className={inputClass} value={d.metricType} onChange={(e) => set('metricType', e.target.value)} disabled={!!initial}>
             <option value="number">Number</option>
             <option value="percent">Percent</option>
             <option value="tasks">Linked tasks</option>
-          </select>
+          </SelectField>
         </label>
         <label className="text-sm md:col-span-2">
           <span className="mb-1 block font-medium text-ink-2">Owner</span>
-          <select className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
+          <SelectField className={inputClass} value={d.ownerId} onChange={(e) => set('ownerId', e.target.value)}>
             <option value="">Objective owner</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
                 {userName(u)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       </div>
 
@@ -124,14 +124,14 @@ export default function KeyResultForm({ initial, users, projects, busy, onSave, 
           </fieldset>
           <fieldset className="rounded-lg border border-line p-3">
             <legend className="px-1 text-sm font-medium text-ink-2">Individual tasks</legend>
-            <select className={`${inputClass} mb-2`} value={pickProject} onChange={(e) => setPickProject(e.target.value)} aria-label="Pick tasks from project">
+            <SelectField className={`${inputClass} mb-2`} value={pickProject} onChange={(e) => setPickProject(e.target.value)} aria-label="Pick tasks from project">
               <option value="">Pick tasks from a project…</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
             <div className="max-h-36 space-y-1 overflow-y-auto">
               {projectTasks === undefined ? <p className="text-xs text-ink-3">Loading tasks…</p> : null}
               {(projectTasks || []).map((t) => (

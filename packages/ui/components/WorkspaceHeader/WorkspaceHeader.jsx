@@ -31,6 +31,7 @@ export function WorkspaceHeader({
   title,
   subtitle,
   breadcrumb = [],
+  hideBreadcrumb = false,
   showSearch = false,
   showActions = false,
   showProfile = true,
@@ -185,8 +186,9 @@ export function WorkspaceHeader({
     }
   }
 
-  const breadcrumbItems =
-    breadcrumb.length > 0
+  const breadcrumbItems = hideBreadcrumb
+    ? []
+    : breadcrumb.length > 0
       ? breadcrumb.map((item) => {
           if (typeof item === 'string') {
             const segments = pathname.split('/').filter(Boolean)

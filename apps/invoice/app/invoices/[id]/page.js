@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Select } from '@webfudge/ui'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Copy, Mail, Pencil, Printer, Trash2, Wallet, XCircle } from 'lucide-react'
@@ -116,7 +117,7 @@ export default function InvoiceDetailPage() {
         <div className="space-y-3">
           <Field label={`Amount (balance ${money(i.balanceDue, cur)})`}><input type="number" min="0" step="any" className={inputCls} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></Field>
           <Field label="Date"><input type="date" className={inputCls} value={pay.paidOn} onChange={(e) => setPay({ ...pay, paidOn: e.target.value })} /></Field>
-          <Field label="Method"><select className={inputCls} value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{METHODS.map((m) => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}</select></Field>
+          <Field label="Method"><Select value={pay.method} onChange={(v) => setPay({ ...pay, method: v })} options={[...(METHODS).map((m) => ({ value: m, label: m.replace('_', ' ') }))]} allowEmpty={false} /></Field>
           <Field label="Reference"><input className={inputCls} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} placeholder="UTR, cheque number…" /></Field>
         </div>
       </Modal>

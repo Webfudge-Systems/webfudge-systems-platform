@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Wallet, Users, Download, ExternalLink } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
@@ -175,10 +176,10 @@ export default function BillingPage() {
       <section className={card} aria-labelledby="tx-h">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="tx-h" className="font-medium">Transactions</h2>
-          <select aria-label="Type" className={`${input} w-auto`} value={type} onChange={(e) => { setType(e.target.value); setPage(1) }}>
+          <SelectField aria-label="Type" className={`${input} w-auto`} value={type} onChange={(e) => { setType(e.target.value); setPage(1) }}>
             <option value="">All types</option>
             {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          </SelectField>
         </div>
         <ul className="mt-3 divide-y divide-line dark:divide-neutral-800">
           {tx?.items.length === 0 && <li className="py-2 text-sm text-ink-2">Nothing yet.</li>}

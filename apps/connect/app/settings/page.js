@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { api } from '../../lib/api'
@@ -101,8 +102,8 @@ export default function SettingsPage() {
               <tbody>{consent.length === 0 && <tr><td colSpan="4" className="py-2 text-ink-2">No consent recorded. Marketing is blocked.</td></tr>}
                 {consent.map((r) => <tr key={r.channelType}><td className="py-1 capitalize">{r.channelType}</td><td>{STATUS_LABEL[r.status]}</td><td>{r.source || '-'}</td><td>{r.changedAt ? new Date(r.changedAt).toLocaleString() : '-'}</td></tr>)}</tbody></table>
             <div className="grid gap-2 sm:grid-cols-3">
-              <select aria-label="Channel" className={input} value={form.channelType} onChange={(e) => setForm({ ...form, channelType: e.target.value })}>{CHANNELS.map((c) => <option key={c}>{c}</option>)}</select>
-              <select aria-label="New status" className={input} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="opted_in">Opted in</option><option value="opted_out">Opted out</option></select>
+              <SelectField aria-label="Channel" className={input} value={form.channelType} onChange={(e) => setForm({ ...form, channelType: e.target.value })}>{CHANNELS.map((c) => <option key={c}>{c}</option>)}</SelectField>
+              <SelectField aria-label="New status" className={input} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option value="opted_in">Opted in</option><option value="opted_out">Opted out</option></SelectField>
               <button onClick={change} disabled={busy || !form.reason.trim()} className={`${btn} bg-accent text-white hover:bg-accent`}>Update consent</button>
             </div>
             <input aria-label="Reason" className={input} placeholder="Reason (required, kept in the audit log)" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />

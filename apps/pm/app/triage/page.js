@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, Sparkles, X } from 'lucide-react';
-import { Button, Card, LoadingSpinner, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import smartTriageService, { aiErrorMessage } from '../../lib/api/smartTriageService';
 import projectService from '../../lib/api/projectService';
@@ -210,34 +210,34 @@ function TriageTab({ language }) {
                     {s ? (
                       <>
                         <td className="px-3 py-2 align-top">
-                          <select className={inputClass} value={s.priority} onChange={(e) => edit(t.id, { priority: e.target.value })} aria-label="Priority">
+                          <SelectField className={inputClass} value={s.priority} onChange={(e) => edit(t.id, { priority: e.target.value })} aria-label="Priority">
                             {PRIORITIES.map((p) => (
                               <option key={p} value={p}>
                                 {p}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         </td>
                         <td className="px-3 py-2 align-top">
-                          <select className={inputClass} value={s.assigneeId || ''} onChange={(e) => edit(t.id, { assigneeId: e.target.value ? Number(e.target.value) : null })} aria-label="Assignee">
+                          <SelectField className={inputClass} value={s.assigneeId || ''} onChange={(e) => edit(t.id, { assigneeId: e.target.value ? Number(e.target.value) : null })} aria-label="Assignee">
                             <option value="">Leave unassigned</option>
                             {team.map((m) => (
                               <option key={m.userId} value={m.userId}>
                                 {m.name} ({m.openHours}/{m.capacity}h)
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                           {member?.jobRole && <div className="mt-0.5 text-xs text-ink-2">{member.jobRole}</div>}
                         </td>
                         <td className="px-3 py-2 align-top">
-                          <select className={inputClass} value={s.taskListId || ''} onChange={(e) => edit(t.id, { taskListId: e.target.value ? Number(e.target.value) : null })} aria-label="List" disabled={!listsFor(t).length}>
+                          <SelectField className={inputClass} value={s.taskListId || ''} onChange={(e) => edit(t.id, { taskListId: e.target.value ? Number(e.target.value) : null })} aria-label="List" disabled={!listsFor(t).length}>
                             <option value="">Keep current</option>
                             {listsFor(t).map((l) => (
                               <option key={l.id} value={l.id}>
                                 {l.name}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         </td>
                         <td className="px-3 py-2 align-top">
                           <input type="date" className={inputClass} value={s.scheduledDate || ''} onChange={(e) => edit(t.id, { scheduledDate: e.target.value || null })} aria-label="Due date" />
@@ -363,14 +363,14 @@ function MeetingTab({ language }) {
       <Card className="space-y-3 p-4">
         <label className="block text-sm font-medium text-ink-2">
           Meeting
-          <select className={`${inputClass} mt-1 w-full`} value={meetingId} onChange={(e) => pickMeeting(e.target.value)}>
+          <SelectField className={`${inputClass} mt-1 w-full`} value={meetingId} onChange={(e) => pickMeeting(e.target.value)}>
             <option value="">{meetings === null ? 'Loading…' : meetings.length ? 'Choose a meeting' : 'No meetings in the last 60 days'}</option>
             {(meetings || []).map((m) => (
               <option key={m.id} value={m.id}>
                 {m.title} · {fmtDate(m.startTime)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="block text-sm font-medium text-ink-2">
           Notes or transcript
@@ -400,26 +400,26 @@ function MeetingTab({ language }) {
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-xs font-medium text-ink-2">
                 Project
-                <select className={`${inputClass} mt-1 block`} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                <SelectField className={`${inputClass} mt-1 block`} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
                   <option value="">No project</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               {lists.length > 0 && (
                 <label className="text-xs font-medium text-ink-2">
                   List
-                  <select className={`${inputClass} mt-1 block`} value={taskListId} onChange={(e) => setTaskListId(e.target.value)}>
+                  <SelectField className={`${inputClass} mt-1 block`} value={taskListId} onChange={(e) => setTaskListId(e.target.value)}>
                     <option value="">Default</option>
                     {lists.map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.name}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </label>
               )}
               <Button className="ml-auto" onClick={create} disabled={!chosen.length || Boolean(busy)}>
@@ -435,22 +435,22 @@ function MeetingTab({ language }) {
                     <input className={`${inputClass} w-full font-medium`} value={it.title} onChange={(e) => edit(it.key, { title: e.target.value })} aria-label="Task title" />
                     {it.description && <p className="text-xs text-ink-2">{it.description}</p>}
                     <div className="flex flex-wrap gap-2">
-                      <select className={inputClass} value={it.assigneeId || ''} onChange={(e) => edit(it.key, { assigneeId: e.target.value ? Number(e.target.value) : null })} aria-label="Owner">
+                      <SelectField className={inputClass} value={it.assigneeId || ''} onChange={(e) => edit(it.key, { assigneeId: e.target.value ? Number(e.target.value) : null })} aria-label="Owner">
                         <option value="">{it.ownerName && !it.assigneeId ? `Unassigned (said: ${it.ownerName})` : 'Unassigned'}</option>
                         {team.map((m) => (
                           <option key={m.userId} value={m.userId}>
                             {m.name}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                       <input type="date" className={inputClass} value={it.scheduledDate || ''} onChange={(e) => edit(it.key, { scheduledDate: e.target.value || null })} aria-label="Due date" />
-                      <select className={inputClass} value={it.priority} onChange={(e) => edit(it.key, { priority: e.target.value })} aria-label="Priority">
+                      <SelectField className={inputClass} value={it.priority} onChange={(e) => edit(it.key, { priority: e.target.value })} aria-label="Priority">
                         {PRIORITIES.map((p) => (
                           <option key={p} value={p}>
                             {p}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                     </div>
                   </div>
                 </li>
@@ -505,13 +505,13 @@ export default function SmartTriagePage() {
         </div>
         <label className="flex items-center gap-2 text-xs text-ink-2">
           AI output language
-          <select className={inputClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
+          <SelectField className={inputClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
             {LANGS.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       </div>
       {tab === 'triage' ? <TriageTab language={language} /> : <MeetingTab language={language} />}

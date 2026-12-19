@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import cadenceService, { STEP_TYPE_LABELS, STOP_REASON_LABELS } from '../lib/api/cadenceService';
 
 const STATUS_TEXT = {
@@ -78,12 +78,12 @@ export default function LeadCadencePanel({ leadId, canEdit }) {
       {canEdit && (
         <div className="space-y-2 border-t border-line pt-3">
           <div className="flex gap-2">
-            <select value={pick} onChange={(e) => setPick(e.target.value)} className="flex-1 min-w-0 rounded-lg border border-line px-2 py-1.5 text-sm" aria-label="Cadence">
+            <SelectField value={pick} onChange={(e) => setPick(e.target.value)} className="flex-1 min-w-0 rounded-lg border border-line px-2 py-1.5 text-sm" aria-label="Cadence">
               <option value="">Enrol in cadence…</option>
               {cadences.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-            </select>
+            </SelectField>
             <Button size="sm" disabled={!pick || busy} onClick={() => act(() => cadenceService.enroll(pick, [leadId]), 'Enrolled. Day-1 steps ran.')}>Enrol</Button>
           </div>
           {running.length > 0 && (

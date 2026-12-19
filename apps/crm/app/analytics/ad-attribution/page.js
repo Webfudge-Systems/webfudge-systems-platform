@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import adAttributionService from '../../../lib/api/adAttributionService';
 import { canWriteCRM } from '../../../lib/rbac';
@@ -78,9 +78,9 @@ export default function AdAttributionPage() {
         <label className="text-xs text-ink-2">From<input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={`${inputCls} mt-1 block`} /></label>
         <label className="text-xs text-ink-2">To<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={`${inputCls} mt-1 block`} /></label>
         <label className="text-xs text-ink-2">Platform
-          <select value={platform} onChange={(e) => setPlatform(e.target.value)} className={`${inputCls} mt-1 block`}>
+          <SelectField value={platform} onChange={(e) => setPlatform(e.target.value)} className={`${inputCls} mt-1 block`}>
             <option value="meta">Meta</option><option value="google">Google</option><option value="other">Other</option><option value="">All</option>
-          </select>
+          </SelectField>
         </label>
         <p className="ml-auto max-w-sm text-xs text-ink-2">Leads created in this range, followed to their won deals and invoiced revenue. Deals with no invoice count at deal value.</p>
       </Card>

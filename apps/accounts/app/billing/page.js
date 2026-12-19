@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CalendarClock, CreditCard, FileText, Grid3X3, Receipt } from 'lucide-react'
-import { KPICard } from '@webfudge/ui'
+import { KPICard, SelectField } from '@webfudge/ui'
 import { useHub } from '../../components/saas/HubShell'
 import PlanModal from '../../components/saas/PlanModal'
 import AiCreditsCard from '../../components/saas/AiCreditsCard'
@@ -49,12 +49,12 @@ function BillingDetails({ orgId, initial, onSaved }) {
         <TextInput label="City" value={form.city} onChange={set('city')} />
         <div>
           <label htmlFor="billing-state" className="mb-1.5 block text-sm font-semibold">State</label>
-          <select id="billing-state" value={form.state} onChange={set('state')} className="min-h-[48px] w-full rounded-card border border-line bg-white px-3.5 text-[15px] outline-none focus:border-accent-soft">
+          <SelectField id="billing-state" value={form.state} onChange={set('state')} className="min-h-[48px] w-full rounded-card border border-line bg-white px-3.5 text-[15px] outline-none focus:border-accent-soft">
             <option value="">Choose a state</option>
             {STATES.map((s) => (
               <option key={s}>{s}</option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <TextInput label="PIN code" inputMode="numeric" value={form.pincode} onChange={set('pincode')} maxLength={6} />
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
