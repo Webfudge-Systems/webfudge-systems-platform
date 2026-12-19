@@ -350,7 +350,7 @@ function WeekTab({ initialWeek }) {
       ) : (
         <div className="overflow-hidden rounded-card bg-white shadow-card">
           {rows.length ? (
-            <Table variant="compact" keyField="taskId" columns={columns} data={rows} footer={footer} />
+            <Table variant="modernEmbedded" keyField="taskId" columns={columns} data={rows} footer={footer} />
           ) : (
             <EmptyState
               icon={ClipboardList}
@@ -593,6 +593,7 @@ function ReportTab({ isApprover }) {
             />
           ) : (
             <Table
+              variant="modernEmbedded"
               keyField="key"
               columns={[
                 { key: 'label', label: label },
