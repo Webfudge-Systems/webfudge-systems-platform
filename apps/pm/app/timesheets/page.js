@@ -1,16 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Download, Lock, Plus, Send, X } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Check, ChevronLeft, ChevronRight, ClipboardList, Download, Lock, Plus, Send, X } from 'lucide-react';
+import { Button, Card, KPICard, LoadingSpinner, Select, Input, Table, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import taskService from '../../lib/api/taskService';
 import timesheetService, { addDays, downloadCsv, mondayOf, ymd } from '../../lib/api/timesheetService';
 
-const inputClass =
- 'rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20';
 const cellClass =
- 'w-16 rounded-md border border-line px-2 py-1.5 text-right text-sm tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:border-transparent disabled:bg-transparent';
+ 'w-16 rounded-ctl border border-line bg-white px-2 py-1.5 text-right text-sm tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:border-transparent disabled:bg-transparent';
 
 const STATUS = {
   draft: { label: 'Draft', cls: 'bg-canvas text-ink-2' },
@@ -22,12 +21,7 @@ const fmtH = (h) => (Number(h) || 0).toLocaleString('en-IN', { maximumFractionDi
 const dayLabel = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
 
 function Banner({ tone = 'error', children }) {
-  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
-  return (
-    <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
-      {children}
-    </p>
-  );
+  return <InlineNotice tone={tone === 'error' ? 'error' : 'success'}>{children}</InlineNotice>;
 }
 
 /** Rows (one per task) from the week's entries plus rows the user added. */
@@ -194,7 +188,7 @@ function WeekTab({ initialWeek }) {
             This week
           </Button>
         </div>
-        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${st.cls}`}>
+        <span className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-semibold ${st.cls}`}>
           {status === 'approved' || status === 'submitted' ? <Lock className="h-3 w-3" aria-hidden /> : null}
           {st.label}
         </span>
@@ -212,6 +206,35 @@ function WeekTab({ initialWeek }) {
         </div>
       </div>
 
+      {week ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <KPICard
+            title="Hours this week"
+            value={fmtH(total)}
+            subtitle={`${rows.length} ${rows.length === 1 ? 'task' : 'tasks'}`}
+            trend={dayTotals.some(Boolean) ? dayTotals : undefined}
+          />
+          <KPICard
+            title="Billable"
+            value={fmtH(billable)}
+            subtitle={total ? `${ratioPercent(billable, total)}% of logged hours` : 'No hours yet'}
+            progress={ratioPercent(billable, total)}
+          />
+          <KPICard
+            title="Non-billable"
+            value={fmtH(Math.max(0, total - billable))}
+            subtitle="Internal and unpaid time"
+            progress={ratioPercent(Math.max(0, total - billable), total)}
+          />
+          <KPICard
+            title="Days logged"
+            value={dayTotals.filter(Boolean).length}
+            subtitle={`of ${days.length} days`}
+            progress={ratioPercent(dayTotals.filter(Boolean).length, days.length)}
+          />
+        </div>
+      ) : null}
+
       {status === 'rejected' && week?.sheet?.decisionNote ? (
         <Banner>
           Sent back by {week.sheet.decidedBy?.name || 'your manager'}: {week.sheet.decisionNote}
@@ -225,10 +248,10 @@ function WeekTab({ initialWeek }) {
           <LoadingSpinner />
         </div>
       ) : (
-        <Card className="overflow-x-auto border border-line p-0">
+        <Card className="overflow-x-auto p-3">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
+              <tr className="border-b border-line text-left text-xs text-ink-3">
                 <th className="px-3 py-2 font-medium">Task</th>
                 <th className="px-2 py-2 font-medium">Billable</th>
                 {days.map((d) => (
@@ -281,15 +304,15 @@ function WeekTab({ initialWeek }) {
               })}
               {!rows.length ? (
                 <tr>
-                  <td colSpan={days.length + 3} className="px-3 py-8 text-center text-sm text-ink-2">
-                    No time this week yet. {canEdit ? 'Add a task below, or start a timer on any task.' : ''}
+                  <td colSpan={days.length + 3}>
+                    <EmptyState icon={ClipboardList} title="No time this week yet" description={canEdit ? 'Add a task below, or start a timer on any task.' : ''} className="py-6" />
                   </td>
                 </tr>
               ) : null}
             </tbody>
             <tfoot>
-              <tr className="bg-canvas font-medium text-ink">
-                <td className="px-3 py-2" colSpan={2}>
+              <tr className="font-semibold text-ink">
+                <td className="px-3 py-3" colSpan={2}>
                   Total <span className="ml-2 text-xs font-normal text-ink-2">{fmtH(billable)} h billable</span>
                 </td>
                 {dayTotals.map((t, i) => (
@@ -306,17 +329,16 @@ function WeekTab({ initialWeek }) {
 
       {canEdit ? (
         <div className="flex flex-wrap items-center gap-2">
-          <select className={inputClass} value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Add a task row">
-            <option value="">Add a task…</option>
-            {tasks
-              .filter((t) => !rows.some((r) => r.taskId === t.id))
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                  {t.project ? ` · ${t.project}` : ''}
-                </option>
-              ))}
-          </select>
+          <div className="w-72">
+            <Select
+              value={pick}
+              onChange={setPick}
+              placeholder="Add a task…"
+              options={tasks
+                .filter((t) => !rows.some((r) => r.taskId === t.id))
+                .map((t) => ({ value: String(t.id), label: `${t.name}${t.project ? ` · ${t.project}` : ''}` }))}
+            />
+          </div>
           <Button variant="outline" onClick={addRow} disabled={!pick}>
             <Plus className="mr-1 h-4 w-4" aria-hidden />
             Add row
@@ -367,15 +389,18 @@ function ApprovalsTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <label className="text-sm text-ink-2" htmlFor="ts-status">
-          Show
-        </label>
-        <select id="ts-status" className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="submitted">Waiting for approval</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Sent back</option>
-          <option value="all">All</option>
-        </select>
+        <SegmentedControl
+          size="sm"
+          aria-label="Timesheet status"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'submitted', label: 'Waiting for approval' },
+            { value: 'approved', label: 'Approved' },
+            { value: 'rejected', label: 'Sent back' },
+            { value: 'all', label: 'All' },
+          ]}
+        />
       </div>
       {error ? <Banner>{error}</Banner> : null}
       {ok ? <Banner tone="ok">{ok}</Banner> : null}
@@ -384,9 +409,11 @@ function ApprovalsTab() {
           <LoadingSpinner />
         </div>
       ) : !rows.length ? (
-        <p className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-ink-2">Nothing here.</p>
+        <Card>
+          <EmptyState icon={ClipboardList} title="Nothing here" description="No timesheets match this filter." className="py-8" />
+        </Card>
       ) : (
-        <Card className="divide-y divide-line border border-line p-0">
+        <Card className="divide-y divide-line p-0">
           {rows.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
@@ -397,7 +424,7 @@ function ApprovalsTab() {
                   {s.decisionNote ? ` · "${s.decisionNote}"` : ''}
                 </p>
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${(STATUS[s.status] || STATUS.draft).cls}`}>{(STATUS[s.status] || STATUS.draft).label.split(',')[0]}</span>
+              <span className={`rounded-pill px-2.5 py-1 text-[11px] font-semibold ${(STATUS[s.status] || STATUS.draft).cls}`}>{(STATUS[s.status] || STATUS.draft).label.split(',')[0]}</span>
               {s.status === 'submitted' ? (
                 rejecting === s.id ? (
                   <form
@@ -407,7 +434,7 @@ function ApprovalsTab() {
                       act(() => timesheetService.reject(s.id, note), `Sent back to ${s.user?.name}.`);
                     }}
                   >
-                    <input className={`${inputClass} flex-1`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What needs fixing?" aria-label="Reason" required />
+                    <Input containerClassName="min-w-[14rem] flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What needs fixing?" aria-label="Reason" required />
                     <Button type="submit" variant="outline">
                       Send back
                     </Button>
@@ -475,30 +502,34 @@ function ReportTab({ isApprover }) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">From</span>
-          <input type="date" className={inputClass} value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">To</span>
-          <input type="date" className={inputClass} value={to} min={from} onChange={(e) => setTo(e.target.value)} />
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">Group by</span>
-          <select className={inputClass} value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
-            <option value="client">Client</option>
-            <option value="project">Project</option>
-            <option value="person">Person</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink-2">Hours</span>
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="approved">Approved only</option>
-            <option value="all">All (incl. not yet approved)</option>
-          </select>
-        </label>
+      <Card className="flex flex-wrap items-end gap-3 p-4">
+        <Input label="From" type="date" containerClassName="w-44" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+        <Input label="To" type="date" containerClassName="w-44" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        <div className="w-44">
+          <Select
+            label="Group by"
+            value={groupBy}
+            allowEmpty={false}
+            onChange={setGroupBy}
+            options={[
+              { value: 'client', label: 'Client' },
+              { value: 'project', label: 'Project' },
+              { value: 'person', label: 'Person' },
+            ]}
+          />
+        </div>
+        <div className="w-56">
+          <Select
+            label="Hours"
+            value={status}
+            allowEmpty={false}
+            onChange={setStatus}
+            options={[
+              { value: 'approved', label: 'Approved only' },
+              { value: 'all', label: 'All (incl. not yet approved)' },
+            ]}
+          />
+        </div>
         <div className="ml-auto">
           <Button variant="outline" onClick={exportEntries}>
             <Download className="mr-1 h-4 w-4" aria-hidden />
@@ -509,47 +540,37 @@ function ReportTab({ isApprover }) {
       {!isApprover ? <p className="text-sm text-ink-2">Showing your own hours. Managers see the whole team.</p> : null}
       {error ? <Banner>{error}</Banner> : null}
       {report ? (
-        <Card className="overflow-x-auto border border-line p-0">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-ink-2">
-                <th className="px-3 py-2 font-medium">{label}</th>
-                <th className="px-3 py-2 text-right font-medium">Hours</th>
-                <th className="px-3 py-2 text-right font-medium">Billable</th>
-                <th className="px-3 py-2 text-right font-medium">Non-billable</th>
-                <th className="px-3 py-2 text-right font-medium">Billable %</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.rows.map((r) => (
-                <tr key={r.key} className="border-b border-line">
-                  <td className="px-3 py-2 text-ink">{r.label}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.hours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.billableHours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmtH(r.nonBillableHours)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.billablePct}%</td>
-                </tr>
-              ))}
-              {!report.rows.length ? (
-                <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-ink-2">
-                    {status === 'approved' ? 'No approved hours in this period.' : 'No hours in this period.'}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-            <tfoot>
-              <tr className="bg-canvas font-medium text-ink">
-                <td className="px-3 py-2">Total</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.hours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.billableHours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{fmtH(report.totals.nonBillableHours)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">
-                  {report.totals.hours ? Math.round((report.totals.billableHours / report.totals.hours) * 100) : 0}%
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+        <Card className="p-3">
+          {!report.rows.length ? (
+            <EmptyState
+              icon={ClipboardList}
+              title={status === 'approved' ? 'No approved hours in this period' : 'No hours in this period'}
+              description="Try a wider date range."
+              className="py-8"
+            />
+          ) : (
+            <Table
+              keyField="key"
+              columns={[
+                { key: 'label', label: label },
+                { key: 'hours', label: 'Hours', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'billableHours', label: 'Billable', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'nonBillableHours', label: 'Non-billable', render: (v) => <span className="tabular-nums">{fmtH(v)}</span> },
+                { key: 'billablePct', label: 'Billable %', render: (v) => <span className="tabular-nums">{v}%</span> },
+              ]}
+              data={[
+                ...report.rows,
+                {
+                  key: '__total',
+                  label: 'Total',
+                  hours: report.totals.hours,
+                  billableHours: report.totals.billableHours,
+                  nonBillableHours: report.totals.nonBillableHours,
+                  billablePct: report.totals.hours ? Math.round((report.totals.billableHours / report.totals.hours) * 100) : 0,
+                },
+              ]}
+            />
+          )}
         </Card>
       ) : null}
     </div>
@@ -583,26 +604,18 @@ export default function TimesheetsPage() {
     <div className="p-4 md:p-6 space-y-6">
       <PMPageHeader
         title="Timesheets"
-        subtitle="Log your week, submit it for approval, and report billable hours by client, project or person"
+        subtitle="Log your week, submit it for approval, report billable hours"
         breadcrumb={[
           { label: 'Dashboard', href: '/' },
           { label: 'Timesheets', href: '/timesheets' },
         ]}
       />
-      <div className="flex gap-1 border-b border-line" role="tablist">
-        {tabs.map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? 'border-accent text-accent' : 'border-transparent text-ink-2 hover:text-ink'}`}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="Timesheet views"
+        value={tab}
+        onChange={setTab}
+        options={tabs.map(([value, label]) => ({ value, label }))}
+      />
       {tab === 'week' && initialWeek ? <WeekTab initialWeek={initialWeek} /> : null}
       {tab === 'approvals' && isApprover ? <ApprovalsTab /> : null}
       {tab === 'report' ? <ReportTab isApprover={isApprover} /> : null}

@@ -6,7 +6,7 @@ export const PM_SITE = {
   name: 'Fudge Work',
   shortName: 'Work',
   description:
-    'Fudge Work is the project management workspace for projects, tasks, teams, messages, and delivery.',
+    'Fudge Work is the project management workspace for projects, tasks, teams, and delivery.',
   loginTagline: 'Project Management — track projects, tasks, and your team in one place.',
   loginDetail: 'Sign in to access your dashboard, manage project delivery, and stay on top of every task.',
   loginFeatures: [

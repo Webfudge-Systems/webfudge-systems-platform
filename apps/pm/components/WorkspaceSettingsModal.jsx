@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button, Modal } from '@webfudge/ui'
 import { Lock, Search, Trash2, Users } from 'lucide-react'
 import workspaceService from '../lib/api/workspaceService'
-import { fetchPmAssignableUsers } from '../lib/api/messageService'
+import { fetchPmAssignableUsers } from '../lib/api/pmUsers'
 
 const KIND_OPTIONS = [
   { value: 'team', label: 'Team' },

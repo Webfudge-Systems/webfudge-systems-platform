@@ -90,6 +90,8 @@ export {
   Tabs,
   TabsWithActions,
   ViewToggleGroup,
+  SegmentedControl,
+  InlineNotice,
   ViewToggleButton,
   Modal,
   WorkspaceSearchModal,
