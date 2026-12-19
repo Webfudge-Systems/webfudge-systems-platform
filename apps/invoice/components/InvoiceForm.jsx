@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Select } from '@webfudge/ui'
+import { Select, SelectField } from '@webfudge/ui'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
 import { customersApi, itemsApi, invoicesApi, settingsApi } from '../lib/api'
@@ -86,10 +86,10 @@ export default function InvoiceForm({ invoice }) {
           <h2 className="mb-3 text-sm font-semibold">Bill to</h2>
           <div className="mb-3">
             <Field label="Pick a saved customer">
-              <select className={inputCls} defaultValue="" onChange={(e) => pickCustomer(e.target.value)}>
+              <SelectField className={inputCls} defaultValue="" onChange={(e) => pickCustomer(e.target.value)}>
                 <option value="">Select customer…</option>
                 {customers.map((c) => <option key={c.id} value={c.id}>{c.company || c.name}{c.company && c.name ? ` — ${c.name}` : ''}</option>)}
-              </select>
+              </SelectField>
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3">

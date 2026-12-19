@@ -12,7 +12,9 @@ import {
   TableCellCreated, TableCellDateOnly, TableCellText, TableCellTitleSubtitle, TableRowActionMenuPortal,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow, Select,
+  SelectField
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import invoiceService from '../../../lib/api/invoiceService';
 import { hasActiveListFilters, matchesCreatedDateRange, matchesDueDateRange, matchesNumericRange } from '@webfudge/utils';
@@ -614,7 +616,7 @@ export default function InvoicesPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Status</span>
-            <select
+            <SelectField
               value={draftFilters.status}
               onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
               className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
@@ -625,7 +627,7 @@ export default function InvoicesPage() {
                   {cfg.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Amount</span>

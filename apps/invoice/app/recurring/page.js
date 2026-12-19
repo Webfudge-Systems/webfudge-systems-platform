@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Select } from '@webfudge/ui'
+import { Select, SelectField } from '@webfudge/ui'
 import { Plus, Play } from 'lucide-react'
 import { recurringApi, customersApi, itemsApi } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -61,7 +61,7 @@ export default function RecurringPage() {
           <Field label="Item"><Select value={f.itemId} onChange={(v) => setF({ ...f, itemId: v })} options={[...((items.data?.data || [])).map((c) => ({ value: c.id, label: `${c.name} (${money(c.rate)})` }))]} placeholder='Select…' /></Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="Quantity"><input type="number" min="1" className={inputCls} value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field>
-            <Field label="Repeats"><select className={inputCls} value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}>{FREQ.map((x) => <option key={x}>{x}</option>)}</select></Field>
+            <Field label="Repeats"><SelectField className={inputCls} value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}>{FREQ.map((x) => <option key={x}>{x}</option>)}</SelectField></Field>
             <Field label="First run"><input type="date" className={inputCls} value={f.nextRunOn} onChange={(e) => setF({ ...f, nextRunOn: e.target.value })} /></Field>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.autoSend} onChange={(e) => setF({ ...f, autoSend: e.target.checked })} />Email each invoice to the customer</label>

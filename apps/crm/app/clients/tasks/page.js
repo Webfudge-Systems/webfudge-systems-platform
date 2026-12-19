@@ -38,7 +38,9 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow, Select,
+  SelectField
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import taskService from '../../../lib/api/taskService';
 import strapiClient from '../../../lib/strapiClient';
@@ -1280,7 +1282,7 @@ export default function ClientsTasksPage() {
           </div>
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Assignee (optional)</span>
-            <select
+            <SelectField
               value={createAssigneeId}
               onChange={(e) => setCreateAssigneeId(e.target.value)}
               className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
@@ -1295,7 +1297,7 @@ export default function ClientsTasksPage() {
                   </option>
                 );
               })}
-            </select>
+            </SelectField>
             <span className="text-xs text-ink-2">Leave as default unless someone else should own this task.</span>
           </label>
 
@@ -1307,7 +1309,7 @@ export default function ClientsTasksPage() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-sm font-medium text-ink-2">Lead company</span>
-                <select
+                <SelectField
                   value={createLeadCompanyId}
                   onChange={(e) => {
                     const v = e.target.value;
@@ -1328,11 +1330,11 @@ export default function ClientsTasksPage() {
                       </option>
                     );
                   })}
-                </select>
+                </SelectField>
               </label>
               <label className="space-y-1.5">
                 <span className="text-sm font-medium text-ink-2">Client account</span>
-                <select
+                <SelectField
                   value={createClientAccountId}
                   onChange={(e) => {
                     const v = e.target.value;
@@ -1353,12 +1355,12 @@ export default function ClientsTasksPage() {
                       </option>
                     );
                   })}
-                </select>
+                </SelectField>
               </label>
             </div>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Deal (optional)</span>
-              <select
+              <SelectField
                 value={createDealId}
                 onChange={(e) => setCreateDealId(e.target.value)}
                 disabled={
@@ -1384,7 +1386,7 @@ export default function ClientsTasksPage() {
                     </option>
                   );
                 })}
-              </select>
+              </SelectField>
             </label>
           </div>
 

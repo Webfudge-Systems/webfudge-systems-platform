@@ -11,6 +11,7 @@ export {
   workspaceSearchInputClassName,
   WorkspaceSearchInput,
   Select,
+  SelectField,
   Checkbox,
   Textarea,
   // Display Components

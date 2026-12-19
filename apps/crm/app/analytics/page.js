@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download, IndianRupee, Percent, Target, TrendingUp, Trophy } from 'lucide-react';
-import { Button, Card, DashboardKpiRow, LoadingSpinner, DASHBOARD_CHART_ACCENT, CHART, CHART_AXIS } from '@webfudge/ui';
+import { Button, Card, DashboardKpiRow, LoadingSpinner, DASHBOARD_CHART_ACCENT, CHART, CHART_AXIS, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 import analyticsService, { downloadCsv } from '../../lib/api/analyticsService';
@@ -236,13 +236,13 @@ export default function AnalyticsPage() {
       <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink-2">Period</span>
-          <select className={selectClass} value={preset} onChange={(e) => choosePreset(e.target.value)}>
+          <SelectField className={selectClass} value={preset} onChange={(e) => choosePreset(e.target.value)}>
             {PRESETS.map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink-2">From</span>
@@ -274,7 +274,7 @@ export default function AnalyticsPage() {
           <>
             <label className="text-sm">
               <span className="mb-1 block font-medium text-ink-2">Team</span>
-              <select
+              <SelectField
                 className={selectClass}
                 value={departmentId}
                 onChange={(e) => {
@@ -288,11 +288,11 @@ export default function AnalyticsPage() {
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium text-ink-2">Rep</span>
-              <select
+              <SelectField
                 className={selectClass}
                 value={ownerId}
                 onChange={(e) => {
@@ -306,7 +306,7 @@ export default function AnalyticsPage() {
                     {[u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           </>
         ) : null}
