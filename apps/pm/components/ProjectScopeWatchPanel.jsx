@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, FileText, Loader2, Mail, ScanSearch, ShieldAlert, X } from 'lucide-react';
-import { LoadingSpinner, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { LoadingSpinner, UpgradePrompt, planErrorDetails, SelectField } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import { listEntityAttachments } from '../lib/api/entityAttachmentService';
 
@@ -88,14 +88,14 @@ function SowEditor({ projectId, sow, onSaved }) {
       ) : files === null ? (
         <p className="text-sm text-ink-2">Loading project files…</p>
       ) : files.length ? (
-        <select className="w-full rounded-lg border border-line bg-white px-2 py-2 text-sm" value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label="SOW file">
+        <SelectField className="w-full rounded-lg border border-line bg-white px-2 py-2 text-sm" value={fileId} onChange={(e) => setFileId(e.target.value)} aria-label="SOW file">
           <option value="">Choose a file…</option>
           {files.map((f) => (
             <option key={f.id} value={f.id}>
               {f.fileName}
             </option>
           ))}
-        </select>
+        </SelectField>
       ) : (
         <p className="text-sm text-ink-2">No files on this project yet. Upload the SOW in the Files tab (PDF or text), then pick it here.</p>
       )}

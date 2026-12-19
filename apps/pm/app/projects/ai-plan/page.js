@@ -14,6 +14,7 @@ import {
   UpgradePrompt,
   planErrorDetails,
   IS_SAAS_PLATFORM,
+  SelectField
 } from '@webfudge/ui'
 import {
   ArrowLeft,
@@ -516,7 +517,7 @@ export default function AiProjectPlannerPage() {
                       {r.taskCount} task{r.taskCount === 1 ? '' : 's'} · {Math.round(r.hours * 10) / 10} h
                     </span>
                   </span>
-                  <select
+                  <SelectField
                     className={cellCls}
                     value={roleAssignments[r.key] ?? (r.key === 'projectManager' && !dealId ? project.projectManagerId : '')}
                     onChange={(e) => setRoleAssignments((prev) => ({ ...prev, [r.key]: e.target.value }))}
@@ -528,7 +529,7 @@ export default function AiProjectPlannerPage() {
                         {u.label}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </label>
               ))}
             </div>
@@ -590,13 +591,13 @@ export default function AiProjectPlannerPage() {
                         {t.description ? <p className="mt-1 line-clamp-2 px-1 text-xs text-ink-2">{t.description}</p> : null}
                       </div>
                       <input className={`${cellCls} col-span-2 sm:col-span-2 xl:col-span-1`} list="ai-plan-roles" value={t.role} onChange={(e) => setTask(pi, ti, { role: e.target.value })} aria-label={`${t.ref} owner role`} disabled={creating} />
-                      <select className={`${cellCls} sm:col-span-2 xl:col-span-1`} value={t.type} onChange={(e) => setTask(pi, ti, { type: e.target.value })} aria-label={`${t.ref} type`} disabled={creating}>
+                      <SelectField className={`${cellCls} sm:col-span-2 xl:col-span-1`} value={t.type} onChange={(e) => setTask(pi, ti, { type: e.target.value })} aria-label={`${t.ref} type`} disabled={creating}>
                         {TASK_TYPE_OPTIONS.map((o) => (
                           <option key={o.value} value={o.value}>
                             {o.label}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                       <input className={numCls} type="number" min="0" step="0.5" value={t.estimateHours} onChange={(e) => setTask(pi, ti, { estimateHours: e.target.value })} aria-label={`${t.ref} estimate in hours`} disabled={creating || t.type === 'milestone'} />
                       <label className="flex items-center gap-1">
                         <span className="w-12 flex-shrink-0 text-right text-xs text-ink-2">{dayToDate(project.startDate, t.startDay)}</span>
@@ -613,7 +614,7 @@ export default function AiProjectPlannerPage() {
                           </span>
                         ))}
                         {choices.length ? (
-                          <select
+                          <SelectField
                             className="rounded-full border border-dashed border-line bg-white px-2 py-0.5 text-xs text-ink-2"
                             value=""
                             onChange={(e) => e.target.value && setTask(pi, ti, { dependsOn: [...t.dependsOn, e.target.value] })}
@@ -626,7 +627,7 @@ export default function AiProjectPlannerPage() {
                                 {c.ref} · {c.name.slice(0, 40)}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         ) : null}
                       </div>
                       <div className="flex items-center justify-end">

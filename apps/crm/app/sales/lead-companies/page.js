@@ -55,7 +55,9 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow, Select,
+  SelectField
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
 import { LeadsKanbanBoard } from '../../../components/LeadsKanbanBoard';
@@ -1860,7 +1862,7 @@ export default function LeadCompaniesPage() {
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">AI score</span>
-              <select
+              <SelectField
                 value={draftFilters.scoreBand || ''}
                 onChange={(e) => setDraftFilters((prev) => ({ ...prev, scoreBand: e.target.value }))}
                 className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20"
@@ -1869,7 +1871,7 @@ export default function LeadCompaniesPage() {
                 <option value="hot">Hot (70-100)</option>
                 <option value="warm">Warm (40-69)</option>
                 <option value="cold">Cold (0-39)</option>
-              </select>
+              </SelectField>
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Company Type</span>

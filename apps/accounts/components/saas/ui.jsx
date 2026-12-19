@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, X } from 'lucide-react'
 
@@ -114,14 +115,14 @@ export function SelectInput({ label, error, options, placeholder, ...props }) {
   const id = useId()
   return (
     <Field label={label} error={error} id={id}>
-      <select id={id} className={cx(INPUT, 'appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%235C5C5C%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E")] bg-[right_14px_center] bg-no-repeat pr-10', error ? 'border-[#E5484D]' : 'border-[#DCDCD8]')} {...props}>
+      <SelectField id={id} className={cx(INPUT, 'appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%235C5C5C%27 stroke-width=%272%27%3E%3Cpath d=%27m4 6 4 4 4-4%27/%3E%3C/svg%3E")] bg-[right_14px_center] bg-no-repeat pr-10', error ? 'border-[#E5484D]' : 'border-[#DCDCD8]')} {...props}>
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(([value, text]) => (
           <option key={value} value={value}>
             {text}
           </option>
         ))}
-      </select>
+      </SelectField>
     </Field>
   )
 }

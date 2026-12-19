@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Mail, MousePointerClick, Eye, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import emailService from '../lib/api/emailService';
 
 const inputClass =
@@ -70,14 +70,14 @@ function ComposeModal({ open, onClose, leadId, contactId, defaultTo, mergeFields
           {templates.length ? (
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink-2">Template</span>
-              <select className={inputClass} defaultValue="" onChange={(e) => apply(e.target.value)}>
+              <SelectField className={inputClass} defaultValue="" onChange={(e) => apply(e.target.value)}>
                 <option value="">None</option>
                 {templates.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
           ) : null}
           <label className="block text-sm">

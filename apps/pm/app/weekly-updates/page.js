@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Loader2, Mail, MessageCircle, RefreshCw, Send, Sparkles, Trash2 } from 'lucide-react';
-import { Card, IS_SAAS_PLATFORM, LoadingSpinner, PlanGate, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { Card, IS_SAAS_PLATFORM, LoadingSpinner, PlanGate, UpgradePrompt, planErrorDetails, SelectField } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
@@ -287,24 +287,24 @@ function WeeklyUpdates() {
         <form onSubmit={generate} className="flex flex-col gap-3 md:flex-row md:items-end">
           <label className="flex-1 text-sm">
             <span className="mb-1 block font-medium text-ink-2">Write this week&apos;s update now</span>
-            <select className={inputClass} value={gen.projectId} onChange={(e) => setGen((g) => ({ ...g, projectId: e.target.value }))}>
+            <SelectField className={inputClass} value={gen.projectId} onChange={(e) => setGen((g) => ({ ...g, projectId: e.target.value }))}>
               <option value="">Pick a project</option>
               {openProjects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="text-sm md:w-40">
             <span className="mb-1 block font-medium text-ink-2">Language</span>
-            <select className={inputClass} value={gen.language} onChange={(e) => setGen((g) => ({ ...g, language: e.target.value }))}>
+            <SelectField className={inputClass} value={gen.language} onChange={(e) => setGen((g) => ({ ...g, language: e.target.value }))}>
               {LANGUAGES.map((l) => (
                 <option key={l.value} value={l.value}>
                   {l.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <button
             type="submit"

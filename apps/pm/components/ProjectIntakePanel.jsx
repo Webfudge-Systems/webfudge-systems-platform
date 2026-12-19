@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, FileText, Mail, MessageCircle, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { LoadingSpinner } from '@webfudge/ui';
+import { LoadingSpinner, SelectField } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const card = 'rounded-card border border-line bg-white p-4 shadow-card sm:p-5';
@@ -60,13 +60,13 @@ function FieldEditor({ fields, onChange }) {
       {fields.map((f, i) => (
         <div key={i} className="grid gap-2 rounded-lg border border-line p-2 sm:grid-cols-[1fr_9rem_auto_auto]">
           <input className={input} value={f.label} placeholder="Question" onChange={(e) => update(i, { label: e.target.value })} />
-          <select className={input} value={f.type} onChange={(e) => update(i, { type: e.target.value })}>
+          <SelectField className={input} value={f.type} onChange={(e) => update(i, { type: e.target.value })}>
             {FIELD_TYPES.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>
             ))}
-          </select>
+          </SelectField>
           <label className="flex items-center gap-1.5 text-xs text-ink-2">
             <input type="checkbox" checked={Boolean(f.required)} onChange={(e) => update(i, { required: e.target.checked })} /> Required
           </label>
@@ -137,22 +137,22 @@ function ChannelCard({ ch, taskLists, onSave, onRotate, onDelete, busy }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-medium text-ink-2">
             New tasks go to list
-            <select className={input} value={draft.taskListId} onChange={(e) => setDraft({ ...draft, taskListId: e.target.value })}>
+            <SelectField className={input} value={draft.taskListId} onChange={(e) => setDraft({ ...draft, taskListId: e.target.value })}>
               <option value="">Default list</option>
               {taskLists.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="space-y-1 text-xs font-medium text-ink-2">
             Priority
-            <select className={input} value={draft.settings.priority || 'medium'} onChange={(e) => setSetting('priority', e.target.value)}>
+            <SelectField className={input} value={draft.settings.priority || 'medium'} onChange={(e) => setSetting('priority', e.target.value)}>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
-            </select>
+            </SelectField>
           </label>
         </div>
 

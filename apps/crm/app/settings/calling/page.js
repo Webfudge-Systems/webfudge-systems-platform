@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import callingService, { errorMessage } from '../../../lib/api/callingService';
 
@@ -77,9 +77,9 @@ export default function CallingSettingsPage() {
                 <h2 className="text-base font-semibold text-ink">Telephony provider</h2>
                 <label className="block text-sm font-medium text-ink-2">
                   Provider
-                  <select className={`${inputClass} mt-1 max-w-xs`} value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value, credentials: {} })}>
+                  <SelectField className={`${inputClass} mt-1 max-w-xs`} value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value, credentials: {} })}>
                     {data.providers.map((p) => <option key={p.name} value={p.name}>{p.label}</option>)}
-                  </select>
+                  </SelectField>
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {provider?.fields.map((f) => (

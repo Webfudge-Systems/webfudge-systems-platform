@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Bot, FileText, Globe, HelpCircle, Package, RefreshCw, Trash2, Upload } from 'lucide-react'
-import { PlanGate } from '@webfudge/ui'
+import { PlanGate, SelectField } from '@webfudge/ui'
 import { aiAgentApi } from '../../../lib/aiAgentApi'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
@@ -48,7 +48,7 @@ function Settings({ flash, run }) {
       <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={s.enabled} onChange={(e) => set('enabled', e.target.checked)} /> Turn the AI agent on for incoming chats</label>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Mode" hint="Suggest: the draft shows in the inbox and nothing is sent. Auto: the answer is sent to the customer.">
-          <select className={input} value={s.mode} onChange={(e) => set('mode', e.target.value)}><option value="suggest">Suggest (agents approve)</option><option value="auto">Auto-reply</option></select>
+          <SelectField className={input} value={s.mode} onChange={(e) => set('mode', e.target.value)}><option value="suggest">Suggest (agents approve)</option><option value="auto">Auto-reply</option></SelectField>
         </Field>
         <Field label={`Confidence threshold: ${Math.round(s.threshold * 100)}%`} hint="Below this, the agent hands the chat to a person instead of answering.">
           <input type="range" min="0.3" max="0.95" step="0.05" value={s.threshold} onChange={(e) => set('threshold', Number(e.target.value))} className="w-full" />
@@ -58,7 +58,7 @@ function Settings({ flash, run }) {
         <Field label="Topics to refuse" hint="Comma separated. Chats about these go to a person."><input className={input} value={topics} onChange={(e) => set('refuseTopics', e.target.value)} placeholder="politics, legal advice" /></Field>
         <Field label="Max AI replies per conversation"><input type="number" min="1" max="50" className={input} value={s.maxTurns} onChange={(e) => set('maxTurns', e.target.value)} /></Field>
         <Field label="When should it answer?">
-          <select className={input} value={s.hoursBehavior} onChange={(e) => set('hoursBehavior', e.target.value)}><option value="always">Always</option><option value="outside_hours">Only outside business hours</option></select>
+          <SelectField className={input} value={s.hoursBehavior} onChange={(e) => set('hoursBehavior', e.target.value)}><option value="always">Always</option><option value="outside_hours">Only outside business hours</option></SelectField>
         </Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label="Hours start"><input type="time" className={input} value={s.hours.start} onChange={(e) => set('hours', { ...s.hours, enabled: true, start: e.target.value })} /></Field>

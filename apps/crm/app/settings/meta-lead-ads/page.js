@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, Link2, RefreshCw, Unplug } from 'lucide-react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import metaLeadAdsService, { META_FIELD_TARGETS } from '../../../lib/api/metaLeadAdsService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -90,7 +90,7 @@ function FormCard({ form, targets, canEdit, onChange }) {
                       {q.label !== q.key ? <span className="ml-1 text-xs text-ink-3">({q.key})</span> : null}
                     </td>
                     <td className="w-1/2 py-2">
-                      <select
+                      <SelectField
                         className={inputClass}
                         value={form.mapping[q.key] || 'notes'}
                         disabled={!canEdit}
@@ -102,7 +102,7 @@ function FormCard({ form, targets, canEdit, onChange }) {
                             {t.label}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                     </td>
                   </tr>
                 ))}
@@ -361,14 +361,14 @@ export default function MetaLeadAdsSettingsPage() {
                   <div className="flex flex-wrap items-end gap-3">
                     <label className="block min-w-[16rem] flex-1 text-sm">
                       <span className="mb-1 block font-medium text-ink-2">Facebook Page</span>
-                      <select className={inputClass} value={pageChoice} onChange={(e) => setPageChoice(e.target.value)}>
+                      <SelectField className={inputClass} value={pageChoice} onChange={(e) => setPageChoice(e.target.value)}>
                         <option value="">Choose a Page…</option>
                         {pages.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                     </label>
                     <Button onClick={savePage} disabled={busy || !pageChoice}>
                       Use this Page
@@ -439,13 +439,13 @@ export default function MetaLeadAdsSettingsPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <label className="block text-sm">
                   <span className="mb-1 block font-medium text-ink-2">From the last</span>
-                  <select className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+                  <SelectField className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
                     {[1, 7, 30, 90].map((d) => (
                       <option key={d} value={d}>
                         {d === 1 ? '24 hours' : `${d} days`}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </label>
                 <Button onClick={backfill} disabled={busy}>
                   <Download className="mr-1 h-4 w-4" aria-hidden />

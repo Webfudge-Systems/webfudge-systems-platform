@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { AlertTriangle, CheckCircle2, FolderKanban, History, ListTodo, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Modal } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Modal, SelectField } from '@webfudge/ui';
 import PMPageHeader from '../../../components/PMPageHeader';
 import DocToolbar from '../../../components/docs/DocToolbar';
 import DocVersionsPanel from '../../../components/docs/DocVersionsPanel';
@@ -406,7 +406,7 @@ export default function DocPage() {
               {saveLabel}
             </span>
             {canEdit ? (
-              <select
+              <SelectField
                 value={doc.docType}
                 onChange={async (e) => {
                   const docType = e.target.value;
@@ -423,7 +423,7 @@ export default function DocPage() {
                 {DOC_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
                 ))}
-              </select>
+              </SelectField>
             ) : null}
             <Button size="sm" variant={showVersions ? 'secondary' : 'outline'} onClick={() => setShowVersions((v) => !v)}>
               <History className="mr-1.5 h-4 w-4" /> History{doc.versionCount ? ` (${doc.versionCount})` : ''}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Select, SelectField } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import productService from '../../../lib/api/productService';
 import { GST_RATES } from '../../../lib/gst';
@@ -31,11 +31,11 @@ function BundleEditor({ items, onChange, catalogue, selfId }) {
       <span className="block font-medium text-ink-2">Bundle contents (optional)</span>
       {items.map((it, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">
-          <select className={`${inputClass} max-w-xs`} value={it.productId} onChange={(e) => update(i, { productId: Number(e.target.value) })}>
+          <SelectField className={`${inputClass} max-w-xs`} value={it.productId} onChange={(e) => update(i, { productId: Number(e.target.value) })}>
             {options.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
-          </select>
+          </SelectField>
           <input className={`${inputClass} w-20`} value={it.qty} onChange={(e) => update(i, { qty: e.target.value })} inputMode="numeric" aria-label="Quantity" />
           <label className="flex items-center gap-1">
             <input type="checkbox" checked={Boolean(it.optional)} onChange={(e) => update(i, { optional: e.target.checked })} /> Optional add-on

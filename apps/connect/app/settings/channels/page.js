@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Plug } from 'lucide-react'
 import { request } from '../../../lib/api'
@@ -95,9 +96,9 @@ export default function ChannelsPage() {
         ) : (
           <div className="mt-4 space-y-3">
             <label className="block text-sm font-medium" htmlFor="page">Facebook Page</label>
-            <select id="page" value={pageId} onChange={(e) => setPageId(e.target.value)} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
+            <SelectField id="page" value={pageId} onChange={(e) => setPageId(e.target.value)} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
               {pending.pages.map((p) => <option key={p.id} value={p.id}>{p.name}{p.instagram ? ` (+ @${p.instagram.username || p.instagram.id})` : ''}</option>)}
-            </select>
+            </SelectField>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={platforms.messenger} onChange={(e) => setPlatforms({ ...platforms, messenger: e.target.checked })} />Facebook Messenger</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!page?.instagram} checked={platforms.instagram && !!page?.instagram} onChange={(e) => setPlatforms({ ...platforms, instagram: e.target.checked })} />Instagram DMs{page && !page.instagram ? ' (this Page has no linked Instagram account)' : ''}</label>
             <div className="flex gap-2">

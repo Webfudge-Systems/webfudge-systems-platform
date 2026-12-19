@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@webfudge/ui'
 import { useEffect, useState } from 'react'
 import { listTemplates, sendTemplate, extractVars } from '../../lib/templatesApi'
 import Bubble from './Bubble'
@@ -27,10 +28,10 @@ export default function TemplatePicker({ conv }) {
   if (!items.length) return <p className="text-xs">No approved templates yet. A manager can create one under Templates.</p>
   return (
     <div className="space-y-2" data-testid="template-picker">
-      <select aria-label="Approved template" value={pick} onChange={(e) => { setPick(e.target.value); setVals({}) }} className="w-full rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900">
+      <SelectField aria-label="Approved template" value={pick} onChange={(e) => { setPick(e.target.value); setVals({}) }} className="w-full rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900">
         <option value="">Choose an approved template…</option>
         {items.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.language})</option>)}
-      </select>
+      </SelectField>
       {tpl && (
         <>
           {ask.map((n) => (
