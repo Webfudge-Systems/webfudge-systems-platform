@@ -30,7 +30,7 @@ export function Input({
           type={type}
           className={twMerge(
             "block w-full rounded-ctl border border-line bg-white",
-            "px-3.5 py-2.5 text-sm text-ink placeholder-ink-3",
+            "h-10 px-3.5 text-[13px] text-ink placeholder-ink-3 hover:border-ink-3",
             "focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/60",
             "transition-colors duration-200",
             Icon && "pl-10",

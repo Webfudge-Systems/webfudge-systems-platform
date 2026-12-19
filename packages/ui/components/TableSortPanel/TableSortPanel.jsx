@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '../Select/SelectField'
 import { clsx } from 'clsx'
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '../Button'
@@ -203,12 +204,12 @@ export function TableSortPanel({
             className={clsx('h-4 w-4 shrink-0', 'text-gray-400')}
             aria-hidden
           />
-          <select
+          <SelectField
             className={clsx(
               'min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20',
               'border-gray-200 bg-white text-gray-800 focus:border-orange-400'
             )}
-            defaultValue=""
+            value=""
             onChange={handleAddSelect}
             aria-label="Add sort field"
           >
@@ -220,7 +221,7 @@ export function TableSortPanel({
                 {col.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
       ) : null}
 

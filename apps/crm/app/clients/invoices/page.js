@@ -12,7 +12,8 @@ import {
   TableCellCreated, TableCellDateOnly, TableCellText, TableCellTitleSubtitle, TableRowActionMenuPortal,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow,
+  TableEmptyBelow, Select,
+  SelectField
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import invoiceService from '../../../lib/api/invoiceService';
@@ -615,7 +616,7 @@ export default function InvoicesPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Status</span>
-            <select
+            <SelectField
               value={draftFilters.status}
               onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
               className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
@@ -626,21 +627,11 @@ export default function InvoicesPage() {
                   {cfg.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Amount</span>
-            <select
-              value={draftFilters.amountRange}
-              onChange={(e) => setDraftFilters((p) => ({ ...p, amountRange: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            >
-              <option value="">Any amount</option>
-              <option value="lt10k">Under ₹10,000</option>
-              <option value="10k_1l">₹10,000 – ₹1 lakh</option>
-              <option value="1l_10l">₹1 lakh – ₹10 lakh</option>
-              <option value="gt10l">Above ₹10 lakh</option>
-            </select>
+            <Select value={draftFilters.amountRange} onChange={(v) => setDraftFilters((p) => ({ ...p, amountRange: v }))} options={[{ value: 'lt10k', label: 'Under ₹10,000' }, { value: '10k_1l', label: '₹10,000 – ₹1 lakh' }, { value: '1l_10l', label: '₹1 lakh – ₹10 lakh' }, { value: 'gt10l', label: 'Above ₹10 lakh' }]} placeholder='Any amount' />
           </label>
           <label className="space-y-1.5 md:col-span-2">
             <span className="text-sm font-medium text-ink-2">Bill to contains</span>
@@ -653,32 +644,11 @@ export default function InvoicesPage() {
           </label>
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Invoice date</span>
-            <select
-              value={draftFilters.invoiceDateRange}
-              onChange={(e) => setDraftFilters((p) => ({ ...p, invoiceDateRange: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            >
-              <option value="">Any time</option>
-              <option value="last7">Last 7 days</option>
-              <option value="last30">Last 30 days</option>
-              <option value="last90">Last 90 days</option>
-              <option value="thisYear">This year</option>
-            </select>
+            <Select value={draftFilters.invoiceDateRange} onChange={(v) => setDraftFilters((p) => ({ ...p, invoiceDateRange: v }))} options={[{ value: 'last7', label: 'Last 7 days' }, { value: 'last30', label: 'Last 30 days' }, { value: 'last90', label: 'Last 90 days' }, { value: 'thisYear', label: 'This year' }]} placeholder='Any time' />
           </label>
           <label className="space-y-1.5">
             <span className="text-sm font-medium text-ink-2">Due date</span>
-            <select
-              value={draftFilters.dueDateRange}
-              onChange={(e) => setDraftFilters((p) => ({ ...p, dueDateRange: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-            >
-              <option value="">Any time</option>
-              <option value="overdue">Overdue</option>
-              <option value="today">Due today</option>
-              <option value="week">Due within 7 days</option>
-              <option value="next30">Due within 30 days</option>
-              <option value="noDate">No due date</option>
-            </select>
+            <Select value={draftFilters.dueDateRange} onChange={(v) => setDraftFilters((p) => ({ ...p, dueDateRange: v }))} options={[{ value: 'overdue', label: 'Overdue' }, { value: 'today', label: 'Due today' }, { value: 'week', label: 'Due within 7 days' }, { value: 'next30', label: 'Due within 30 days' }, { value: 'noDate', label: 'No due date' }]} placeholder='Any time' />
           </label>
         </div>
         <div className="flex items-center justify-between border-t border-line pt-4">

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import productService, { priceFor } from '../../../../../lib/api/productService';
 import proposalService from '../../../../../lib/api/proposalService';
@@ -177,14 +177,7 @@ export default function NewCatalogueQuotePage() {
               <h2 className="text-base font-semibold text-ink">Client</h2>
               <label className="block text-sm">
                 <span className="mb-1 block font-medium text-ink-2">Client account (optional)</span>
-                <select className={inputClass} value={form.clientAccount} onChange={(e) => pickAccount(e.target.value)}>
-                  <option value="">Not linked</option>
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.companyName}
-                    </option>
-                  ))}
-                </select>
+                <Select value={form.clientAccount} onChange={(v) => pickAccount(v)} options={[...(accounts).map((a) => ({ value: a.id, label: a.companyName }))]} placeholder='Not linked' />
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm">
@@ -234,15 +227,7 @@ export default function NewCatalogueQuotePage() {
                 </label>
                 <label className="text-sm sm:col-span-2">
                   <span className="mb-1 block font-medium text-ink-2">Price book</span>
-                  <select className={inputClass} value={bookId} onChange={(e) => setBookId(e.target.value)}>
-                    <option value="">List prices</option>
-                    {books.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                        {b.isDefault ? ' (default)' : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={bookId} onChange={(v) => setBookId(v)} options={[...(books).map((b) => ({ value: b.id, label: `${b.name} ${b.isDefault ? ' (default)' : ''}` }))]} placeholder='List prices' />
                 </label>
               </div>
             </Card>
@@ -278,14 +263,7 @@ export default function NewCatalogueQuotePage() {
                     return (
                       <tr key={l.key} className="border-b border-line align-top">
                         <td className="w-48 px-1 py-2">
-                          <select className={cell} value={l.productId || ''} onChange={(e) => pickProduct(l.key, e.target.value)} aria-label="Product">
-                            <option value="">Custom item</option>
-                            {products.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name}
-                              </option>
-                            ))}
-                          </select>
+                          <Select value={l.productId || ''} onChange={(v) => pickProduct(l.key, v)} options={[...(products).map((p) => ({ value: p.id, label: p.name }))]} placeholder='Custom item' aria-label="Product" />
                         </td>
                         <td className="min-w-[10rem] px-1 py-2">
                           <input className={cell} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} aria-label="Item name" />
@@ -303,13 +281,7 @@ export default function NewCatalogueQuotePage() {
                           <input className={cell} value={l.discountPct} onChange={(e) => setLine(l.key, { discountPct: e.target.value })} inputMode="decimal" aria-label="Discount percent" />
                         </td>
                         <td className="w-24 px-1 py-2">
-                          <select className={cell} value={l.gstRate} onChange={(e) => setLine(l.key, { gstRate: Number(e.target.value) })} aria-label="GST rate">
-                            {GST_RATES.map((r) => (
-                              <option key={r} value={r}>
-                                {r}%
-                              </option>
-                            ))}
-                          </select>
+                          <Select value={l.gstRate} onChange={(v) => setLine(l.key, { gstRate: Number(v) })} options={[...(GST_RATES).map((r) => ({ value: r, label: `${r}%` }))]} allowEmpty={false} aria-label="GST rate" />
                         </td>
                         <td className="w-32 px-1 py-2 text-right tabular-nums text-ink">{row ? inr.format(row.amount) : '—'}</td>
                         <td className="px-1 py-2">
