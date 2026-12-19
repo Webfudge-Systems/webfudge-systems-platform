@@ -21,6 +21,7 @@ import {
   Repeat,
   Sparkles,
   Megaphone,
+  Target,
 } from 'lucide-react'
 import projectService from '../lib/api/projectService'
 import { transformProject } from '../lib/api/dataTransformers'
