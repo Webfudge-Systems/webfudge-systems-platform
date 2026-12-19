@@ -2,7 +2,7 @@
 
 import { EmptyState } from '@webfudge/ui';
 import { Users } from 'lucide-react';
-import { DashboardInsightShell, InsightCountBadge, DashboardProgressRow } from '@webfudge/ui';
+import { DashboardInsightShell, DashboardProgressRow } from '@webfudge/ui';
 
 /**
  * Workload % = share of open (non-completed) tasks for that member vs the busiest member.
@@ -52,12 +52,8 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
     <DashboardInsightShell
       className={className}
       title="Team Workload"
-      badge={
-        workload.length > 0 ? (
-          <InsightCountBadge tone="violet">{totalOpen} open</InsightCountBadge>
-        ) : null
-      }
-      subtitle="Relative load by assignee"
+      subtitle={workload.length > 0 ? `${totalOpen} open tasks by assignee` : 'Relative load by assignee'}
+      viewAllHref="/my-tasks"
       panelClassName="divide-y divide-line"
     >
       {workload.length === 0 ? (
@@ -69,11 +65,11 @@ export default function TeamWorkloadWidget({ people = [], tasks = [], className 
         />
       ) : (
         workload.map((member) => (
-          <div key={member.id} className="py-3 first:pt-0 last:pb-0">
+          <div key={member.id} className="py-3.5 first:pt-0 last:pb-0">
             <DashboardProgressRow
               label={member.name}
-              meta={member.openCount === 1 ? '1 task' : `${member.openCount} tasks`}
-              pill={`${member.percent}%`}
+              meta={`${member.percent}% of the busiest`}
+              pill={String(member.openCount)}
               percent={member.percent}
               avatarFallback={member.initials}
               avatarSrc={member.avatar}

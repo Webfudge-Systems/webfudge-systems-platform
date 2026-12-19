@@ -16,6 +16,7 @@ export default function DashboardProgressRow({
   avatarSrc,
   highlight = false,
   showProgress = true,
+  pillClassName,
 }) {
   const value = Math.max(0, Math.min(100, Number(percent) || 0))
 
@@ -38,8 +39,8 @@ export default function DashboardProgressRow({
           </div>
           {pill ? (
             <span
-              className={`shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-semibold ${
-                highlight ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-2'
+              className={`shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
+                pillClassName || (highlight ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-2')
               }`}
             >
               {pill}

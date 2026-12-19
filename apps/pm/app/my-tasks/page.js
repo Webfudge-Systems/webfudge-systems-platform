@@ -74,7 +74,7 @@ import {
 } from '../../components/PMStatusBadge';
 import { hasActiveListFilters, matchesDueDateRange } from '@webfudge/utils';
 import projectService from '../../lib/api/projectService';
-import { fetchPmAssignableUsers } from '../../lib/api/messageService';
+import { fetchPmAssignableUsers } from '../../lib/api/pmUsers';
 import taskService from '../../lib/api/taskService';
 import taskCommentService from '../../lib/api/taskCommentService';
 import { transformProject, transformTask, transformUser } from '../../lib/api/dataTransformers';

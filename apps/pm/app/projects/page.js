@@ -55,7 +55,7 @@ import PMPageHeader from '../../components/PMPageHeader';
 import { ProgressBar as PMProgress } from '@webfudge/ui';
 import PMRowActions from '../../components/PMRowActions';
 import ProjectsKanbanBoard from '../../components/ProjectsKanbanBoard';
-import { fetchPmAssignableUsers } from '../../lib/api/messageService';
+import { fetchPmAssignableUsers } from '../../lib/api/pmUsers';
 import {
   addProjectComment,
   fetchProjectCommentCounts,

@@ -8,7 +8,6 @@ export const PM_ROUTE_MODULES = [
   { prefix: '/timesheets', module: 'tasks' },
   { prefix: '/retainers', module: 'projects' },
   { prefix: '/inbox', module: 'inbox' },
-  { prefix: '/message', module: 'inbox' },
   { prefix: '/clients', module: 'client_accounts' },
   { prefix: '/calendar', module: 'calendar' },
   { prefix: '/analytics', module: 'analytics' },

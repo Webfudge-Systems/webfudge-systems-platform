@@ -64,7 +64,7 @@ import {
   fetchProjectComments,
 } from '../../../lib/api/projectActivityService';
 import taskService from '../../../lib/api/taskService';
-import { fetchPmAssignableUsers } from '../../../lib/api/messageService';
+import { fetchPmAssignableUsers } from '../../../lib/api/pmUsers';
 import { fetchChatMentionUsers } from '../../../lib/api/chatMentionUsers';
 import { entityChatMediaProps, entityFilesPanelProps } from '../../../lib/entityMedia';
 import { countEntityAttachments } from '../../../lib/api/entityAttachmentService';

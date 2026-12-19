@@ -11,6 +11,7 @@ import {
   Button,
   LoadingSpinner,
   TabsWithActions,
+  SegmentedControl,
   Input,
   ActivitiesTimeline,
   Pagination,
@@ -327,11 +328,11 @@ export default function InboxPage() {
         }
       />
 
-      <TabsWithActions
-        variant="pill"
-        tabs={mainTabsWithBadges}
-        activeTab={mainTab}
-        onTabChange={(id) => {
+      <SegmentedControl
+        aria-label="Inbox views"
+        options={mainTabsWithBadges.map((t) => ({ value: t.id, label: t.label, count: t.badge }))}
+        value={mainTab}
+        onChange={(id) => {
           setMainTab(id)
           setSelectedId(null)
         }}
@@ -553,10 +554,6 @@ export default function InboxPage() {
                           <Archive className="mr-2 h-4 w-4" />
                           {isArchived ? 'Unarchive' : 'Archive'}
                         </Button>
-                        <a href="/message" className="inline-flex items-center text-sm text-ink-2 hover:text-accent">
-                          <MessageSquare className="mr-1 h-4 w-4" />
-                          Direct messages
-                        </a>
                       </div>
                     </>
                   )

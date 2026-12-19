@@ -92,6 +92,8 @@ export { TableRowActionMenuPortal } from './TableRowActionMenuPortal';
 export { Tabs } from './Tabs';
 export { TabsWithActions } from './TabsWithActions';
 export { ViewToggleGroup, ViewToggleButton } from './ViewToggleGroup';
+export { SegmentedControl } from './SegmentedControl';
+export { InlineNotice } from './InlineNotice';
 export { Modal } from './Modal';
 export { WorkspaceSearchModal } from './WorkspaceSearchModal';
 
