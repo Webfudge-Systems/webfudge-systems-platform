@@ -38,8 +38,7 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow,
-} from '@webfudge/ui';
+  TableEmptyBelow, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import taskService from '../../../lib/api/taskService';
 import strapiClient from '../../../lib/strapiClient';
@@ -1272,29 +1271,11 @@ export default function ClientsTasksPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <select
-                value={createStatus}
-                onChange={(e) => setCreateStatus(e.target.value)}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                {TASK_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
+              <Select value={createStatus} onChange={(v) => setCreateStatus(v)} options={[...(TASK_STATUSES).map((s) => ({ value: s, label: s.replace(/_/g, ' ') }))]} allowEmpty={false} />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Priority</span>
-              <select
-                value={createPriority}
-                onChange={(e) => setCreatePriority(e.target.value)}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
+              <Select value={createPriority} onChange={(v) => setCreatePriority(v)} options={[{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} allowEmpty={false} />
             </label>
           </div>
           <label className="block space-y-1.5">
@@ -1450,29 +1431,11 @@ export default function ClientsTasksPage() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <label className="space-y-1.5">
                 <span className="text-sm font-medium text-ink-2">Status</span>
-                <select
-                  value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-                >
-                  {TASK_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, ' ')}
-                    </option>
-                  ))}
-                </select>
+                <Select value={editStatus} onChange={(v) => setEditStatus(v)} options={[...(TASK_STATUSES).map((s) => ({ value: s, label: s.replace(/_/g, ' ') }))]} allowEmpty={false} />
               </label>
               <label className="space-y-1.5">
                 <span className="text-sm font-medium text-ink-2">Priority</span>
-                <select
-                  value={editPriority}
-                  onChange={(e) => setEditPriority(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
+                <Select value={editPriority} onChange={(v) => setEditPriority(v)} options={[{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} allowEmpty={false} />
               </label>
             </div>
             <label className="block space-y-1.5">
@@ -1502,120 +1465,35 @@ export default function ClientsTasksPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <select
-                value={draftFilters.status}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, status: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any status</option>
-                {TASK_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.status} onChange={(v) => setDraftFilters((p) => ({ ...p, status: v }))} options={[...(TASK_STATUSES).map((s) => ({ value: s, label: s.replace(/_/g, ' ') }))]} placeholder='Any status' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Priority</span>
-              <select
-                value={draftFilters.priority}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, priority: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any priority</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
+              <Select value={draftFilters.priority} onChange={(v) => setDraftFilters((p) => ({ ...p, priority: v }))} options={[{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} placeholder='Any priority' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Assignee</span>
-              <select
-                value={draftFilters.assigneeId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, assigneeId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Anyone</option>
-                {assigneeFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.assigneeId} onChange={(v) => setDraftFilters((p) => ({ ...p, assigneeId: v }))} options={[...(assigneeFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Anyone' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Scheduled</span>
-              <select
-                value={draftFilters.scheduledRange}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, scheduledRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any time</option>
-                <option value="overdue">Overdue (before today)</option>
-                <option value="today">Due today</option>
-                <option value="week">Due within 7 days</option>
-                <option value="next30">Due within 30 days</option>
-              </select>
+              <Select value={draftFilters.scheduledRange} onChange={(v) => setDraftFilters((p) => ({ ...p, scheduledRange: v }))} options={[{ value: 'overdue', label: 'Overdue (before today)' }, { value: 'today', label: 'Due today' }, { value: 'week', label: 'Due within 7 days' }, { value: 'next30', label: 'Due within 30 days' }]} placeholder='Any time' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Lead company</span>
-              <select
-                value={draftFilters.leadCompanyId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, leadCompanyId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any lead</option>
-                {leadCompanyFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.leadCompanyId} onChange={(v) => setDraftFilters((p) => ({ ...p, leadCompanyId: v }))} options={[...(leadCompanyFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Any lead' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Client account</span>
-              <select
-                value={draftFilters.clientAccountId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, clientAccountId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any client</option>
-                {clientAccountFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.clientAccountId} onChange={(v) => setDraftFilters((p) => ({ ...p, clientAccountId: v }))} options={[...(clientAccountFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Any client' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Deal</span>
-              <select
-                value={draftFilters.dealId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, dealId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any deal</option>
-                {dealFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.dealId} onChange={(v) => setDraftFilters((p) => ({ ...p, dealId: v }))} options={[...(dealFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Any deal' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Project</span>
-              <select
-                value={draftFilters.projectId}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, projectId: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any project</option>
-                {projectFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.projectId} onChange={(v) => setDraftFilters((p) => ({ ...p, projectId: v }))} options={[...(projectFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Any project' />
             </label>
             <label className="space-y-1.5 md:col-span-2">
               <span className="text-sm font-medium text-ink-2">Task name contains</span>

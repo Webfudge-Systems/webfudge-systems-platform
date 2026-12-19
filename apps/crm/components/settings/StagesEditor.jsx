@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { Select } from '@webfudge/ui'
 
 const COLOR_SWATCH = {
   blue: 'bg-blue-500',
@@ -82,32 +83,10 @@ export default function StagesEditor({
                 aria-label="Name"
                 disabled={disabled}
               />
-              <select
-                className={`${inputClass} md:col-span-2`}
-                value={stage.kind || 'open'}
-                onChange={(e) => update(index, { kind: e.target.value })}
-                aria-label="Type"
-                disabled={disabled || locked}
-              >
-                <option value="open">Open</option>
-                <option value="won">{entity === 'deal' ? 'Won' : 'Positive'}</option>
-                <option value="lost">Lost</option>
-              </select>
+              <Select value={stage.kind || 'open'} onChange={(v) => update(index, { kind: v })} options={[{ value: 'open', label: 'Open' }, { value: 'won', label: entity === 'deal' ? 'Won' : 'Positive' }, { value: 'lost', label: 'Lost' }]} allowEmpty={false} disabled={disabled || locked} aria-label="Type" />
               <div className="flex items-center gap-1.5 md:col-span-2">
                 <span className={`h-4 w-4 shrink-0 rounded-full ${COLOR_SWATCH[stage.color] || COLOR_SWATCH.gray}`} aria-hidden />
-                <select
-                  className={inputClass}
-                  value={stage.color || 'gray'}
-                  onChange={(e) => update(index, { color: e.target.value })}
-                  aria-label="Colour"
-                  disabled={disabled}
-                >
-                  {colors.map((c) => (
-                    <option key={c} value={c}>
-                      {c.charAt(0).toUpperCase() + c.slice(1)}
-                    </option>
-                  ))}
-                </select>
+                <Select value={stage.color || 'gray'} onChange={(v) => update(index, { color: v })} options={[...(colors).map((c) => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) }))]} allowEmpty={false} disabled={disabled} aria-label="Colour" />
               </div>
               {entity === 'deal' ? (
                 <input

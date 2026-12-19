@@ -36,6 +36,7 @@ import {
   TableResultsCount,
   TableEmptyBelow,
   PlanLimitNotice,
+  Select,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
@@ -960,70 +961,22 @@ export default function ContactsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Status</span>
-              <select
-                value={draftFilters.status}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select status</option>
-                {statusFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.status} onChange={(v) => setDraftFilters((prev) => ({ ...prev, status: v }))} options={[...(statusFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select status' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Source</span>
-              <select
-                value={draftFilters.source}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, source: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select source</option>
-                {sourceFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.source} onChange={(v) => setDraftFilters((prev) => ({ ...prev, source: v }))} options={[...(sourceFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select source' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Preferred Method</span>
-              <select
-                value={draftFilters.preferredContactMethod}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({
+              <Select value={draftFilters.preferredContactMethod} onChange={(v) => setDraftFilters((prev) => ({
                     ...prev,
-                    preferredContactMethod: e.target.value,
-                  }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select method</option>
-                {preferredContactOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                    preferredContactMethod: v,
+                  }))} options={[...(preferredContactOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select method' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Assigned To</span>
-              <select
-                value={draftFilters.assignedToId}
-                onChange={(e) =>
-                  setDraftFilters((prev) => ({ ...prev, assignedToId: e.target.value }))
-                }
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select assignee</option>
-                {assigneeFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={draftFilters.assignedToId} onChange={(v) => setDraftFilters((prev) => ({ ...prev, assignedToId: v }))} options={[...(assigneeFilterOptions).map((opt) => ({ value: opt.value, label: opt.label }))]} placeholder='Select assignee' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Company</span>
@@ -1038,41 +991,15 @@ export default function ContactsPage() {
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Email Availability</span>
-              <select
-                value={draftFilters.hasEmail}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, hasEmail: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">All</option>
-                <option value="yes">Has email</option>
-                <option value="no">No email</option>
-              </select>
+              <Select value={draftFilters.hasEmail} onChange={(v) => setDraftFilters((prev) => ({ ...prev, hasEmail: v }))} options={[{ value: 'yes', label: 'Has email' }, { value: 'no', label: 'No email' }]} placeholder='All' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Phone Availability</span>
-              <select
-                value={draftFilters.hasPhone}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, hasPhone: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">All</option>
-                <option value="yes">Has phone</option>
-                <option value="no">No phone</option>
-              </select>
+              <Select value={draftFilters.hasPhone} onChange={(v) => setDraftFilters((prev) => ({ ...prev, hasPhone: v }))} options={[{ value: 'yes', label: 'Has phone' }, { value: 'no', label: 'No phone' }]} placeholder='All' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Date Range</span>
-              <select
-                value={draftFilters.dateRange}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Select date range</option>
-                <option value="last7">Last 7 days</option>
-                <option value="last30">Last 30 days</option>
-                <option value="last90">Last 90 days</option>
-                <option value="thisYear">This year</option>
-              </select>
+              <Select value={draftFilters.dateRange} onChange={(v) => setDraftFilters((prev) => ({ ...prev, dateRange: v }))} options={[{ value: 'last7', label: 'Last 7 days' }, { value: 'last30', label: 'Last 30 days' }, { value: 'last90', label: 'Last 90 days' }, { value: 'thisYear', label: 'This year' }]} placeholder='Select date range' />
             </label>
           </div>
           <div className="flex items-center justify-between border-t border-line pt-4">

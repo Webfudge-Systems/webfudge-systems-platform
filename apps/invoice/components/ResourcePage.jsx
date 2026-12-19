@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Select } from '@webfudge/ui'
 import { Plus, Search } from 'lucide-react'
 import { useApi } from '../lib/useApi'
 import { Page, PageHeader, Button, Modal, Field, inputCls, Table, Empty, ErrorNote } from './ui'
@@ -65,7 +66,7 @@ export default function ResourcePage({ title, subtitle, noun, api, columns, fiel
             <div key={f.key} className={f.type === 'textarea' || f.wide ? 'col-span-2' : ''}>
               <Field label={f.label}>
                 {f.type === 'textarea' ? <textarea rows={3} className={inputCls} value={form[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
-                  : f.type === 'select' ? <select className={inputCls} value={form[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)}>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+                  : f.type === 'select' ? <Select value={form[f.key] ?? ''} onChange={(v) => set(f.key, v)} options={[...(f.options).map((o) => ({ value: o, label: o }))]} allowEmpty={false} />
                   : <input className={inputCls} type={f.type === 'number' ? 'number' : f.type === 'email' ? 'email' : 'text'} step={f.type === 'number' ? '0.01' : undefined} placeholder={f.placeholder} value={form[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />}
               </Field>
             </div>

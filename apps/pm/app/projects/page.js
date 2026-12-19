@@ -1293,17 +1293,7 @@ export default function ProjectsPage() {
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Created</span>
-              <select
-                value={draftFilters.dateRange}
-                onChange={(e) => setDraftFilters((prev) => ({ ...prev, dateRange: e.target.value }))}
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="">Any time</option>
-                <option value="last7">Last 7 days</option>
-                <option value="last30">Last 30 days</option>
-                <option value="last90">Last 90 days</option>
-                <option value="thisYear">This year</option>
-              </select>
+              <Select value={draftFilters.dateRange} onChange={(v) => setDraftFilters((prev) => ({ ...prev, dateRange: v }))} options={[{ value: 'last7', label: 'Last 7 days' }, { value: 'last30', label: 'Last 30 days' }, { value: 'last90', label: 'Last 90 days' }, { value: 'thisYear', label: 'This year' }]} placeholder='Any time' />
             </label>
             <label className="space-y-1.5">
               <span className="text-sm font-medium text-ink-2">Project name contains</span>

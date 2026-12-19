@@ -94,6 +94,8 @@ export { TabsWithActions } from './TabsWithActions';
 export { ViewToggleGroup, ViewToggleButton } from './ViewToggleGroup';
 export { SegmentedControl } from './SegmentedControl';
 export { InlineNotice } from './InlineNotice';
+export { FilterBar, FilterField } from './FilterBar';
+export { InfoPopover } from './InfoPopover';
 export { Modal } from './Modal';
 export { WorkspaceSearchModal } from './WorkspaceSearchModal';
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { Select } from '@webfudge/ui'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
 import { customersApi, itemsApi, invoicesApi, settingsApi } from '../lib/api'
@@ -102,7 +103,7 @@ export default function InvoiceForm({ invoice }) {
         <Card>
           <h2 className="mb-3 text-sm font-semibold">Details</h2>
           <div className="space-y-3">
-            <Field label="Document"><select className={inputCls} value={f.documentType} onChange={(e) => set('documentType', e.target.value)}>{['INVOICE', 'PROFORMA_INVOICE', 'CREDIT_NOTE'].map((d) => <option key={d} value={d}>{d.replace('_', ' ')}</option>)}</select></Field>
+            <Field label="Document"><Select value={f.documentType} onChange={(v) => set('documentType', v)} options={[...(['INVOICE', 'PROFORMA_INVOICE', 'CREDIT_NOTE']).map((d) => ({ value: d, label: d.replace('_', ' ') }))]} allowEmpty={false} /></Field>
             <Field label="Invoice date"><input type="date" className={inputCls} value={f.invoiceDate || ''} onChange={(e) => set('invoiceDate', e.target.value)} /></Field>
             <Field label="Due date"><input type="date" className={inputCls} value={f.dueDate || ''} onChange={(e) => set('dueDate', e.target.value)} /></Field>
             <Field label="Currency"><input className={inputCls} value={f.currency || ''} onChange={(e) => set('currency', e.target.value.toUpperCase())} /></Field>
@@ -118,7 +119,7 @@ export default function InvoiceForm({ invoice }) {
             <div key={i} className="grid grid-cols-12 items-center gap-2">
               <div className="col-span-12 md:col-span-5">
                 <input className={inputCls} placeholder="Description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} aria-label="Description" />
-                {items.length > 0 && <select className="mt-1 w-full bg-transparent text-xs text-ink-3" value="" onChange={(e) => pickItem(i, e.target.value)} aria-label="Fill from item"><option value="">Fill from saved item…</option>{items.map((it) => <option key={it.id} value={it.id}>{it.name}</option>)}</select>}
+                {items.length > 0 && <Select value={''} onChange={(v) => pickItem(i, v)} options={[...(items).map((it) => ({ value: it.id, label: it.name }))]} placeholder='Fill from saved item…' aria-label="Fill from item" />}
               </div>
               <input className={`${inputCls} col-span-4 md:col-span-2`} placeholder="HSN/SAC" value={l.hsnSac || ''} onChange={(e) => setLine(i, { hsnSac: e.target.value })} aria-label="HSN or SAC" />
               <input type="number" min="0" step="any" className={`${inputCls} col-span-2 md:col-span-1`} value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} aria-label="Quantity" />

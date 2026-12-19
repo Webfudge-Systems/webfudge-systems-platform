@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, GripVertical, Users } from 'lucide-react';
-import { Button, Card, KPICard, LoadingSpinner, Select, Input, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import { Button, Card, KPICard, LoadingSpinner, Select, Input, FilterBar, FilterField, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
@@ -138,10 +138,8 @@ export default function CapacityPage() {
       <PMPageHeader
         title="Capacity"
         subtitle="Who has room and who is over capacity: estimated hours per person per week. Drag a task to another person or week to rebalance."
-        breadcrumb={[
-          { label: 'Dashboard', href: '/' },
-          { label: 'Capacity', href: '/capacity' },
-        ]}
+        showBack={false}
+        hideBreadcrumb
       />
 
       {kpis ? (
@@ -171,52 +169,50 @@ export default function CapacityPage() {
         </div>
       ) : null}
 
-      <Card className="flex flex-wrap items-end gap-3 p-4">
-        <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="min-w-[8rem] text-center text-sm font-medium text-ink">From {weekLabel(weekStart)}</span>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart((w) => addDays(w, 7))} aria-label="Next week">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart(mondayOf())}>
-            This week
-          </Button>
-        </div>
-        <div>
-          <span className="mb-1.5 block text-xs font-medium text-ink-2">Weeks</span>
+      <FilterBar>
+        <FilterField label="Period">
+          <div className="flex items-center gap-1">
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart((w) => addDays(w, -7))} aria-label="Previous week">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="min-w-[8rem] text-center text-[13px] font-medium text-ink">From {weekLabel(weekStart)}</span>
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart((w) => addDays(w, 7))} aria-label="Next week">
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="sm" className="!h-10" onClick={() => setWeekStart(mondayOf())}>
+              This week
+            </Button>
+          </div>
+        </FilterField>
+        <FilterField label="Weeks">
           <SegmentedControl
-            size="sm"
             aria-label="Weeks shown"
             value={String(weeks)}
             onChange={(v) => setWeeks(Number(v))}
             options={[2, 4, 6, 8].map((n) => ({ value: String(n), label: String(n) }))}
           />
-        </div>
+        </FilterField>
         {manager ? (
           <>
-            <div className="w-48">
-              <Select
-                label="Team"
-                value={departmentId}
-                onChange={setDepartmentId}
-                placeholder="Everyone"
-                options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
-              />
-            </div>
-            <div className="w-48">
-              <Select
-                label="Role"
-                value={jobRole}
-                onChange={setJobRole}
-                placeholder="All roles"
-                options={(plan?.jobRoles || []).map((r) => ({ value: r, label: r }))}
-              />
-            </div>
+            <Select
+              label="Team"
+              containerClassName="w-48"
+              value={departmentId}
+              onChange={setDepartmentId}
+              placeholder="Everyone"
+              options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
+            />
+            <Select
+              label="Role"
+              containerClassName="w-48"
+              value={jobRole}
+              onChange={setJobRole}
+              placeholder="All roles"
+              options={(plan?.jobRoles || []).map((r) => ({ value: r, label: r }))}
+            />
           </>
         ) : null}
-      </Card>
+      </FilterBar>
 
       {nextWeekOver.length ? (
         <InlineNotice tone="warning">

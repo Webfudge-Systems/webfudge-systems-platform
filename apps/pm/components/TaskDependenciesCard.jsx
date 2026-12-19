@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { GitMerge, Plus, X } from 'lucide-react'
-import { Card } from '@webfudge/ui'
+import { Card, Select } from '@webfudge/ui'
 import taskService from '../lib/api/taskService'
 
 const TYPE_LABEL = { FS: 'Finish → start', SS: 'Start → start' }
@@ -101,29 +101,9 @@ export default function TaskDependenciesCard({ task, canEdit = false, onChanged 
 
       {canEdit && options.length ? (
         <div className="mb-3 space-y-2">
-          <select
-            aria-label="Task this one waits on"
-            className="w-full rounded-lg border border-line px-2.5 py-1.5 text-sm focus:border-accent focus:outline-none"
-            value={adding.taskId}
-            onChange={(e) => setAdding((a) => ({ ...a, taskId: e.target.value }))}
-          >
-            <option value="">Add a task this waits on…</option>
-            {options.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <Select value={adding.taskId} onChange={(v) => setAdding((a) => ({ ...a, taskId: v }))} options={[...(options).map((t) => ({ value: t.id, label: t.name }))]} placeholder='Add a task this waits on…' aria-label="Task this one waits on" />
           <div className="flex items-center gap-2">
-            <select
-              aria-label="Dependency type"
-              className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1.5 text-xs focus:border-accent focus:outline-none"
-              value={adding.type}
-              onChange={(e) => setAdding((a) => ({ ...a, type: e.target.value }))}
-            >
-              <option value="FS">Finish → start</option>
-              <option value="SS">Start → start</option>
-            </select>
+            <Select value={adding.type} onChange={(v) => setAdding((a) => ({ ...a, type: v }))} options={[{ value: 'FS', label: 'Finish → start' }, { value: 'SS', label: 'Start → start' }]} allowEmpty={false} aria-label="Dependency type" containerClassName="min-w-0" />
             <input
               type="number"
               aria-label="Lag in days"

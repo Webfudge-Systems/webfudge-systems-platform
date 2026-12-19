@@ -22,7 +22,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { ViewToggleGroup, ViewToggleButton } from '@webfudge/ui';
+import { ViewToggleGroup, ViewToggleButton, Select } from '@webfudge/ui';
 import { TASK_TYPES } from '../lib/taskTypes';
 
 export const STATUS_META = {
@@ -125,17 +125,7 @@ export function TaskViewToolbar({
       {view === 'list' && onGroupByChange && !savedOnly ? (
         <label className="flex items-center gap-1.5 text-sm text-ink-2">
           Group by
-          <select
-            className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink focus:border-accent focus:outline-none"
-            value={groupBy}
-            onChange={(e) => onGroupByChange(e.target.value)}
-          >
-            {GROUP_OPTIONS.map((g) => (
-              <option key={g.key} value={g.key}>
-                {g.label}
-              </option>
-            ))}
-          </select>
+          <Select value={groupBy} onChange={(v) => onGroupByChange(v)} options={[...(GROUP_OPTIONS).map((g) => ({ value: g.key, label: g.label }))]} allowEmpty={false} />
         </label>
       ) : null}
       {saved ? (

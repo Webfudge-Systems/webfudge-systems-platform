@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import productService from '../../../lib/api/productService';
 import { GST_RATES } from '../../../lib/gst';
@@ -75,10 +75,7 @@ function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">Type</span>
-        <select className={inputClass} value={d.kind} onChange={(e) => set('kind', e.target.value)}>
-          <option value="service">Service (SAC)</option>
-          <option value="product">Product (HSN)</option>
-        </select>
+        <Select value={d.kind} onChange={(v) => set('kind', v)} options={[{ value: 'service', label: 'Service (SAC)' }, { value: 'product', label: 'Product (HSN)' }]} allowEmpty={false} />
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">{d.kind === 'product' ? 'HSN' : 'SAC'}</span>
@@ -90,13 +87,7 @@ function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">GST</span>
-        <select className={inputClass} value={d.gstRate} onChange={(e) => set('gstRate', e.target.value)}>
-          {GST_RATES.map((r) => (
-            <option key={r} value={r}>
-              {r}%
-            </option>
-          ))}
-        </select>
+        <Select value={d.gstRate} onChange={(v) => set('gstRate', v)} options={[...(GST_RATES).map((r) => ({ value: r, label: `${r}%` }))]} allowEmpty={false} />
       </label>
       <label className="text-sm">
         <span className="mb-1 block font-medium text-ink-2">Unit</span>
