@@ -13,7 +13,7 @@ export default function DashboardViewSwitcher({ views = [], activeId, onChange, 
       role="tablist"
       aria-label="Dashboard view"
       className={clsx(
- 'inline-flex flex-wrap items-center gap-0.5 rounded-full border border-line/95 bg-white p-0.5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.04]',
+ 'inline-flex shrink-0 flex-nowrap items-center gap-0.5 rounded-pill bg-canvas p-1',
         className
       )}
     >
@@ -28,9 +28,9 @@ export default function DashboardViewSwitcher({ views = [], activeId, onChange, 
             title={view.description}
             onClick={() => onChange(view.id)}
             className={clsx(
- 'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200',
+ 'whitespace-nowrap rounded-pill px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200',
               active
-                ? 'bg-[#FF7A20] text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
+                ? 'bg-accent text-white'
                 : 'text-ink-2 hover:bg-white hover:text-ink'
             )}
           >

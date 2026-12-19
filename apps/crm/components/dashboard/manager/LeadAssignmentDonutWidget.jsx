@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Sector } from 'recharts'
-import { PieChart as PieChartIcon, Info, ChevronRight, ArrowUpRight } from 'lucide-react'
+import { PieChart as PieChartIcon, Info, ArrowUpRight } from 'lucide-react'
 import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { scrollbarClass } from '../leadsMeetingsShared'
@@ -67,16 +67,7 @@ function AssignmentDonutChart({ rows, pieData, total }) {
   const trackData = [{ value: 1 }]
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-accent-soft/70 bg-accent-soft px-4 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_35%,rgba(255,122,32,0.14),transparent_68%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[42%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-soft/20 blur-2xl"
-      />
-
+    <div className="relative w-full py-2">
       <DonutChartFrame total={total}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -87,12 +78,12 @@ function AssignmentDonutChart({ rows, pieData, total }) {
               cy="50%"
               innerRadius={CHART_INNER}
               outerRadius={CHART_OUTER}
-              fill={TRACK_FILL}
+              fill={rows.length === 1 ? rows[0].color : TRACK_FILL}
               stroke="none"
               isAnimationActive={false}
             />
             <Pie
-              data={pieData}
+              data={rows.length === 1 ? [] : pieData}
               dataKey="value"
               nameKey="name"
               cx="50%"
@@ -100,7 +91,7 @@ function AssignmentDonutChart({ rows, pieData, total }) {
               innerRadius={CHART_INNER}
               outerRadius={CHART_OUTER}
               paddingAngle={rows.length > 1 ? 4 : 0}
-              cornerRadius={5}
+              cornerRadius={rows.length > 1 ? 5 : 0}
               stroke="#ffffff"
               strokeWidth={3}
               activeIndex={activeIndex}
@@ -119,23 +110,6 @@ function AssignmentDonutChart({ rows, pieData, total }) {
           </PieChart>
         </ResponsiveContainer>
       </DonutChartFrame>
-
-      {rows.length > 0 && rows.length <= 5 ? (
-        <div className="relative mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-accent-soft/80 pt-4">
-          {rows.map((row) => (
-            <div key={row.id} className="flex max-w-[8.5rem] items-center gap-1.5">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full ring-2 ring-white"
-                style={{ backgroundColor: row.color }}
-              />
-              <span className="truncate text-[11px] font-medium text-ink-2" title={row.name}>
-                {shortenAssigneeLabel(row.name)}
-              </span>
-              <span className="text-[11px] font-bold tabular-nums text-accent">{row.pct}%</span>
-            </div>
-          ))}
-        </div>
-      ) : null}
     </div>
   )
 }
@@ -241,37 +215,32 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
     <Card className={`flex flex-col p-6 shadow-card ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-ink">Lead assignment</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-ink">Lead assignment</h2>
             <span title="Share of leads per team member">
               <Info className="h-4 w-4 text-ink-3" aria-hidden />
             </span>
           </div>
-          <p className="mt-0.5 text-sm text-ink-2">Distribution across assignees</p>
+          <p className="mt-0.5 text-sm text-ink-2">
+            {loading
+              ? 'Distribution across assignees'
+              : `${total.toLocaleString('en-IN')} lead${total === 1 ? '' : 's'} across ${assigneeCount} assignee${assigneeCount === 1 ? '' : 's'}${unassignedCount > 0 ? ` · ${unassignedCount} unassigned` : ''}`}
+          </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-          </span>
-          <Link
-            href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
-          >
-            View all
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
+        <Link
+          href="/sales/lead-companies"
+          aria-label="View all leads"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink transition-colors hover:border-ink-3"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
+        </Link>
       </div>
 
       {loading ? (
         <div className="space-y-4 animate-pulse">
-          <div className="flex gap-2">
-            <div className="h-8 flex-1 rounded-full bg-canvas" />
-            <div className="h-8 flex-1 rounded-full bg-canvas" />
-          </div>
-          <div className="mx-auto h-40 w-40 rounded-full bg-canvas" />
+          <div className="mx-auto h-44 w-44 rounded-full bg-canvas" />
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 rounded-xl bg-canvas" />
+            <div key={i} className="h-10 rounded-ctl bg-canvas" />
           ))}
         </div>
       ) : rows.length === 0 ? (
@@ -282,62 +251,38 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
           className="py-10"
         />
       ) : (
-        <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-orange-800 ring-1 ring-accent-soft/80">
-              <span className="tabular-nums">{total}</span> total lead{total === 1 ? '' : 's'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-2 ring-1 ring-line/90">
-              <span className="tabular-nums">{assigneeCount}</span> assignee{assigneeCount === 1 ? '' : 's'}
-            </span>
-            {unassignedCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-ink-2 ring-1 ring-line/90">
-                <span className="tabular-nums">{unassignedCount}</span> unassigned
-              </span>
-            ) : null}
-          </div>
+        <div className="flex flex-col gap-4">
+          <AssignmentDonutChart rows={rows} pieData={pieData} total={total} />
 
-          <div className="flex flex-col gap-5">
-            <AssignmentDonutChart rows={rows} pieData={pieData} total={total} />
-
-            <ul className={`space-y-2 ${scrollbarClass} max-h-[min(16rem,40vh)]`}>
-              {rows.map((row) => (
-                <li
-                  key={row.id}
-                  className="rounded-xl border border-line bg-white px-3 py-2.5 shadow-sm transition-colors hover:border-line hover:bg-canvas/50"
+          <ul className={`divide-y divide-line border-t border-line ${scrollbarClass} max-h-[min(18rem,44vh)]`}>
+            {rows.map((row) => (
+              <li key={row.id} className="flex items-center gap-3 py-3">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${initialsOnFill(row.color)}`}
+                  style={{ backgroundColor: row.color }}
                 >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-sm ${initialsOnFill(row.color)}`}
-                      style={{ backgroundColor: row.color }}
-                    >
-                      {row.initials}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-ink" title={row.name}>
-                          {row.displayName}
-                        </p>
-                        <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-ink-2">
-                          {row.pct}%
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs tabular-nums text-ink-2">
-                        {row.value} lead{row.value === 1 ? '' : 's'}
-                      </p>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
-                        <div
-                          className="h-full rounded-full transition-[width] duration-300"
-                          style={{ width: `${row.barPct}%`, backgroundColor: row.color }}
-                        />
-                      </div>
-                    </div>
+                  {row.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="truncate text-sm font-medium text-ink" title={row.name}>
+                      {row.displayName}
+                    </p>
+                    <p className="shrink-0 text-sm tabular-nums text-ink-2">
+                      <span className="font-medium text-ink">{row.value}</span> · {row.pct}%
+                    </p>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
+                  <div className="mt-2 h-1 overflow-hidden rounded-pill bg-canvas-2">
+                    <div
+                      className="h-full rounded-pill"
+                      style={{ width: `${row.barPct}%`, backgroundColor: row.color }}
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   )

@@ -9,6 +9,7 @@ import {
   Check,
   CheckCheck,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Download,
   Image,
@@ -31,6 +32,7 @@ export function WorkspaceHeader({
   title,
   subtitle,
   breadcrumb = [],
+  hideContext = false,
   hideBreadcrumb = false,
   showSearch = false,
   showActions = false,
@@ -237,45 +239,58 @@ export function WorkspaceHeader({
   const profileMenuIconClass = 'h-[18px] w-[18px] shrink-0 text-brand-text-light stroke-[2.2]'
   const handleBack = onBack ?? (() => router.back())
 
+  // Quiet context line (today's date and the active workspace) for pages with no breadcrumb row.
+  const contextLine = [
+    new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }),
+    currentOrg?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <Card variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
       <div className="flex items-center justify-between">
         <div className="flex-1">
-          {showBack ? (
-            <div className="mb-1">
-              <WorkspaceBackButton onClick={handleBack} label={backLabel} />
-            </div>
-          ) : null}
-          {breadcrumbItems.length > 0 && (
-            <div className="flex items-center gap-2 text-sm text-brand-text-light mb-2">
+          {showBack || breadcrumbItems.length > 0 ? (
+            <div className="mb-1 flex items-center gap-1.5 text-xs text-ink-3">
+              {showBack ? (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  aria-label={backLabel}
+                  title={backLabel}
+                  className="mr-0.5 grid h-6 w-6 place-items-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:border-ink-3 hover:text-ink"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+                </button>
+              ) : null}
               {breadcrumbItems.map((item, index) => (
-                <div key={index} className="flex items-center gap-2">
+                <div key={index} className="flex items-center gap-1.5">
                   {index === breadcrumbItems.length - 1 ? (
-                    <span className="text-brand-foreground font-medium">
-                      {String(item.label || '')}
-                    </span>
+                    <span className="font-medium text-ink-2">{String(item.label || '')}</span>
                   ) : (
-                    <Link
-                      href={item.href || '#'}
-                      className="text-brand-text-light hover:text-brand-foreground transition-colors duration-200 cursor-pointer"
-                    >
+                    <Link href={item.href || '#'} className="transition-colors hover:text-ink">
                       {String(item.label || '')}
                     </Link>
                   )}
-                  {index < breadcrumbItems.length - 1 && <ChevronRight className="w-4 h-4" />}
+                  {index < breadcrumbItems.length - 1 && <ChevronRight className="h-3 w-3" aria-hidden />}
                 </div>
               ))}
             </div>
-          )}
+          ) : !hideContext ? (
+            <p className="mb-1 max-w-[18rem] truncate whitespace-nowrap text-xs text-ink-3" suppressHydrationWarning>
+              {contextLine}
+            </p>
+          ) : null}
           <h1
             className={
               titleClassName ||
-              'text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
+              'whitespace-nowrap text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
             }
           >
             {title}
           </h1>
-          {subtitle ? <p className="text-brand-text-light leading-relaxed">{subtitle}</p> : null}
+          {subtitle ? <p className="text-sm leading-relaxed text-ink-2">{subtitle}</p> : null}
         </div>
 
         {(children || showSearch || (showActions && hasDefaultActionButtons) || actions) && (
@@ -298,8 +313,9 @@ export function WorkspaceHeader({
                       setShowGlobalSearch(true)
                     }
                   }}
-                  className={resolvedSearchClass}
+                  className={`${resolvedSearchClass} pr-14`}
                 />
+                <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-line bg-canvas px-1.5 py-0.5 font-sans text-[10px] font-medium text-ink-3">⌘K</kbd>
               </div>
             )}
 
