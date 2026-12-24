@@ -269,6 +269,18 @@ module.exports = {
       console.warn('⚠️ Could not auto-grant org content permissions:', e?.message || e);
     }
 
+    // SaaS: permanent staff accounts + the "Webfudge Systems" org for every PLATFORM_ADMIN_EMAILS entry.
+    try {
+      const result = await require('./utils/platform-admin-bootstrap').bootstrapPlatformAdmins(strapi);
+      if (result) {
+        console.log(
+          `✅ Platform admins ready (emails=${result.emails}, org=${result.organization}, subscriptions touched=${result.subscriptionsChanged})`
+        );
+      }
+    } catch (e) {
+      console.error('❌ Platform admin bootstrap failed (existing data untouched):', e?.message || e);
+    }
+
     // W1: Workspace → Project → Task list hierarchy. Idempotent; only fills empty relations.
     try {
       const stats = await require('./utils/workspaces').bootstrapWorkspaceHierarchy(strapi);
