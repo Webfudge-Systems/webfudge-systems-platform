@@ -107,7 +107,7 @@ function RetainerForm({ initial, clients, projects, users, busy, onSave, onCance
         options={users.map((u) => ({ value: String(u.id), label: userName(u) }))}
       />
       <div className="flex items-end pb-2">
-        <Checkbox label="Active" checked={d.active} onChange={(e) => set('active', e.target.checked)} />
+        <Checkbox label="Active" checked={d.active} onChange={(checked) => set('active', checked)} />
       </div>
       <div className="flex items-end justify-end gap-2 md:col-span-4">
         {onCancel ? (

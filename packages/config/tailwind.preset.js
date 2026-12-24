@@ -3,6 +3,7 @@
 // Shared Tailwind configuration with brand colors
 // ============================================
 
+const plugin = require('tailwindcss/plugin');
 const { brandColors, brandGradients, brandShadows, minimalTokens: m } = require('./src/brand/colors');
 
 /** @type {import('tailwindcss').Config} */
@@ -76,4 +77,51 @@ module.exports = {
       },
     },
   },
+  plugins: [
+    // FUDGE_CHECKBOX: one look for every checkbox in every app (raw <input type="checkbox"> and the shared
+    // <Checkbox>): a soft rounded box that fills with the accent and shows a white tick.
+    plugin(({ addBase, theme }) => {
+      addBase({
+        "input[type='checkbox']": {
+          appearance: 'none',
+          '-webkit-appearance': 'none',
+          display: 'inline-block',
+          flexShrink: '0',
+          width: '18px',
+          height: '18px',
+          verticalAlign: 'middle',
+          cursor: 'pointer',
+          margin: '0',
+          borderRadius: '6px',
+          border: `1.5px solid ${theme('colors.ink.3')}`,
+          backgroundColor: '#fff',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center',
+          backgroundSize: '85% 85%',
+          transition: 'background-color .15s ease, border-color .15s ease, box-shadow .15s ease',
+        },
+        "input[type='checkbox']:hover:not(:disabled):not(:checked):not(:indeterminate)": {
+          borderColor: theme('colors.ink.2'),
+        },
+        "input[type='checkbox']:checked": {
+          backgroundColor: theme('colors.accent.DEFAULT'),
+          borderColor: theme('colors.accent.DEFAULT'),
+          backgroundImage: "url(\"data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M3.75 8.5l2.75 2.75 5.75-6.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e\")",
+        },
+        "input[type='checkbox']:indeterminate": {
+          backgroundColor: theme('colors.accent.DEFAULT'),
+          borderColor: theme('colors.accent.DEFAULT'),
+          backgroundImage: "url(\"data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4 8h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3e%3c/svg%3e\")",
+        },
+        "input[type='checkbox']:focus-visible": {
+          outline: 'none',
+          boxShadow: `0 0 0 3px ${theme('colors.accent.DEFAULT')}40`,
+        },
+        "input[type='checkbox']:disabled": {
+          opacity: '0.5',
+          cursor: 'not-allowed',
+        },
+      });
+    }),
+  ],
 };
