@@ -3,6 +3,6 @@ export const INVOICE_SITE = {
   name: 'Fudge Invoice',
   shortName: 'Invoice',
   description: 'Fudge Invoice is the free invoicing workspace: GST-ready invoices, customers and payments.',
-  logoPath: '/logo/ws_logo_white.png',
-  themeColor: '#0891B2',
+  logoPath: '/favicon/web-app-manifest-192x192.png',
+  themeColor: '#F5630F',
 }

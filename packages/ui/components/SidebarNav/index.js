@@ -35,9 +35,9 @@ const rowClass = (active, collapsed) =>
 
 /**
  * One sidebar row: a link when `href` is given, otherwise a button (rows that open a group panel set `chevron`).
- * `badge` is a count shown as a soft pill (a dot when collapsed); `leading` replaces the icon, e.g. a project initial.
+ * `badge` is a count shown as a soft pill (a dot when collapsed); `tag` is a small muted label such as "Soon"; `leading` replaces the icon, e.g. a project initial.
  */
-export function SidebarNavRow({ label, icon: Icon, leading = null, href, active = false, onClick, chevron = false, collapsed = false, badge = 0, title }) {
+export function SidebarNavRow({ label, icon: Icon, leading = null, href, active = false, onClick, chevron = false, collapsed = false, badge = 0, tag = null, title }) {
   const icon = leading || (Icon ? <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`} strokeWidth={1.75} /> : null)
   const content = (
     <>
@@ -53,6 +53,7 @@ export function SidebarNavRow({ label, icon: Icon, leading = null, href, active 
           {badge > 9 ? '9+' : badge}
         </span>
       ) : null}
+      {!collapsed && tag ? <span className="shrink-0 rounded-pill bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-3">{tag}</span> : null}
       {!collapsed && chevron ? <ChevronRight className="h-4 w-4 text-ink-3" /> : null}
     </>
   )
