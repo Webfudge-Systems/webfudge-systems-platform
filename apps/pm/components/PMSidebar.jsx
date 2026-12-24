@@ -2,16 +2,14 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { IS_SAAS_PLATFORM, LoadingSpinner, SidebarProductBranding } from '@webfudge/ui'
+import { IS_SAAS_PLATFORM, LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarShell } from '@webfudge/ui'
 import {
   LayoutDashboard,
   CheckSquare,
   Inbox,
   Plus,
   ChevronRight,
-  PanelLeftClose,
   FileText,
   Calendar,
   Gauge,
@@ -211,80 +209,20 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     return { icon: 'text-rose-ink', label: 'Needs attention' }
   }
 
-  const navRowClass = (active) =>
-    `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
-      collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
-    } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
-  const navIconClass = (active) =>
-    `h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
-
-  const groupLabel = (text, action) =>
-    !collapsed && (
-      <div className="flex items-center justify-between px-3 pb-1.5 pt-5">
-        <p className="text-[11px] font-medium text-ink-3">{text}</p>
-        {action}
-      </div>
-    )
+  const groupLabel = (text, action) => (
+    <SidebarGroupLabel collapsed={collapsed} action={action}>
+      {text}
+    </SidebarGroupLabel>
+  )
 
   return (
-    <div
-      className={`${
-        collapsed ? 'w-16' : 'w-64'
-      } h-full min-h-0 bg-white border-r border-line flex flex-col overflow-hidden transition-[width] duration-300 flex-shrink-0`}
-    >
-      <div className="shrink-0 px-4 pt-4 pb-3">
-        <div
-          className={`flex gap-2 ${
-            collapsed ? 'flex-col items-center' : 'items-center justify-between'
-          }`}
-        >
-          {collapsed ? (
-            <Link href="/" className="flex shrink-0" aria-label={`${PM_SITE.name} home`}>
-              <Image
-                src={PM_SITE.logoPath}
-                alt={PM_SITE.brandName}
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain"
-                priority
-              />
-            </Link>
-          ) : (
-            <Link
-              href="/"
-              className="flex min-w-0 flex-1 items-center gap-2.5"
-              aria-label={`${PM_SITE.name} home`}
-            >
-              <Image
-                src={PM_SITE.logoPath}
-                alt={PM_SITE.brandName}
-                width={44}
-                height={44}
-                className="h-11 w-11 shrink-0 object-contain"
-                priority
-              />
-              <SidebarProductBranding
-                productName={PM_SITE.name}
-                companyName={PM_SITE.brandName}
-              />
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={onToggle}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white transition-colors hover:bg-canvas"
-            aria-label="Hide sidebar"
-          >
-            <PanelLeftClose className="h-4 w-4 text-ink-2" strokeWidth={1.75} />
-          </button>
-        </div>
-      </div>
+    <SidebarShell collapsed={collapsed}>
+      <SidebarBrandHeader logoPath={PM_SITE.logoPath} productName={PM_SITE.name} companyName={PM_SITE.brandName} onToggle={onToggle} collapsed={collapsed} />
 
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-4">
         {groupLabel('Navigate')}
         <nav className="space-y-0.5">
           {visibleNavigationItems.map((item) => {
-            const Icon = item.icon
             const active = item.href
               ? item.id === 'clients'
                 ? pathname.startsWith('/clients')
@@ -293,28 +231,16 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                     searchParams.get('feature') === item.href.split('feature=')[1]?.split('&')[0]
                   : isActive(item.href.split('?')[0])
               : false
-            const badge = item.badge > 0 ? item.badge : 0
-            const badgeLabel = badge > 9 ? '9+' : String(badge)
             return (
-              <Link
+              <SidebarNavRow
                 key={item.id}
+                label={item.label}
+                icon={item.icon}
                 href={item.href || '/'}
-                className={navRowClass(active)}
-                title={collapsed ? item.label : undefined}
-              >
-                <span className="relative inline-flex">
-                  <Icon className={navIconClass(active)} strokeWidth={1.75} />
-                  {collapsed && badge > 0 ? (
-                    <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent" />
-                  ) : null}
-                </span>
-                {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
-                {!collapsed && badge > 0 ? (
-                  <span className="grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-accent-soft px-1.5 text-[11px] font-semibold tabular-nums text-accent">
-                    {badgeLabel}
-                  </span>
-                ) : null}
-              </Link>
+                active={active}
+                badge={item.badge > 0 ? item.badge : 0}
+                collapsed={collapsed}
+              />
             )
           })}
         </nav>
@@ -351,18 +277,18 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                   const routeActive = pathname.startsWith(`/projects/${slugPath}`)
                   const health = getProjectHealthStyles(project)
                   return (
-                    <button
+                    <SidebarNavRow
                       key={project.id}
-                      type="button"
-                      onClick={() => router.push(`/projects/${slugPath}`)}
+                      label={project.name}
                       title={`${health.label} · ${project.progress ?? 0}% complete`}
-                      className={navRowClass(routeActive)}
-                    >
-                      <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent">
-                        {(project.name || 'P').charAt(0).toUpperCase()}
-                      </span>
-                      <span className="flex-1 truncate text-left">{project.name}</span>
-                    </button>
+                      active={routeActive}
+                      onClick={() => router.push(`/projects/${slugPath}`)}
+                      leading={
+                        <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent">
+                          {(project.name || 'P').charAt(0).toUpperCase()}
+                        </span>
+                      }
+                    />
                   )
                 })}
                 {projects.length > 4 && (
@@ -390,20 +316,13 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
           <>
             {groupLabel('Tools')}
             <div className="space-y-0.5">
-              {visiblePmTools.map((item, index) => {
-                const Icon = item.icon
-                const active = isPmToolActive(item)
-                return (
-                  <Link key={index} href={item.href} className={navRowClass(active)}>
-                    <Icon className={navIconClass(active)} strokeWidth={1.75} />
-                    <span className="flex-1 truncate">{item.label}</span>
-                  </Link>
-                )
-              })}
+              {visiblePmTools.map((item, index) => (
+                <SidebarNavRow key={index} label={item.label} icon={item.icon} href={item.href} active={isPmToolActive(item)} />
+              ))}
             </div>
           </>
         )}
       </div>
-    </div>
+    </SidebarShell>
   )
 }

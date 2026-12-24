@@ -33,7 +33,7 @@ import { SaasAccessGate } from '../SaasAccessGate'
  *     brandName?: string,
  *     homeHref?: string,
  *   },
- *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice',
+ *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads',
  *   children: React.ReactNode,
  * }} props
  */

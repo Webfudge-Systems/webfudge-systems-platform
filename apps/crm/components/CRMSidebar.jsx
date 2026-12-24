@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { LoadingSpinner, SidebarProductBranding } from '@webfudge/ui'
+import { LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell } from '@webfudge/ui'
 import { isHiddenInSaas } from '../lib/saasHiddenRoutes'
 import {
   LayoutDashboard,
@@ -23,16 +22,13 @@ import {
   MessageSquare,
   FolderOpen,
   FileStack,
-  PanelLeftClose,
   Plus,
   DollarSign,
   Pencil,
   Trash2,
   Activity,
   CalendarDays,
-  ChevronRight,
 } from 'lucide-react'
-import SubSidebar from './SubSidebar'
 import { fetchGlobalActivityFeed } from '../lib/api/crmActivityService'
 import { canReadCRM, canManageCRM } from '../lib/rbac'
 import { CRM_SITE } from '../lib/site'
@@ -335,98 +331,18 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
   const canOpenSettings = (canReadCRM('settings') || canManageCRM('settings')) && !isHiddenInSaas('/settings')
   const isSettingsActive = () => pathname.startsWith('/settings')
 
-  const navRowClass = (active) =>
- `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
-      collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
-    } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
-  const navIconClass = (active) =>
- `h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
+  const renderNavRow = ({ key, label, Icon, active, onClick, href, chevron }) => (
+    <SidebarNavRow key={key} label={label} icon={Icon} active={active} onClick={onClick} href={href} chevron={chevron} collapsed={collapsed} />
+  )
 
-  const renderNavRow = ({ key, label, Icon, active, onClick, href, chevron }) => {
-    const content = (
-      <>
-        <Icon className={navIconClass(active)} strokeWidth={1.75} />
-        {!collapsed && <span className="flex-1 truncate text-left">{label}</span>}
-        {!collapsed && chevron ? <ChevronRight className="h-4 w-4 text-ink-3" /> : null}
-      </>
-    )
-    if (href) {
-      return (
-        <Link key={key} href={href} className={navRowClass(active)} title={collapsed ? label : undefined}>
-          {content}
-        </Link>
-      )
-    }
-    return (
-      <button
-        key={key}
-        type="button"
-        onClick={onClick}
-        className={navRowClass(active)}
-        title={collapsed ? label : undefined}
-      >
-        {content}
-      </button>
-    )
-  }
+  const groupLabel = (text) => <SidebarGroupLabel collapsed={collapsed}>{text}</SidebarGroupLabel>
 
-  const groupLabel = (text) =>
-    !collapsed && <p className="px-3 pb-1.5 pt-5 text-[11px] font-medium text-ink-3">{text}</p>
+  const openSection = visibleNavigationData.find((section) => section.id === currentSection)
 
   return (
     <>
-      <div
-        className={`${
-          collapsed ? 'w-20' : 'w-64'
-        } flex h-full min-h-0 flex-shrink-0 flex-col overflow-hidden border-r border-line bg-white transition-[width] duration-300`}
-      >
-        <div className="shrink-0 px-4 pb-2 pt-5">
-          <div
-            className={`flex gap-2 ${
-              collapsed ? 'flex-col items-center' : 'items-center justify-between'
-            }`}
-          >
-            {collapsed ? (
-              <Link href="/" className="flex shrink-0" aria-label={`${CRM_SITE.name} home`}>
-                <Image
-                  src={CRM_SITE.logoPath}
-                  alt={CRM_SITE.brandName}
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 object-contain"
-                  priority
-                />
-              </Link>
-            ) : (
-              <Link
-                href="/"
-                className="flex min-w-0 flex-1 items-center gap-2.5"
-                aria-label={`${CRM_SITE.name} home`}
-              >
-                <Image
-                  src={CRM_SITE.logoPath}
-                  alt={CRM_SITE.brandName}
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 shrink-0 object-contain"
-                  priority
-                />
-                <SidebarProductBranding
-                  productName={CRM_SITE.name}
-                  companyName={CRM_SITE.brandName}
-                />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={onToggle}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:text-ink"
-              aria-label="Hide sidebar"
-            >
-              <PanelLeftClose className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
+      <SidebarShell collapsed={collapsed}>
+        <SidebarBrandHeader logoPath={CRM_SITE.logoPath} productName={CRM_SITE.name} companyName={CRM_SITE.brandName} onToggle={onToggle} collapsed={collapsed} />
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
           <nav className={`flex flex-col gap-0.5 pt-3 ${collapsed ? 'items-center' : ''}`}>
@@ -542,13 +458,14 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
             </div>
           )}
         </div>
-      </div>
+      </SidebarShell>
 
-      <SubSidebar
-        isOpen={subSidebarOpen}
+      <SidebarSectionPanel
+        isOpen={subSidebarOpen && Boolean(openSection)}
         onClose={closeSubSidebar}
-        currentSection={currentSection}
-        navigationData={visibleNavigationData}
+        title={openSection?.label}
+        items={(openSection?.children || []).filter((item) => item.href)}
+        isActive={(item) => isActive(item.href)}
         onNavigate={handleNavigate}
       />
     </>

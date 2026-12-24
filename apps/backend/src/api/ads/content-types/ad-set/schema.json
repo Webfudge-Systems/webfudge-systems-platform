@@ -1,0 +1,80 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_ad_sets",
+  "info": {
+    "singularName": "ad-set",
+    "pluralName": "ad-sets",
+    "displayName": "Ads Ad Set",
+    "description": "Targeting, placements and budget under a campaign"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "completed",
+        "error",
+        "archived"
+      ],
+      "default": "draft"
+    },
+    "dailyBudget": {
+      "type": "decimal"
+    },
+    "optimizationGoal": {
+      "type": "string"
+    },
+    "bidStrategy": {
+      "type": "string",
+      "default": "lowest_cost"
+    },
+    "placements": {
+      "type": "json"
+    },
+    "targeting": {
+      "type": "json"
+    },
+    "startDate": {
+      "type": "date"
+    },
+    "endDate": {
+      "type": "date"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "json"
+    },
+    "campaign": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.campaign"
+    },
+    "audience": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.audience"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

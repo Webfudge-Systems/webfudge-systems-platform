@@ -1,0 +1,70 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_leads",
+  "info": {
+    "singularName": "lead",
+    "pluralName": "leads",
+    "displayName": "Ads Lead",
+    "description": "A lead from an instant form; can be pushed to Grow"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "formName": {
+      "type": "string"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "pushed",
+        "merged",
+        "failed"
+      ],
+      "default": "new"
+    },
+    "growLeadId": {
+      "type": "integer"
+    },
+    "error": {
+      "type": "string"
+    },
+    "receivedAt": {
+      "type": "datetime"
+    },
+    "campaign": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.campaign"
+    },
+    "ad": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
