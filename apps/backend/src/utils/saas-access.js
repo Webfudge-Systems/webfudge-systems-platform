@@ -96,6 +96,9 @@ async function getOrgAccess(strapi, orgId, { fresh = false } = {}) {
       filters: { organization: orgId, isActive: true },
     });
     for (const access of Object.values(value)) access.usage = { users };
+    if (value.ads) {
+      value.ads.usage.adAccounts = await strapi.entityService.count('api::ads.ad-account', { filters: { organization: orgId, status: { $ne: 'disconnected' } } });
+    }
     if (value.crm) {
       value.crm.usage.contacts = await strapi.entityService.count('api::contact.contact', { filters: { organization: orgId } });
     }

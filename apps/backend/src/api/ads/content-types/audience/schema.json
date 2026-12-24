@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_audiences",
+  "info": {
+    "singularName": "audience",
+    "pluralName": "audiences",
+    "displayName": "Ads Audience",
+    "description": "A saved, custom or lookalike audience"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "saved",
+        "custom_list",
+        "website",
+        "lookalike"
+      ],
+      "default": "saved"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "ready",
+        "populating",
+        "too_small",
+        "error"
+      ],
+      "default": "ready"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "definition": {
+      "type": "json"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

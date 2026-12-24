@@ -42,6 +42,8 @@ const FEATURES = {
   'pm.risk_radar': { app: 'pm', tier: 'business', label: 'Risk radar' }, // W19
   'pm.scope_watch': { app: 'pm', tier: 'business', label: 'Scope-creep watcher' }, // W19
   'connect.ai': { app: 'connect', tier: 'business', label: 'AI replies and chatbot' }, // C1
+  'ads.breakdowns': { app: 'ads', tier: 'business', label: 'Report breakdowns (age, gender, placement, device)' }, // Fudge Ads
+  'ads.lookalikes': { app: 'ads', tier: 'business', label: 'Lookalike audiences' }, // Fudge Ads
 };
 
 /**
@@ -74,9 +76,15 @@ const PLAN_LIMITS = {
     standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0, maxChatbots: 1 }, // C18: chatbot caps per plan
     professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 1000, maxChatbots: 10 },
   },
+  // Fudge Ads: flat price per organization. maxUsers = team seats, maxAdAccounts = connected ad accounts.
+  ads: {
+    trial: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 0, maxAdAccounts: 5 },
+    standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0, maxAdAccounts: 1 },
+    professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 0, maxAdAccounts: 5 },
+  },
 };
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice' };
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads' };
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 
@@ -105,7 +113,7 @@ function planEntitlements(sub) {
   return {
     tier,
     tierLabel: TIER_LABEL[tier],
-    limits: { users: maxUsers, contacts: maxContacts },
+    limits: { users: maxUsers, contacts: maxContacts, ...(app === 'ads' ? { adAccounts: defaults.maxAdAccounts ?? null } : {}) },
     aiCreditsMonthly,
     features,
   };

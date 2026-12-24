@@ -1,0 +1,80 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_report_snapshots",
+  "info": {
+    "singularName": "report-snapshot",
+    "pluralName": "report-snapshots",
+    "displayName": "Ads Report Snapshot",
+    "description": "One day of performance for one campaign, optionally split by a breakdown"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "campaign": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.campaign"
+    },
+    "campaignName": {
+      "type": "string"
+    },
+    "breakdown": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "age",
+        "gender",
+        "placement",
+        "device"
+      ],
+      "default": "none"
+    },
+    "breakdownValue": {
+      "type": "string"
+    },
+    "spend": {
+      "type": "decimal",
+      "default": 0
+    },
+    "impressions": {
+      "type": "integer",
+      "default": 0
+    },
+    "reach": {
+      "type": "integer",
+      "default": 0
+    },
+    "clicks": {
+      "type": "integer",
+      "default": 0
+    },
+    "results": {
+      "type": "integer",
+      "default": 0
+    },
+    "revenue": {
+      "type": "decimal",
+      "default": 0
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

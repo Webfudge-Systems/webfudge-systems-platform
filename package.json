@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=!backend --filter=!@webfudge/connect --filter=!@webfudge/vendor",
+    "dev": "turbo run dev --filter=!backend --filter=!@webfudge/connect --filter=!@webfudge/ads --filter=!@webfudge/vendor",
     "dev:all": "turbo run dev",
     "dev:accounts": "turbo run dev --filter=@webfudge/accounts",
     "dev:crm": "turbo run dev --filter=@webfudge/crm",
@@ -24,7 +24,8 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "verify": "node verify-setup.js",
     "dev:connect": "turbo run dev --filter=@webfudge/connect",
-    "dev:invoice": "turbo run dev --filter=@webfudge/invoice"
+    "dev:invoice": "turbo run dev --filter=@webfudge/invoice",
+    "dev:ads": "turbo run dev --filter=@webfudge/ads"
   },
   "devDependencies": {
     "prettier": "^3.1.1",

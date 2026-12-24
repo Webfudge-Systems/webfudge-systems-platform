@@ -1,0 +1,88 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_campaigns",
+  "info": {
+    "singularName": "campaign",
+    "pluralName": "campaigns",
+    "displayName": "Ads Campaign",
+    "description": "An ad campaign: objective, budget and schedule"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "objective": {
+      "type": "enumeration",
+      "enum": [
+        "leads",
+        "traffic",
+        "sales",
+        "awareness",
+        "engagement"
+      ],
+      "default": "leads"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "draft",
+        "scheduled",
+        "active",
+        "paused",
+        "completed",
+        "error",
+        "archived"
+      ],
+      "default": "draft"
+    },
+    "budgetType": {
+      "type": "enumeration",
+      "enum": [
+        "daily",
+        "lifetime"
+      ],
+      "default": "daily"
+    },
+    "budget": {
+      "type": "decimal"
+    },
+    "startDate": {
+      "type": "date"
+    },
+    "endDate": {
+      "type": "date"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "lastError": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "json"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "owner": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_creatives",
+  "info": {
+    "singularName": "creative",
+    "pluralName": "creatives",
+    "displayName": "Ads Creative",
+    "description": "An image or video asset in the creative library"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "image",
+        "video",
+        "carousel"
+      ],
+      "default": "image"
+    },
+    "assetUrl": {
+      "type": "string"
+    },
+    "thumbnailUrl": {
+      "type": "string"
+    },
+    "aspect": {
+      "type": "string",
+      "maxLength": 12
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "ready",
+        "processing",
+        "rejected"
+      ],
+      "default": "ready"
+    },
+    "tags": {
+      "type": "json"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "createdByUser": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

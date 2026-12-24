@@ -15,7 +15,7 @@ import { AppAccessContext, IS_SAAS_PLATFORM, REFRESH_EVENT } from '../SaasAccess
  *   const prompt = planErrorDetails(error)   // from a 402/400 API error → <UpgradePrompt {...prompt} />
  */
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice' }
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads' }
 const TIER_LABEL = { free: 'Free', pro: 'Pro', business: 'Business' }
 
 export function upgradeHref(app) {
@@ -135,7 +135,7 @@ export function PlanLimitNotice({ app, limit = 'contacts', threshold = 0.8, clas
   const used = plan.usage?.[limit]
   if (max == null || used == null || used < max * threshold) return null
   const full = used >= max
-  const noun = limit === 'users' ? 'people' : limit
+  const noun = limit === 'users' ? 'people' : limit === 'adAccounts' ? 'ad accounts' : limit
   return (
     <UpgradePrompt
       compact
@@ -153,7 +153,7 @@ export function PlanLimitNotice({ app, limit = 'contacts', threshold = 0.8, clas
   )
 }
 
-const PLAN_CODES = new Set(['PLAN_CONTACT_LIMIT', 'PLAN_USER_LIMIT', 'PLAN_FEATURE_REQUIRED', 'AI_CREDITS_EXHAUSTED'])
+const PLAN_CODES = new Set(['PLAN_CONTACT_LIMIT', 'PLAN_USER_LIMIT', 'PLAN_AD_ACCOUNT_LIMIT', 'PLAN_FEATURE_REQUIRED', 'AI_CREDITS_EXHAUSTED'])
 
 /**
  * Reads a plan-limit error from an API failure (axios error, fetch JSON body, or a thrown Error with

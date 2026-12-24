@@ -1,0 +1,82 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_ads",
+  "info": {
+    "singularName": "ad",
+    "pluralName": "ads",
+    "displayName": "Ads Ad",
+    "description": "One ad: a creative plus copy and a destination"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "draft",
+        "active",
+        "paused",
+        "in_review",
+        "rejected",
+        "archived"
+      ],
+      "default": "draft"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "primaryText": {
+      "type": "text"
+    },
+    "description": {
+      "type": "string"
+    },
+    "callToAction": {
+      "type": "string",
+      "default": "LEARN_MORE"
+    },
+    "destinationUrl": {
+      "type": "string"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "rejectionReason": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "json"
+    },
+    "adSet": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-set"
+    },
+    "campaign": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.campaign"
+    },
+    "creative": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.creative"
+    },
+    "account": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::ads.ad-account"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

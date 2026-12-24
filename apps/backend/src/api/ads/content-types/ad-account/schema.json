@@ -1,0 +1,83 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ads_accounts",
+  "info": {
+    "singularName": "ad-account",
+    "pluralName": "ad-accounts",
+    "displayName": "Ads Account",
+    "description": "A connected ad account (Meta first, Google later). Test mode uses the mock provider."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "provider": {
+      "type": "enumeration",
+      "enum": [
+        "meta",
+        "google"
+      ],
+      "default": "meta"
+    },
+    "mode": {
+      "type": "enumeration",
+      "enum": [
+        "test",
+        "live"
+      ],
+      "default": "test"
+    },
+    "externalId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "connected",
+        "needs_reauth",
+        "disconnected",
+        "error"
+      ],
+      "default": "connected"
+    },
+    "currency": {
+      "type": "string",
+      "default": "INR"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Kolkata"
+    },
+    "pageName": {
+      "type": "string"
+    },
+    "pixelId": {
+      "type": "string"
+    },
+    "autoPushLeads": {
+      "type": "boolean",
+      "default": false
+    },
+    "lastSyncedAt": {
+      "type": "datetime"
+    },
+    "lastError": {
+      "type": "string"
+    },
+    "connectedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

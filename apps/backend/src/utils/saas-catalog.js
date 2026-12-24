@@ -20,6 +20,7 @@ const APPS = [
   { slug: 'crm', name: 'CRM', tagline: 'Leads, contacts and deals in one pipeline', color: '#F5630F', order: 1, availability: 'available' },
   { slug: 'pm', name: 'Project Management', tagline: 'Tasks, timelines and team workload', color: '#1F4FFF', order: 2, availability: 'available' },
   { slug: 'connect', name: 'Connect', tagline: 'WhatsApp shared inbox, campaigns and chatbot', color: '#12B76A', order: 3, availability: 'available' },
+  { slug: 'ads', name: 'Ads', tagline: 'Meta ads: campaigns, creatives, audiences and reports', color: '#F5630F', order: 5, availability: 'available' },
   { slug: 'invoice', name: 'Invoice', tagline: 'Free GST-ready invoices, customers and payments', color: '#0891B2', order: 4, availability: 'available' },
   { slug: 'books', name: 'Books', tagline: 'Invoices, payments and GST-ready accounts', color: '#0E9F6E', order: 3, availability: 'coming_soon' },
   { slug: 'hr', name: 'HR', tagline: 'People, leave and attendance', color: '#7A3FF2', order: 4, availability: 'coming_soon' },
@@ -46,6 +47,10 @@ const PLANS = {
   connect: [
     plan('connect', 'standard', { tier: 'pro', name: 'Pro', flatPriceMonthly: 1999, pricePerUserMonthly: 0, order: 1, isPopular: true, description: 'For teams answering customers on WhatsApp.', features: ['3 agents', 'Shared WhatsApp inbox', 'Contacts and templates', 'Campaigns'] }),
     plan('connect', 'professional', { tier: 'business', name: 'Business', flatPriceMonthly: 4999, pricePerUserMonthly: 0, order: 2, description: 'For support and sales teams at scale.', features: ['10 agents', 'Everything in Pro', 'AI replies and chatbot'] }),
+  ],
+  ads: [
+    plan('ads', 'standard', { tier: 'pro', name: 'Pro', flatPriceMonthly: 1499, pricePerUserMonthly: 0, order: 1, isPopular: true, description: 'For teams running their own Meta ads.', features: ['1 ad account', '3 team members', 'Campaigns, creatives and audiences', 'Reports and CSV export', 'Leads to Grow'] }),
+    plan('ads', 'professional', { tier: 'business', name: 'Business', flatPriceMonthly: 3999, pricePerUserMonthly: 0, order: 2, description: 'For agencies and multi-brand teams.', features: ['5 ad accounts', '10 team members', 'Everything in Pro', 'Report breakdowns', 'Lookalike audiences'] }),
   ],
 };
 
