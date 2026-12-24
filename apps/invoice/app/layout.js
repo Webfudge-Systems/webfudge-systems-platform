@@ -2,7 +2,6 @@ import './globals.css'
 import { AuthProvider } from '@webfudge/auth'
 import LayoutContent from '../components/LayoutContent'
 import { INVOICE_SITE } from '../lib/site'
-import { THEME_INIT_SCRIPT } from '../lib/theme'
 
 export const viewport = { themeColor: INVOICE_SITE.themeColor, width: 'device-width', initialScale: 1 }
 
@@ -18,7 +17,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         <AuthProvider>

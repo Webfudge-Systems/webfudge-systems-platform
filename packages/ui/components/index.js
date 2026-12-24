@@ -30,6 +30,7 @@ export {
   LoginMobileBrandHeader,
   SidebarProductBranding,
 } from './LoginBrandCorner';
+export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS } from './SidebarNav';
 export { WorkspaceBackButton, workspaceBackButtonClassName } from './WorkspaceBackButton';
 export {
   TableCellCreated,
