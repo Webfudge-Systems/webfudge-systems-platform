@@ -1,16 +1,14 @@
 'use client'
 
+import AccountSetup, { ACCOUNT_LINKS } from '../../../components/AccountSetup'
 import { useCallback, useEffect, useState } from 'react'
+import { Input, Button } from '@webfudge/ui'
 import { MessageCircle, Copy, RefreshCw } from 'lucide-react'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
 import { STATE_CLASS, STATE_LABEL, missingFields, waCheck, waConnect, waDisconnect, waReconnect, waRotateSecret, waStatus, waValidate, waWebhook } from '../../../lib/whatsappApi'
 
-const card = 'rounded-card border border-line bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900'
-const input = 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950'
-const btn = 'rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50'
-const primary = `${btn} bg-accent text-white hover:bg-accent`
-const ghost = `${btn} border border-line dark:border-neutral-700`
+const card = 'rounded-card bg-white p-5 shadow-card'
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : 'never')
 
 function CredentialForm({ provider, values, setValues }) {
@@ -19,7 +17,7 @@ function CredentialForm({ provider, values, setValues }) {
       {provider.fields.map((f) => (
         <div key={f.key}>
           <label className="block text-sm font-medium" htmlFor={`f-${f.key}`}>{f.label}</label>
-          <input id={`f-${f.key}`} className={`${input} mt-1`} type={f.secret ? 'password' : 'text'} autoComplete="off" value={values[f.key] || ''} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
+          <Input id={`f-${f.key}`} type={f.secret ? 'password' : 'text'} autoComplete="off" value={values[f.key] || ''} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
         </div>
       ))}
     </div>
@@ -28,15 +26,15 @@ function CredentialForm({ provider, values, setValues }) {
 
 function WebhookPanel({ info, onCopy }) {
   return (
-    <div className="mt-3 space-y-3 rounded-lg bg-canvas p-4 text-sm dark:bg-neutral-950">
-      {!info.publicUrlConfigured && <p className="text-sand-ink dark:text-amber-300">This server has no public URL set (PUBLIC_URL), so only the path is shown. Prefix it with your API address.</p>}
+    <div className="mt-3 space-y-3 rounded-ctl bg-canvas p-4 text-sm">
+      {!info.publicUrlConfigured && <p className="text-sand-ink">This server has no public URL set (PUBLIC_URL), so only the path is shown. Prefix it with your API address.</p>}
       <div>
         <p className="font-medium">Callback URL</p>
-        <div className="mt-1 flex gap-2"><code className="min-w-0 flex-1 break-all rounded border border-line bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-900">{info.url}</code>
-          <button type="button" onClick={() => onCopy(info.url)} className={ghost} aria-label="Copy callback URL"><Copy className="h-4 w-4" /></button></div>
-        <p className="mt-1 text-xs text-ink-2 dark:text-neutral-400">The secret is part of this URL. Treat it like a password.{info.signed ? ' Requests are also checked against your signing secret.' : ''}</p>
+        <div className="mt-1 flex gap-2"><code className="min-w-0 flex-1 break-all rounded border border-line bg-white px-2 py-1">{info.url}</code>
+          <Button type="button" onClick={() => onCopy(info.url)} variant="secondary" rounded="pill" aria-label="Copy callback URL"><Copy className="h-4 w-4" /></Button></div>
+        <p className="mt-1 text-xs text-ink-2">The secret is part of this URL. Treat it like a password.{info.signed ? ' Requests are also checked against your signing secret.' : ''}</p>
       </div>
-      <ol className="list-decimal space-y-1 pl-5 text-ink-2 dark:text-neutral-300">{info.instructions.map((s) => <li key={s}>{s}</li>)}</ol>
+      <ol className="list-decimal space-y-1 pl-5 text-ink-2">{info.instructions.map((s) => <li key={s}>{s}</li>)}</ol>
     </div>
   )
 }
@@ -104,45 +102,39 @@ export default function WhatsAppSetupPage() {
 
   const formOpen = adding || reconnecting
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
-      <header className="flex items-center gap-3">
-        <MessageCircle className="h-6 w-6 text-sage-ink" aria-hidden="true" />
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">WhatsApp number</h1>
-          <p className="text-sm text-ink-2 dark:text-neutral-400">Connect a WhatsApp Business number through Gupshup so customer chats arrive in the shared inbox.</p>
-        </div>
-      </header>
-      {msg && <p role="status" className={`rounded-lg px-3 py-2 text-sm ${msg.error ? 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300' : 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300'}`}>{msg.text}</p>}
-      {data?.mode === 'mock' && <p className="rounded-lg bg-sand-soft px-3 py-2 text-sm text-sand-ink dark:bg-amber-950 dark:text-amber-300">This server is in test mode: nothing is sent to Gupshup and any credentials pass the check.</p>}
+    <div className="space-y-5">
+      <p className="text-sm text-ink-2">Connect a WhatsApp Business number through Gupshup so customer chats arrive in the shared inbox.</p>
+      {msg && <p role="status" className={`rounded-ctl px-3 py-2 text-sm ${msg.error ? 'bg-rose-soft text-rose-ink' : 'bg-sage text-sage-ink'}`}>{msg.text}</p>}
+      {data?.mode === 'mock' && <p className="rounded-ctl bg-sand-soft px-3 py-2 text-sm text-sand-ink">This server is in test mode: nothing is sent to Gupshup and any credentials pass the check.</p>}
 
       <section className={card}>
         <h2 className="font-medium">Connected numbers</h2>
         {!data ? <p className="mt-2 text-sm text-ink-2">Loading…</p> : data.channels.length === 0 ? <p className="mt-2 text-sm text-ink-2">No WhatsApp number connected yet.</p> : (
           <ul className="mt-3 space-y-4">
             {data.channels.map((c) => (
-              <li key={c.id} className="rounded-lg border border-line p-4 dark:border-neutral-800">
+              <li key={c.id} className="rounded-ctl border border-line p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0"><p className="truncate font-medium">{c.name}</p><p className="text-sm text-ink-2 dark:text-neutral-400">{c.number} · {provider?.label || c.provider}</p></div>
+                  <div className="min-w-0"><p className="truncate font-medium">{c.name}</p><p className="text-sm text-ink-2">{c.number} · {provider?.label || c.provider}</p></div>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATE_CLASS[c.state]}`}>{STATE_LABEL[c.state]}</span>
                 </div>
-                <p className="mt-2 text-sm text-ink-2 dark:text-neutral-300">{c.help}</p>
-                <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-ink-2 dark:text-neutral-400">
+                <p className="mt-2 text-sm text-ink-2">{c.help}</p>
+                <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-ink-2">
                   <dt>Credentials last checked</dt><dd>{when(c.health.checkedAt)}</dd>
                   <dt>Last message received</dt><dd>{when(c.lastWebhookAt)}</dd>
                   {c.health.templates !== null && <><dt>Templates on the Gupshup app</dt><dd>{c.health.templates}</dd></>}
-                  {c.health.error && <><dt>Last problem</dt><dd className="text-rose-ink dark:text-red-300">{c.health.error}</dd></>}
+                  {c.health.error && <><dt>Last problem</dt><dd className="text-rose-ink">{c.health.error}</dd></>}
                 </dl>
                 {canManage && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {c.state === 'disconnected' ? (
-                      <button onClick={() => { setReconnecting(c.id); setAdding(false); setValues({ sourceNumber: (c.number || '').replace(/\D/g, '') }); setChecked(null) }} disabled={busy} className={primary}>Reconnect</button>
+                      <Button onClick={() => { setReconnecting(c.id); setAdding(false); setValues({ sourceNumber: (c.number || '').replace(/\D/g, '') }); setChecked(null) }} disabled={busy} rounded="pill">Reconnect</Button>
                     ) : (
                       <>
-                        <button onClick={() => recheck(c)} disabled={busy} className={ghost}><RefreshCw className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Check now</button>
-                        <button onClick={() => showWebhook(c)} disabled={busy} className={ghost}>Show callback URL</button>
-                        <button onClick={() => rotate(c)} disabled={busy} className={ghost}>New callback URL</button>
-                        {c.state === 'error' && <button onClick={() => { setReconnecting(c.id); setAdding(false); setValues({ sourceNumber: (c.number || '').replace(/\D/g, '') }); setChecked(null) }} disabled={busy} className={ghost}>Update credentials</button>}
-                        <button onClick={() => disconnect(c)} disabled={busy} className={`${btn} border border-red-300 text-rose-ink dark:border-red-800 dark:text-red-300`}>Disconnect</button>
+                        <Button onClick={() => recheck(c)} disabled={busy} variant="secondary" rounded="pill"><RefreshCw className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Check now</Button>
+                        <Button onClick={() => showWebhook(c)} disabled={busy} variant="secondary" rounded="pill">Show callback URL</Button>
+                        <Button onClick={() => rotate(c)} disabled={busy} variant="secondary" rounded="pill">New callback URL</Button>
+                        {c.state === 'error' && <Button onClick={() => { setReconnecting(c.id); setAdding(false); setValues({ sourceNumber: (c.number || '').replace(/\D/g, '') }); setChecked(null) }} disabled={busy} variant="secondary" rounded="pill">Update credentials</Button>}
+                        <Button onClick={() => disconnect(c)} disabled={busy} variant="secondary" rounded="pill" className="!text-rose-ink">Disconnect</Button>
                       </>
                     )}
                   </div>
@@ -154,25 +146,37 @@ export default function WhatsAppSetupPage() {
         )}
       </section>
 
-      {!canManage ? <p className="text-sm text-ink-2 dark:text-neutral-400">Only organization Admins and Owners can connect or change numbers.</p> : formOpen ? (
+      {!canManage ? <p className="text-sm text-ink-2">Only organization Admins and Owners can connect or change numbers.</p> : formOpen ? (
         <section className={card}>
           <h2 className="font-medium">{reconnecting ? 'Reconnect number' : 'Connect a number'}</h2>
-          <p className="mt-1 text-sm text-ink-2 dark:text-neutral-400">Find these in your Gupshup dashboard under your WhatsApp app. We check them with Gupshup before saving, and store them encrypted.</p>
+          <AccountSetup
+            id="gupshup-whatsapp"
+            defaultReady={!!reconnecting}
+            title="First, get a Gupshup WhatsApp account"
+            intro="Gupshup is the provider that connects your WhatsApp Business number. Create the account, then come back and paste the details."
+            steps={[
+              { title: 'Create a Gupshup account', text: 'Sign up and verify your email and phone.', links: [ACCOUNT_LINKS.gupshup] },
+              { title: 'Create a WhatsApp app and add your number', text: 'In the Gupshup dashboard, create an app, add your business number and finish Meta business verification.' },
+              { title: 'Copy the app details', text: 'You will need the app name, app id, API key and the number. Paste them here next.' },
+            ]}
+          >
+          <p className="mt-1 text-sm text-ink-2">Find these in your Gupshup dashboard under your WhatsApp app. We check them with Gupshup before saving, and store them encrypted.</p>
           {provider && (
             <div className="mt-4 space-y-3">
-              {!reconnecting && <div><label className="block text-sm font-medium" htmlFor="f-name">Label (optional)</label><input id="f-name" className={`${input} mt-1`} placeholder="Sales line" value={name} onChange={(e) => setName(e.target.value)} /></div>}
+              {!reconnecting && <div><label className="block text-sm font-medium" htmlFor="f-name">Label (optional)</label><Input id="f-name" placeholder="Sales line" value={name} onChange={(e) => setName(e.target.value)} /></div>}
               <CredentialForm provider={provider} values={values} setValues={setValues} />
-              {checked && <p className="rounded-lg bg-sage px-3 py-2 text-sm text-sage-ink dark:bg-emerald-950 dark:text-emerald-300">Valid for {checked.number}.</p>}
+              {checked && <p className="rounded-ctl bg-sage px-3 py-2 text-sm text-sage-ink">Valid for {checked.number}.</p>}
               <div className="flex flex-wrap gap-2">
-                <button onClick={check} disabled={busy || missing.length > 0} className={ghost}>Check credentials</button>
-                <button onClick={reconnecting ? reconnect : connect} disabled={busy || missing.length > 0} className={primary}>{reconnecting ? 'Reconnect' : 'Connect number'}</button>
-                <button onClick={reset} disabled={busy} className={ghost}>Cancel</button>
+                <Button onClick={check} disabled={busy || missing.length > 0} variant="secondary" rounded="pill">Check credentials</Button>
+                <Button onClick={reconnecting ? reconnect : connect} disabled={busy || missing.length > 0} rounded="pill">{reconnecting ? 'Reconnect' : 'Connect number'}</Button>
+                <Button onClick={reset} disabled={busy} variant="secondary" rounded="pill">Cancel</Button>
               </div>
             </div>
           )}
+          </AccountSetup>
         </section>
       ) : (
-        <button onClick={() => { setAdding(true); setValues({}); setChecked(null) }} disabled={busy || !provider} className={`${primary} self-start`}>Connect a number</button>
+        <Button onClick={() => { setAdding(true); setValues({}); setChecked(null) }} disabled={busy || !provider} rounded="pill" className="self-start">Connect a number</Button>
       )}
     </div>
   )

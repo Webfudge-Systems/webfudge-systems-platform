@@ -1,6 +1,7 @@
 'use client'
 
-import { SelectField } from '@webfudge/ui'
+import { Button, Card, EmptyState, Input, KPICard, SegmentedControl, SelectField, Table } from '@webfudge/ui'
+import { AccessNote, KpiRow, Notice, Page } from '../shared'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analyticsApi, inboxApi } from '../../lib/api'
 import CtwaReport from './CtwaReport'
@@ -8,28 +9,14 @@ import { connectCan } from '../../lib/roles'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { PRESETS, browserTz, presetRange, buildQuery, formatDuration, formatPct, isEmptySummary } from '../../lib/analytics'
 
-const card = 'rounded-card border border-line bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900'
-const field = 'rounded-lg border border-line bg-white px-3 py-1.5 text-sm dark:border-neutral-800 dark:bg-neutral-950'
-const STATUS_COLOR = { open: 'bg-accent', pending: 'bg-amber-400', resolved: 'bg-emerald-500' }
-
-const Stat = ({ title, value, hint }) => (
-  <div className={card}>
-    <p className="text-xs text-ink-2 dark:text-neutral-400">{title}</p>
-    <p className="mt-1 text-2xl font-semibold text-ink dark:text-neutral-100">{value}</p>
-    {hint && <p className="mt-1 text-xs text-ink-2 dark:text-neutral-400">{hint}</p>}
-  </div>
-)
+const STATUS_COLOR = { open: 'bg-accent', pending: 'bg-sand-ink/50', resolved: 'bg-sage-ink' }
 
 function Placeholder({ title, after, fields }) {
   return (
-    <div className={`${card} border-dashed`} data-testid={`placeholder-${title}`}>
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-ink dark:text-neutral-100">{title}</h3>
-        <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-2 dark:bg-neutral-800 dark:text-neutral-300">Available after {after}</span>
-      </div>
-      <p className="mt-2 text-sm text-ink-2 dark:text-neutral-400">No data is shown until {after} ship. Nothing here is estimated.</p>
-      <p className="mt-2 text-xs text-ink-3 dark:text-neutral-500">Reserved fields: {fields}</p>
-    </div>
+    <Card title={title} subtitle={`Available after ${after}`} data-testid={`placeholder-${title}`}>
+      <p className="text-sm text-ink-2">No data is shown until {after} ship. Nothing here is estimated.</p>
+      <p className="mt-2 text-xs text-ink-3">Reserved fields: {fields}</p>
+    </Card>
   )
 }
 
@@ -44,12 +31,12 @@ function VolumeChart({ days }) {
           return (
             <g key={d.date}>
               <title>{`${d.date}: ${d.count} conversations, ${d.resolved} resolved`}</title>
-              <rect x={i * w + w * 0.12} y={40 - h} width={w * 0.76} height={h} rx="0.6" className="fill-orange-500/80" />
+              <rect x={i * w + w * 0.12} y={40 - h} width={w * 0.76} height={h} rx="0.6" className="fill-accent" />
             </g>
           )
         })}
       </svg>
-      <div className="mt-1 flex justify-between text-[11px] text-ink-2 dark:text-neutral-400">
+      <div className="mt-1 flex justify-between text-[11px] text-ink-2">
         <span>{days[0]?.date}</span>
         <span>peak {max}/day</span>
         <span>{days[days.length - 1]?.date}</span>
@@ -64,8 +51,8 @@ function Bars({ items }) {
     <ul className="space-y-2">
       {items.map((i) => (
         <li key={i.label}>
-          <div className="flex justify-between text-sm"><span className="capitalize text-ink-2 dark:text-neutral-300">{i.label}</span><span className="tabular-nums text-ink-2 dark:text-neutral-400">{i.value}</span></div>
-          <div className="mt-1 h-2 rounded-full bg-canvas dark:bg-neutral-800"><div className={`h-2 rounded-full ${i.color || 'bg-accent'}`} style={{ width: `${(i.value / total) * 100}%` }} /></div>
+          <div className="flex justify-between text-sm"><span className="capitalize text-ink-2">{i.label}</span><span className="tabular-nums text-ink-2">{i.value}</span></div>
+          <div className="mt-1 h-2 rounded-full bg-canvas"><div className={`h-2 rounded-full ${i.color || 'bg-accent'}`} style={{ width: `${(i.value / total) * 100}%` }} /></div>
         </li>
       ))}
     </ul>
@@ -106,96 +93,84 @@ export default function AnalyticsApp() {
   useEffect(() => { if (allowed) load() }, [allowed, load])
 
   if (role && !allowed) {
-    return <div className="p-8 text-sm text-ink-2 dark:text-neutral-400" role="alert">Analytics is available to managers, admins and owners.</div>
+    return <AccessNote title="Analytics">Analytics is available to managers, admins and owners.</AccessNote>
   }
   const pick = (key) => { setPreset(key); if (key !== 'custom') setRange(presetRange(key, tz)) }
   const { summary: s, loading, error, series, board, truncated } = state
   const empty = !loading && !error && isEmptySummary(s)
 
+  const boardColumns = [
+    { key: 'name', title: 'Agent', render: (v) => <span className="font-semibold text-ink">{v}</span> },
+    { key: 'handled', title: 'Handled' },
+    { key: 'medianFirstResponseSeconds', title: 'Median first response', render: (v) => formatDuration(v) },
+    { key: 'resolved', title: 'Resolved' },
+    { key: 'slaBreaches', title: 'SLA breaches' },
+  ]
+
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-ink dark:text-neutral-100">Analytics</h1>
-          <p className="text-xs text-ink-2 dark:text-neutral-400">Team performance by date range and channel. Days follow your time zone ({tz}).</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-line dark:border-neutral-800" role="group" aria-label="Date range">
-            {PRESETS.map((p) => (
-              <button key={p.key} onClick={() => pick(p.key)} aria-pressed={preset === p.key} className={`px-3 py-1.5 text-sm ${preset === p.key ? 'bg-accent text-white' : 'bg-white text-ink-2 hover:bg-canvas dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900'}`}>{p.label}</button>
-            ))}
-          </div>
-          {preset === 'custom' && (
-            <>
-              <input type="date" aria-label="From" value={range.from} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} className={field} />
-              <input type="date" aria-label="To" value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className={field} />
-            </>
-          )}
-          <SelectField aria-label="Channel" value={channelId} onChange={(e) => setChannelId(e.target.value)} className={field}>
-            <option value="">All channels</option>
-            {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </SelectField>
-          <SelectField aria-label="Agent" value={agentId} onChange={(e) => setAgentId(e.target.value)} className={field}>
-            <option value="">All agents</option>
-            {agents.map((a) => <option key={a.id} value={a.id}>{[a.firstName, a.lastName].filter(Boolean).join(' ') || a.username}</option>)}
-          </SelectField>
-        </div>
-      </header>
+    <Page title="Analytics" subtitle={`Team performance by date range and channel. Days follow your time zone (${tz}).`}>
+      <div className="flex flex-wrap items-center gap-3">
+        <SegmentedControl aria-label="Date range" options={PRESETS.map((p) => ({ value: p.key, label: p.label }))} value={preset} onChange={pick} />
+        {preset === 'custom' && (
+          <>
+            <Input type="date" aria-label="From" value={range.from} max={range.to} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} containerClassName="w-40" />
+            <Input type="date" aria-label="To" value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} containerClassName="w-40" />
+          </>
+        )}
+        <div className="w-44"><SelectField aria-label="Channel" value={channelId} onChange={(e) => setChannelId(e.target.value)}>
+          <option value="">All channels</option>
+          {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </SelectField></div>
+        <div className="w-44"><SelectField aria-label="Agent" value={agentId} onChange={(e) => setAgentId(e.target.value)}>
+          <option value="">All agents</option>
+          {agents.map((a) => <option key={a.id} value={a.id}>{[a.firstName, a.lastName].filter(Boolean).join(' ') || a.username}</option>)}
+        </SelectField></div>
+      </div>
 
-      {!query && <p className="text-sm text-sand-ink" role="alert">Pick a valid date range: the start must be on or before the end.</p>}
-      {error && <div className={`${card} flex items-center justify-between text-sm text-rose-ink`} role="alert"><span>{error}</span><button onClick={load} className="rounded-lg border border-rose-soft px-3 py-1 hover:bg-rose-soft dark:border-red-900 dark:hover:bg-red-950">Retry</button></div>}
-      {truncated && <p className="text-xs text-sand-ink" role="status">This range has more than 5,000 conversations. Figures cover the most recent 5,000; narrow the range for exact numbers.</p>}
+      {!query && <Notice tone="warning">Pick a valid date range: the start must be on or before the end.</Notice>}
+      {error && <Notice tone="error"><span className="mr-3">{error}</span><Button variant="secondary" size="sm" rounded="pill" onClick={load}>Retry</Button></Notice>}
+      {truncated && <Notice tone="warning">This range has more than 5,000 conversations. Figures cover the most recent 5,000; narrow the range for exact numbers.</Notice>}
 
-      {loading && !s && <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-card bg-canvas dark:bg-neutral-800" />)}</div>}
+      {loading && !s && <KpiRow>{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-card bg-white" />)}</KpiRow>}
 
       {empty && (
-        <div className={`${card} py-12 text-center`} data-testid="empty-state">
-          <p className="font-medium text-ink dark:text-neutral-100">No conversations in this range yet</p>
-          <p className="mt-1 text-sm text-ink-2 dark:text-neutral-400">Metrics appear as customers message you. Try a wider date range or clear the filters.</p>
-        </div>
+        <Card data-testid="empty-state">
+          <EmptyState title="No conversations in this range yet" description="Metrics appear as customers message you. Try a wider date range or clear the filters." />
+        </Card>
       )}
 
       {s && !empty && (
-        <div className={loading ? 'opacity-60 transition-opacity' : ''}>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat title="Conversations" value={s.total} hint={`${s.byStatus.resolved} resolved`} />
-            <Stat title="First response (median)" value={formatDuration(s.firstResponse.medianSeconds)} hint={`p90 ${formatDuration(s.firstResponse.p90Seconds)} · ${s.firstResponse.awaiting} awaiting reply`} />
-            <Stat title="Resolution (median)" value={formatDuration(s.resolution.medianSeconds)} hint={`p90 ${formatDuration(s.resolution.p90Seconds)} · ${s.resolution.count} resolved`} />
-            <Stat title="SLA breaches" value={s.sla.breached} hint={s.sla.tracked ? `${formatPct(s.sla.rate)} of ${s.sla.tracked} tracked` : 'No SLA targets set'} />
-          </div>
+        <div className={`space-y-4 ${loading ? 'opacity-60 transition-opacity' : ''}`}>
+          <KpiRow>
+            <KPICard title="Conversations" value={s.total} subtitle={`${s.byStatus.resolved} resolved`} />
+            <KPICard title="First response (median)" value={formatDuration(s.firstResponse.medianSeconds)} subtitle={`p90 ${formatDuration(s.firstResponse.p90Seconds)} · ${s.firstResponse.awaiting} awaiting reply`} />
+            <KPICard title="Resolution (median)" value={formatDuration(s.resolution.medianSeconds)} subtitle={`p90 ${formatDuration(s.resolution.p90Seconds)} · ${s.resolution.count} resolved`} />
+            <KPICard title="SLA breaches" value={s.sla.breached} subtitle={s.sla.tracked ? `${formatPct(s.sla.rate)} of ${s.sla.tracked} tracked` : 'No SLA targets set'} />
+          </KpiRow>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <section className={`${card} lg:col-span-2`}><h2 className="mb-3 text-sm font-semibold text-ink dark:text-neutral-100">Conversation volume</h2><VolumeChart days={series} /></section>
-            <section className={card}>
-              <h2 className="mb-3 text-sm font-semibold text-ink dark:text-neutral-100">Status</h2>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card title="Conversation volume" className="lg:col-span-2"><VolumeChart days={series} /></Card>
+            <Card title="Status and channel">
               <Bars items={['open', 'pending', 'resolved'].map((k) => ({ label: k, value: s.byStatus[k], color: STATUS_COLOR[k] }))} />
-              <h2 className="mb-3 mt-5 text-sm font-semibold text-ink dark:text-neutral-100">By channel</h2>
+              <div className="my-4 border-t border-line" />
               <Bars items={s.byChannel.map((c) => ({ label: c.name || c.type, value: c.count }))} />
-            </section>
+            </Card>
           </div>
 
-          <section className={`${card} mt-4 overflow-x-auto`}>
-            <h2 className="mb-3 text-sm font-semibold text-ink dark:text-neutral-100">Agent leaderboard</h2>
-            {board.length === 0 ? <p className="text-sm text-ink-2 dark:text-neutral-400">No conversations are assigned to agents in this range.</p> : (
-              <table className="w-full min-w-[480px] text-sm">
-                <thead><tr className="text-left text-xs text-ink-2 dark:text-neutral-400"><th className="pb-2 font-medium">Agent</th><th className="pb-2 text-right font-medium">Handled</th><th className="pb-2 text-right font-medium">Median first response</th><th className="pb-2 text-right font-medium">Resolved</th><th className="pb-2 text-right font-medium">SLA breaches</th></tr></thead>
-                <tbody>{board.map((r) => (
-                  <tr key={r.userId} className="border-t border-line dark:border-neutral-800">
-                    <td className="py-2 text-ink dark:text-neutral-100">{r.name}</td><td className="py-2 text-right tabular-nums">{r.handled}</td>
-                    <td className="py-2 text-right tabular-nums">{formatDuration(r.medianFirstResponseSeconds)}</td><td className="py-2 text-right tabular-nums">{r.resolved}</td><td className="py-2 text-right tabular-nums">{r.slaBreaches}</td>
-                  </tr>))}</tbody>
-              </table>
+          <Card title="Agent leaderboard">
+            {board.length === 0 ? <p className="text-sm text-ink-2">No conversations are assigned to agents in this range.</p> : (
+              <Table columns={boardColumns} data={board} keyField="userId" variant="modernEmbedded" />
             )}
-          </section>
+          </Card>
 
           <CtwaReport range={range} />
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <Placeholder title="Bot vs human resolution" after="chatbots" fields="resolvedBy: human | bot | unknown" />
             <Placeholder title="Campaign ROI" after="campaigns" fields="dealsWon, revenue per campaign reply" />
           </div>
         </div>
       )}
-    </div>
+    </Page>
   )
 }

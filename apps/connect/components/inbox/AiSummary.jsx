@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Button } from '@webfudge/ui'
 import { Loader2, Sparkles } from 'lucide-react'
 import { aiFeaturesApi } from '../../lib/aiFeaturesApi'
 import { SentimentBadge } from './bits'
@@ -32,7 +33,7 @@ export default function AiSummary({ conv }) {
       {sum ? (
         <div className="space-y-1.5 text-sm">
           <p className="whitespace-pre-wrap">{sum.summary}</p>
-          {sum.keyPoints?.length ? <ul className="list-disc space-y-0.5 pl-4 text-xs text-ink-2 dark:text-neutral-400">{sum.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul> : null}
+          {sum.keyPoints?.length ? <ul className="list-disc space-y-0.5 pl-4 text-xs text-ink-2">{sum.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul> : null}
           {sum.nextStep ? <p className="text-xs"><span className="font-medium">Next:</span> {sum.nextStep}</p> : null}
           <p className="text-[11px] text-ink-3">{sum.source === 'ai' ? 'AI' : 'Basic'} summary · {new Date(sum.at).toLocaleString()}{sum.trigger === 'resolved' ? ' · on resolve' : ''}</p>
         </div>
@@ -40,12 +41,12 @@ export default function AiSummary({ conv }) {
       {shown?.reasons?.length ? <p className="mt-1 text-[11px] text-ink-2">Signals: {shown.reasons.join(', ')}</p> : null}
       {err ? <p role="alert" className="mt-1.5 text-xs text-rose-ink">{err}</p> : null}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <button onClick={run('sum', aiFeaturesApi.makeSummary, setSum)} disabled={Boolean(busy)} className="flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-violet-700 disabled:opacity-50">
+        <Button onClick={run('sum', aiFeaturesApi.makeSummary, setSum)} disabled={Boolean(busy)} variant="ghost" rounded="pill" size="sm">
           {busy === 'sum' ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}{sum ? 'Refresh summary' : 'Summarize'}
-        </button>
-        <button onClick={run('sent', aiFeaturesApi.analyzeSentiment, setSent)} disabled={Boolean(busy)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium hover:bg-canvas disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800">
+        </Button>
+        <Button onClick={run('sent', aiFeaturesApi.analyzeSentiment, setSent)} disabled={Boolean(busy)} variant="secondary" rounded="pill" size="sm">
           {busy === 'sent' ? 'Checking…' : 'Check mood with AI'}
-        </button>
+        </Button>
       </div>
     </section>
   )

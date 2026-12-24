@@ -5,6 +5,7 @@ const localOrigins = [
   'http://localhost:3006', // PM
   'http://localhost:3007', // CRM
   'http://localhost:3008', // Invest (internal only)
+  'http://localhost:3009', // Connect (SaaS only)
 ];
 
 // CORS_ORIGINS (comma-separated) pins this deployment to its own frontends, e.g. the SaaS API

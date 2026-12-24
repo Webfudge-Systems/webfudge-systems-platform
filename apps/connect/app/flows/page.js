@@ -1,14 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
+import { Button, Card, EmptyState, KPICard } from '@webfudge/ui'
+import { AccessNote, DataTable, KpiRow, NameCell, Notice, Page, StatusBadge } from '../../components/shared'
 import { useRouter } from 'next/navigation'
 import { Plus, Bot } from 'lucide-react'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { connectCan } from '../../lib/roles'
 import { listFlows, createFlow, flowTemplates } from '../../lib/flowsApi'
 
-const STATUS = { draft: 'Draft', active: 'Live', paused: 'Paused' }
+const STATUS = { draft: ['Draft', 'default'], active: ['Live', 'success'], paused: ['Paused', 'warning'] }
 const TRIGGER = { keyword: 'Keyword', first_message: 'First message', outside_hours: 'Outside business hours', ad_click: 'Ad click' }
 
 export default function FlowsPage() {
@@ -26,7 +27,7 @@ export default function FlowsPage() {
     flowTemplates().then(setTemplates).catch(() => {})
   }, [role, load])
 
-  if (role && !connectCan(role, 'templates')) return <main className="p-6"><h1 className="text-lg font-semibold">Chatbot flows</h1><p className="mt-2 text-sm text-ink-2 dark:text-neutral-400">Only managers and admins can build chatbot flows.</p></main>
+  if (role && !connectCan(role, 'templates')) return <AccessNote title="Chatbot flows">Only managers and admins can build chatbot flows.</AccessNote>
 
   const start = async (template) => {
     setBusy(true); setErr('')
@@ -34,45 +35,50 @@ export default function FlowsPage() {
   }
   const plan = data?.plan
 
+  const flows = data?.flows || []
+  const sum = (k) => flows.reduce((n, x) => n + (x.sessions?.[k] || 0), 0)
+  const columns = [
+    { key: 'name', title: 'Flow', render: (v, x) => <NameCell title={v} subtitle={`Starts on: ${TRIGGER[x.triggerType]}`} /> },
+    { key: 'status', title: 'Status', render: (v) => <StatusBadge map={STATUS} status={v} /> },
+    { key: 'total', title: 'Chats', render: (_, x) => x.sessions.total },
+    { key: 'running', title: 'Running', render: (_, x) => x.sessions.running },
+    { key: 'completed', title: 'Done', render: (_, x) => x.sessions.completed },
+    { key: 'handoff', title: 'Handed over', render: (_, x) => x.sessions.handoff },
+  ]
+
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Chatbot flows</h1>
-          <p className="text-sm text-ink-2 dark:text-neutral-400">Build a bot that answers, qualifies leads and hands over to your team. No code.</p>
-        </div>
-        <button disabled={busy} onClick={() => start(null)} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"><Plus className="h-4 w-4" /> Blank flow</button>
-      </div>
-      {plan && <p className="mt-3 text-xs text-ink-2 dark:text-neutral-400" role="status">{plan.used} of {plan.limit} live flows used on your plan.</p>}
-      {err && <p role="alert" className="mt-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink dark:bg-red-950 dark:text-red-300">{err}</p>}
-
-      <h2 className="mt-6 text-sm font-semibold">Start from a template</h2>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {templates.map((t) => (
-          <button key={t.key} disabled={busy} onClick={() => start(t.key)} className="rounded-card border border-line p-3 text-left hover:border-accent-soft disabled:opacity-60 dark:border-neutral-800">
-            <Bot className="mb-1 h-5 w-5 text-accent" />
-            <div className="text-sm font-semibold">{t.name}</div>
-            <div className="mt-0.5 text-xs text-ink-2 dark:text-neutral-400">{t.description}</div>
-          </button>
-        ))}
-      </div>
-
-      <h2 className="mt-8 text-sm font-semibold">Your flows</h2>
-      {data && !data.flows.length && <p className="mt-2 text-sm text-ink-2">No flows yet. Pick a template above.</p>}
-      <ul className="mt-2 divide-y divide-line rounded-card border border-line dark:divide-neutral-800 dark:border-neutral-800">
-        {(data?.flows || []).map((f) => (
-          <li key={f.id}>
-            <Link href={`/flows/${f.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-canvas dark:hover:bg-neutral-900">
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{f.name}</div>
-                <div className="text-xs text-ink-2 dark:text-neutral-400">Starts on: {TRIGGER[f.triggerType]}</div>
-              </div>
-              <div className="text-xs text-ink-2 dark:text-neutral-300" title="Chats handled by this flow">{f.sessions.total} chats · {f.sessions.running} running · {f.sessions.completed} done · {f.sessions.handoff} handed over</div>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${f.status === 'active' ? 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300' : 'bg-canvas text-ink-2 dark:bg-neutral-800 dark:text-neutral-300'}`}>{STATUS[f.status]}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <Page
+      breadcrumb={[{ label: 'Automation' }, { label: 'Chatbot flows' }]} title="Chatbot flows"
+      subtitle="Build a bot that answers, qualifies leads and hands over to your team. No code."
+      actions={<Button rounded="pill" disabled={busy} onClick={() => start(null)}><Plus className="mr-2 h-4 w-4" />Blank flow</Button>}
+    >
+      <Notice tone="error">{err}</Notice>
+      <KpiRow>
+        <KPICard title="Live flows" value={flows.filter((x) => x.status === 'active').length} subtitle={plan ? `${plan.used} of ${plan.limit} on your plan` : 'On your plan'} />
+        <KPICard title="Chats handled" value={sum('total')} subtitle="All flows" />
+        <KPICard title="Running now" value={sum('running')} subtitle="In progress" />
+        <KPICard title="Handed over" value={sum('handoff')} subtitle="To your team" />
+      </KpiRow>
+      {templates.length > 0 && (
+        <Card title="Start from a template">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {templates.map((t) => (
+              <button key={t.key} type="button" disabled={busy} onClick={() => start(t.key)} className="rounded-card bg-canvas p-4 text-left transition-colors hover:bg-canvas-2 disabled:opacity-60">
+                <Bot className="mb-2 h-5 w-5 text-accent" />
+                <span className="block text-sm font-semibold text-ink">{t.name}</span>
+                <span className="mt-0.5 block text-xs text-ink-2">{t.description}</span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+      <DataTable
+        columns={columns}
+        rows={flows}
+        loading={!data && !err}
+        onRowClick={(x) => router.push(`/flows/${x.id}`)}
+        empty={<EmptyState title="No flows yet" description="Pick a template above or start with a blank flow." />}
+      />
+    </Page>
   )
 }

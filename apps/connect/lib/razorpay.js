@@ -21,7 +21,7 @@ export async function payWithRazorpay(order) {
   return new Promise((resolve, reject) => {
     const c = new Razorpay({
       key: order.keyId, amount: order.amount, currency: order.currency, name: order.name, description: order.description,
-      order_id: order.orderId, prefill: order.prefill, notes: order.notes, theme: { color: '#059669' },
+      order_id: order.orderId, prefill: order.prefill, notes: order.notes, theme: { color: '#F5630F' },
       handler: resolve, modal: { ondismiss: () => resolve(null), confirm_close: true },
     })
     c.on('payment.failed', (r) => reject(new Error(r?.error?.description || 'The payment did not go through. You have not been charged.')))

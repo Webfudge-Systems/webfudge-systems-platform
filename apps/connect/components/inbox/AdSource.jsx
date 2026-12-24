@@ -9,7 +9,7 @@ export default function AdSource({ ctwa, compact = false }) {
   const title = adTitle(ctwa)
   if (compact) {
     return (
-      <p data-testid="ad-source-bar" className="flex items-center gap-1.5 border-b border-accent-soft bg-sand-soft px-4 py-1.5 text-xs text-orange-900 dark:border-accent-soft/40 dark:bg-orange-950/30 dark:text-orange-200">
+      <p data-testid="ad-source-bar" className="flex items-center gap-1.5 border-b border-accent-soft bg-sand-soft px-4 py-1.5 text-xs text-orange-900">
         <Megaphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="truncate">Came from a Click-to-WhatsApp ad: <strong className="font-medium">{title}</strong>{ctwa.headline && ctwa.headline !== title ? ` · “${ctwa.headline}”` : ''}</span>
       </p>
@@ -19,9 +19,9 @@ export default function AdSource({ ctwa, compact = false }) {
   return (
     <section data-testid="ad-source" aria-label="Ad source">
       <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">Ad source</h3>
-      <div className="space-y-1 rounded-lg border border-line px-2.5 py-2 text-sm dark:border-neutral-800">
+      <div className="space-y-1 rounded-ctl border border-line px-2.5 py-2 text-sm">
         {rows.map(([k, v]) => <p key={k} className="flex justify-between gap-3"><span className="text-ink-2">{k}</span><span className="min-w-0 truncate text-right">{v}</span></p>)}
-        {ctwa.sourceUrl ? <p className="truncate pt-0.5 text-xs"><a href={ctwa.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline dark:text-orange-300">Open the ad</a></p> : null}
+        {ctwa.sourceUrl ? <p className="truncate pt-0.5 text-xs"><a href={ctwa.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">Open the ad</a></p> : null}
         {ctwa.latest ? <p className="pt-0.5 text-xs text-ink-2">Later also clicked: {adTitle(ctwa.latest)}</p> : null}
       </div>
     </section>

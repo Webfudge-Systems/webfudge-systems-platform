@@ -1,12 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { Button, Input } from '@webfudge/ui'
 import { getAppUrl } from '@webfudge/utils'
 import { inboxApi } from '../../lib/api'
 
-const btn = 'rounded-lg px-2.5 py-1 text-xs font-medium disabled:opacity-50'
-const dark = `${btn} bg-gray-900 text-white dark:bg-neutral-100 dark:text-neutral-900`
-const ghost = `${btn} border border-line text-ink-2 hover:bg-canvas dark:border-neutral-700 dark:text-neutral-300`
 
 /** C9: one-click lead / deal from the chat, link to an existing Grow record. Read-only without Grow write access. */
 export default function CrmLink({ conv, ctx, onChange }) {
@@ -44,22 +42,22 @@ export default function CrmLink({ conv, ctx, onChange }) {
       ) : null}
       {canLead ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {!lead ? <button disabled={busy} onClick={() => run(() => inboxApi.crmCreateLead(conv.id))} className={dark}>Create lead</button> : null}
-          {canDeal && !deal ? <button disabled={busy} onClick={() => run(() => inboxApi.crmCreateDeal(conv.id))} className={dark}>Create deal</button> : null}
-          <button disabled={busy} onClick={() => setOpen((v) => !v)} className={ghost}>{lead ? 'Relink' : 'Link existing'}</button>
+          {!lead ? <Button disabled={busy} onClick={() => run(() => inboxApi.crmCreateLead(conv.id))} variant="secondary" rounded="pill">Create lead</Button> : null}
+          {canDeal && !deal ? <Button disabled={busy} onClick={() => run(() => inboxApi.crmCreateDeal(conv.id))} variant="secondary" rounded="pill">Create deal</Button> : null}
+          <Button disabled={busy} onClick={() => setOpen((v) => !v)} variant="secondary" rounded="pill">{lead ? 'Relink' : 'Link existing'}</Button>
         </div>
       ) : <p className="mt-2 text-xs text-ink-3">You have read-only access to Grow.</p>}
       {open && canLead ? (
         <div className="mt-2 space-y-2">
           <form onSubmit={search} className="flex gap-1.5">
-            <input aria-label="Search Grow" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Name, phone or email" className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900" />
-            <button disabled={busy || term.trim().length < 2} className={dark}>Search</button>
+            <Input aria-label="Search Grow" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Name, phone or email" containerClassName="min-w-0 flex-1" />
+            <Button disabled={busy || term.trim().length < 2} variant="secondary" rounded="pill">Search</Button>
           </form>
           {found ? [['leads', 'Leads', (r) => ({ leadCompanyId: r.id })], ['contacts', 'Contacts', (r) => (r.leadCompanyId ? { leadCompanyId: r.leadCompanyId } : null)], ['deals', 'Deals', (r) => ({ dealId: r.id })]].map(([k, label, pick]) => (found[k]?.length ? (
             <div key={k}>
               <p className="text-[11px] font-semibold uppercase text-ink-3">{label}</p>
               <ul className="space-y-1">{found[k].map((r) => { const target = pick(r); return (
-                <li key={r.id}><button disabled={busy || !target} onClick={() => link(target)} title={target ? 'Link this chat' : 'This contact has no lead'} className="w-full truncate rounded-lg border border-line px-2 py-1 text-left text-sm hover:bg-canvas disabled:opacity-50 dark:border-neutral-800">{r.name}{r.stage ? ` · ${r.stage}` : ''}</button></li>) })}</ul>
+                <li key={r.id}><button disabled={busy || !target} onClick={() => link(target)} title={target ? 'Link this chat' : 'This contact has no lead'} className="w-full truncate rounded-ctl border border-line px-2 py-1 text-left text-sm hover:bg-canvas disabled:opacity-50">{r.name}{r.stage ? ` · ${r.stage}` : ''}</button></li>) })}</ul>
             </div>) : null)) : null}
           {found && !found.leads.length && !found.contacts.length && !found.deals.length ? <p className="text-sm text-ink-2">No matches.</p> : null}
         </div>

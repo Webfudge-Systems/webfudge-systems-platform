@@ -1,15 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
+import { Button, Card, EmptyState, KPICard, TabsWithActions } from '@webfudge/ui'
+import { DataTable, Notice, Page, AccessNote, StatusBadge } from '../shared'
 import { useRouter } from 'next/navigation'
 import { broadcastsApi } from '../../lib/api'
 import { connectCan } from '../../lib/roles'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { funnel, SKIP_LABEL, pct } from '../../lib/broadcasts'
-import { StatusPill, card } from './BroadcastsApp'
+import { BROADCAST_STATUS } from './BroadcastsApp'
 
-const btn = 'rounded-lg border border-line px-3 py-1.5 text-sm font-medium hover:bg-canvas disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800'
 const TABS = [['', 'All'], ['sent', 'Sent'], ['delivered', 'Delivered'], ['read', 'Read'], ['failed', 'Failed'], ['skipped', 'Skipped'], ['pending', 'Pending']]
 
 export default function BroadcastDetail({ id }) {
@@ -35,69 +35,53 @@ export default function BroadcastDetail({ id }) {
   }, [b, load])
 
   const act = (fn) => async () => { setBusy(true); setErr(''); try { await fn(); await load() } catch (x) { setErr(x?.message || 'Action failed.') } finally { setBusy(false) } }
-  if (role && !connectCan(role, 'campaigns')) return <p className="p-6 text-sm">Broadcasts need manager access.</p>
-  if (!b) return <p className="p-6 text-sm">{err || 'Loading…'}</p>
+  if (role && !connectCan(role, 'campaigns')) return <AccessNote title="Broadcast">Broadcasts need manager access.</AccessNote>
+  if (!b) return <Page title="Broadcast" showBack><Notice tone={err ? 'error' : 'info'}>{err || 'Loading…'}</Notice></Page>
   const s = b.stats
   const rows = funnel(s)
+  const action = (label, fn, variant = 'secondary') => <Button variant={variant} rounded="pill" disabled={busy} onClick={act(fn)}>{label}</Button>
+  const columns = [
+    { key: 'name', title: 'Contact', render: (v) => <span className="font-semibold text-ink">{v || '–'}</span> },
+    { key: 'phone', title: 'Phone' },
+    { key: 'status', title: 'Status', render: (v) => <span className="capitalize">{v}</span> },
+    { key: 'error', title: 'Detail', render: (v, r) => <span className="text-ink-2">{v || (r.skipReason ? SKIP_LABEL[r.skipReason] || r.skipReason : '')}</span> },
+  ]
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-6">
-      <Link href="/campaigns" className="text-sm text-sage-ink hover:underline dark:text-emerald-400">← Broadcasts</Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold">{b.name} <StatusPill status={b.status} /></h1>
-          <p className="text-sm text-ink-2 dark:text-neutral-400">{b.channel?.name} · {b.message?.template?.name || b.message?.template?.id} · {b.throttlePerMinute}/min{b.scheduledAt ? ` · scheduled ${new Date(b.scheduledAt).toLocaleString()}` : ''}</p>
-        </div>
-        <div className="flex gap-2">
-          {['draft', 'scheduled'].includes(b.status) && <button className={btn} disabled={busy} onClick={act(() => broadcastsApi.send(id))}>Send now</button>}
-          {b.status === 'sending' && <button className={btn} disabled={busy} onClick={act(() => broadcastsApi.action(id, 'pause'))}>Pause</button>}
-          {b.status === 'paused' && <button className={btn} disabled={busy} onClick={act(() => broadcastsApi.action(id, 'resume'))}>Resume</button>}
-          {['draft', 'scheduled', 'sending', 'paused'].includes(b.status) && <button className={btn} disabled={busy} onClick={act(() => broadcastsApi.action(id, 'cancel'))}>Cancel</button>}
-          {['draft', 'completed', 'cancelled'].includes(b.status) && <button className={btn} disabled={busy} onClick={act(async () => { await broadcastsApi.remove(id); router.push('/campaigns') })}>Delete</button>}
-        </div>
-      </div>
-      {err && <p role="alert" className="text-sm text-rose-ink">{err}</p>}
-
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5" data-testid="funnel">
+    <Page
+      title={b.name}
+      showBack
+      breadcrumb={[{ label: 'Broadcasts', href: '/campaigns' }, { label: b.name }]}
+      subtitle={`${b.channel?.name || ''} · ${b.message?.template?.name || b.message?.template?.id} · ${b.throttlePerMinute}/min${b.scheduledAt ? ` · scheduled ${new Date(b.scheduledAt).toLocaleString()}` : ''}`}
+      actions={(
+        <>
+          <StatusBadge map={BROADCAST_STATUS} status={b.status} />
+          {['draft', 'scheduled'].includes(b.status) && action('Send now', () => broadcastsApi.send(id), 'primary')}
+          {b.status === 'sending' && action('Pause', () => broadcastsApi.action(id, 'pause'))}
+          {b.status === 'paused' && action('Resume', () => broadcastsApi.action(id, 'resume'), 'primary')}
+          {['draft', 'scheduled', 'sending', 'paused'].includes(b.status) && action('Cancel', () => broadcastsApi.action(id, 'cancel'))}
+          {['draft', 'completed', 'cancelled'].includes(b.status) && action('Delete', async () => { await broadcastsApi.remove(id); router.push('/campaigns') })}
+        </>
+      )}
+    >
+      <Notice tone="error">{err}</Notice>
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5" data-testid="funnel">
         {rows.map((r) => (
-          <div key={r.key} className={card}>
-            <p className="text-xs text-ink-2 dark:text-neutral-400">{r.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{r.value}</p>
-            <p className="text-xs text-ink-2 dark:text-neutral-400">{r.rate} of {r.key === 'read' || r.key === 'replied' ? 'delivered' : r.key === 'delivered' ? 'sent' : 'attempted'}</p>
-          </div>
+          <KPICard key={r.key} title={r.label} value={r.value} subtitle={`${r.rate} of ${r.key === 'read' || r.key === 'replied' ? 'delivered' : r.key === 'delivered' ? 'sent' : 'attempted'}`} />
         ))}
       </div>
-      <p className="text-sm text-ink-2 dark:text-neutral-300" data-testid="funnel-note">
+      <p className="text-sm text-ink-2" data-testid="funnel-note">
         {s.total} in the audience: {s.pending} waiting, {s.queued} being sent, {s.skipped} left out
         {Object.keys(s.skippedReasons).length ? ` (${Object.entries(s.skippedReasons).map(([k, n]) => `${n} ${(SKIP_LABEL[k] || k).toLowerCase()}`).join(', ')})` : ''}.
         {' '}Link clicks are not tracked yet.
       </p>
       {Object.keys(s.errors).length > 0 && (
-        <div className={card}>
-          <h2 className="mb-2 text-sm font-semibold">Failures</h2>
+        <Card title="Failures">
           <ul className="space-y-1 text-sm">{Object.entries(s.errors).map(([k, n]) => <li key={k}>{n} × {k} <span className="text-ink-2">({pct(n, s.failed)})</span></li>)}</ul>
-        </div>
+        </Card>
       )}
-
-      <div className={`${card} p-0`}>
-        <div className="flex flex-wrap gap-1 border-b border-line p-3 dark:border-neutral-800" role="tablist">
-          {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1 text-sm ${tab === k ? 'bg-sage font-medium text-sage-ink dark:bg-emerald-950 dark:text-emerald-300' : 'text-ink-2 dark:text-neutral-300'}`}>{l}</button>)}
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase text-ink-2"><tr><th className="px-4 py-2">Contact</th><th>Phone</th><th>Status</th><th>Detail</th></tr></thead>
-            <tbody>
-              {recips?.data?.length === 0 && <tr><td className="px-4 py-6 text-ink-2" colSpan={4}>Nothing here.</td></tr>}
-              {recips?.data?.map((r) => (
-                <tr key={r.id} className="border-t border-line dark:border-neutral-800">
-                  <td className="px-4 py-2">{r.name || '–'}</td><td>{r.phone}</td><td className="capitalize">{r.status}</td>
-                  <td className="text-ink-2">{r.error || (r.skipReason ? SKIP_LABEL[r.skipReason] || r.skipReason : '')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {recips?.meta && recips.meta.total > recips.data.length && <p className="p-3 text-xs text-ink-2">Showing the first {recips.data.length} of {recips.meta.total}.</p>}
-      </div>
-    </div>
+      <TabsWithActions variant="pill" tabs={TABS.map(([k, l]) => ({ key: k || 'all', label: l }))} activeTab={tab || 'all'} onTabChange={(k) => setTab(k === 'all' ? '' : k)} />
+      <DataTable columns={columns} rows={recips?.data} loading={!recips} count={recips?.meta?.total} empty={<EmptyState title="Nothing here" />} />
+      {recips?.meta && recips.meta.total > recips.data.length && <p className="text-xs text-ink-2">Showing the first {recips.data.length} of {recips.meta.total}.</p>}
+    </Page>
   )
 }

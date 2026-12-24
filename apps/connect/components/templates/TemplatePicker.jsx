@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField } from '@webfudge/ui'
+import { SelectField, Input, Button } from '@webfudge/ui'
 import { useEffect, useState } from 'react'
 import { listTemplates, sendTemplate, extractVars } from '../../lib/templatesApi'
 import Bubble from './Bubble'
@@ -28,20 +28,20 @@ export default function TemplatePicker({ conv }) {
   if (!items.length) return <p className="text-xs">No approved templates yet. A manager can create one under Templates.</p>
   return (
     <div className="space-y-2" data-testid="template-picker">
-      <SelectField aria-label="Approved template" value={pick} onChange={(e) => { setPick(e.target.value); setVals({}) }} className="w-full rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900">
+      <SelectField aria-label="Approved template" value={pick} onChange={(e) => { setPick(e.target.value); setVals({}) }}>
         <option value="">Choose an approved template…</option>
         {items.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.language})</option>)}
       </SelectField>
       {tpl && (
         <>
           {ask.map((n) => (
-            <input key={n} aria-label={`Value for {{${n}}}`} placeholder={`Value for {{${n}}}`} value={vals[n] || ''} onChange={(e) => setVals({ ...vals, [n]: e.target.value })} className="w-full rounded border border-amber-300 bg-white px-2 py-1 dark:bg-neutral-900" />
+            <Input key={n} aria-label={`Value for {{${n}}}`} placeholder={`Value for {{${n}}}`} value={vals[n] || ''} onChange={(e) => setVals({ ...vals, [n]: e.target.value })} />
           ))}
           <Bubble tpl={tpl} values={vars.map((n) => vals[n] || (tpl.examples?.body || [])[n - 1] || '')} />
-          <button onClick={send} disabled={busy || missing} className="rounded bg-accent px-3 py-1 font-medium text-white disabled:opacity-40">{busy ? 'Sending…' : 'Send template'}</button>
+          <Button onClick={send} disabled={busy || missing} rounded="pill" size="sm">{busy ? 'Sending…' : 'Send template'}</Button>
         </>
       )}
-      {err && <p role="alert" className="text-rose-ink dark:text-red-300">{err}</p>}
+      {err && <p role="alert" className="text-rose-ink">{err}</p>}
     </div>
   )
 }

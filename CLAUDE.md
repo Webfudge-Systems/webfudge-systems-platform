@@ -14,3 +14,7 @@ Rules:
 - Run `graphify query "<question>" --graph <shared graph>` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt and every session brief that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened.
 - Keep query output small: start with `--budget 800` and raise it only if the answer was cut.
 - Read GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+
+## Fudge OS UI consistency
+
+For any UI work in any app (crm, pm, connect, invoice, invest, accounts, vendor and future apps), invoke the `fudge-os-shared-ui` skill first, plus `fudge-minimal-ui` for the look. Reuse `packages/ui` components and the shared app-shell pattern; extend the shared component rather than forking it into one app, so a change lands in every app at once. Do this without being asked.
