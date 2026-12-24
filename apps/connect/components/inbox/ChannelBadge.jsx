@@ -22,7 +22,7 @@ export function MetaWindowNotice({ conv, refreshKey }) {
     return () => { live = false }
   }, [conv?.id, type, refreshKey])
   if (!w?.applicable) return null
-  if (!w.open) return <p role="status" className="mb-1.5 rounded-lg bg-sand-soft px-3 py-1.5 text-xs text-sand-ink dark:bg-amber-950 dark:text-amber-300">The Meta messaging window is closed. You can reply once {channelLabel(type)} contact messages you again.</p>
-  if (w.mode === 'human_agent') return <p role="status" className="mb-1.5 rounded-lg bg-sand-soft px-3 py-1.5 text-xs text-sand-ink dark:bg-amber-950 dark:text-amber-300">The 24-hour window has passed. Your reply goes out with Meta's human-agent tag; you can reply until {new Date(w.expiresAt).toLocaleString()}. Automated replies are paused.</p>
+  if (!w.open) return <p role="status" className="mb-1.5 rounded-ctl bg-sand-soft px-3 py-1.5 text-xs text-sand-ink">The Meta messaging window is closed. You can reply once {channelLabel(type)} contact messages you again.</p>
+  if (w.mode === 'human_agent') return <p role="status" className="mb-1.5 rounded-ctl bg-sand-soft px-3 py-1.5 text-xs text-sand-ink">The 24-hour window has passed. Your reply goes out with Meta's human-agent tag; you can reply until {new Date(w.expiresAt).toLocaleString()}. Automated replies are paused.</p>
   return null
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '@webfudge/ui'
 import { useAuth } from '@webfudge/auth'
 import { inboxApi } from '../../lib/api'
 import { connectStream } from '../../lib/sse'
@@ -9,6 +10,7 @@ import { useConnectRole } from '../../lib/useConnectRole'
 import ConversationList from './ConversationList'
 import Thread from './Thread'
 import SidePanel from './SidePanel'
+import ConnectPageHeader from '../ConnectPageHeader'
 
 const DEFAULT_FILTERS = { scope: 'all', status: 'open', channel: '', tag: '', search: '' }
 
@@ -131,10 +133,12 @@ export default function InboxApp() {
   })
 
   const tags = useMemo(() => [...new Set(items.flatMap((c) => c.tags || []))].sort(), [items])
-  const colBase = 'h-full min-h-0'
+  const colBase = 'h-full min-h-0 overflow-hidden rounded-card bg-white shadow-card'
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[28rem] grid-cols-1 overflow-hidden border-t border-line lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem] dark:border-neutral-800">
-      <div className={`${colBase} border-r border-line dark:border-neutral-800 ${pane === 'list' ? 'block' : 'hidden'} lg:block`}>
+    <div className="flex h-[calc(100dvh-2.5rem)] min-h-[36rem] flex-col p-4 md:p-6">
+      <ConnectPageHeader title="Inbox" subtitle="Every customer conversation in one shared queue." />
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem]">
+      <div className={`${colBase} ${pane === 'list' ? 'block' : 'hidden'} lg:block`}>
         <ConversationList items={items} loading={loading} activeId={activeId} onSelect={select} filters={filters} setFilters={setFilters} channels={channels} tags={tags} counts={counts} now={now} role={role} status={streamStatus} />
       </div>
       <div className={`${colBase} ${pane === 'thread' ? 'block' : 'hidden'} lg:block`}>
@@ -142,16 +146,17 @@ export default function InboxApp() {
           <Thread conv={active} messages={messages} notes={notes} agents={agents} canned={canned} me={me} role={role} presence={presence} now={now} assignOpen={assignOpen} setAssignOpen={setAssignOpen}
             composerRef={composerRef} onBack={() => setPane('list')} onInfo={() => setPane('info')} onSend={onSend} onSendTemplate={onSendTemplate} onNote={onNote} onAssign={onAssign} onStatus={onStatus} error={error} hasMore={hasMore} onMore={more} />
         ) : (
-          <div className="flex h-full items-center justify-center bg-canvas p-6 text-center text-sm text-ink-2 dark:bg-neutral-900">{error || 'Pick a conversation. Use j / k to move through the list.'}</div>
+          <div className="flex h-full items-center justify-center p-6 text-center text-sm text-ink-2">{error || 'Pick a conversation. Use j / k to move through the list.'}</div>
         )}
       </div>
-      <div className={`${colBase} border-l border-line dark:border-neutral-800 ${pane === 'info' ? 'block' : 'hidden'} xl:block`}>
+      <div className={`${colBase} ${pane === 'info' ? 'block' : 'hidden'} xl:block`}>
         {active ? (
           <div className="h-full">
-            <button onClick={() => setPane('thread')} className="m-2 rounded px-2 py-1 text-xs text-sage-ink xl:hidden dark:text-emerald-400">← Back to thread</button>
+            <Button onClick={() => setPane('thread')} variant="secondary" rounded="pill" size="sm">← Back to thread</Button>
             <SidePanel conv={active} onTags={onTags} />
           </div>
         ) : null}
+      </div>
       </div>
     </div>
   )

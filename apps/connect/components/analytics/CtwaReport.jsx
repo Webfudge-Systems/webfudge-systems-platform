@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Card } from '@webfudge/ui'
 import { ctwaApi } from '../../lib/api'
 import { adTitle, isEmptyReport, money } from '../../lib/ctwa'
 
@@ -20,27 +21,25 @@ export default function CtwaReport({ range }) {
   }, [range?.from, range?.to])
   const { loading, error, report } = state
   return (
-    <section className="mt-4 overflow-x-auto rounded-card border border-line bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900" data-testid="ctwa-report" aria-label="Click-to-WhatsApp ads">
-      <h2 className="mb-1 text-sm font-semibold text-ink dark:text-neutral-100">Click-to-WhatsApp ads</h2>
-      <p className="mb-3 text-xs text-ink-2 dark:text-neutral-400">Chats started from an ad, the leads and sales they produced, and cost per lead / sale from the ad spend you added in Grow.</p>
+    <Card title="Click-to-WhatsApp ads" subtitle="Chats started from an ad, the leads and sales they produced, and cost per lead / sale from the ad spend you added in Grow." className="overflow-x-auto" data-testid="ctwa-report" aria-label="Click-to-WhatsApp ads">
       {error ? <p role="alert" className="text-sm text-rose-ink">{error}</p> : loading && !report ? <p className="text-sm text-ink-2">Loading…</p> : isEmptyReport(report) ? (
-        <p className="text-sm text-ink-2 dark:text-neutral-400" data-testid="ctwa-empty">No chats from Click-to-WhatsApp ads in this range yet.</p>
+        <p className="text-sm text-ink-2" data-testid="ctwa-empty">No chats from Click-to-WhatsApp ads in this range yet.</p>
       ) : (
         <table className="w-full min-w-[640px] text-sm">
-          <thead><tr className="text-left text-xs text-ink-2 dark:text-neutral-400"><th className="pb-2 font-medium">Ad</th><th className={th}>Chats</th><th className={th}>Leads</th><th className={th}>Sales</th><th className={th}>Revenue</th><th className={th}>Spend</th><th className={th}>Cost / lead</th><th className={th}>Cost / sale</th></tr></thead>
+          <thead><tr className="text-left text-xs text-ink-2"><th className="pb-2 font-medium">Ad</th><th className={th}>Chats</th><th className={th}>Leads</th><th className={th}>Sales</th><th className={th}>Revenue</th><th className={th}>Spend</th><th className={th}>Cost / lead</th><th className={th}>Cost / sale</th></tr></thead>
           <tbody>
             {report.ads.map((a) => (
-              <tr key={a.adId || 'unknown'} className="border-t border-line dark:border-neutral-800">
-                <td className="max-w-[240px] truncate py-2 text-ink dark:text-neutral-100" title={a.adId}>{adTitle(a)}</td>
+              <tr key={a.adId || 'unknown'} className="border-t border-line">
+                <td className="max-w-[240px] truncate py-2 text-ink" title={a.adId}>{adTitle(a)}</td>
                 <td className="py-2 text-right tabular-nums">{a.conversations}</td><td className="py-2 text-right tabular-nums">{a.leads}</td><td className="py-2 text-right tabular-nums">{a.sales}</td>
                 <td className="py-2 text-right tabular-nums">{money(a.revenue)}</td><td className="py-2 text-right tabular-nums">{a.spend ? money(a.spend) : '–'}</td>
                 <td className="py-2 text-right tabular-nums">{money(a.costPerLead)}</td><td className="py-2 text-right tabular-nums">{money(a.costPerSale)}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr className="border-t border-line font-medium dark:border-neutral-700"><td className="pt-2">Total</td><td className="pt-2 text-right tabular-nums">{report.totals.conversations}</td><td className="pt-2 text-right tabular-nums">{report.totals.leads}</td><td className="pt-2 text-right tabular-nums">{report.totals.sales}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.revenue)}</td><td className="pt-2 text-right tabular-nums">{report.totals.spend ? money(report.totals.spend) : '–'}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.costPerLead)}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.costPerSale)}</td></tr></tfoot>
+          <tfoot><tr className="border-t border-line font-medium"><td className="pt-2">Total</td><td className="pt-2 text-right tabular-nums">{report.totals.conversations}</td><td className="pt-2 text-right tabular-nums">{report.totals.leads}</td><td className="pt-2 text-right tabular-nums">{report.totals.sales}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.revenue)}</td><td className="pt-2 text-right tabular-nums">{report.totals.spend ? money(report.totals.spend) : '–'}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.costPerLead)}</td><td className="pt-2 text-right tabular-nums">{money(report.totals.costPerSale)}</td></tr></tfoot>
         </table>
       )}
-    </section>
+    </Card>
   )
 }

@@ -3,15 +3,15 @@
 import { personName, slaBadge, parseMentions } from '../../lib/inbox'
 
 export const Avatar = ({ name, size = 'h-9 w-9' }) => (
-  <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-sage text-xs font-semibold text-sage-ink dark:bg-emerald-950 dark:text-emerald-300`} aria-hidden="true">
+  <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-sage text-xs font-semibold text-sage-ink`} aria-hidden="true">
     {String(name || '?').trim().slice(0, 2).toUpperCase()}
   </span>
 )
 
 const SLA_STYLE = {
-  breached: 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300',
-  due_soon: 'bg-sand-soft text-sand-ink dark:bg-amber-950 dark:text-amber-300',
-  ok: 'bg-canvas text-ink-2 dark:bg-neutral-800 dark:text-neutral-400',
+  breached: 'bg-rose-soft text-rose-ink',
+  due_soon: 'bg-sand-soft text-sand-ink',
+  ok: 'bg-canvas text-ink-2',
 }
 export function SlaBadge({ conv, now, long = false }) {
   const b = slaBadge(conv, now)
@@ -24,13 +24,13 @@ export function SlaBadge({ conv, now, long = false }) {
 }
 
 export const Chip = ({ children, tone = 'gray' }) => (
-  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tone === 'green' ? 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300' : 'bg-canvas text-ink-2 dark:bg-neutral-800 dark:text-neutral-300'}`}>{children}</span>
+  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tone === 'green' ? 'bg-sage text-sage-ink' : 'bg-canvas text-ink-2'}`}>{children}</span>
 )
 
 export function NoteText({ text }) {
   return (
     <span className="whitespace-pre-wrap break-words">
-      {parseMentions(text).map((p, i) => p.type === 'mention' ? <span key={i} className="rounded bg-sage px-1 font-medium text-sage-ink dark:bg-emerald-950 dark:text-emerald-300">@{p.value}</span> : <span key={i}>{p.value}</span>)}
+      {parseMentions(text).map((p, i) => p.type === 'mention' ? <span key={i} className="rounded bg-sage px-1 font-medium text-sage-ink">@{p.value}</span> : <span key={i}>{p.value}</span>)}
     </span>
   )
 }
@@ -42,7 +42,7 @@ export function MessageBubble({ m }) {
   const out = m.direction === 'outbound'
   return (
     <div className={`flex ${out ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm sm:max-w-[70%] ${out ? 'rounded-br-sm bg-accent text-white' : 'rounded-bl-sm bg-white text-ink shadow-card ring-1 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-100 dark:ring-neutral-700'}`}>
+      <div className={`max-w-[85%] rounded-card px-3 py-2 text-sm sm:max-w-[70%] ${out ? 'rounded-br-sm bg-accent text-white' : 'rounded-bl-sm bg-white text-ink shadow-card ring-1 ring-gray-200'}`}>
         {m.email?.subject ? <p className="mb-0.5 break-words text-xs font-semibold opacity-80" data-testid="email-subject">{m.email.subject}</p> : null}
         <p className="whitespace-pre-wrap break-words">{bodyOf(m)}</p>
         <p className={`mt-1 flex items-center gap-1 text-[10px] ${out ? 'text-emerald-100' : 'text-ink-3'}`}>
@@ -64,6 +64,6 @@ export function SentimentBadge({ s }) {
   const hot = s.label === 'negative' || s.urgent
   const text = s.urgent && s.label === 'negative' ? 'Upset · urgent' : s.urgent ? 'Urgent' : s.label === 'negative' ? 'Unhappy' : 'Happy'
   return (
-    <span data-sentiment={s.label} className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${hot ? 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300' : 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300'}`} title={s.reason || (s.reasons || []).join(', ') || undefined}>{text}</span>
+    <span data-sentiment={s.label} className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${hot ? 'bg-rose-soft text-rose-ink' : 'bg-sage text-sage-ink'}`} title={s.reason || (s.reasons || []).join(', ') || undefined}>{text}</span>
   )
 }

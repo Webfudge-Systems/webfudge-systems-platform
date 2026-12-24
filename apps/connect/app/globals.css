@@ -6,10 +6,6 @@
 
 @layer base {
   body {
-    @apply bg-canvas text-ink font-primary antialiased dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-canvas text-ink font-primary antialiased;
   }
-  .dark * {
-    @apply border-neutral-800;
-  }
-  .dark { color-scheme: dark; }
 }

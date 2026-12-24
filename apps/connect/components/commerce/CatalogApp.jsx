@@ -1,12 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { RefreshCw, Plus, Trash2, UploadCloud } from 'lucide-react'
+import { Button, Card, Checkbox, EmptyState, Input, KPICard, Modal, TabsWithActions, Textarea } from '@webfudge/ui'
+import { DataTable, KpiRow, NameCell, Notice, Page, RowAction, StatusBadge } from '../shared'
+import { RefreshCw, Plus, Trash2, UploadCloud, Pencil, Eye, EyeOff, MessageSquare } from 'lucide-react'
 import { useConnectRole } from '../../lib/useConnectRole'
 import { connectCan } from '../../lib/roles'
 import * as api from '../../lib/commerceApi'
 
-const field = 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950'
+const ORDER_TONE = { cart: 'default', placed: 'info', payment_pending: 'warning', paid: 'success', failed: 'danger', cancelled: 'default' }
 const SYNC = { local: 'Not in Meta catalog', pending: 'Needs re-sync', synced: 'In Meta catalog', error: 'Sync failed' }
 const blank = { name: '', retailerId: '', price: '', gstRate: '18', imageUrl: '', description: '' }
 
@@ -22,6 +24,8 @@ export default function CatalogApp() {
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tab, setTab] = useState('products')
+  const [search, setSearch] = useState('')
 
   const load = useCallback(() => Promise.all([api.listCatalog().then(setItems), api.listOrders().then(setOrders), api.getSettings().then(setSettings)]).catch((e) => setErr(e.message)), [])
   useEffect(() => { load() }, [load])
@@ -35,94 +39,106 @@ export default function CatalogApp() {
     setForm(null)
   }, 'Saved')
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Catalog &amp; orders</h1>
-          <p className="text-sm text-ink-2">Products your team can send in WhatsApp chats, and orders customers place and pay for there.</p>
+  const statusMap = Object.fromEntries(Object.entries(api.ORDER_STATUS).map(([k, [l]]) => [k, [l, ORDER_TONE[k]]]))
+  const all = items || []
+  const term = search.trim().toLowerCase()
+  const products = all.filter((i) => !term || `${i.name} ${i.retailerId}`.toLowerCase().includes(term))
+  const paid = orders.filter((o) => o.status === 'paid')
+  const edit = (i) => setForm({ id: i.id, name: i.name, retailerId: i.retailerId, price: String(i.pricePaise / 100), gstRate: String(i.gstRate), imageUrl: i.imageUrl || '', description: i.description || '' })
+  const put = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  const productColumns = [
+    { key: 'name', title: 'Product', render: (v, i) => <NameCell title={i.active ? v : `${v} (hidden)`} subtitle={i.retailerId} /> },
+    { key: 'pricePaise', title: 'Price', render: (v, i) => <span className="tabular-nums">{api.inr(v)} <span className="text-xs text-ink-3">+ {i.gstRate}% GST</span></span> },
+    { key: 'source', title: 'Source', render: (v) => (v === 'grow' ? 'From Grow' : 'Added here') },
+    { key: 'syncState', title: 'Meta catalog', render: (v) => <span className="text-ink-2">{SYNC[v] || v}</span> },
+    ...(canManage ? [{
+      key: 'actions', title: '', render: (_, i) => (
+        <div className="flex justify-end gap-1">
+          <RowAction label={`Edit ${i.name}`} icon={Pencil} onClick={() => edit(i)} />
+          <RowAction label={i.active ? `Hide ${i.name}` : `Show ${i.name}`} icon={i.active ? EyeOff : Eye} onClick={() => run(() => api.saveItem(i.id, { active: !i.active }))} />
+          <RowAction label={`Delete ${i.name}`} icon={Trash2} danger onClick={() => window.confirm(`Delete ${i.name}?`) && run(() => api.deleteItem(i.id))} />
         </div>
-        {canManage ? (
-          <div className="flex flex-wrap gap-2">
-            <button disabled={busy} onClick={() => run(api.syncGrow, (r) => `Grow products: ${r.created} added, ${r.updated} updated`)} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"><RefreshCw className="h-4 w-4" />Import from Grow</button>
-            <button disabled={busy} onClick={() => run(api.pushCatalog, (r) => `${r.synced} product(s) marked as synced (${r.mode} mode)`)} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm hover:bg-canvas disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"><UploadCloud className="h-4 w-4" />Sync to Meta catalog</button>
-            <button onClick={() => setForm({ ...blank })} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent"><Plus className="h-4 w-4" />Add product</button>
+      ),
+    }] : []),
+  ]
+  const orderColumns = [
+    { key: 'id', title: 'Order', render: (v) => <span className="font-semibold">#{v}</span> },
+    { key: 'status', title: 'Status', render: (v) => <StatusBadge map={statusMap} status={v} /> },
+    { key: 'items', title: 'Items', render: (v) => <span className="block max-w-xs truncate text-ink-2">{v.map((i) => `${i.name} × ${i.quantity}`).join(', ')}</span> },
+    { key: 'totalPaise', title: 'Total', render: (v) => <span className="tabular-nums">{api.inr(v)}</span> },
+    { key: 'conversationId', title: '', render: (v) => (v ? <div className="flex justify-end"><RowAction label="Open chat" icon={MessageSquare} onClick={() => window.location.assign(`/inbox?conversation=${v}`)} /></div> : null) },
+  ]
+
+  return (
+    <Page
+      title="Catalog & orders"
+      subtitle="Products your team can send in WhatsApp chats, and orders customers place and pay for there."
+      actions={canManage ? (
+        <>
+          <Button variant="secondary" rounded="pill" disabled={busy} onClick={() => run(api.syncGrow, (r) => `Grow products: ${r.created} added, ${r.updated} updated`)}><RefreshCw className="mr-2 h-4 w-4" />Import from Grow</Button>
+          <Button variant="secondary" rounded="pill" disabled={busy} onClick={() => run(api.pushCatalog, (r) => `${r.synced} product(s) marked as synced (${r.mode} mode)`)}><UploadCloud className="mr-2 h-4 w-4" />Sync to Meta</Button>
+          <Button rounded="pill" onClick={() => setForm({ ...blank })}><Plus className="mr-2 h-4 w-4" />Add product</Button>
+        </>
+      ) : null}
+    >
+      <Notice tone="error">{form ? '' : err}</Notice>
+      <Notice tone="success">{note}</Notice>
+      <KpiRow>
+        <KPICard title="Products" value={all.length} subtitle={`${all.filter((i) => i.active).length} visible`} />
+        <KPICard title="Orders" value={orders.length} subtitle="Recent" />
+        <KPICard title="Awaiting payment" value={orders.filter((o) => o.status === 'payment_pending').length} subtitle="Follow up" />
+        <KPICard title="Paid" value={api.inr(paid.reduce((n, o) => n + (o.totalPaise || 0), 0))} subtitle={`${paid.length} order(s)`} />
+      </KpiRow>
+      <TabsWithActions
+        variant="pill"
+        tabs={[{ key: 'products', label: 'Products', badge: all.length }, { key: 'orders', label: 'Orders', badge: orders.length }, { key: 'settings', label: 'Settings' }]}
+        activeTab={tab}
+        onTabChange={setTab}
+        showSearch={tab === 'products'}
+        searchQuery={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search products"
+        showAdd={Boolean(canManage) && tab === 'products'}
+        onAddClick={() => setForm({ ...blank })}
+        addTitle="Add product"
+      />
+      {tab === 'products' && (
+        <DataTable columns={productColumns} rows={products} loading={items === null && !err} empty={<EmptyState title="No products yet" description={canManage ? 'Import your Grow products or add one by hand.' : 'A manager can add products.'} />} />
+      )}
+      {tab === 'orders' && <DataTable columns={orderColumns} rows={orders.slice(0, 20)} count={orders.length} empty={<EmptyState title="No orders yet" />} />}
+      {tab === 'settings' && settings ? (
+        <Card title="Catalog and payments" aria-label="Catalog and payment settings">
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Meta catalog id" disabled={!canSettings} defaultValue={settings.catalogId || ''} onBlur={(e) => e.target.value !== (settings.catalogId || '') && run(() => api.saveSettings({ catalogId: e.target.value }), 'Saved')} placeholder="From Meta Commerce Manager" />
+              <Input label="Payment link lasts (minutes)" disabled={!canSettings} type="number" min="15" defaultValue={settings.paymentExpiryMinutes} onBlur={(e) => Number(e.target.value) !== settings.paymentExpiryMinutes && run(() => api.saveSettings({ paymentExpiryMinutes: Number(e.target.value) }), 'Saved')} />
+            </div>
+            <Checkbox disabled={!canSettings} checked={settings.autoRequestPayment} onChange={(v) => run(() => api.saveSettings({ autoRequestPayment: v }), 'Saved')} label="Send a UPI payment request automatically when a customer places an order in WhatsApp" />
+            <p className="text-xs text-ink-2">Payments run in <strong>{settings.mode}</strong> mode. Payment keys are added by your Webfudge admin on the server, never here.{!settings.catalogId ? ' Without a Meta catalog id, products go out as plain text lists.' : ''}</p>
+          </div>
+        </Card>
+      ) : null}
+
+      <Modal isOpen={Boolean(form)} onClose={() => setForm(null)} title={form?.id ? 'Edit product' : 'Add product'} size="lg">
+        {form ? (
+          <div className="space-y-4" aria-label="Product form">
+            <Notice tone="error">{err}</Notice>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input label="Name" value={form.name} onChange={put('name')} />
+              <Input label="Product code" value={form.retailerId || ''} disabled={Boolean(form.id)} onChange={put('retailerId')} placeholder="Same as in your Meta catalog" />
+              <Input label="Price (₹, before GST)" inputMode="decimal" value={form.price ?? ''} onChange={put('price')} />
+              <Input label="GST %" inputMode="decimal" value={form.gstRate ?? ''} onChange={put('gstRate')} />
+              <Input label="Image link (https)" containerClassName="sm:col-span-2" value={form.imageUrl || ''} onChange={put('imageUrl')} />
+              <div className="sm:col-span-2"><Textarea label="Description" rows={2} value={form.description || ''} onChange={put('description')} /></div>
+            </div>
+            <div className="flex gap-2">
+              <Button rounded="pill" disabled={busy || !form.name.trim()} onClick={save}>Save</Button>
+              <Button variant="secondary" rounded="pill" onClick={() => setForm(null)}>Cancel</Button>
+            </div>
           </div>
         ) : null}
-      </header>
-      {err ? <p role="alert" className="rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink dark:bg-red-950 dark:text-red-300">{err}</p> : null}
-      {note ? <p role="status" className="rounded-lg bg-sage px-3 py-2 text-sm text-sage-ink dark:bg-emerald-950 dark:text-emerald-300">{note}</p> : null}
-
-      {form ? (
-        <section className="space-y-3 rounded-card border border-line p-4 dark:border-neutral-800" aria-label="Product form">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">Name<input className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <label className="text-sm">Product code<input className={field} value={form.retailerId || ''} disabled={Boolean(form.id)} onChange={(e) => setForm({ ...form, retailerId: e.target.value })} placeholder="Same as in your Meta catalog" /></label>
-            <label className="text-sm">Price (₹, before GST)<input className={field} inputMode="decimal" value={form.price ?? ''} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
-            <label className="text-sm">GST %<input className={field} inputMode="decimal" value={form.gstRate ?? ''} onChange={(e) => setForm({ ...form, gstRate: e.target.value })} /></label>
-            <label className="text-sm sm:col-span-2">Image link (https)<input className={field} value={form.imageUrl || ''} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /></label>
-            <label className="text-sm sm:col-span-2">Description<textarea rows={2} className={field} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-          </div>
-          <div className="flex gap-2">
-            <button disabled={busy || !form.name.trim()} onClick={save} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Save</button>
-            <button onClick={() => setForm(null)} className="rounded-lg border border-line px-4 py-2 text-sm dark:border-neutral-700">Cancel</button>
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-label="Products">
-        {items === null ? <p className="text-sm text-ink-2">Loading…</p> : !items.length ? (
-          <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-2 dark:border-neutral-700">No products yet. {canManage ? 'Import your Grow products or add one by hand.' : 'A manager can add products.'}</p>
-        ) : (
-          <ul className="divide-y divide-line rounded-card border border-line dark:divide-neutral-800 dark:border-neutral-800">
-            {items.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{i.name} {!i.active ? <span className="text-xs text-ink-3">(hidden)</span> : null}</p>
-                  <p className="text-xs text-ink-2">{i.retailerId} · {i.source === 'grow' ? 'From Grow' : 'Added here'} · {SYNC[i.syncState] || i.syncState}</p>
-                </div>
-                <span className="text-sm tabular-nums">{api.inr(i.pricePaise)} <span className="text-xs text-ink-3">+ {i.gstRate}% GST</span></span>
-                {canManage ? (
-                  <span className="flex gap-1">
-                    <button onClick={() => setForm({ id: i.id, name: i.name, retailerId: i.retailerId, price: String(i.pricePaise / 100), gstRate: String(i.gstRate), imageUrl: i.imageUrl || '', description: i.description || '' })} className="rounded px-2 py-1 text-xs hover:bg-canvas dark:hover:bg-neutral-800">Edit</button>
-                    <button onClick={() => run(() => api.saveItem(i.id, { active: !i.active }))} className="rounded px-2 py-1 text-xs hover:bg-canvas dark:hover:bg-neutral-800">{i.active ? 'Hide' : 'Show'}</button>
-                    <button aria-label={`Delete ${i.name}`} onClick={() => window.confirm(`Delete ${i.name}?`) && run(() => api.deleteItem(i.id))} className="rounded p-1 text-rose-ink hover:bg-rose-soft dark:hover:bg-red-950"><Trash2 className="h-4 w-4" /></button>
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {settings ? (
-        <section className="space-y-3 rounded-card border border-line p-4 dark:border-neutral-800" aria-label="Catalog and payment settings">
-          <h2 className="text-sm font-semibold">Settings</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">Meta catalog id<input className={field} disabled={!canSettings} defaultValue={settings.catalogId || ''} onBlur={(e) => e.target.value !== (settings.catalogId || '') && run(() => api.saveSettings({ catalogId: e.target.value }), 'Saved')} placeholder="From Meta Commerce Manager" /></label>
-            <label className="text-sm">Payment link lasts (minutes)<input className={field} disabled={!canSettings} type="number" min="15" defaultValue={settings.paymentExpiryMinutes} onBlur={(e) => Number(e.target.value) !== settings.paymentExpiryMinutes && run(() => api.saveSettings({ paymentExpiryMinutes: Number(e.target.value) }), 'Saved')} /></label>
-          </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={!canSettings} checked={settings.autoRequestPayment} onChange={(e) => run(() => api.saveSettings({ autoRequestPayment: e.target.checked }), 'Saved')} />Send a UPI payment request automatically when a customer places an order in WhatsApp</label>
-          <p className="text-xs text-ink-2">Payments run in <strong>{settings.mode}</strong> mode. Payment keys are added by your Webfudge admin on the server, never here.{!settings.catalogId ? ' Without a Meta catalog id, products go out as plain text lists.' : ''}</p>
-        </section>
-      ) : null}
-
-      <section aria-label="Recent orders">
-        <h2 className="mb-2 text-sm font-semibold">Recent orders</h2>
-        {!orders.length ? <p className="text-sm text-ink-2">No orders yet.</p> : (
-          <ul className="divide-y divide-line rounded-card border border-line dark:divide-neutral-800 dark:border-neutral-800">
-            {orders.slice(0, 20).map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                <span className="font-medium">#{o.id}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${api.ORDER_STATUS[o.status]?.[1]}`}>{api.ORDER_STATUS[o.status]?.[0] || o.status}</span>
-                <span className="min-w-0 flex-1 truncate text-ink-2">{o.items.map((i) => `${i.name} × ${i.quantity}`).join(', ')}</span>
-                <span className="tabular-nums">{api.inr(o.totalPaise)}</span>
-                {o.conversationId ? <a className="text-xs text-sage-ink underline dark:text-emerald-400" href={`/inbox?conversation=${o.conversationId}`}>Open chat</a> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+      </Modal>
+    </Page>
   )
 }

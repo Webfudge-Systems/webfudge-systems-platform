@@ -1,18 +1,15 @@
 'use client'
 
-import { SelectField } from '@webfudge/ui'
+import { SelectField, Button, Input, Textarea } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Mail, MessageSquareText } from 'lucide-react'
 import { request } from '../../../lib/api'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
+import AccountSetup, { ACCOUNT_LINKS } from '../../../components/AccountSetup'
 import { ChannelBadge } from '../../../components/inbox/ChannelBadge'
 
-const card = 'rounded-card border border-line bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900'
-const input = 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950'
-const btn = 'rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50'
-const primary = `${btn} bg-accent text-white hover:bg-accent`
-const ghost = `${btn} border border-line dark:border-neutral-700`
+const card = 'rounded-card bg-white p-5 shadow-card'
 const call = async (method, path, body) => (await request(method, path, body)).data
 const RESULT = {
   connected: ['Mailbox connected. New mail will appear in the inbox within a couple of minutes.', false],
@@ -63,7 +60,7 @@ export default function EmailSmsPage() {
   }, [role, load])
 
   if (!role) return null
-  if (!connectCan(role, 'settings')) return <p className="p-8 text-sm text-ink-2 dark:text-neutral-400">Only organization Admins and Owners can connect channels.</p>
+  if (!connectCan(role, 'settings')) return <p className="text-sm text-ink-2">Only organization Admins and Owners can connect channels.</p>
 
   const oauth = (provider) => run(async () => { window.location.href = (await call('POST', '/connect-email/oauth/start', { provider })).url })
   const addForwarding = (e) => e.preventDefault() || run(async () => {
@@ -93,44 +90,38 @@ export default function EmailSmsPage() {
   const removeTemplate = (ch, t) => run(async () => { await call('DELETE', `/connect-sms/channels/${ch}/templates/${encodeURIComponent(t.id)}`); await load() })
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
-      <header className="flex items-center gap-3">
-        <Mail className="h-6 w-6 text-sage-ink" aria-hidden="true" />
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Email and SMS</h1>
-          <p className="text-sm text-ink-2 dark:text-neutral-400">Bring your support mailbox and SMS number into the shared inbox. Replies go out from here.</p>
-        </div>
-      </header>
-      {msg && <p role="status" className={`rounded-lg px-3 py-2 text-sm ${msg.error ? 'bg-rose-soft text-rose-ink dark:bg-red-950 dark:text-red-300' : 'bg-sage text-sage-ink dark:bg-emerald-950 dark:text-emerald-300'}`}>{msg.text}</p>}
+    <div className="space-y-5">
+      <p className="text-sm text-ink-2">Bring your support mailbox and SMS number into the shared inbox. Replies go out from here.</p>
+      {msg && <p role="status" className={`rounded-ctl px-3 py-2 text-sm ${msg.error ? 'bg-rose-soft text-rose-ink' : 'bg-sage text-sage-ink'}`}>{msg.text}</p>}
       {secretUrl && (
-        <div role="status" className="space-y-2 rounded-lg border border-amber-300 bg-sand-soft p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <div role="status" className="space-y-2 rounded-ctl border border-sand-ink/30 bg-sand-soft p-3 text-sm text-sand-ink">
           <p className="font-medium">{secretUrl.label}</p>
-          <code className="block break-all rounded bg-white p-2 text-xs dark:bg-neutral-900" data-testid="secret-url">{secretUrl.url}</code>
+          <code className="block break-all rounded bg-white p-2 text-xs" data-testid="secret-url">{secretUrl.url}</code>
           <p className="text-xs">This URL contains a secret and is shown only now. Copy it before you leave this page.</p>
-          <button onClick={() => setSecretUrl(null)} className={ghost}>I have copied it</button>
+          <Button onClick={() => setSecretUrl(null)} variant="secondary" rounded="pill">I have copied it</Button>
         </div>
       )}
 
       <section className={card}>
         <h2 className="flex items-center gap-2 font-medium"><Mail className="h-4 w-4" aria-hidden="true" />Email</h2>
-        {mailStatus?.outbound && !mailStatus.outbound.configured && <p className="mt-2 rounded-lg bg-sand-soft px-3 py-2 text-sm text-sand-ink dark:bg-amber-950 dark:text-amber-300">Outbound e-mail for forwarding addresses is not set up on this server, so replies from those channels are not sent yet. Gmail and Outlook mailboxes send through their own account.</p>}
-        <p className="mt-1 text-sm text-ink-2 dark:text-neutral-400">Connect a shared Gmail or Outlook mailbox (for example support@). Each email thread becomes a conversation; replies keep the thread.</p>
+        {mailStatus?.outbound && !mailStatus.outbound.configured && <p className="mt-2 rounded-ctl bg-sand-soft px-3 py-2 text-sm text-sand-ink">Outbound e-mail for forwarding addresses is not set up on this server, so replies from those channels are not sent yet. Gmail and Outlook mailboxes send through their own account.</p>}
+        <p className="mt-1 text-sm text-ink-2">Connect a shared Gmail or Outlook mailbox (for example support@). Each email thread becomes a conversation; replies keep the thread.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {['google', 'microsoft'].map((p) => (
-            <button key={p} onClick={() => oauth(p)} disabled={busy || !mailStatus?.providers?.[p]?.configured} title={mailStatus?.providers?.[p]?.configured ? undefined : `Not set up on this server (${(mailStatus?.providers?.[p]?.missing || []).join(', ')})`} className={primary}>
+            <Button key={p} onClick={() => oauth(p)} disabled={busy || !mailStatus?.providers?.[p]?.configured} title={mailStatus?.providers?.[p]?.configured ? undefined : `Not set up on this server (${(mailStatus?.providers?.[p]?.missing || []).join(', ')})`} rounded="pill">
               Connect {p === 'google' ? 'Gmail' : 'Outlook'}
-            </button>
+            </Button>
           ))}
         </div>
         <h3 className="mt-5 text-sm font-medium">Or use a forwarding address</h3>
-        <p className="mt-1 text-sm text-ink-2 dark:text-neutral-400">Forward mail from your support address (or point an inbound-parse service such as Resend or Postmark) to the URL you get here.</p>
+        <p className="mt-1 text-sm text-ink-2">Forward mail from your support address (or point an inbound-parse service such as Resend or Postmark) to the URL you get here.</p>
         <form onSubmit={addForwarding} className="mt-3 grid gap-2 sm:grid-cols-3">
-          <input aria-label="Support address" required type="email" placeholder="support@yourcompany.com" value={fwd.address} onChange={(e) => setFwd({ ...fwd, address: e.target.value })} className={input} />
-          <input aria-label="Channel name" placeholder="Name (optional)" value={fwd.name} onChange={(e) => setFwd({ ...fwd, name: e.target.value })} className={input} />
-          <input aria-label="Sender name" placeholder="Reply as (e.g. Acme Support)" value={fwd.fromName} onChange={(e) => setFwd({ ...fwd, fromName: e.target.value })} className={input} />
-          <div className="sm:col-span-3"><button disabled={busy} className={primary}>Create forwarding address</button></div>
+          <Input aria-label="Support address" required type="email" placeholder="support@yourcompany.com" value={fwd.address} onChange={(e) => setFwd({ ...fwd, address: e.target.value })} />
+          <Input aria-label="Channel name" placeholder="Name (optional)" value={fwd.name} onChange={(e) => setFwd({ ...fwd, name: e.target.value })} />
+          <Input aria-label="Sender name" placeholder="Reply as (e.g. Acme Support)" value={fwd.fromName} onChange={(e) => setFwd({ ...fwd, fromName: e.target.value })} />
+          <div className="sm:col-span-3"><Button disabled={busy} rounded="pill">Create forwarding address</Button></div>
         </form>
-        <ul className="mt-4 divide-y divide-line text-sm dark:divide-neutral-800">
+        <ul className="mt-4 divide-y divide-line text-sm">
           {!mail ? <li className="py-2 text-ink-2">Loading…</li> : mail.length === 0 ? <li className="py-2 text-ink-2">No email channel yet.</li> : mail.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="flex min-w-0 items-center gap-2"><ChannelBadge type="email" /><span className="truncate">{c.address}</span>
@@ -139,9 +130,9 @@ export default function EmailSmsPage() {
                 {c.lastError && <span className="text-xs text-rose-ink">{c.lastError}</span>}
                 {c.lastSyncAt && <span className="text-xs text-ink-3">synced {new Date(c.lastSyncAt).toLocaleTimeString()}</span>}</span>
               <span className="flex gap-3">
-                {c.provider !== 'forwarding' && <button onClick={() => syncNow(c)} disabled={busy} className="text-sage-ink underline disabled:opacity-50 dark:text-emerald-400">Sync now</button>}
-                {c.provider === 'forwarding' && <button onClick={() => rotate(`/connect-email/channels/${c.id}/rotate-secret`, `New forwarding URL for ${c.address}`)} disabled={busy} className="underline disabled:opacity-50">New URL</button>}
-                <button onClick={() => disconnect(c)} disabled={busy} className="text-rose-ink underline disabled:opacity-50 dark:text-red-300">Disconnect</button>
+                {c.provider !== 'forwarding' && <Button onClick={() => syncNow(c)} disabled={busy} variant="ghost" rounded="pill" size="sm">Sync now</Button>}
+                {c.provider === 'forwarding' && <Button onClick={() => rotate(`/connect-email/channels/${c.id}/rotate-secret`, `New forwarding URL for ${c.address}`)} disabled={busy} variant="ghost" rounded="pill" size="sm">New URL</Button>}
+                <Button onClick={() => disconnect(c)} disabled={busy} variant="ghost" rounded="pill" size="sm" className="!text-rose-ink">Disconnect</Button>
               </span>
             </li>
           ))}
@@ -150,44 +141,56 @@ export default function EmailSmsPage() {
 
       <section className={card}>
         <h2 className="flex items-center gap-2 font-medium"><MessageSquareText className="h-4 w-4" aria-hidden="true" />SMS (Gupshup, India DLT)</h2>
-        {smsStatus?.mode === 'mock' && <p className="mt-2 rounded-lg bg-sand-soft px-3 py-2 text-sm text-sand-ink dark:bg-amber-950 dark:text-amber-300">SMS sending is in test mode on this server: nothing is sent to the operator yet.</p>}
-        <p className="mt-1 text-sm text-ink-2 dark:text-neutral-400">In India every SMS must use a template registered on DLT, sent from your approved sender id. Add your registered templates below, then send them from the inbox.</p>
+        {smsStatus?.mode === 'mock' && <p className="mt-2 rounded-ctl bg-sand-soft px-3 py-2 text-sm text-sand-ink">SMS sending is in test mode on this server: nothing is sent to the operator yet.</p>}
+        <p className="mt-1 text-sm text-ink-2">In India every SMS must use a template registered on DLT, sent from your approved sender id. Add your registered templates below, then send them from the inbox.</p>
+        <AccountSetup
+          id="gupshup-sms-dlt"
+          defaultReady={!!(sms && sms.length)}
+          title="First, set up your SMS accounts"
+          intro="Indian SMS needs two registrations: a Gupshup SMS account to send, and DLT registration with a telecom operator so your sender id and message templates are approved."
+          steps={[
+            { title: 'Create a Gupshup SMS account', text: 'Sign up for Gupshup SMS. Note your user id and password.', links: [ACCOUNT_LINKS.gupshupSms] },
+            { title: 'Register on DLT', text: 'Register your business with any one operator portal. You get a principal entity (PE) id.', links: ACCOUNT_LINKS.dlt },
+            { title: 'Get a sender id and templates approved', text: 'On the same portal, register a sender id (header) and your message templates. Each template gets a template id.' },
+          ]}
+        >
         <form onSubmit={connectSms} className="mt-3 grid gap-2 sm:grid-cols-2">
-          <input aria-label="Gupshup SMS user id" required placeholder="Gupshup user id" value={form.userId} onChange={(e) => setForm({ ...form, userId: e.target.value })} className={input} />
-          <input aria-label="Gupshup SMS password" required type="password" autoComplete="new-password" placeholder="Gupshup password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={input} />
-          <input aria-label="DLT approved sender id" required placeholder="DLT sender id (header), e.g. ACMEIN" value={form.senderId} onChange={(e) => setForm({ ...form, senderId: e.target.value })} className={input} />
-          <input aria-label="DLT principal entity id" placeholder="DLT principal entity (PE) id" value={form.principalEntityId} onChange={(e) => setForm({ ...form, principalEntityId: e.target.value })} className={input} />
-          <input aria-label="Channel name" placeholder="Name (optional)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} />
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.allowFreeForm} onChange={(e) => setForm({ ...form, allowFreeForm: e.target.checked })} />Allow free-form text (numbers outside India only)</label>
-          <div className="sm:col-span-2"><button disabled={busy} className={primary}>Connect SMS number</button></div>
+          <Input aria-label="Gupshup SMS user id" required placeholder="Gupshup user id" value={form.userId} onChange={(e) => setForm({ ...form, userId: e.target.value })} />
+          <Input aria-label="Gupshup SMS password" required type="password" autoComplete="new-password" placeholder="Gupshup password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <Input aria-label="DLT approved sender id" required placeholder="DLT sender id (header), e.g. ACMEIN" value={form.senderId} onChange={(e) => setForm({ ...form, senderId: e.target.value })} />
+          <Input aria-label="DLT principal entity id" placeholder="DLT principal entity (PE) id" value={form.principalEntityId} onChange={(e) => setForm({ ...form, principalEntityId: e.target.value })} />
+          <Input aria-label="Channel name" placeholder="Name (optional)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <label className="flex items-center gap-2 text-sm"><input className="h-4 w-4 shrink-0 accent-accent" type="checkbox" checked={form.allowFreeForm} onChange={(e) => setForm({ ...form, allowFreeForm: e.target.checked })} />Allow free-form text (numbers outside India only)</label>
+          <div className="sm:col-span-2"><Button disabled={busy} rounded="pill">Connect SMS number</Button></div>
         </form>
+        </AccountSetup>
         {!sms ? <p className="mt-3 text-sm text-ink-2">Loading…</p> : sms.length === 0 ? <p className="mt-3 text-sm text-ink-2">No SMS channel yet.</p> : sms.map((c) => (
-          <div key={c.id} className="mt-4 border-t border-line pt-3 dark:border-neutral-800">
+          <div key={c.id} className="mt-4 border-t border-line pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="flex items-center gap-2"><ChannelBadge type="sms" /><span>{c.name}</span><span className="text-xs text-ink-2">{c.senderId}</span>{c.status !== 'active' && <span className="text-xs text-rose-ink">{c.status}</span>}</span>
               <span className="flex gap-3">
-                <button onClick={() => rotate(`/connect-sms/channels/${c.id}/rotate-secret`, `New callback URL for ${c.name}`)} disabled={busy} className="underline disabled:opacity-50">New callback URL</button>
-                <button onClick={() => disconnect(c)} disabled={busy} className="text-rose-ink underline disabled:opacity-50 dark:text-red-300">Disconnect</button>
+                <Button onClick={() => rotate(`/connect-sms/channels/${c.id}/rotate-secret`, `New callback URL for ${c.name}`)} disabled={busy} variant="ghost" rounded="pill" size="sm">New callback URL</Button>
+                <Button onClick={() => disconnect(c)} disabled={busy} variant="ghost" rounded="pill" size="sm" className="!text-rose-ink">Disconnect</Button>
               </span>
             </div>
             <ul className="mt-2 space-y-1 text-sm">
               {(templates[c.id] || []).map((t) => (
-                <li key={t.id} className="flex items-start justify-between gap-3 rounded-lg bg-canvas px-3 py-2 dark:bg-neutral-950">
-                  <span className="min-w-0"><span className="font-medium">{t.name}</span> <span className="text-xs text-ink-2">{t.id} · {CATEGORY[t.category]}</span><span className="block break-words text-xs text-ink-2 dark:text-neutral-400">{t.body}</span></span>
-                  <button onClick={() => removeTemplate(c.id, t)} disabled={busy} className="shrink-0 text-xs text-rose-ink underline dark:text-red-300">Remove</button>
+                <li key={t.id} className="flex items-start justify-between gap-3 rounded-ctl bg-canvas px-3 py-2">
+                  <span className="min-w-0"><span className="font-medium">{t.name}</span> <span className="text-xs text-ink-2">{t.id} · {CATEGORY[t.category]}</span><span className="block break-words text-xs text-ink-2">{t.body}</span></span>
+                  <Button onClick={() => removeTemplate(c.id, t)} disabled={busy} variant="ghost" rounded="pill" size="sm" className="!text-rose-ink shrink-0">Remove</Button>
                 </li>
               ))}
               {(templates[c.id] || []).length === 0 && <li className="text-xs text-ink-2">No DLT templates yet. Without one, nothing can be sent from this number.</li>}
             </ul>
             {tpl.channel === c.id ? (
               <form onSubmit={addTemplate} className="mt-2 grid gap-2 sm:grid-cols-2">
-                <input aria-label="DLT template id" required placeholder="DLT template id" value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} className={input} />
-                <input aria-label="Template name" placeholder="Name" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} className={input} />
-                <textarea aria-label="Registered template text" required placeholder="Registered text, with {#var#} where the values go" value={tpl.body} onChange={(e) => setTpl({ ...tpl, body: e.target.value })} rows={3} className={`${input} sm:col-span-2`} />
-                <SelectField aria-label="Template category" value={tpl.category} onChange={(e) => setTpl({ ...tpl, category: e.target.value })} className={input}>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
-                <div className="flex gap-2"><button disabled={busy} className={primary}>Save template</button><button type="button" onClick={() => setTpl({ ...tpl, channel: null })} className={ghost}>Cancel</button></div>
+                <Input aria-label="DLT template id" required placeholder="DLT template id" value={tpl.id} onChange={(e) => setTpl({ ...tpl, id: e.target.value })} />
+                <Input aria-label="Template name" placeholder="Name" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} />
+                <Textarea aria-label="Registered template text" required placeholder="Registered text, with {#var#} where the values go" value={tpl.body} onChange={(e) => setTpl({ ...tpl, body: e.target.value })} rows={3} />
+                <SelectField aria-label="Template category" value={tpl.category} onChange={(e) => setTpl({ ...tpl, category: e.target.value })}>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SelectField>
+                <div className="flex gap-2"><Button disabled={busy} rounded="pill">Save template</Button><Button type="button" onClick={() => setTpl({ ...tpl, channel: null })} variant="secondary" rounded="pill">Cancel</Button></div>
               </form>
-            ) : <button onClick={() => setTpl({ ...tpl, channel: c.id })} className={`${ghost} mt-2`}>Add DLT template</button>}
+            ) : <Button onClick={() => setTpl({ ...tpl, channel: c.id })} variant="secondary" rounded="pill" className="mt-2">Add DLT template</Button>}
           </div>
         ))}
       </section>

@@ -34,29 +34,29 @@ export default function TestChat({ graph }) {
   const opts = state?.status === 'waiting_input' && last?.interactive?.options
 
   return (
-    <div className="flex h-full flex-col rounded-card border border-line bg-white dark:border-neutral-800 dark:bg-neutral-900" aria-label="Test chat">
-      <div className="flex items-center justify-between border-b border-line px-3 py-2 dark:border-neutral-800">
-        <div><div className="text-sm font-semibold">Test chat</div><div className="text-[11px] text-ink-2 dark:text-neutral-400">Practice run. Nothing is sent or saved.</div></div>
-        <button onClick={reset} className="rounded p-1.5 text-ink-2 hover:bg-canvas dark:hover:bg-neutral-800" aria-label="Restart test"><RotateCcw className="h-4 w-4" /></button>
+    <div className="flex h-full flex-col rounded-card bg-white shadow-card" aria-label="Test chat">
+      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+        <div><div className="text-sm font-semibold">Test chat</div><div className="text-[11px] text-ink-2">Practice run. Nothing is sent or saved.</div></div>
+        <button onClick={reset} className="rounded p-1.5 text-ink-2 hover:bg-canvas" aria-label="Restart test"><RotateCcw className="h-4 w-4" /></button>
       </div>
-      <label className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs dark:border-neutral-800"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> Pretend we are open (business hours)</label>
+      <label className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> Pretend we are open (business hours)</label>
       <div className="flex-1 space-y-1.5 overflow-y-auto p-3 text-sm">
-        {problems.length > 0 && <div className="rounded border border-red-300 bg-rose-soft p-2 text-xs text-rose-ink">Fix these first: {problems.map((p) => p.message).join(' ')}</div>}
+        {problems.length > 0 && <div className="rounded border border-rose-soft bg-rose-soft p-2 text-xs text-rose-ink">Fix these first: {problems.map((p) => p.message).join(' ')}</div>}
         {lines.map((l, i) => l.from === 'system'
           ? <div key={i} className="text-center text-[11px] italic text-ink-3">{l.note}</div>
-          : <div key={i} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-card px-3 py-1.5 ${l.from === 'you' ? 'ml-auto bg-accent text-white' : 'border border-line bg-canvas dark:border-neutral-700 dark:bg-neutral-800'}`}>{l.body}</div>)}
+          : <div key={i} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-card px-3 py-1.5 ${l.from === 'you' ? 'ml-auto bg-accent text-white' : 'border border-line bg-canvas'}`}>{l.body}</div>)}
         {opts && (
           <div className="flex flex-wrap gap-1.5" aria-label="Quick replies">
-            {opts.map((o) => <button key={o.id} disabled={busy} onClick={() => run({ payload: o.id, text: o.title }, state, o.title)} className="rounded-full border border-accent-soft px-3 py-1 text-xs text-accent hover:bg-sand-soft dark:text-orange-300 dark:hover:bg-orange-950">{o.title}</button>)}
+            {opts.map((o) => <button key={o.id} disabled={busy} onClick={() => run({ payload: o.id, text: o.title }, state, o.title)} className="rounded-full border border-accent-soft px-3 py-1 text-xs text-accent hover:bg-sand-soft">{o.title}</button>)}
           </div>
         )}
         {done && <div className="text-center text-xs text-ink-2">Chat ended ({state.endedReason || state.status}).</div>}
         {err && <div className="text-xs text-rose-ink">{err}</div>}
         <div ref={end} />
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t border-line p-2 dark:border-neutral-800">
-        <input value={text} onChange={(e) => setText(e.target.value)} disabled={done} placeholder={done ? 'Restart to try again' : 'Type as the visitor'} className="flex-1 rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-950" />
-        <button disabled={busy || done || !text.trim()} className="rounded-lg bg-accent p-2 text-white disabled:opacity-50" aria-label="Send"><Send className="h-4 w-4" /></button>
+      <form onSubmit={send} className="flex gap-2 border-t border-line p-2">
+        <input value={text} onChange={(e) => setText(e.target.value)} disabled={done} placeholder={done ? 'Restart to try again' : 'Type as the visitor'} className="flex-1 rounded-pill border border-line bg-white px-4 py-2 text-sm focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25" />
+        <button disabled={busy || done || !text.trim()} className="rounded-full bg-accent p-2.5 text-white disabled:opacity-50" aria-label="Send"><Send className="h-4 w-4" /></button>
       </form>
     </div>
   )

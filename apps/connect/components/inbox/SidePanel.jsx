@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Button, Input } from '@webfudge/ui'
 import { inboxApi } from '../../lib/api'
 import { contactName } from '../../lib/inbox'
 import { Chip } from './bits'
@@ -22,10 +23,10 @@ export default function SidePanel({ conv, onTags }) {
   }, [conv.id])
   const c = ctx?.contact || conv.contact
   return (
-    <aside aria-label="Contact" className="h-full space-y-5 overflow-y-auto bg-white p-4 dark:bg-neutral-950">
+    <aside aria-label="Contact" className="h-full space-y-5 overflow-y-auto bg-white p-4">
       <div>
         <h2 className="text-base font-semibold">{contactName(c)}</h2>
-        <p className="mt-0.5 text-sm text-ink-2 dark:text-neutral-400">{c?.phone || c?.email || '—'}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{c?.phone || c?.email || '—'}</p>
         {ctx?.leadCompany ? <p className="mt-1 text-xs text-ink-2">{ctx.leadCompany.companyName}</p> : null}
         <p className="mt-1 text-[11px] text-ink-3">{conv.channel?.name} · {conv.channel?.type}</p>
       </div>
@@ -42,7 +43,7 @@ export default function SidePanel({ conv, onTags }) {
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">Deals</h3>
         {!ctx ? <p className="text-sm text-ink-2">Loading…</p> : ctx.deals.length ? (
           <ul className="space-y-1.5">{ctx.deals.map((d) => (
-            <li key={d.id} className="flex items-center justify-between gap-2 rounded-lg border border-line px-2.5 py-1.5 text-sm dark:border-neutral-800">
+            <li key={d.id} className="flex items-center justify-between gap-2 rounded-ctl border border-line px-2.5 py-1.5 text-sm">
               <span className="truncate">{d.name}</span><span className="shrink-0 text-xs text-ink-2">{money(d.value)} · {d.stage}</span>
             </li>))}</ul>
         ) : <p className="text-sm text-ink-2">{ctx.access?.deals === false ? 'No access to Grow deals.' : 'No deals.'}</p>}
@@ -51,12 +52,12 @@ export default function SidePanel({ conv, onTags }) {
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">Tags</h3>
         <div className="flex flex-wrap gap-1.5">
           {(conv.tags || []).map((t) => (
-            <button key={t} onClick={() => onTags((conv.tags || []).filter((x) => x !== t))} aria-label={`Remove tag ${t}`} className="rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-2 hover:bg-rose-soft hover:text-rose-ink dark:bg-neutral-800 dark:text-neutral-300">{t} ×</button>
+            <Button key={t} onClick={() => onTags((conv.tags || []).filter((x) => x !== t))} aria-label={`Remove tag ${t}`} variant="ghost" rounded="pill" size="sm" className="!text-rose-ink">{t} ×</Button>
           ))}
         </div>
         <form className="mt-2 flex gap-1.5" onSubmit={(e) => { e.preventDefault(); const t = tag.trim().toLowerCase(); if (t) onTags([...(conv.tags || []), t]); setTag('') }}>
-          <input aria-label="Add tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Add tag" className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900" />
-          <button className="rounded-lg bg-gray-900 px-3 py-1 text-xs font-medium text-white dark:bg-neutral-100 dark:text-neutral-900">Add</button>
+          <Input aria-label="Add tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Add tag" containerClassName="min-w-0 flex-1" />
+          <Button rounded="pill" size="sm">Add</Button>
         </form>
       </section>
     </aside>
