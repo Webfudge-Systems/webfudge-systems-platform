@@ -84,6 +84,7 @@ export default function LayoutContent({ children }) {
           homeHref: '/',
         }}
         showPwa={false}
+        assistant={false}
         canView
       >
         <StaffGate>{children}</StaffGate>

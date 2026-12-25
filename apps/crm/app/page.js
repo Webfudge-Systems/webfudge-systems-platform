@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { ShieldX } from 'lucide-react';
-import { IS_SAAS_PLATFORM, PlanGate } from '@webfudge/ui';
+import { IS_SAAS_PLATFORM, PlanGate, FudgeAssistantPage, useHomeMode } from '@webfudge/ui';
 import DealCallListWidget from '../components/dashboard/DealCallListWidget';
 import RevenueForecastWidget from '../components/dashboard/RevenueForecastWidget';
 import CRMPageHeader from '../components/CRMPageHeader';
@@ -23,6 +23,8 @@ import {
 
 export default function DashboardPage() {
   const [activeView, setActiveView] = useState(DASHBOARD_VIEW_IDS.PERSONAL);
+  const { mode, setMode, available: aiAvailable } = useHomeMode();
+  const aiOn = mode === 'ai';
 
   const canViewDashboard = canReadCRM('dashboard');
   const canViewAnalytics = canReadCRM('analytics');
@@ -46,9 +48,19 @@ export default function DashboardPage() {
     setActiveView(resolveDashboardView(stored, availableViewIds));
   }, [availableViewIds]);
 
+  // Fudge AI is one more pill next to Personal / Sales / Manager.
+  const switcherViews = aiAvailable ? [...availableViews, { id: 'ai', label: 'AI', description: 'Ask Fudge AI about your work.' }] : availableViews;
   const viewSwitcher =
-    availableViews.length > 1 ? (
-      <DashboardViewSwitcher views={availableViews} activeId={activeView} onChange={setView} />
+    switcherViews.length > 1 ? (
+      <DashboardViewSwitcher
+        views={switcherViews}
+        activeId={aiOn ? 'ai' : activeView}
+        onChange={(id) => {
+          if (id === 'ai') return setMode('ai');
+          setMode('dashboard');
+          setView(id);
+        }}
+      />
     ) : null;
 
   if (!canViewDashboard) {
@@ -75,13 +87,15 @@ export default function DashboardPage() {
         actions={viewSwitcher}
       />
 
+      {aiOn && <FudgeAssistantPage app="crm" />}
+
       {/* G19 (SaaS): daily call list for reps; revenue forecast on the sales and manager views. */}
-      {IS_SAAS_PLATFORM && canReadCRM('deals') && activeView === DASHBOARD_VIEW_IDS.PERSONAL && (
+      {!aiOn && IS_SAAS_PLATFORM && canReadCRM('deals') && activeView === DASHBOARD_VIEW_IDS.PERSONAL && (
         <PlanGate feature="crm.deal_health" compact>
           <DealCallListWidget />
         </PlanGate>
       )}
-      {IS_SAAS_PLATFORM && canReadCRM('deals') && activeView !== DASHBOARD_VIEW_IDS.PERSONAL && (
+      {!aiOn && IS_SAAS_PLATFORM && canReadCRM('deals') && activeView !== DASHBOARD_VIEW_IDS.PERSONAL && (
         <div className="grid gap-4 xl:grid-cols-2">
           <PlanGate feature="crm.deal_health" compact>
             <DealCallListWidget />
@@ -90,13 +104,13 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {activeView === DASHBOARD_VIEW_IDS.PERSONAL && (
+      {!aiOn && activeView === DASHBOARD_VIEW_IDS.PERSONAL && (
         <PersonalDashboardView canViewLeads={canViewLeads} canViewMeetings={canViewMeetings} />
       )}
-          {activeView === DASHBOARD_VIEW_IDS.SALES && (
+          {!aiOn && activeView === DASHBOARD_VIEW_IDS.SALES && (
             <SalesDashboardView canViewAnalytics={canViewAnalytics} canViewLeads={canViewLeads} />
           )}
-      {activeView === DASHBOARD_VIEW_IDS.MANAGER && (
+      {!aiOn && activeView === DASHBOARD_VIEW_IDS.MANAGER && (
         <ManagerDashboardView canViewLeads={canViewLeads} canViewMeetings={canViewMeetings} />
       )}
     </div>

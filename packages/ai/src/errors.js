@@ -71,8 +71,16 @@ class AiPermissionError extends AiError {
   }
 }
 
+/** A per-user usage window (day / week) is used up. details: { window, kind, limit, used, resetsAt }. */
+class AiRateLimitedError extends AiError {
+  constructor(message = 'You have reached your Fudge AI limit for now. Please try again later.', details = {}) {
+    super(message, { code: 'AI_RATE_LIMITED', status: 429, details });
+  }
+}
+
 module.exports = {
   AiError,
+  AiRateLimitedError,
   AiDisabledError,
   AiNotConfiguredError,
   AiCreditsExhaustedError,

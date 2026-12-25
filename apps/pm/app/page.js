@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAuth } from '@webfudge/auth'
-import { KPICard, EmptyState } from '@webfudge/ui'
+import { KPICard, EmptyState, FudgeAssistantPage, HomeModeToggle, useHomeMode } from '@webfudge/ui'
 import { CheckSquare, Clock, CheckCircle2, AlertCircle } from 'lucide-react'
 import PMPageHeader from '../components/PMPageHeader'
 import {
@@ -42,6 +42,7 @@ function getGreeting() {
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const { mode, setMode, available: aiAvailable } = useHomeMode()
 
   const [loading, setLoading] = useState(true)
   const [projects, setProjects] = useState([])
@@ -200,6 +201,8 @@ export default function DashboardPage() {
     )
   }
 
+  const modeToggle = <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
+
   return (
     <div className="space-y-4 p-4 pb-24 md:p-6 md:pb-24">
       <PMPageHeader
@@ -207,9 +210,12 @@ export default function DashboardPage() {
         breadcrumb={[]}
         showSearch
         searchPlaceholder="Search anything..."
+        actions={modeToggle}
       />
 
-      {loading ? (
+      {mode === 'ai' ? (
+        <FudgeAssistantPage app="pm" />
+      ) : loading ? (
         <DashboardPageSkeleton />
       ) : (
       <>

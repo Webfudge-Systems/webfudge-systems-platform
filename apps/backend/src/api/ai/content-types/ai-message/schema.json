@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ai_messages",
+  "info": {
+    "singularName": "ai-message",
+    "pluralName": "ai-messages",
+    "displayName": "AI Message",
+    "description": "One message of a Fudge AI assistant chat. Tool results are never stored, only which tools were used."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "conversation": { "type": "relation", "relation": "manyToOne", "target": "api::ai.ai-conversation" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "role": { "type": "enumeration", "enum": ["user", "assistant"], "required": true },
+    "content": { "type": "text", "required": true },
+    "sources": { "type": "json" },
+    "language": { "type": "string" },
+    "usageCredits": { "type": "integer", "default": 0 }
+  }
+}
