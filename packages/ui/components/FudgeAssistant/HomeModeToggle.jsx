@@ -39,7 +39,7 @@ export function HomeModeToggle({ mode, onChange, available = true, className = '
     { id: 'ai', label: 'AI' },
   ]
   return (
-    <div role="tablist" aria-label="Home view" className={clsx('inline-flex shrink-0 flex-nowrap items-center gap-0.5 rounded-pill bg-canvas p-1', className)}>
+    <div role="tablist" aria-label="Home view" className={clsx('inline-flex shrink-0 flex-nowrap items-center gap-0.5 rounded-pill border border-line bg-canvas p-1', className)}>
       {items.map((item) => (
         <button
           key={item.id}
