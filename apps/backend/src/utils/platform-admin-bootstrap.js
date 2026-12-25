@@ -12,8 +12,6 @@
  *
  *   PLATFORM_ADMIN_EMAILS         comma-separated staff emails (also gates the vendor portal)
  *   PLATFORM_ADMIN_ORG_NAME       optional, default "Webfudge Systems"
- *   PLATFORM_ADMIN_DEV_PASSWORD   local dev only: password for newly created accounts. Ignored when
- *                                 NODE_ENV=production, so production still uses a random password + reset.
  */
 
 const crypto = require('crypto');
@@ -40,11 +38,6 @@ function adminEmails() {
   ];
 }
 
-function devPassword() {
-  const pw = process.env.PLATFORM_ADMIN_DEV_PASSWORD || '';
-  return process.env.NODE_ENV !== 'production' && pw.length >= 8 ? pw : null;
-}
-
 function randomPassword() {
   // Meets passwordProblem(): 8+ chars with letters and digits. Nobody ever sees it; they reset it.
   return `${crypto.randomBytes(24).toString('hex')}aA1`;
@@ -67,18 +60,14 @@ async function ensureUser(strapi, email) {
   const user = await users.add({
     username: await uniqueUsernameFromEmail(strapi, email),
     email,
-    password: devPassword() || randomPassword(),
+    password: randomPassword(),
     firstName: nameFromEmail(email),
     lastName: '',
     confirmed: true,
     blocked: false,
     provider: 'local',
   });
-  strapi.log.info(
-    devPassword()
-      ? `[platform-admin] created account for ${email} (password from PLATFORM_ADMIN_DEV_PASSWORD)`
-      : `[platform-admin] created account for ${email} (use "Forgot password" to set a password)`
-  );
+  strapi.log.info(`[platform-admin] created account for ${email} (use "Forgot password" to set a password)`);
   return user;
 }
 
