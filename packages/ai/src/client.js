@@ -56,6 +56,7 @@ function createAiClient({ provider, meter = null, env = process.env, timeoutMs, 
    * @param {string} [o.effort]
    * @param {object} [o.jsonSchema]
    * @param {boolean}[o.cache]
+   * @param {Array}  [o.tools]          tool definitions for the provider (see runToolLoop in tools.js)
    * @param {object} [o.metadata]       passed to meter.record (e.g. subject ids)
    */
   async function generate(o = {}) {
@@ -74,6 +75,8 @@ function createAiClient({ provider, meter = null, env = process.env, timeoutMs, 
       effort: o.effort || DEFAULT_EFFORT[tier],
       jsonSchema: o.jsonSchema,
       cache: o.cache,
+      tools: o.tools,
+      toolChoice: o.toolChoice,
     };
 
     const started = Date.now();
@@ -86,6 +89,8 @@ function createAiClient({ provider, meter = null, env = process.env, timeoutMs, 
         const credits = creditsFor(cost, env);
         const out = {
           text: res.text,
+          toolCalls: res.toolCalls || [],
+          content: res.content || (res.text ? [{ type: 'text', text: res.text }] : []),
           model: usedModel,
           tier,
           stopReason: res.stopReason,

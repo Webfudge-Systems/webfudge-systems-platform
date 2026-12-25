@@ -64,6 +64,8 @@ function createAnthropicProvider({ apiKey = process.env.ANTHROPIC_API_KEY, timeo
    * @param {object} [req.jsonSchema]  JSON schema for structured output
    * @param {string} [req.effort]      low | medium | high | xhigh | max
    * @param {boolean} [req.cache]      cache the system prompt (default true)
+   * @param {Array<{name:string,description:string,input_schema:object}>} [req.tools]  tool definitions;
+   *   tool_use blocks come back as `toolCalls`, and `content` holds the blocks to echo into the next turn
    */
   async function complete(req) {
     const c = getClient();
@@ -74,6 +76,12 @@ function createAnthropicProvider({ apiKey = process.env.ANTHROPIC_API_KEY, timeo
     };
     if (req.system) {
       params.system = req.cache === false ? req.system : [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }];
+    }
+    if (req.tools && req.tools.length) {
+      params.tools = req.tools;
+      // 'none' keeps the tools declared (the API requires that once the history holds tool blocks)
+      // but forces a plain-text answer.
+      if (req.toolChoice === 'none') params.tool_choice = { type: 'none' };
     }
     const outputConfig = {};
     if (req.effort) outputConfig.effort = req.effort;
@@ -98,8 +106,20 @@ function createAnthropicProvider({ apiKey = process.env.ANTHROPIC_API_KEY, timeo
       .map((b) => b.text)
       .join('');
     const u = response.usage || {};
+    const toolCalls = (response.content || [])
+      .filter((b) => b.type === 'tool_use')
+      .map((b) => ({ id: b.id, name: b.name, input: b.input || {} }));
+    // Blocks to echo back as the assistant turn. text / tool_use are reduced to their API fields;
+    // anything else (thinking blocks) must be passed back unchanged.
+    const content = (response.content || []).map((b) => {
+      if (b.type === 'text') return { type: 'text', text: b.text };
+      if (b.type === 'tool_use') return { type: 'tool_use', id: b.id, name: b.name, input: b.input || {} };
+      return b;
+    });
     return {
       text,
+      toolCalls,
+      content,
       model: response.model || req.model,
       stopReason: response.stop_reason,
       usage: {
