@@ -7,7 +7,7 @@
  */
 
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react'
-import { Badge as UiBadge, Card as UiCard } from '@webfudge/ui'
+import { Badge as UiBadge, Button as UiButton, Card as UiCard } from '@webfudge/ui'
 import AccountsPageHeader from '../AccountsPageHeader'
 import { Spinner } from './ui'
 
@@ -15,10 +15,10 @@ export { AppIcon, Modal, PasswordInput, Spinner, TextInput } from './ui'
 
 const cx = (...c) => c.filter(Boolean).join(' ')
 
-/** Page frame used by every internal Accounts screen: padded white canvas with the shared header. */
+/** Page frame used by every Accounts screen: cream canvas (from the shell) with the shared header, same spacing as CRM/PM/Connect. */
 export function PageFrame({ title, subtitle, breadcrumb, actions, children, showBack }) {
   return (
-    <div className="p-4 space-y-4 bg-white min-h-full">
+    <div className="space-y-6 p-4 md:p-6 min-h-full">
       <AccountsPageHeader title={title} subtitle={subtitle} breadcrumb={breadcrumb} showSearch showBack={showBack} />
       {actions ? <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div> : null}
       {children}
@@ -26,30 +26,22 @@ export function PageFrame({ title, subtitle, breadcrumb, actions, children, show
   )
 }
 
-const BUTTON = {
-  primary: 'bg-accent text-white shadow-card hover:bg-accent',
-  dark: 'bg-accent text-white shadow-card hover:bg-accent',
-  outline: 'border border-line bg-white text-ink hover:bg-canvas',
-  ghost: 'text-accent hover:bg-sand-soft',
-  danger: 'border border-rose-soft bg-white text-rose-ink hover:bg-rose-soft',
-}
+const BUTTON_VARIANT = { primary: 'primary', dark: 'primary', outline: 'secondary', ghost: 'ghost', danger: 'danger' }
 
+/** Thin adapter over the shared Button (keeps the `loading` prop and the old variant names the SaaS screens use). */
 export function Button({ variant = 'primary', size = 'md', loading = false, className, children, disabled, ...props }) {
-  const sizes = { sm: 'min-h-[36px] px-3 text-sm', md: 'min-h-[40px] px-4 text-sm', lg: 'min-h-[44px] px-5 text-base' }
   return (
-    <button
-      className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-        BUTTON[variant] || BUTTON.primary,
-        sizes[size],
-        className
-      )}
+    <UiButton
+      variant={BUTTON_VARIANT[variant] || 'primary'}
+      size={size}
+      rounded="pill"
+      className={cx('gap-2', className)}
       disabled={disabled || loading}
       {...props}
     >
       {loading && <Spinner className="h-4 w-4" />}
       {children}
-    </button>
+    </UiButton>
   )
 }
 
