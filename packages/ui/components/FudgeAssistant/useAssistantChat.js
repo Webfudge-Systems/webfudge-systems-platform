@@ -4,6 +4,20 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { assistantApi } from './assistantApi'
 
 /** "12% of today's usage used" from the token meter; null while unknown. */
+/** Maps stored messages to UI messages, attaching each proposal's live state (confirmed, cancelled, ...). */
+async function withLive(rows) {
+  const stored = rows.flatMap((x) => x.proposals || [])
+  let live = {}
+  if (stored.length) {
+    try {
+      live = Object.fromEntries((await assistantApi.actions()).map((a) => [a.id, a]))
+    } catch {
+      /* cards then show as waiting; the server still checks on every click */
+    }
+  }
+  return rows.map((x) => ({ role: x.role, content: x.content, sources: x.sources, proposals: (x.proposals || []).map((p) => ({ ...p, live: live[p.proposalId] })) }))
+}
+
 export function usageSummary(meter) {
   if (!meter?.day?.tokens) return null
   const pct = (b) => (b && b.limit > 0 && b.used > 0 ? Math.min(100, Math.max(1, Math.round((b.used / b.limit) * 100))) : 0)
@@ -40,7 +54,7 @@ export function useAssistantChat({ active = true } = {}) {
       setHistory(list)
       if (list?.length) {
         const c = await assistantApi.conversation(list[0].id)
-        setMessages(c.messages.map((x) => ({ role: x.role, content: x.content, sources: x.sources })))
+        setMessages(await withLive(c.messages))
         setConversationId(c.id)
       }
     } catch (err) {
@@ -74,7 +88,7 @@ export function useAssistantChat({ active = true } = {}) {
       try {
         const r = await assistantApi.chat(text, conversationId)
         setConversationId(r.conversationId)
-        setMessages((m) => [...m, { role: 'assistant', content: r.reply, sources: r.sources }])
+        setMessages((m) => [...m, { role: 'assistant', content: r.reply, sources: r.sources, proposals: r.proposals || [] }])
         setMeter(r.meter)
         setHistory(null)
       } catch (err) {
@@ -103,7 +117,7 @@ export function useAssistantChat({ active = true } = {}) {
   const open = useCallback(async (id) => {
     try {
       const c = await assistantApi.conversation(id)
-      setMessages(c.messages.map((x) => ({ role: x.role, content: x.content, sources: x.sources })))
+      setMessages(await withLive(c.messages))
       setConversationId(c.id)
       setNotice('')
       return true

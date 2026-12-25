@@ -166,3 +166,6 @@ export {
 
 // QUICK ACTIONS FAB — shared floating action button base
 export { QuickActionsFab } from './QuickActionsFab';
+
+// FUDGE AI ASSISTANT: confirm card for write tools (step 2)
+export { ConfirmCard, createConfirmService } from './FudgeAssistant/ConfirmCard';

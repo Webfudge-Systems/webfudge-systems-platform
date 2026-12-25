@@ -46,4 +46,13 @@ export const assistantApi = {
   conversation: (id) => request(`/assistant/conversations/${id}`),
   remove: (id) => request(`/assistant/conversations/${id}`, { method: 'DELETE' }),
   removeAll: () => request('/assistant/conversations', { method: 'DELETE' }),
+  /** The user's own actions (all states), to show where each stored proposal stands. */
+  actions: () => request('/actions?status=all&limit=100'),
+}
+
+/** The three clicks on a confirm card, in the signed-in user's own name. */
+export const confirmService = {
+  confirm: (id) => request(`/actions/${id}/approve`, { method: 'POST' }),
+  cancel: (id) => request(`/actions/${id}/reject`, { method: 'POST' }),
+  undo: (id) => request(`/actions/${id}/undo`, { method: 'POST' }),
 }

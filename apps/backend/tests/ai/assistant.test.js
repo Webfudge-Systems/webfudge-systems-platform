@@ -83,6 +83,8 @@ function toolData(provider, callIndex, resultIndex = 0) {
 }
 
 const toolNames = (provider) => (provider.calls[0].tools || []).map((t) => t.name).sort();
+/** Read tools only (write tools are covered by their own tests). */
+const readNames = (provider) => toolNames(provider).filter((n) => !/__create_/.test(n));
 
 before(async () => {
   const { createStrapi, compileStrapi } = require('@strapi/strapi');
@@ -175,17 +177,17 @@ after(async () => {
 test('the model only sees tools the org has subscribed to and the role allows', async () => {
   const admin = script('ok');
   assert.equal((await chat('A', 'hi')).status, 200);
-  assert.deepEqual(toolNames(admin), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'invoice__find_invoices', 'invoice__summary', 'org__today', 'work__my_tasks', 'work__projects_status']);
+  assert.deepEqual(readNames(admin), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'invoice__find_invoices', 'invoice__summary', 'org__today', 'work__my_tasks', 'work__projects_status']);
 
   const noGrow = script('ok');
   assert.equal((await chat('Ano', 'hi')).status, 200);
-  const names = toolNames(noGrow);
+  const names = readNames(noGrow);
   assert.ok(!names.some((n) => n.startsWith('grow__')), `no Grow tools for a role without leads/deals access: ${names}`);
   assert.ok(names.includes('work__my_tasks') && names.includes('invoice__summary'));
 
   const growOnly = script('ok');
   assert.equal((await chat('B', 'hi')).status, 200);
-  assert.deepEqual(toolNames(growOnly), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'org__today']);
+  assert.deepEqual(readNames(growOnly), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'org__today']);
 });
 
 test('a question runs a tool, the answer is stored, audited and metered', async () => {
@@ -297,7 +299,7 @@ test('read-only guarantee: running every tool changes no rows, and tool code has
   assert.deepEqual(await counts(), before);
 
   const dir = path.join(__dirname, '..', '..', 'src', 'utils', 'ai', 'assistant', 'tools');
-  for (const f of fs.readdirSync(dir)) {
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.doesNotMatch(src, /\.(create|createMany|update|updateMany|delete|deleteMany|upsert)\s*\(/, `${f} must not write`);
   }
@@ -322,6 +324,70 @@ test('mock provider end to end (AI_PROVIDER=mock)', async () => {
   assert.match(res.body.data.reply, /new leads?/i);
   assert.ok(!/[{}"]/.test(res.body.data.reply), 'a human answer, not JSON');
   assert.deepEqual(res.body.data.sources, ['grow.leads_summary']);
+});
+
+test('write tools: offered by role, only ever create a pending proposal and never a record', async () => {
+  const LEAD = 'api::lead-company.lead-company';
+  const writes = (p) => toolNames(p).filter((n) => /__create_/.test(n));
+
+  const p = script({ toolCalls: [{ name: 'grow__create_lead', input: { companyName: 'Acme Proposal Co', email: 'hello@acme-proposal.test' } }] }, 'I have prepared that lead. Please confirm the card.');
+  const before = await app.entityService.count(LEAD);
+  const res = await chat('A', 'Add a lead called Acme Proposal Co');
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.deepEqual(writes(p), ['grow__create_contact', 'grow__create_lead', 'invoice__create_draft', 'work__create_task']);
+  assert.equal(res.body.data.proposals.length, 1);
+  const prop = res.body.data.proposals[0];
+  assert.equal(prop.status, 'awaiting_confirmation');
+  assert.equal(prop.tool, 'grow.create_lead');
+  assert.equal(await app.entityService.count(LEAD), before, 'no lead exists before the user confirms');
+  const { json } = toolData(p, 1);
+  assert.equal(json.status, 'awaiting_confirmation');
+  assert.match(json.note, /Nothing has been created yet/);
+
+  // the card survives a reload: proposals are stored with the message
+  const reopened = await api('GET', `/ai/assistant/conversations/${res.body.data.conversationId}`, as('A'));
+  assert.equal(reopened.body.data.messages[1].proposals[0].proposalId, prop.proposalId);
+
+  // a role without Grow write access is not even offered the Grow write tools
+  const noGrow = script('ok');
+  assert.equal((await chat('Ano', 'hi')).status, 200);
+  assert.ok(!writes(noGrow).includes('grow__create_lead'), `no lead tool without leads access: ${writes(noGrow)}`);
+});
+
+test('write tools: a bad call reaches the model as a readable error and the turn still finishes', async () => {
+  const p = script({ toolCalls: [{ name: 'grow__create_lead', input: { companyName: 'x'.repeat(500) } }] }, 'That name is too long, can you shorten it?');
+  const res = await chat('A', 'Add a very long lead');
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.deepEqual(res.body.data.proposals, []);
+  const { json } = toolData(p, 1);
+  assert.ok(json.error, 'the model is told what was wrong');
+  assert.equal(res.body.data.reply, 'That name is too long, can you shorten it?');
+});
+
+test('write tools: at most three proposals per message, and writes can be switched off', async () => {
+  const call = (n) => ({ name: 'work__create_task', input: { name: `Cap task ${n}` } });
+  script({ toolCalls: [1, 2, 3, 4, 5].map(call) }, 'Prepared some tasks.');
+  const res = await chat('A', 'Make five tasks');
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.ok(res.body.data.proposals.length <= 3, `got ${res.body.data.proposals.length}`);
+
+  process.env.AI_ASSISTANT_WRITES = 'false';
+  try {
+    const off = script('ok');
+    assert.equal((await chat('A', 'hi')).status, 200);
+    assert.deepEqual(toolNames(off).filter((n) => /__create_/.test(n)), []);
+  } finally {
+    delete process.env.AI_ASSISTANT_WRITES;
+  }
+});
+
+test('a failed turn leaves no empty chat behind', async () => {
+  const before = await app.entityService.count('api::ai.ai-conversation');
+  const { createMockProvider } = require('@webfudge/ai');
+  aiUtils.setProvider(createMockProvider({ responses: [new Error('provider down')] }));
+  const res = await chat('A', 'This will fail');
+  assert.notEqual(res.status, 200);
+  assert.equal(await app.entityService.count('api::ai.ai-conversation'), before);
 });
 
 test('language fallback reaches the system prompt', async () => {
