@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { ArrowRight, Building2, Clock, CreditCard, Grid3X3, Lock, Mail, Plus, Users } from 'lucide-react'
-import { KPICard } from '@webfudge/ui'
+import { KPICard, Button as UiButton } from '@webfudge/ui'
 import { useAuth } from '@webfudge/auth'
 import { useHub, orgColor, initials } from '../../components/saas/HubShell'
 import InviteRows from '../../components/saas/InviteRows'
@@ -54,9 +54,7 @@ function UrgentBanner({ app, isAdmin }) {
         <p className="mt-0.5 text-sm text-ink-2">{isAdmin ? body : `${body.split('.')[0]}. Ask an admin of your organization to choose a plan.`}</p>
       </div>
       {isAdmin && (
-        <Link href={`/billing?app=${app.slug}`} className="inline-flex min-h-[40px] items-center rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-card hover:bg-accent">
-          Choose a plan
-        </Link>
+        <UiButton as={Link} href={`/billing?app=${app.slug}`} rounded="pill">Choose a plan</UiButton>
       )}
     </section>
   )
@@ -118,18 +116,12 @@ function AppCard({ app, org }) {
       <p className="text-sm text-ink-2">{appMeta(app)}</p>
       <div className="mt-auto flex gap-2">
         {app.access === 'locked' ? (
-          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] flex-1 items-center justify-center rounded-lg bg-accent text-sm font-medium text-white shadow-card hover:bg-accent">
-            Unlock
-          </Link>
+          <UiButton as={Link} href={`/billing?app=${app.slug}`} rounded="pill" className="flex-1">Unlock</UiButton>
         ) : (
-          <a href={href} className="flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent text-sm font-medium text-white shadow-card hover:bg-accent">
-            Open {meta.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <UiButton as="a" href={href} rounded="pill" className="flex-1 gap-1.5">Open {meta.name} <ArrowRight className="h-4 w-4" aria-hidden="true" /></UiButton>
         )}
         {org.isAdmin && (
-          <Link href={`/billing?app=${app.slug}`} className="flex min-h-[40px] items-center rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-canvas">
-            Manage
-          </Link>
+          <UiButton as={Link} href={`/billing?app=${app.slug}`} variant="secondary" rounded="pill">Manage</UiButton>
         )}
       </div>
     </article>

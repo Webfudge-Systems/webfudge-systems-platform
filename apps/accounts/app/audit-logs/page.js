@@ -9,21 +9,16 @@ import {
   ChevronRight,
   ClipboardList,
   ExternalLink,
-  GanttChart,
   MessageSquare,
   Pencil,
   Plus,
-  RefreshCw,
   ShieldCheck,
-  Table2,
   Trash2,
   X,
-  Eye,
 } from 'lucide-react'
 import {
   ActivitiesTimeline,
   Avatar,
-  Button,
   Input,
   KPICard,
   LoadingSpinner,
@@ -32,8 +27,8 @@ import {
   Table,
   TableCellText,
   TableCellTitleSubtitle,
-  ViewToggleButton,
-  ViewToggleGroup,
+  TableResultsCount,
+  TabsWithActions,
   formatTableDate,
   ownerDisplayFromUser,
   useTableColumnPreferences,
@@ -971,12 +966,12 @@ export default function AuditLogsPage() {
         <KPICard title="High Risk" value={counts.highRisk} subtitle="Critical and high severity actions" icon={AlertTriangle} progress={ratioPercent(counts.highRisk, counts.total)} colorScheme="orange" />
       </div>
 
-      <div className="rounded-xl border border-line bg-canvas/90 shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-line bg-white/80">
+      <div className="rounded-card bg-white shadow-card overflow-hidden">
+        <div className="px-5 py-4 border-b border-line">
           <p className="text-sm font-semibold text-ink">Filters</p>
           <p className="text-xs text-ink-2 mt-0.5">Primary = timeframe & scope · Secondary = people & record details</p>
         </div>
-        <div className="p-4 space-y-5">
+        <div className="p-5 space-y-5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Primary filters</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -1021,35 +1016,21 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
-      <div className="relative flex items-center justify-between text-sm text-ink-2" ref={toolbarRef}>
-        <p>
-          Showing <span className="font-semibold text-ink">{filteredLogs.length}</span> event
-          {filteredLogs.length !== 1 ? 's' : ''}
-        </p>
-        <div className="flex items-center gap-3">
-          <ViewToggleGroup aria-label="Audit logs view">
-            <ViewToggleButton active={viewMode === 'table'} title="Table view" onClick={() => setViewMode('table')}>
-              <Table2 className="h-[18px] w-[18px]" strokeWidth={2} />
-            </ViewToggleButton>
-            <ViewToggleButton active={viewMode === 'timeline'} title="Timeline view" onClick={() => setViewMode('timeline')}>
-              <GanttChart className="h-[18px] w-[18px]" strokeWidth={2} />
-            </ViewToggleButton>
-          </ViewToggleGroup>
-          {viewMode === 'table' ? (
-            <button
-              type="button"
-              onClick={() => setColumnPickerOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 shadow-card transition-colors duration-200 hover:border-line hover:bg-canvas"
-              title="Show, hide, or reorder columns"
-            >
-              <Eye className="h-[18px] w-[18px]" strokeWidth={2} />
-            </button>
-          ) : null}
-          <Button variant="outline" size="sm" onClick={fetchLogs} disabled={loading}>
-            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-        </div>
+      <div className="relative" ref={toolbarRef}>
+        <TabsWithActions
+          tabs={[
+            { key: 'table', label: 'Table' },
+            { key: 'timeline', label: 'Timeline' },
+          ]}
+          activeTab={viewMode}
+          onTabChange={setViewMode}
+          showRefresh
+          onRefreshClick={fetchLogs}
+          refreshing={loading}
+          showColumnVisibility={viewMode === 'table'}
+          onColumnVisibilityClick={() => setColumnPickerOpen((open) => !open)}
+          columnVisibilityTitle="Show, hide, or reorder columns"
+        />
         <TableColumnPicker
           open={viewMode === 'table' && columnPickerOpen}
           description="Time stays visible. Drag column edges in the table to resize."
@@ -1066,6 +1047,8 @@ export default function AuditLogsPage() {
           onReset={resetColumnTablePreferences}
         />
       </div>
+
+      <TableResultsCount count={filteredLogs.length} />
 
       {loadError ? (
         <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">

@@ -270,7 +270,7 @@ export default function AccountsHome() {
   )
 
   return (
-    <div className="p-4 space-y-4 min-h-full">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       <AccountsPageHeader
         title={`${organizationName} Dashboard`}
         subtitle="Organization identity, access, and security overview."
