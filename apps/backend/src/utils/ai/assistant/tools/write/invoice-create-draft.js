@@ -117,7 +117,7 @@ module.exports = (strapi) => ({
     const inv = await strapi.entityService.create(INVOICE_UID, { data });
     const fresh = await strapi.entityService.findOne(INVOICE_UID, inv.id);
     return {
-      result: { id: inv.id, invoiceNumber: inv.invoiceNumber, total: inv.total, currency: inv.currency, url: `/invoices/${inv.id}` },
+      result: { id: inv.id, invoiceNumber: inv.invoiceNumber, total: inv.total, currency: inv.currency, app: 'invoice', url: `/invoices/${inv.id}` },
       undoData: { invoiceId: inv.id, updatedAt: fresh.updatedAt },
       subject: { type: 'invoice', id: inv.id },
       summary: `Created draft invoice ${inv.invoiceNumber} for ${input.billToName}`,

@@ -119,7 +119,7 @@ a card. Never claim a record exists until the user has confirmed."
 
 ## 6. What the step-1 loop must expose (to plug in)
 
-Not implemented here. Step 1 owns these files.
+**Done** (branch feat/fudge-ai-assistant-writes): the registry offers the write tools a role and plan allow (`AI_ASSISTANT_WRITES=false` turns them off), the loop passes `conversationId`, readable 403/410/422/429 errors go back to the model, at most 3 proposals per message, proposals are stored on the `ai-message` (`proposals`) and returned with the reply, and the chat panel and full page render a ConfirmCard under the message. The list below is what was required.
 
 1. **Registry accepts write tools.** Include `writeTools(strapi, () => getActionRunner(strapi))` in the
    registry list, and filter them with the same rule as read tools but at `write` access:

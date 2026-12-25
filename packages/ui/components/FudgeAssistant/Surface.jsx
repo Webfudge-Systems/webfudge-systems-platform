@@ -7,6 +7,8 @@ import { Button } from '../Button'
 import { Badge } from '../Badge'
 import { EmptyState } from '../EmptyState'
 import { Textarea } from '../Textarea'
+import { ConfirmCard } from './ConfirmCard'
+import { confirmService } from './assistantApi'
 import { upgradeHref } from '../PlanGate'
 import { Markdown } from './Markdown'
 import { ASSISTANT_NAME, sourceLabels } from './config'
@@ -37,6 +39,9 @@ function Bubble({ message }) {
   return (
     <div className="max-w-full">
       <Markdown text={message.content} />
+      {(message.proposals || []).map((p) => (
+        <ConfirmCard key={p.proposalId} className="mt-2" proposal={p} service={confirmService} />
+      ))}
       {used.length > 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
           Looked at

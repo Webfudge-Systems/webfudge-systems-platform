@@ -83,7 +83,7 @@ module.exports = (strapi) => {
       const fresh = await strapi.entityService.findOne(CONTACT_UID, contact.id);
       const name = `${contact.firstName} ${contact.lastName}`;
       return {
-        result: { id: contact.id, name, url: `/contacts/${contact.id}` },
+        result: { id: contact.id, name, app: 'crm', url: `/sales/contacts/${contact.id}` },
         undoData: { contactId: contact.id, updatedAt: fresh.updatedAt },
         subject: leadCompanyId ? { type: 'lead_company', id: leadCompanyId } : undefined,
         summary: `Created contact ${name}`,

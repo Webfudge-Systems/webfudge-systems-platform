@@ -12,6 +12,8 @@ const toText = (c) => (typeof c === 'string' ? c : (c || []).map((b) => b.text |
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const pairs = (o) => Object.entries(o || {}).filter(([, v]) => v);
 
+const prepared = (what) => (d) => (d.status === 'awaiting_confirmation' ? `I have prepared that ${what}. Check the card and press Confirm when it looks right, nothing is created until you do.` : d.error ? `I could not prepare that: ${d.error}` : `That ${what} was already confirmed.`);
+
 /** Plain-language summaries so local runs read like the real model, not like JSON. */
 const SUMMARISE = {
   'grow.leads_summary': (d) => {
@@ -27,6 +29,10 @@ const SUMMARISE = {
       : 'Nothing open on your list right now.',
   'invoice.summary': (d) => `You have ${plural(d.invoiceCount, 'invoice')} in that period. ${d.outstandingBalance} is outstanding, and ${plural(d.overdue?.count ?? 0, 'invoice')} (${d.overdue?.amount ?? 0}) ${(d.overdue?.count ?? 0) === 1 ? 'is' : 'are'} overdue.`,
   'invoice.find_invoices': (d) => `I found ${plural(d.total, 'invoice')}.${(d.invoices || []).slice(0, 5).map((i) => `\n- ${i.number} for ${i.customer || 'a customer'}: ${i.balanceDue} due`).join('')}`,
+  'grow.create_lead': prepared('lead'),
+  'grow.create_contact': prepared('contact'),
+  'work.create_task': prepared('task'),
+  'invoice.create_draft': prepared('draft invoice'),
   'org.today': (d) => `Today is ${d.localDate || 'today'}.`,
 };
 
@@ -58,6 +64,12 @@ function mockAssistant(req) {
   if (/how are you|who are you|what are you/.test(q)) return { text: "I'm an AI assistant built into your workspace. I can look through your apps and tell you what is going on. What do you need?" };
   if (/(list|agenda|plan).*(today)|today.*(list|agenda|plan)|what.*(on|for).*today/.test(q)) return pick('work__my_tasks') || { text: 'I cannot see your tasks, but tell me what you want to look at.' };
   if (/invoice|overdue|payment/.test(q)) return pick('invoice__summary') || { text: 'I do not have access to invoices.' };
+  const named = q.match(/(?:add|create|new|make)\s+(?:a\s+)?(lead|task)(?:\s+(?:called|named|for|to))?\s+(.+)/);
+  if (named) {
+    const raw = toText(last?.content).replace(/^\[Context:[^\n]*\]\s*/, '').match(/(?:called|named|for|to)\s+(.+)/i);
+    const title = (raw ? raw[1] : named[2]).replace(/[.!]+$/, '').trim();
+    return named[1] === 'lead' ? pick('grow__create_lead', { companyName: title }) : pick('work__create_task', { name: title });
+  }
   if (/lead|convert/.test(q)) return pick('grow__leads_summary', { days: 30 }) || { text: 'I do not have access to leads.' };
   if (/deal|pipeline/.test(q)) return pick('grow__deals_pipeline') || { text: 'I do not have access to deals.' };
   if (/project/.test(q)) return pick('work__projects_status') || { text: 'I do not have access to projects.' };

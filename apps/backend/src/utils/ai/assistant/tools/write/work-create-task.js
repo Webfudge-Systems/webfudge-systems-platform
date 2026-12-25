@@ -89,7 +89,7 @@ module.exports = (strapi) => {
       const task = await strapi.entityService.create(TASK_UID, { data });
       const fresh = await strapi.entityService.findOne(TASK_UID, task.id);
       return {
-        result: { id: task.id, name: task.name, url: `/tasks/${task.id}` },
+        result: { id: task.id, name: task.name, app: 'pm', url: `/tasks/${task.id}` },
         undoData: { taskId: task.id, updatedAt: fresh.updatedAt },
         subject: { type: 'task', id: task.id },
         summary: `Created task "${task.name}"`,

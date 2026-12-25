@@ -15,6 +15,7 @@
     "role": { "type": "enumeration", "enum": ["user", "assistant"], "required": true },
     "content": { "type": "text", "required": true },
     "sources": { "type": "json" },
+    "proposals": { "type": "json" },
     "language": { "type": "string" },
     "usageCredits": { "type": "integer", "default": 0 }
   }

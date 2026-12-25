@@ -69,7 +69,7 @@ module.exports = (strapi) => ({
     const lead = await strapi.entityService.create(LEAD_UID, { data });
     const fresh = await strapi.entityService.findOne(LEAD_UID, lead.id);
     return {
-      result: { id: lead.id, companyName: lead.companyName, url: `/leads/${lead.id}` },
+      result: { id: lead.id, companyName: lead.companyName, app: 'crm', url: `/sales/lead-companies/${lead.id}` },
       undoData: { leadId: lead.id, updatedAt: fresh.updatedAt },
       subject: { type: 'lead_company', id: lead.id },
       summary: `Created lead "${lead.companyName}"`,

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { getAppUrl } from '@webfudge/utils'
 import { Card } from '../Card'
 import { Button } from '../Button'
 import { Badge } from '../Badge'
@@ -14,10 +15,14 @@ import { Badge } from '../Badge'
  *           ({ status, result, executedAt }) or rejects with an Error that has .message / .status
  * undoWindowMs: how long Undo stays offered after confirming (backend default 24 h)
  */
+const LIVE_STATE = { executed: 'done', rejected: 'cancelled', undone: 'undone', failed: 'failed', executing: 'confirming' }
+const initialState = (p) => (p?.status === 'already_confirmed' ? 'done' : LIVE_STATE[p?.live?.status] || 'ready')
+const recordHref = (r) => (r?.url ? (r.app ? `${getAppUrl(r.app)}${r.url}` : r.url) : null)
+
 export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1000, onStateChange, className }) {
-  const [state, setState] = useState(proposal?.status === 'already_confirmed' ? 'done' : 'ready')
-  const [result, setResult] = useState(proposal?.result || null)
-  const [executedAt, setExecutedAt] = useState(null)
+  const [state, setState] = useState(initialState(proposal))
+  const [result, setResult] = useState(proposal?.live?.result || proposal?.result || null)
+  const [executedAt, setExecutedAt] = useState(proposal?.live?.executedAt ? Date.parse(proposal.live.executedAt) : null)
   const [error, setError] = useState('')
   const [now, setNow] = useState(() => Date.now())
 
@@ -112,8 +117,8 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
       {(effective === 'done' || state === 'undoing') && (
         <div className="mt-4 flex items-center justify-between gap-2 text-sm">
           <span className="text-ink-2">
-            {result?.url ? (
-              <a className="text-accent hover:underline" href={result.url}>
+            {recordHref(result) ? (
+              <a className="text-accent hover:underline" href={recordHref(result)}>
                 {result.invoiceNumber || result.companyName || result.name || 'Open it'}
               </a>
             ) : (
