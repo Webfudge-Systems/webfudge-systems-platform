@@ -38,7 +38,9 @@ function createActionRunner({ store, can, audit = async () => {}, logger = null 
    * @param {string} def.key           "<app>.<object>.<verb>", e.g. "grow.lead.set_ai_score"
    * @param {string} def.label         human label for the queue / audit
    * @param {object|Function} def.permission  { app, module, access } or async (actor, input) → bool
-   * @param {boolean} [def.outbound]   true → needs approval before execute
+   * @param {boolean} [def.outbound]   true → needs approval before execute (it sends something outside the org)
+   * @param {boolean} [def.requiresApproval]  true → queued for a human like an outbound action, but nothing leaves the org
+   *                                   (assistant write tools: the user confirms a card, then it executes)
    * @param {Function} def.execute     async (input, { actor, orgId, record }) → { result?, undoData?, subject?, summary? }
    * @param {Function} [def.undo]      async (undoData, { actor, orgId, record }) → void
    * @param {Function} [def.describe]  (input) → one-line summary for the queue
@@ -111,7 +113,7 @@ function createActionRunner({ store, can, audit = async () => {}, logger = null 
       aiMeta,
     };
 
-    if (def.outbound) {
+    if (def.outbound || def.requiresApproval) {
       const record = await store.create({ ...base, status: STATUS.PENDING });
       await safeAudit({ event: 'proposed', record, actor, summary: `Fudge AI drafted "${record.summary}" for approval` });
       return record;
@@ -158,7 +160,7 @@ function createActionRunner({ store, can, audit = async () => {}, logger = null 
     try {
       const outcome = await runExecute(def, record, actor);
       const done = await store.transition(id, 'executing', { ...outcome, status: STATUS.EXECUTED, executedAt: new Date().toISOString() });
-      await safeAudit({ event: 'approved', record: done, actor, summary: `Approved and sent: ${done.summary}` });
+      await safeAudit({ event: 'approved', record: done, actor, summary: `${def.outbound ? 'Approved and sent' : 'Confirmed'}: ${done.summary}` });
       return done;
     } catch (err) {
       const failed = await store.transition(id, 'executing', { status: STATUS.FAILED, error: String(err.message || err) });
