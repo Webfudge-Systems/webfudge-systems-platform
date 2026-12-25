@@ -153,11 +153,12 @@ export default function SecurityPage() {
   }
 
   return (
-    <div className="min-h-full space-y-4 p-4">
+    <div className="min-h-full space-y-6 p-4 md:p-6">
       <AccountsPageHeader
         title="Security"
         subtitle="Authentication policies, session controls, and access restrictions."
         breadcrumb={[{ label: 'Security', href: '/security' }]}
+        showSearch
       />
 
       {loading ? (
@@ -180,16 +181,18 @@ export default function SecurityPage() {
                 disabled={!canManage || saving}
                 className="space-y-4 rounded-card border border-line bg-white p-4 disabled:opacity-90"
               >
-                <Checkbox
-                  label="Require multi-factor authentication (MFA)"
-                  checked={form.requireMfa}
-                  onChange={(checked) => setField('requireMfa', checked)}
-                />
-                <Checkbox
-                  label="Allow email/password login"
-                  checked={form.allowPasswordLogin}
-                  onChange={(checked) => setField('allowPasswordLogin', checked)}
-                />
+                <div className="flex flex-col gap-3">
+                  <Checkbox
+                    label="Require multi-factor authentication (MFA)"
+                    checked={form.requireMfa}
+                    onChange={(checked) => setField('requireMfa', checked)}
+                  />
+                  <Checkbox
+                    label="Allow email/password login"
+                    checked={form.allowPasswordLogin}
+                    onChange={(checked) => setField('allowPasswordLogin', checked)}
+                  />
+                </div>
                 <Input
                   label="Minimum password length"
                   type="number"

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { clsx } from 'clsx'
-import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown } from 'lucide-react'
+import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
 
 /**
  * Advanced Tabs component with integrated actions, search, and view toggles
@@ -38,6 +38,12 @@ export function TabsWithActions({
   onBulkEditClick,
   bulkEditActive = false,
   bulkEditTitle = 'Bulk edit',
+
+  /** Round icon button that reloads the list; spins while `refreshing`. */
+  showRefresh = false,
+  onRefreshClick,
+  refreshing = false,
+  refreshTitle = 'Refresh',
 
   showColumnVisibility = false,
   onColumnVisibilityClick,
@@ -82,6 +88,7 @@ export function TabsWithActions({
     (showFilter && onFilterClick) ||
     (showBulkEdit && onBulkEditClick) ||
     (showColumnVisibility && onColumnVisibilityClick) ||
+    (showRefresh && onRefreshClick) ||
     (showSort && onSortClick) ||
     showViewToggle
 
@@ -309,6 +316,19 @@ export function TabsWithActions({
         >
           <ListChecks className="h-4 w-4 flex-shrink-0" />
           <span className="hidden lg:inline">{bulkEditTitle}</span>
+        </button>
+      )}
+
+      {showRefresh && onRefreshClick && (
+        <button
+          type="button"
+          onClick={onRefreshClick}
+          disabled={refreshing}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-2 transition-colors duration-200 hover:text-ink hover:bg-canvas-2 disabled:opacity-60"
+          title={refreshTitle}
+          aria-label={refreshTitle}
+        >
+          <RefreshCw className={clsx('h-5 w-5', refreshing && 'animate-spin')} />
         </button>
       )}
 
