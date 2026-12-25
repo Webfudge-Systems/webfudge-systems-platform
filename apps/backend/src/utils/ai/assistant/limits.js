@@ -1,15 +1,18 @@
 'use strict';
 
 /**
- * Fudge AI assistant limits: per-user windows (day, week) on top of the org's monthly pooled
- * credits (utils/ai creditStatus). Windows follow AI_CREDIT_TIMEZONE (default Asia/Kolkata): a day
- * resets at local midnight, a week on Monday 00:00. Counts come from stored rows, no counter table:
- *   messages = ai-message rows with role "user" (written only after the model answered)
- *   credits  = ai-usage rows with feature "assistant.chat"
+ * Fudge AI limits per user, counted in tokens like Claude or ChatGPT (not messages): a short "hi"
+ * costs a few hundred tokens, a question that reads three apps costs thousands. Windows follow
+ * AI_CREDIT_TIMEZONE (default Asia/Kolkata): a day resets at local midnight, a week on Monday 00:00.
+ * Tokens are summed from ai-usage rows (input + output + cache writes) of every AI feature the
+ * user triggered, so chat, drafting and replies share one meter. Work the AI does on its own with
+ * no user (auto replies) is metered against the organization's monthly credits instead.
+ * No counter table: the rows are the truth.
  *
- *   AI_ASSISTANT_DAILY_MESSAGES   default 50
- *   AI_ASSISTANT_WEEKLY_MESSAGES  default 200
- *   AI_ASSISTANT_DAILY_CREDITS    default 40
+ *   AI_ASSISTANT_DAILY_TOKENS   default 200000
+ *   AI_ASSISTANT_WEEKLY_TOKENS  default 1000000
+ *
+ * A call that starts under the limit may finish over it (like Claude): the next one is refused.
  */
 
 const { AiRateLimitedError } = require('@webfudge/ai');
@@ -26,9 +29,8 @@ function num(value, fallback) {
 
 function config(env = process.env) {
   return {
-    dailyMessages: num(env.AI_ASSISTANT_DAILY_MESSAGES, 50),
-    weeklyMessages: num(env.AI_ASSISTANT_WEEKLY_MESSAGES, 200),
-    dailyCredits: num(env.AI_ASSISTANT_DAILY_CREDITS, 40),
+    dailyTokens: num(env.AI_ASSISTANT_DAILY_TOKENS, 200000),
+    weeklyTokens: num(env.AI_ASSISTANT_WEEKLY_TOKENS, 1000000),
   };
 }
 
@@ -78,41 +80,32 @@ function windows(now = new Date(), tz = timeZone()) {
   };
 }
 
-async function sumCredits(strapi, userId, since) {
+async function sumTokens(strapi, userId, since) {
   const rows = await strapi.entityService.findMany(USAGE_UID, {
-    filters: { user: userId, feature: FEATURE, createdAt: { $gte: since.toISOString() } },
-    fields: ['credits'],
-    limit: 5000,
+    filters: { user: userId, createdAt: { $gte: since.toISOString() } },
+    fields: ['inputTokens', 'outputTokens', 'cacheWriteTokens'],
+    limit: 20000,
   });
-  return rows.reduce((s, r) => s + (Number(r.credits) || 0), 0);
+  return rows.reduce((s, r) => s + (Number(r.inputTokens) || 0) + (Number(r.outputTokens) || 0) + (Number(r.cacheWriteTokens) || 0), 0);
 }
 
 /** Usage against the per-user limits. */
 async function userStatus(strapi, { userId, now = new Date(), env = process.env }) {
   const cfg = config(env);
   const w = windows(now, timeZone(env));
-  const countMessages = (since) => strapi.entityService.count(MESSAGE_UID, { filters: { user: userId, role: 'user', createdAt: { $gte: since.toISOString() } } });
-  const [dayMessages, weekMessages, dayCredits] = await Promise.all([countMessages(w.dayStart), countMessages(w.weekStart), sumCredits(strapi, userId, w.dayStart)]);
+  const [day, week] = await Promise.all([sumTokens(strapi, userId, w.dayStart), sumTokens(strapi, userId, w.weekStart)]);
   return {
     timeZone: timeZone(env),
-    day: {
-      resetsAt: w.dayEnd.toISOString(),
-      messages: { used: dayMessages, limit: cfg.dailyMessages },
-      credits: { used: dayCredits, limit: cfg.dailyCredits },
-    },
-    week: {
-      resetsAt: w.weekEnd.toISOString(),
-      messages: { used: weekMessages, limit: cfg.weeklyMessages },
-    },
+    day: { resetsAt: w.dayEnd.toISOString(), tokens: { used: day, limit: cfg.dailyTokens } },
+    week: { resetsAt: w.weekEnd.toISOString(), tokens: { used: week, limit: cfg.weeklyTokens } },
   };
 }
 
-function limitError(window, kind, bucket, resetsAt) {
-  const what = kind === 'credits' ? 'AI usage' : 'messages';
+function limitError(window, bucket, resetsAt) {
   const when = window === 'day' ? 'today' : 'this week';
-  return new AiRateLimitedError(`You have used all your Fudge AI ${what} for ${when}. It resets on ${new Date(resetsAt).toLocaleString('en-IN', { timeZone: timeZone(), dateStyle: 'medium', timeStyle: 'short' })}.`, {
+  return new AiRateLimitedError(`You have used all your Fudge AI usage for ${when}. It resets on ${new Date(resetsAt).toLocaleString('en-IN', { timeZone: timeZone(), dateStyle: 'medium', timeStyle: 'short' })}.`, {
     window,
-    kind,
+    kind: 'tokens',
     limit: bucket.limit,
     used: bucket.used,
     resetsAt,
@@ -121,24 +114,15 @@ function limitError(window, kind, bucket, resetsAt) {
 
 /** First exhausted window as an error, or null. */
 function exceeded(status) {
-  if (status.day.messages.used >= status.day.messages.limit) return limitError('day', 'messages', status.day.messages, status.day.resetsAt);
-  if (status.day.credits.used >= status.day.credits.limit) return limitError('day', 'credits', status.day.credits, status.day.resetsAt);
-  if (status.week.messages.used >= status.week.messages.limit) return limitError('week', 'messages', status.week.messages, status.week.resetsAt);
+  if (status.day.tokens.used >= status.day.tokens.limit) return limitError('day', status.day.tokens, status.day.resetsAt);
+  if (status.week.tokens.used >= status.week.tokens.limit) return limitError('week', status.week.tokens, status.week.resetsAt);
   return null;
 }
 
-/** Throws AiRateLimitedError (429) when a per-user window is used up. */
+/** Throws AiRateLimitedError (429) when a per-user window is used up. Cheap enough to run before every model call. */
 async function enforce(strapi, opts) {
   const err = exceeded(await userStatus(strapi, opts));
   if (err) throw err;
 }
 
-/** Credits-only check, cheap enough to run before every model call of a loop. */
-async function enforceCredits(strapi, { userId, now = new Date(), env = process.env }) {
-  const cfg = config(env);
-  const w = windows(now, timeZone(env));
-  const used = await sumCredits(strapi, userId, w.dayStart);
-  if (used >= cfg.dailyCredits) throw limitError('day', 'credits', { used, limit: cfg.dailyCredits }, w.dayEnd.toISOString());
-}
-
-module.exports = { FEATURE, MESSAGE_UID, config, timeZone, zoneParts, localMidnight, windows, userStatus, exceeded, enforce, enforceCredits };
+module.exports = { FEATURE, MESSAGE_UID, config, timeZone, zoneParts, localMidnight, windows, userStatus, exceeded, enforce };

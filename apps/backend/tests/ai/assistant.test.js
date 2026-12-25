@@ -6,7 +6,7 @@
  *
  * Covers: tool lists filtered by subscription and role, a full tool round trip with audit and usage
  * rows, forged tool calls, org isolation, private deals and projects, own-tasks-only, invoice totals,
- * the read-only guarantee, prompt-injection wrapping, day / week / credit limits, Free plan, chat
+ * the read-only guarantee, prompt-injection wrapping, day / week token limits, Free plan, chat
  * privacy and deletion, input validation, and the day / week window maths.
  */
 
@@ -34,7 +34,7 @@ Object.assign(process.env, {
   AI_ENABLED: 'true',
   AI_PROVIDER: 'mock',
 });
-for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_CREDIT_USD', 'AI_MIN_CREDITS_PER_CALL', 'AI_ASSISTANT_DAILY_MESSAGES', 'AI_ASSISTANT_WEEKLY_MESSAGES', 'AI_ASSISTANT_DAILY_CREDITS']) delete process.env[k];
+for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_CREDIT_USD', 'AI_MIN_CREDITS_PER_CALL', 'AI_ASSISTANT_DAILY_TOKENS', 'AI_ASSISTANT_WEEKLY_TOKENS']) delete process.env[k];
 process.env.AI_EMBEDDINGS_PROVIDER = 'hash';
 
 let app;
@@ -196,7 +196,7 @@ test('a question runs a tool, the answer is stored, audited and metered', async 
   assert.equal(d.reply, 'You had 5 leads and 1 converted.');
   assert.deepEqual(d.sources, ['grow.leads_summary']);
   assert.ok(d.conversationId);
-  assert.ok(d.meter.day.messages.used >= 1, 'the message counts against the day');
+  assert.ok(d.meter.day.tokens.used > 0, 'the tokens count against the day');
 
   const { json } = toolData(p, 1);
   assert.equal(json.created, 5); // the 60-day-old lead is outside the range, org B's lead is not ours
@@ -319,7 +319,8 @@ test('mock provider end to end (AI_PROVIDER=mock)', async () => {
   aiUtils.setProvider(createMockProvider({ respond: mockRespond }));
   const res = await chat('A', 'How many leads converted?');
   assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.match(res.body.data.reply, /Here is what I found \(mock model\)/);
+  assert.match(res.body.data.reply, /new leads?/i);
+  assert.ok(!/[{}"]/.test(res.body.data.reply), 'a human answer, not JSON');
   assert.deepEqual(res.body.data.sources, ['grow.leads_summary']);
 });
 
@@ -329,29 +330,28 @@ test('language fallback reaches the system prompt', async () => {
   assert.match(p.calls[0].system, /reply in Hindi/);
 });
 
-test('daily message limit: the next message gets 429 with the reset time', async () => {
-  process.env.AI_ASSISTANT_DAILY_MESSAGES = '2';
+test('daily token limit: the next message gets 429 with the reset time', async () => {
+  process.env.AI_ASSISTANT_DAILY_TOKENS = '50';
   try {
-    script('one', 'two', 'three');
-    assert.equal((await chat('L1', 'a')).status, 200);
-    assert.equal((await chat('L1', 'b')).status, 200);
-    const third = await chat('L1', 'c');
-    assert.equal(third.status, 429);
-    assert.equal(third.body.error.details.code, 'AI_RATE_LIMITED');
-    assert.equal(third.body.error.details.window, 'day');
-    assert.equal(third.body.error.details.kind, 'messages');
-    assert.ok(new Date(third.body.error.details.resetsAt) > new Date());
+    script('one', 'two');
+    assert.equal((await chat('L1', 'a')).status, 200); // starts under the limit, may finish over it
+    const second = await chat('L1', 'b');
+    assert.equal(second.status, 429);
+    assert.equal(second.body.error.details.code, 'AI_RATE_LIMITED');
+    assert.equal(second.body.error.details.window, 'day');
+    assert.equal(second.body.error.details.kind, 'tokens');
+    assert.ok(new Date(second.body.error.details.resetsAt) > new Date());
     const m = await api('GET', '/ai/assistant/meter', as('L1'));
-    assert.equal(m.body.data.day.messages.used, 2);
-    assert.equal(m.body.data.day.messages.limit, 2);
+    assert.ok(m.body.data.day.tokens.used >= 50);
+    assert.equal(m.body.data.day.tokens.limit, 50);
     assert.equal(m.body.data.month.allowance, 200);
   } finally {
-    delete process.env.AI_ASSISTANT_DAILY_MESSAGES;
+    delete process.env.AI_ASSISTANT_DAILY_TOKENS;
   }
 });
 
-test('weekly message limit', async () => {
-  process.env.AI_ASSISTANT_WEEKLY_MESSAGES = '1';
+test('weekly token limit', async () => {
+  process.env.AI_ASSISTANT_WEEKLY_TOKENS = '50';
   try {
     script('one', 'two');
     assert.equal((await chat('L2', 'a')).status, 200);
@@ -359,21 +359,25 @@ test('weekly message limit', async () => {
     assert.equal(second.status, 429);
     assert.equal(second.body.error.details.window, 'week');
   } finally {
-    delete process.env.AI_ASSISTANT_WEEKLY_MESSAGES;
+    delete process.env.AI_ASSISTANT_WEEKLY_TOKENS;
   }
 });
 
-test('daily credit limit blocks the next message and is checked before each model call', async () => {
-  process.env.AI_ASSISTANT_DAILY_CREDITS = '1';
-  try {
-    script('one', 'two');
-    assert.equal((await chat('L3', 'a')).status, 200); // 1 credit minimum per call
-    const second = await chat('L3', 'b');
-    assert.equal(second.status, 429);
-    assert.equal(second.body.error.details.kind, 'credits');
-  } finally {
-    delete process.env.AI_ASSISTANT_DAILY_CREDITS;
-  }
+test('usage is counted in tokens: a greeting costs far less than a question that reads data', async () => {
+  const { createMockProvider } = require('@webfudge/ai');
+  const { mockRespond } = require('../../src/utils/ai/mock-responder');
+  aiUtils.setProvider(createMockProvider({ respond: mockRespond }));
+  const used = async () => (await api('GET', '/ai/assistant/meter', as('L3'))).body.data.day.tokens.used;
+  const before = await used();
+  const hi = await chat('L3', 'hi');
+  assert.equal(hi.status, 200, JSON.stringify(hi.body));
+  assert.match(hi.body.data.reply, /^Hi!/);
+  assert.deepEqual(hi.body.data.sources, [], 'a greeting needs no tool');
+  const afterHi = await used();
+  await chat('L3', 'How many leads converted?');
+  const afterQuestion = await used();
+  assert.ok(afterHi > before, 'even a hello costs tokens');
+  assert.ok(afterQuestion - afterHi > afterHi - before, 'a data question costs more than a hello');
 });
 
 test('Free plan (no AI credits) gets the upgrade error before any model call', async () => {

@@ -6,18 +6,34 @@ import { invoicesApi } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { money, fmtDate } from '../lib/format'
 import { INVOICE_SITE } from '../lib/site'
+import { FudgeAssistantPage, HomeModeToggle, useHomeMode } from '@webfudge/ui'
 import { Page, PageHeader, Kpi, Card, Button, StatusPill, ErrorNote, Empty } from '../components/ui'
 
 export default function HomePage() {
+  const { mode, setMode, available: aiAvailable } = useHomeMode()
   const { data, error, loading } = useApi(() => invoicesApi.list({ sort: 'createdAt:desc', 'pagination[pageSize]': 500 }), [])
   const all = data?.data || []
   const today = new Date().toISOString().slice(0, 10)
   const live = all.filter((i) => !['DRAFT', 'CANCELLED'].includes(i.status))
   const sum = (arr, f) => arr.reduce((s, x) => s + Number(f(x) || 0), 0)
   const overdue = live.filter((i) => Number(i.balanceDue) > 0 && i.dueDate && i.dueDate < today)
+  const actions = (
+    <>
+      <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
+      <Link href="/invoices/new"><Button><Plus className="h-4 w-4" />New invoice</Button></Link>
+    </>
+  )
+  if (mode === 'ai') {
+    return (
+      <Page>
+        <PageHeader title={INVOICE_SITE.name} subtitle="Ask Fudge AI about your billing." actions={actions} />
+        <FudgeAssistantPage app="invoice" />
+      </Page>
+    )
+  }
   return (
     <Page>
-      <PageHeader title={INVOICE_SITE.name} subtitle="Where your billing stands today." actions={<Link href="/invoices/new"><Button><Plus className="h-4 w-4" />New invoice</Button></Link>} />
+      <PageHeader title={INVOICE_SITE.name} subtitle="Where your billing stands today." actions={actions} />
       <ErrorNote error={error} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Outstanding" value={money(sum(live, (i) => i.balanceDue))} hint={`${live.filter((i) => Number(i.balanceDue) > 0).length} open invoices`} />
