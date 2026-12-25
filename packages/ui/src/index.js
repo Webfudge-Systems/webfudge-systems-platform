@@ -135,6 +135,8 @@ export {
   refreshSaasAccess,
   upgradeHref,
   AiApprovalQueue,
+  FudgeAssistant,
+  ASSISTANT_NAME,
   WorkspaceProfileView,
   entityInfoLabelClass,
   InfoSection,

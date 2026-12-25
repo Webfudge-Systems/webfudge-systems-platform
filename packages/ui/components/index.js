@@ -115,6 +115,7 @@ export { FileField } from './FileField';
 export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';
 export { AiApprovalQueue } from './AiApprovalQueue';
+export { FudgeAssistant, ASSISTANT_NAME } from './FudgeAssistant';
 export { WorkspaceProfileView } from './WorkspaceProfileView';
 export {
   entityInfoLabelClass,

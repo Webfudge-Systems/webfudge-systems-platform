@@ -178,7 +178,7 @@ async function runToolLoop(client, o = {}) {
       const key = tool ? tool.key : call.name;
       if (ok) used.add(key);
       calls.push({ key, ok, ms: Date.now() - started, step });
-      if (o.onToolCall) await o.onToolCall({ key, ok, ms: Date.now() - started, step, input: call.input });
+      if (o.onToolCall) await o.onToolCall({ key, ok, ms: Date.now() - started, step, input: call.input, result: body });
       results.push({ type: 'tool_result', tool_use_id: call.id, content: serializeResult(key, body, maxChars), ...(ok ? {} : { is_error: true }) });
     }
     messages.push({ role: 'user', content: results });
