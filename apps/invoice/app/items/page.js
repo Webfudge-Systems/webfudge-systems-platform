@@ -1,15 +1,16 @@
 'use client'
 
 import ResourcePage from '../../components/ResourcePage'
+import { NameCell } from '../../components/shared'
 import { itemsApi } from '../../lib/api'
 import { money } from '../../lib/format'
 
 const columns = [
-  { key: 'name', label: 'Item', render: (r) => <span className="font-medium">{r.name}</span> },
+  { key: 'name', label: 'Item', render: (_, r) => <NameCell title={r.name} subtitle={r.sku} /> },
   { key: 'type', label: 'Type' },
   { key: 'hsnSac', label: 'HSN/SAC' },
-  { key: 'rate', label: 'Rate', align: 'right', render: (r) => money(r.rate) },
-  { key: 'taxRate', label: 'Tax', align: 'right', render: (r) => `${Number(r.taxRate || 0)}%` },
+  { key: 'rate', label: 'Rate', render: (v) => <span className="tabular-nums">{money(v)}</span> },
+  { key: 'taxRate', label: 'Tax', render: (v) => `${Number(v || 0)}%` },
 ]
 const fields = [
   { key: 'name', label: 'Name', wide: true },

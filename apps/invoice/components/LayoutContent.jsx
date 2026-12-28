@@ -20,7 +20,7 @@ export default function LayoutContent({ children }) {
   return (
     <WorkspaceLayoutContent
       sidebar={InvoiceSidebar}
-      sidebarBehavior="collapse"
+      sidebarBehavior="hide"
       sidebarBranding={{
         logoPath: INVOICE_SITE.logoPath,
         productName: INVOICE_SITE.name,
