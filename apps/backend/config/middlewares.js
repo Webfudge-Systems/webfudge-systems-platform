@@ -6,6 +6,7 @@ const localOrigins = [
   'http://localhost:3007', // CRM
   'http://localhost:3008', // Invest (internal only)
   'http://localhost:3009', // Connect (SaaS only)
+  'http://localhost:3010', // Invoice (SaaS only)
   'http://localhost:3011', // Ads (SaaS only)
 ];
 
