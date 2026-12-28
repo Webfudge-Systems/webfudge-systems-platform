@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Select, SelectField } from '@webfudge/ui'
+import { Button, FormSectionCard, Input, Select, SelectField, Textarea } from '@webfudge/ui'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2 } from 'lucide-react'
 import { customersApi, itemsApi, invoicesApi, settingsApi } from '../lib/api'
 import { computeTotals, money, today, addDays } from '../lib/format'
-import { Button, Card, ErrorNote, Field, inputCls } from './ui'
+import { Notice, RowAction } from './shared'
 
 const blankLine = (taxRate = 0) => ({ description: '', quantity: 1, rate: 0, taxRate, hsnSac: '' })
 
@@ -78,79 +78,83 @@ export default function InvoiceForm({ invoice }) {
   }
 
   const cur = f.currency || 'INR'
+  const bind = (k) => ({ value: f[k] || '', onChange: (e) => set(k, e.target.value) })
   return (
-    <div className="space-y-5">
-      <ErrorNote error={error} />
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <h2 className="mb-3 text-sm font-semibold">Bill to</h2>
-          <div className="mb-3">
-            <Field label="Pick a saved customer">
-              <SelectField className={inputCls} defaultValue="" onChange={(e) => pickCustomer(e.target.value)}>
-                <option value="">Select customer…</option>
-                {customers.map((c) => <option key={c.id} value={c.id}>{c.company || c.name}{c.company && c.name ? ` — ${c.name}` : ''}</option>)}
-              </SelectField>
-            </Field>
+    <div className="space-y-6">
+      <Notice error={error} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <FormSectionCard title="Bill to" description="Pick a saved customer or type the details." cardClassName="lg:col-span-2">
+          <div className="space-y-4">
+            <SelectField label="Saved customer" defaultValue="" onChange={(e) => pickCustomer(e.target.value)} placeholder="Select customer…">
+              <option value="">Select customer…</option>
+              {customers.map((c) => <option key={c.id} value={c.id}>{c.company || c.name}{c.company && c.name ? ` — ${c.name}` : ''}</option>)}
+            </SelectField>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input label="Contact name" {...bind('billToName')} />
+              <Input label="Company" {...bind('billToCompany')} />
+              <Input label="Email" type="email" {...bind('billToEmail')} />
+              <Input label="GSTIN" {...bind('billToGstin')} />
+              <div className="sm:col-span-2"><Textarea label="Address" rows={2} {...bind('billToAddress')} /></div>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Contact name"><input className={inputCls} value={f.billToName || ''} onChange={(e) => set('billToName', e.target.value)} /></Field>
-            <Field label="Company"><input className={inputCls} value={f.billToCompany || ''} onChange={(e) => set('billToCompany', e.target.value)} /></Field>
-            <Field label="Email"><input type="email" className={inputCls} value={f.billToEmail || ''} onChange={(e) => set('billToEmail', e.target.value)} /></Field>
-            <Field label="GSTIN"><input className={inputCls} value={f.billToGstin || ''} onChange={(e) => set('billToGstin', e.target.value)} /></Field>
-            <div className="col-span-2"><Field label="Address"><textarea rows={2} className={inputCls} value={f.billToAddress || ''} onChange={(e) => set('billToAddress', e.target.value)} /></Field></div>
+        </FormSectionCard>
+        <FormSectionCard title="Details" description="Type, dates and currency.">
+          <div className="space-y-4">
+            <Select label="Document" value={f.documentType} onChange={(v) => set('documentType', v)} options={['INVOICE', 'PROFORMA_INVOICE', 'CREDIT_NOTE'].map((d) => ({ value: d, label: d.replace('_', ' ') }))} allowEmpty={false} />
+            <Input label="Invoice date" type="date" {...bind('invoiceDate')} />
+            <Input label="Due date" type="date" {...bind('dueDate')} />
+            <Input label="Currency" value={f.currency || ''} onChange={(e) => set('currency', e.target.value.toUpperCase())} />
           </div>
-        </Card>
-        <Card>
-          <h2 className="mb-3 text-sm font-semibold">Details</h2>
-          <div className="space-y-3">
-            <Field label="Document"><Select value={f.documentType} onChange={(v) => set('documentType', v)} options={[...(['INVOICE', 'PROFORMA_INVOICE', 'CREDIT_NOTE']).map((d) => ({ value: d, label: d.replace('_', ' ') }))]} allowEmpty={false} /></Field>
-            <Field label="Invoice date"><input type="date" className={inputCls} value={f.invoiceDate || ''} onChange={(e) => set('invoiceDate', e.target.value)} /></Field>
-            <Field label="Due date"><input type="date" className={inputCls} value={f.dueDate || ''} onChange={(e) => set('dueDate', e.target.value)} /></Field>
-            <Field label="Currency"><input className={inputCls} value={f.currency || ''} onChange={(e) => set('currency', e.target.value.toUpperCase())} /></Field>
-          </div>
-        </Card>
+        </FormSectionCard>
       </div>
 
-      <Card>
-        <h2 className="mb-3 text-sm font-semibold">Line items</h2>
-        <div className="space-y-2">
-          <div className="hidden grid-cols-12 gap-2 text-xs uppercase tracking-wide text-ink-3 md:grid"><span className="col-span-5">Description</span><span className="col-span-2">HSN/SAC</span><span>Qty</span><span className="col-span-2">Rate</span><span>Tax %</span><span /></div>
+      <FormSectionCard title="Line items" description="What you are billing for. Tax is worked out per line.">
+        <div className="space-y-3">
+          <div className="hidden grid-cols-12 gap-3 text-xs font-medium text-ink-2 md:grid"><span className="col-span-4">Description</span><span className="col-span-2">HSN/SAC</span><span className="col-span-1">Qty</span><span className="col-span-2">Rate</span><span className="col-span-2">Tax %</span><span /></div>
           {f.lineItems.map((l, i) => (
-            <div key={i} className="grid grid-cols-12 items-center gap-2">
-              <div className="col-span-12 md:col-span-5">
-                <input className={inputCls} placeholder="Description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} aria-label="Description" />
-                {items.length > 0 && <Select value={''} onChange={(v) => pickItem(i, v)} options={[...(items).map((it) => ({ value: it.id, label: it.name }))]} placeholder='Fill from saved item…' aria-label="Fill from item" />}
+            <div key={i} className="grid grid-cols-12 items-start gap-3">
+              <div className="col-span-12 space-y-2 md:col-span-4">
+                <Input placeholder="Description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} aria-label="Description" />
+                {items.length > 0 && <Select value="" onChange={(v) => pickItem(i, v)} options={items.map((it) => ({ value: it.id, label: it.name }))} placeholder="Fill from saved item…" aria-label="Fill from item" />}
               </div>
-              <input className={`${inputCls} col-span-4 md:col-span-2`} placeholder="HSN/SAC" value={l.hsnSac || ''} onChange={(e) => setLine(i, { hsnSac: e.target.value })} aria-label="HSN or SAC" />
-              <input type="number" min="0" step="any" className={`${inputCls} col-span-2 md:col-span-1`} value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} aria-label="Quantity" />
-              <input type="number" min="0" step="any" className={`${inputCls} col-span-3 md:col-span-2`} value={l.rate} onChange={(e) => setLine(i, { rate: e.target.value })} aria-label="Rate" />
-              <input type="number" min="0" step="any" className={`${inputCls} col-span-2 md:col-span-1`} value={l.taxRate} onChange={(e) => setLine(i, { taxRate: e.target.value })} aria-label="Tax percent" />
-              <button type="button" aria-label="Remove line" disabled={f.lineItems.length === 1} onClick={() => setF((x) => ({ ...x, lineItems: x.lineItems.filter((_, j) => j !== i) }))} className="col-span-1 justify-self-end rounded p-2 text-ink-3 hover:text-red-600 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+              <Input containerClassName="col-span-6 md:col-span-2" placeholder="HSN/SAC" value={l.hsnSac || ''} onChange={(e) => setLine(i, { hsnSac: e.target.value })} aria-label="HSN or SAC" />
+              <Input containerClassName="col-span-3 md:col-span-1" type="number" min="0" step="any" value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} aria-label="Quantity" />
+              <Input containerClassName="col-span-3 md:col-span-2" type="number" min="0" step="any" value={l.rate} onChange={(e) => setLine(i, { rate: e.target.value })} aria-label="Rate" />
+              <Input containerClassName="col-span-6 md:col-span-2" type="number" min="0" step="any" value={l.taxRate} onChange={(e) => setLine(i, { taxRate: e.target.value })} aria-label="Tax percent" />
+              <div className="col-span-6 flex justify-end md:col-span-1">
+                <RowAction label="Remove line" icon={Trash2} danger disabled={f.lineItems.length === 1} onClick={() => setF((x) => ({ ...x, lineItems: x.lineItems.filter((_, j) => j !== i) }))} />
+              </div>
             </div>
           ))}
         </div>
-        <Button variant="secondary" className="mt-3" onClick={() => setF((x) => ({ ...x, lineItems: [...x.lineItems, blankLine(Number(x.taxRate || 0))] }))}><Plus className="h-4 w-4" />Add line</Button>
-        <div className="mt-5 flex justify-end">
-          <dl className="w-full max-w-xs space-y-1.5 text-sm">
-            <div className="flex justify-between"><dt className="text-ink-3">Subtotal</dt><dd>{money(totals.subtotal, cur)}</dd></div>
-            <div className="flex items-center justify-between gap-3"><dt className="text-ink-3">Discount</dt><dd><input type="number" min="0" step="any" className={`${inputCls} w-28 text-right`} value={f.discount} onChange={(e) => set('discount', e.target.value)} aria-label="Discount amount" /></dd></div>
-            <div className="flex justify-between"><dt className="text-ink-3">{f.taxLabel || 'Tax'}</dt><dd>{money(totals.tax, cur)}</dd></div>
-            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd>{money(totals.total, cur)}</dd></div>
+        <Button variant="secondary" rounded="pill" className="mt-4" onClick={() => setF((x) => ({ ...x, lineItems: [...x.lineItems, blankLine(Number(x.taxRate || 0))] }))}><Plus className="h-4 w-4" />Add line</Button>
+        <div className="mt-6 flex justify-end">
+          <dl className="w-full max-w-xs space-y-2 text-sm">
+            <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular-nums">{money(totals.subtotal, cur)}</dd></div>
+            <div className="flex items-center justify-between gap-3"><dt className="text-ink-2">Discount</dt><dd><Input containerClassName="w-32" type="number" min="0" step="any" className="text-right" value={f.discount} onChange={(e) => set('discount', e.target.value)} aria-label="Discount amount" /></dd></div>
+            <div className="flex justify-between"><dt className="text-ink-2">{f.taxLabel || 'Tax'}</dt><dd className="tabular-nums">{money(totals.tax, cur)}</dd></div>
+            <div className="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink"><dt>Total</dt><dd className="tabular-nums">{money(totals.total, cur)}</dd></div>
           </dl>
         </div>
-      </Card>
+      </FormSectionCard>
 
-      <Card>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Field label="Notes"><textarea rows={3} className={inputCls} value={f.notes || ''} onChange={(e) => set('notes', e.target.value)} /></Field>
-          <Field label="Terms and conditions"><textarea rows={3} className={inputCls} value={f.termsAndConditions || ''} onChange={(e) => set('termsAndConditions', e.target.value)} /></Field>
+      <FormSectionCard title="Notes and terms" description="Printed at the bottom of the invoice.">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Textarea label="Notes" rows={3} {...bind('notes')} />
+          <Textarea label="Terms and conditions" rows={3} {...bind('termsAndConditions')} />
         </div>
-      </Card>
+      </FormSectionCard>
 
       <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
-        <Button variant="secondary" disabled={saving} onClick={() => save(false)}>{editing ? 'Save changes' : 'Save draft'}</Button>
-        {!editing && <Button disabled={saving || !f.billToEmail} onClick={() => save(true)} title={f.billToEmail ? '' : 'Add a customer email to send'}>Save and send</Button>}
+        <Button variant="secondary" rounded="pill" onClick={() => router.back()}>Cancel</Button>
+        {editing ? (
+          <Button rounded="pill" disabled={saving} onClick={() => save(false)}>Save changes</Button>
+        ) : (
+          <>
+            <Button variant="secondary" rounded="pill" disabled={saving} onClick={() => save(false)}>Save draft</Button>
+            <Button rounded="pill" disabled={saving || !f.billToEmail} onClick={() => save(true)} title={f.billToEmail ? '' : 'Add a customer email to send'}>Save and send</Button>
+          </>
+        )}
       </div>
     </div>
   )

@@ -1,12 +1,12 @@
 'use client'
 
 import ResourcePage from '../../components/ResourcePage'
+import { NameCell } from '../../components/shared'
 import { customersApi } from '../../lib/api'
 
 const columns = [
-  { key: 'name', label: 'Name', render: (r) => <span className="font-medium">{r.name}</span> },
+  { key: 'name', label: 'Name', render: (_, r) => <NameCell title={r.name || r.company || '—'} subtitle={r.email} /> },
   { key: 'company', label: 'Company' },
-  { key: 'email', label: 'Email' },
   { key: 'phone', label: 'Phone' },
   { key: 'gstin', label: 'GSTIN' },
 ]
