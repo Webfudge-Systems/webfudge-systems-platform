@@ -1,7 +1,7 @@
 export function money(value, currency = 'INR') {
   const n = Number(value || 0)
   try {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(n)
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)
   } catch {
     return `${currency} ${n.toFixed(2)}`
   }
@@ -20,13 +20,14 @@ export const addDays = (date, days) => {
   return d.toISOString().slice(0, 10)
 }
 
-export const STATUS_STYLE = {
-  DRAFT: 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300',
-  SENT: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
-  PARTIAL: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-  PAID: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  OVERDUE: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
-  CANCELLED: 'bg-neutral-100 text-neutral-500 line-through dark:bg-neutral-800 dark:text-neutral-400',
+/** [label, Badge variant] per invoice status. */
+export const INVOICE_STATUS = {
+  DRAFT: ['Draft', 'default'],
+  SENT: ['Sent', 'info'],
+  PARTIAL: ['Partly paid', 'warning'],
+  PAID: ['Paid', 'success'],
+  OVERDUE: ['Overdue', 'danger'],
+  CANCELLED: ['Cancelled', 'default'],
 }
 export const STATUS_LABEL = { DRAFT: 'Draft', SENT: 'Sent', PARTIAL: 'Partly paid', PAID: 'Paid', OVERDUE: 'Overdue', CANCELLED: 'Cancelled' }
 

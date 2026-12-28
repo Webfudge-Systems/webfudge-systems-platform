@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, params } = {}) {
+export async function request(path, { method = 'GET', body, params } = {}) {
   const token = authService.getToken()
   const qs = params
     ? '?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)])).toString()
