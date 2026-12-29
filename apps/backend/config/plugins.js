@@ -1,3 +1,23 @@
+// Upload allowlist: only the file kinds the apps actually take (images, video, audio, documents,
+// spreadsheets, archives). Scripts, executables and SVG (can carry script) are refused by detected
+// type, so a "selfie.jpg.php" is rejected even though its name ends in .jpg.
+const uploadSecurity = {
+  allowedTypes: [
+    'image/*', 'video/*', 'audio/*',
+    'application/pdf', 'text/plain', 'text/csv', 'text/markdown',
+    'application/json', 'application/zip',
+    'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.*',
+    'application/octet-stream',
+  ],
+  deniedTypes: [
+    'image/svg+xml', 'text/html', 'application/xhtml+xml', 'text/javascript', 'application/javascript',
+    'application/x-httpd-php', 'application/x-php', 'text/x-php', 'application/x-sh', 'application/x-msdownload',
+    'application/x-executable', 'application/x-dosexec',
+  ],
+};
+const uploadSizeLimit = 200 * 1024 * 1024; // ads video uploads go up to 200 MB
+
 module.exports = ({ env }) => ({
   // Keep users-permissions enabled for user model, but use custom auth
   'users-permissions': {
@@ -12,6 +32,8 @@ module.exports = ({ env }) => ({
   upload: env('AWS_S3_BUCKET')
     ? {
         config: {
+          sizeLimit: uploadSizeLimit,
+          security: uploadSecurity,
           provider: 'aws-s3',
           providerOptions: {
             baseUrl: env('CDN_URL'),
@@ -34,5 +56,5 @@ module.exports = ({ env }) => ({
           },
         },
       }
-    : { config: { sizeLimit: 200 * 1024 * 1024 } },
+    : { config: { sizeLimit: uploadSizeLimit, security: uploadSecurity } },
 });

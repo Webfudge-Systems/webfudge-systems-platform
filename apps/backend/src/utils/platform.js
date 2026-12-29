@@ -11,7 +11,7 @@
 
 const MODES = ['internal', 'saas'];
 
-// Kept only so the existing internal deployment does not break if JWT_SECRET was never set.
+// Development and test only. Production refuses to start without JWT_SECRET.
 const LEGACY_FALLBACK_JWT_SECRET = 'myJwtSecret123456789012345678901234567890';
 
 function platformMode() {
@@ -32,8 +32,9 @@ function jwtSecret() {
   if (isSaas()) {
     throw new Error('JWT_SECRET must be set when PLATFORM_MODE=saas');
   }
+  // The fallback is public in the repo, so anyone could forge a login token with it. Never use it in production.
   if (process.env.NODE_ENV === 'production') {
-    console.warn('⚠️ JWT_SECRET is not set — using the legacy fallback secret. Set JWT_SECRET on this service.');
+    throw new Error('JWT_SECRET must be set in production (the built-in development fallback is public).');
   }
   return LEGACY_FALLBACK_JWT_SECRET;
 }
