@@ -112,7 +112,7 @@ export { AccessDeniedPanel } from './AccessDeniedPanel';
 export { WorkspaceLayoutContent } from './WorkspaceLayoutContent';
 export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS } from './SidebarNav';
 export { FileField } from './FileField';
-export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps } from './SaasAccessGate';
+export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps, useSaasFeatureOffered } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';
 export { AiApprovalQueue } from './AiApprovalQueue';
 export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, useHomeMode, useAssistantUsage, ASSISTANT_NAME } from './FudgeAssistant';

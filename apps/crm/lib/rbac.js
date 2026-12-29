@@ -13,6 +13,7 @@ export const CRM_ROUTE_MODULES = [
   { prefix: '/analytics', module: 'analytics' }, // also covers /analytics/ad-attribution (G24)
   { prefix: '/settings', module: 'settings' },
   { prefix: '/sales/cadences', module: 'leads' }, // G14
+  { prefix: '/sales/find-leads', module: 'leads' },
   { prefix: '/book/', module: 'dashboard' }, // G14 public booking pages (rendered outside the app shell)
 ]
 

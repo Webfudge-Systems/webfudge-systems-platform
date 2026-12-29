@@ -1,0 +1,114 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_prospects",
+  "info": {
+    "singularName": "prospect",
+    "pluralName": "prospects",
+    "displayName": "Prospect",
+    "description": "Find leads: a found company, kept out of the CRM until someone adds it"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "orgKey": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "kind": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "website": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "address": {
+      "type": "text"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "employees": {
+      "type": "string"
+    },
+    "description": {
+      "type": "text"
+    },
+    "linkedIn": {
+      "type": "string"
+    },
+    "placeId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "found",
+        "looking",
+        "contact_found",
+        "person_found",
+        "no_contact",
+        "added",
+        "dismissed"
+      ],
+      "default": "found",
+      "required": true
+    },
+    "lookingSince": {
+      "type": "datetime"
+    },
+    "personName": {
+      "type": "string"
+    },
+    "personTitle": {
+      "type": "string"
+    },
+    "personLinkedIn": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "contactCheckedAt": {
+      "type": "datetime"
+    },
+    "removedReason": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "lastFoundAt": {
+      "type": "datetime"
+    },
+    "leadCompanyId": {
+      "type": "integer"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

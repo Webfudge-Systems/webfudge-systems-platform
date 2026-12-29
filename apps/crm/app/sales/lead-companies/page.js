@@ -1124,7 +1124,7 @@ export default function LeadCompaniesPage() {
         key: 'source',
         visibilityKey: 'source',
         label: 'SOURCE',
-        render: (_, company) => <TableCellSource value={company.source} />,
+        render: (_, company) => <TableCellSource value={company.source && sourceLabel(company.source)} />,
       },
       {
         key: 'segment',
@@ -1445,7 +1445,7 @@ export default function LeadCompaniesPage() {
         },
       },
     ],
-    [router, commentComposerMenu, commentCountsByCompanyId, nextConnectReasonCountsByCompanyId, openCommentComposer, handleStatusUpdate, loadingActions, statusFilterOptions]
+    [router, commentComposerMenu, commentCountsByCompanyId, nextConnectReasonCountsByCompanyId, openCommentComposer, handleStatusUpdate, loadingActions, statusFilterOptions, sourceLabel]
   );
 
   const visibleTableColumns = useMemo(() => {

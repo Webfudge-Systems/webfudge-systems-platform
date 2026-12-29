@@ -1,0 +1,66 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_lead_credit_entries",
+  "info": {
+    "singularName": "lead-credit-entry",
+    "pluralName": "lead-credit-entries",
+    "displayName": "Lead Credit Entry",
+    "description": "Find leads: one search or contact lookup, its credit and what it cost us"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "search",
+        "contact"
+      ],
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "charged",
+        "returned"
+      ],
+      "default": "pending",
+      "required": true
+    },
+    "meterKey": {
+      "type": "string"
+    },
+    "credits": {
+      "type": "integer",
+      "default": 0
+    },
+    "reservedMicro": {
+      "type": "integer",
+      "default": 0
+    },
+    "costMicro": {
+      "type": "integer",
+      "default": 0
+    },
+    "prospectId": {
+      "type": "integer"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

@@ -49,11 +49,12 @@ export function usePlan(app) {
 export function usePlanFeature(key) {
   const ctx = useContext(AppAccessContext)
   const app = String(key).split('.')[0]
-  if (!IS_SAAS_PLATFORM) return { ready: true, allowed: true, app, feature: { label: key } }
+  if (!IS_SAAS_PLATFORM) return { ready: true, allowed: true, known: true, app, feature: { label: key } }
   const def = ctx?.features?.[key] || { app, tier: 'business', label: key }
   const access = ctx?.apps?.[def.app]
   return {
     ready: ctx != null,
+    known: Boolean(ctx?.features?.[key]), // false when the API does not offer this feature to the organization
     allowed: Boolean(access && access.access !== 'locked' && access.features?.includes(key)),
     app: def.app,
     feature: def,
