@@ -3,10 +3,10 @@
 /**
  * Find leads (Fudge Grow, SaaS only): switches, limits and the lead source. See docs/FIND_LEADS_PLAN.md.
  *
- * PROSPECTING_ENABLED=true          master switch (default off)
- * PROSPECTING_ORG_IDS=12,40         organizations that may use it; * = every organization (default none)
- * PROSPECTING_PROVIDER=mock|treg    default mock outside production, off in production
- * TREG_TOKEN=                       Treg team token, needed for treg
+ * TREG_TOKEN=                       Treg team token. Setting it switches Find leads on for every organization;
+ *                                   the plan decides who can use it (FEATURES and PLAN_LIMITS in saas-plans.js)
+ * PROSPECTING_ENABLED=false         switches it off without removing the token
+ * PROSPECTING_PROVIDER=mock         invented data even with a token; ignored in production
  * PROSPECTING_TOTAL_LIMIT_USD=10    hard lifetime spending limit for the whole platform
  */
 
@@ -33,17 +33,16 @@ const PAGE_SIZE = 25;
 
 const isProspectSource = (source) => String(source || '').trim().toUpperCase() === SOURCE;
 
+/** 'treg' (live data, costs money), 'mock' (invented data, never in production) or 'off'. */
 function providerMode() {
-  const v = String(process.env.PROSPECTING_PROVIDER || (process.env.NODE_ENV === 'production' ? 'off' : 'mock')).toLowerCase();
-  if (v === 'treg') return process.env.TREG_TOKEN ? 'treg' : 'off';
-  return v === 'mock' && process.env.NODE_ENV !== 'production' ? 'mock' : 'off';
+  const production = process.env.NODE_ENV === 'production';
+  if (!isSaas() || String(process.env.PROSPECTING_ENABLED).toLowerCase() === 'false') return 'off';
+  if (!production && String(process.env.PROSPECTING_PROVIDER).toLowerCase() === 'mock') return 'mock';
+  if (String(process.env.TREG_TOKEN || '').trim()) return 'treg';
+  return production ? 'off' : 'mock';
 }
 
-function enabledFor(orgId) {
-  if (!isSaas() || String(process.env.PROSPECTING_ENABLED).toLowerCase() !== 'true' || providerMode() === 'off') return false;
-  const ids = String(process.env.PROSPECTING_ORG_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  return ids.includes('*') || ids.includes(String(orgId));
-}
+const isEnabled = () => providerMode() !== 'off';
 
 function totalLimitMicro() {
   const raw = process.env.PROSPECTING_TOTAL_LIMIT_USD;
@@ -58,4 +57,4 @@ class ProspectingError extends Error {
   }
 }
 
-module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, isProspectSource, providerMode, enabledFor, totalLimitMicro, ProspectingError };
+module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, isProspectSource, providerMode, isEnabled, totalLimitMicro, ProspectingError };

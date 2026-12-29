@@ -330,7 +330,7 @@ export default function FindLeadsPage() {
           <TableSkeleton card label="Loading companies" />
         </>
       ) : !feature.known ? (
-        <Card><EmptyState title="Find leads is not available for your organization yet." action={<Button as={Link} href="/sales/lead-companies" variant="secondary">Open lead companies</Button>} /></Card>
+        <Card><EmptyState title="Find leads is not available yet." action={<Button as={Link} href="/sales/lead-companies" variant="secondary">Open lead companies</Button>} /></Card>
       ) : (
         <PlanGate feature="crm.prospecting"><FindLeads /></PlanGate>
       )}

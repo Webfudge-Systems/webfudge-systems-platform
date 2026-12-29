@@ -144,7 +144,8 @@ fewer than 5% of emails sent by hand bounce.
 **4. Customers.** Only after the checks in the next section are cleared. Plan gate, allowances, help text,
 removal request process, then release.
 
-Phases 1 and 2 go to `saas` as one pull request, switched off by default (`PROSPECTING_ENABLED`).
+Phases 1 and 2 go to `saas` as one pull request, switched off by default. Since 2026-12-30
+setting `TREG_TOKEN` switches it on for every organization, and the plan decides who can use it.
 
 ### Tests (`apps/backend/tests/prospecting`)
 

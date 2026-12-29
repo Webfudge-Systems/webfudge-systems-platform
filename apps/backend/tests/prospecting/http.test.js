@@ -27,12 +27,10 @@ Object.assign(process.env, {
   ENCRYPTION_KEY: rand(),
   APP_KEYS: [rand(), rand()].join(','),
   CACHE_API_ENABLED: 'false',
-  PROSPECTING_ENABLED: 'true',
-  PROSPECTING_PROVIDER: 'treg',
   TREG_TOKEN: 'test-token',
   STRAPI_TELEMETRY_DISABLED: 'true',
   });
-for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_EMBEDDINGS_PROVIDER', 'PROSPECTING_TOTAL_LIMIT_USD']) delete process.env[k];
+for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_EMBEDDINGS_PROVIDER', 'PROSPECTING_TOTAL_LIMIT_USD', 'PROSPECTING_ENABLED', 'PROSPECTING_PROVIDER']) delete process.env[k];
 
 let app;
 let base;
@@ -110,8 +108,7 @@ before(async () => {
     ids[`user${key}`] = u.id;
     ids[`jwt${key}`] = app.plugin('users-permissions').service('jwt').issue({ id: u.id });
   }
-  // C has the feature switched on but is on the Free plan; D is on Pro but not on the allow-list.
-  process.env.PROSPECTING_ORG_IDS = [ids.orgA, ids.orgB, ids.orgC].join(',');
+  // C is on the Free plan; the others are on Pro.
 });
 
 after(async () => {
@@ -140,20 +137,35 @@ async function found(key, list) {
 }
 const totalCost = async () => (await db(METER).findOne({ where: { key: 'platform:total' } })).costMicro;
 
-test('access: anonymous, wrong org, not on the list, Free plan, switched off', async () => {
+test('access: the token switches it on for every organization, and the plan decides who can use it', async () => {
   reset();
   assert.equal((await api('GET', '/crm-prospecting/status')).status, 401);
   assert.equal((await api('GET', '/crm-prospecting/prospects', { token: ids.jwtA, org: ids.orgB })).status, 403);
-  assert.deepEqual((await api('GET', '/crm-prospecting/status', as('D'))).body.data, { enabled: false });
-  assert.equal((await search('D')).status, 404);
+  for (const key of ['A', 'D']) assert.equal((await api('GET', '/crm-prospecting/status', as(key))).body.data.enabled, true, key);
   assert.equal((await search('C')).status, 402);
   assert.equal((await api('GET', '/crm-prospecting/status', as('C'))).body.data.credits, null);
-  process.env.PROSPECTING_ENABLED = 'false';
-  assert.equal((await search('A')).status, 404);
-  process.env.PROSPECTING_ENABLED = 'true';
-  assert.equal(calls.length, 0);
   const listed = async (key) => 'crm.prospecting' in (await api('GET', '/saas/access', as(key))).body.features;
-  assert.deepEqual([await listed('A'), await listed('C'), await listed('D')], [true, true, false], 'the menu item follows the list');
+  assert.deepEqual([await listed('A'), await listed('C'), await listed('D')], [true, true, true], 'the menu item shows on every plan');
+
+  const isOff = async (why) => {
+    assert.deepEqual((await api('GET', '/crm-prospecting/status', as('A'))).body.data, { enabled: false }, why);
+    assert.equal((await search('A')).status, 404, why);
+    assert.equal(await listed('A'), false, why);
+  };
+  process.env.PROSPECTING_ENABLED = 'false';
+  await isOff('switched off');
+  delete process.env.PROSPECTING_ENABLED;
+  const env = { NODE_ENV: process.env.NODE_ENV, TREG_TOKEN: process.env.TREG_TOKEN };
+  try {
+    Object.assign(process.env, { NODE_ENV: 'production', TREG_TOKEN: '', PROSPECTING_PROVIDER: 'mock' });
+    await isOff('production without a token never shows invented data');
+  } finally {
+    process.env.TREG_TOKEN = env.TREG_TOKEN;
+    if (env.NODE_ENV === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = env.NODE_ENV;
+    delete process.env.PROSPECTING_PROVIDER;
+  }
+  assert.equal(calls.length, 0);
 });
 
 test('search: bad input is refused before any cost; results are cleaned, saved once, and paged', async () => {
@@ -356,5 +368,5 @@ test('mock mode answers without the network', async () => {
   assert.equal(r.body.data.prospects.length, 4);
   for (const p of r.body.data.prospects) assert.equal((await contact('B', p.id)).status, 200);
   assert.equal(calls.length, 0);
-  process.env.PROSPECTING_PROVIDER = 'treg';
+  delete process.env.PROSPECTING_PROVIDER;
 });
