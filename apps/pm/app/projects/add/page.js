@@ -11,8 +11,8 @@ import {
   Input,
   Textarea,
   Select,
-  LoadingSpinner,
   IS_SAAS_PLATFORM,
+  Spinner,
 } from '@webfudge/ui'
 import {
   ArrowLeft,
@@ -474,7 +474,7 @@ export default function AddProjectPage() {
           >
             {loading ? (
               <>
-                <LoadingSpinner size="sm" />
+                <Spinner />
                 <span className="ml-2">Creating...</span>
               </>
             ) : (

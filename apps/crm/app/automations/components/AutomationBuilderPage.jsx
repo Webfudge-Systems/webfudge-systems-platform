@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Play, Upload, Save, ChevronLeft, Loader2, CheckCircle2, AlertTriangle, History, Sparkles, Pause } from 'lucide-react';
-import { Button, Modal, LoadingSpinner, WorkflowStatusBadge } from '@webfudge/ui';
+import { Play, Upload, Save, ChevronLeft, CheckCircle2, AlertTriangle, History, Sparkles, Pause } from 'lucide-react';
+import { Button, Modal, LoadingSpinner, WorkflowStatusBadge, BoardSkeleton, Spinner } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import NodeLibrary from './NodeLibrary';
 import AutomationCanvas from './AutomationCanvas';
@@ -30,7 +30,7 @@ function Toast({ message, type = 'success', onDismiss }) {
   const icons = {
     success: <CheckCircle2 className="w-4 h-4 text-sage-ink flex-shrink-0" />,
     error: <AlertTriangle className="w-4 h-4 text-rose-ink flex-shrink-0" />,
-    info: <Loader2 className="w-4 h-4 text-blue-500 flex-shrink-0 animate-spin" />,
+    info: <Spinner className="w-4 h-4 text-blue-500" />,
   };
 
   return (
@@ -228,9 +228,7 @@ export default function AutomationBuilderPage({ workflowId }) {
     return (
       <div className="p-4 md:p-6">
         <CRMPageHeader title="Automations" breadcrumb={breadcrumb} />
-        <div className="flex items-center justify-center h-96">
-          <LoadingSpinner />
-        </div>
+        <BoardSkeleton />
       </div>
     );
   }
@@ -298,7 +296,7 @@ export default function AutomationBuilderPage({ workflowId }) {
                 disabled={saving || !canEdit}
               >
                 {saving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                  <Spinner className="w-3.5 h-3.5 mr-1" />
                 ) : (
                   <Save className="w-3.5 h-3.5 mr-1" />
                 )}
@@ -330,7 +328,7 @@ export default function AutomationBuilderPage({ workflowId }) {
                 disabled={saving || !canEdit || (workflow.status === 'active' && !isDirty)}
               >
                 {saving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                  <Spinner className="w-3.5 h-3.5 mr-1" />
                 ) : (
                   <Upload className="w-3.5 h-3.5 mr-1" />
                 )}
@@ -390,7 +388,7 @@ export default function AutomationBuilderPage({ workflowId }) {
           <p className="text-xs text-ink-3">Uses Fudge AI credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={handleGenerate} disabled={aiModal.busy || !aiModal.prompt.trim()}>
-              {aiModal.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}
+              {aiModal.busy ? <Spinner className="w-3.5 h-3.5 mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}
               Generate draft
             </Button>
           </div>

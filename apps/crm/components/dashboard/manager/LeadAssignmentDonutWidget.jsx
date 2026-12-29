@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Sector } from 'recharts'
 import { PieChart as PieChartIcon, Info, ArrowUpRight } from 'lucide-react'
-import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
+import { Card, EmptyState, Skeleton, ListSkeleton } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { scrollbarClass } from '../leadsMeetingsShared'
 import { DonutChartFrame, DONUT_TOOLTIP_WRAPPER_STYLE, PRIMARY_ORANGE_SHADES, LIGHT_CHART_FILLS, CHART } from '@webfudge/ui'
@@ -237,11 +237,9 @@ export default function LeadAssignmentDonutWidget({ className = '' }) {
       </div>
 
       {loading ? (
-        <div className="space-y-4 animate-pulse">
-          <div className="mx-auto h-44 w-44 rounded-full bg-canvas" />
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-10 rounded-ctl bg-canvas" />
-          ))}
+        <div className="space-y-4">
+          <Skeleton className="mx-auto h-44 w-44" />
+          <ListSkeleton rows={3} label="Loading assignments" />
         </div>
       ) : rows.length === 0 ? (
         <EmptyState

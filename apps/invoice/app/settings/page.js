@@ -31,7 +31,7 @@ export default function SettingsPage() {
     <Page
       title="Settings"
       subtitle="Your business details and invoice defaults."
-      actions={<Button rounded="pill" onClick={save} disabled={!s || saving}>{saving ? 'Saving…' : 'Save settings'}</Button>}
+      actions={<Button loading={saving} rounded="pill" onClick={save} disabled={!s || saving}>{saving ? 'Saving…' : 'Save settings'}</Button>}
     >
       <Notice error={error || saveError} />
       <Notice tone="success">{saved ? 'Saved.' : null}</Notice>

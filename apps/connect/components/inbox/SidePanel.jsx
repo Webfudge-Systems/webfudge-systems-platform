@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Button, Input } from '@webfudge/ui'
+import { Button, Input, ListSkeleton } from '@webfudge/ui'
 import { inboxApi } from '../../lib/api'
 import { contactName } from '../../lib/inbox'
 import { Chip } from './bits'
@@ -41,7 +41,7 @@ export default function SidePanel({ conv, onTags }) {
       </section>
       <section>
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-3">Deals</h3>
-        {!ctx ? <p className="text-sm text-ink-2">Loading…</p> : ctx.deals.length ? (
+        {!ctx ? <ListSkeleton rows={2} avatar={false} label="Loading deals" /> : ctx.deals.length ? (
           <ul className="space-y-1.5">{ctx.deals.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-2 rounded-ctl border border-line px-2.5 py-1.5 text-sm">
               <span className="truncate">{d.name}</span><span className="shrink-0 text-xs text-ink-2">{money(d.value)} · {d.stage}</span>

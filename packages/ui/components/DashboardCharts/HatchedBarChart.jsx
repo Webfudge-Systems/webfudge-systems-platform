@@ -84,6 +84,8 @@ export default function HatchedBarChart({
                 width={barW}
                 height={Math.max(bh, 8)}
                 rx="11"
+                className="fudge-grow-y transition-[fill] duration-200"
+                style={{ animationDelay: `${i * 35}ms` }}
                 fill={on ? CHART.accent : CHART.sage}
               />
             ) : null}
@@ -100,7 +102,7 @@ export default function HatchedBarChart({
               {d.name}
             </text>
             {on ? (
-              <g>
+              <g className="fudge-fade">
                 <rect
                   x={Math.min(Math.max(cx - tipW / 2, 0), W - tipW)}
                   y={Math.max(top + plotH - bh - 30, 0)}

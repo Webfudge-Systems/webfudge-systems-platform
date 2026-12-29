@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { clsx } from 'clsx'
+import { useSlidingPill } from '../../hooks/useMotion'
+import { SlidingPill } from '../SegmentedControl/SlidingPill'
 import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
 
 /**
@@ -95,6 +97,7 @@ export function TabsWithActions({
   const hasAfterTabs = Boolean(afterTabs)
 
   const isPill = variant === 'pill'
+  const pill = useSlidingPill(`${activeTab}|${tabs.length}`, showTabs && tabs.some((t) => (t.id || t.key) === activeTab))
   const pillHug = isPill && pillTrack === 'hug'
 
   const containerClasses = {
@@ -115,11 +118,11 @@ export function TabsWithActions({
     const active = activeTab === tabId
     return clsx(
       flexGrow
-        ? 'flex min-w-[5rem] flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-all duration-200'
-        : 'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-all duration-200',
+        ? 'flex min-w-[5rem] flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-colors duration-200'
+        : 'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-colors duration-200',
       active
-        ? 'bg-ink font-medium text-white'
-        : 'bg-transparent font-normal text-ink-2 hover:bg-canvas hover:text-ink'
+        ? clsx('relative font-medium text-white', !pill.ready && 'bg-ink')
+        : 'relative bg-transparent font-normal text-ink-2 hover:bg-canvas hover:text-ink'
     )
   }
 
@@ -139,8 +142,8 @@ export function TabsWithActions({
     return clsx(
       'flex items-center whitespace-nowrap rounded-pill px-4 py-2.5 text-sm font-medium transition-colors duration-200',
       active
-        ? 'bg-ink text-white'
-        : 'bg-white text-ink-2 hover:text-ink'
+        ? clsx('relative text-white', !pill.ready && 'bg-ink')
+        : clsx('relative text-ink-2 hover:text-ink', variant === 'default' ? 'bg-white' : 'bg-transparent')
     )
   }
 
@@ -161,6 +164,7 @@ export function TabsWithActions({
       <button
         key={tabId}
         type="button"
+        data-active={activeTab === tabId}
         onClick={() => handleTabClick(tabId)}
         className={tabButtonClass(tabId)}
       >
@@ -176,12 +180,15 @@ export function TabsWithActions({
 
   const tabScrollArea = (
     <div
+      ref={pill.trackRef}
       className={clsx(
+        'relative',
         isPill
           ? pillTrackClass
           : 'flex min-w-0 flex-1 items-center gap-2 overflow-x-auto'
       )}
     >
+      <SlidingPill pill={pill} className="bg-ink" />
       {tabButtons}
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { Card, LoadingSpinner, Avatar, EmptyState, PRIMARY_ORANGE_SHADES } from '@webfudge/ui'
+import { Card, Avatar, EmptyState, PRIMARY_ORANGE_SHADES, ChartSkeleton } from '@webfudge/ui'
 import { Users, ChevronRight, Info, ArrowUpRight } from 'lucide-react'
 import { fetchTeamPerformanceSummary } from '../../lib/api/teamPerformanceService'
 import TeamMemberPerformanceModal from './manager/TeamMemberPerformanceModal'
@@ -115,9 +115,7 @@ export default function TeamPerformanceWidget({ className = '' }) {
         ) : null}
 
         {loading ? (
-          <div className="flex justify-center py-16">
-            <LoadingSpinner size="md" />
-          </div>
+          <ChartSkeleton />
         ) : members.length === 0 ? (
           <EmptyState
             icon={Users}

@@ -84,7 +84,7 @@ export default function ResourcePage({ title, subtitle, noun, api, columns, fiel
           <ModalActions>
             {editing?.id && <Button variant="danger" rounded="pill" onClick={archive} className="mr-auto"><Trash2 className="h-4 w-4" />Delete</Button>}
             <Button variant="secondary" rounded="pill" onClick={close}>Cancel</Button>
-            <Button rounded="pill" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+            <Button loading={saving} rounded="pill" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
           </ModalActions>
         </div>
       </Modal>

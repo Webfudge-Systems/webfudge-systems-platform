@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, RefreshCw, RotateCcw } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import leadCaptureService from '../../../lib/api/leadCaptureService';
 import { buildFormSnippet, sampleRequest } from '../../../lib/leadCaptureSnippet';
@@ -376,9 +376,7 @@ export default function LeadSourcesSettingsPage() {
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
       {error ? <Banner tone="error">{error}</Banner> : null}
       {!data && !error ? (
-        <div className="flex justify-center py-16">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} rows={5} card />
       ) : null}
       {data ? (
         <>

@@ -48,7 +48,7 @@ function Approvals() {
 
   return (
     <Page title="Approvals" subtitle="Leave, attendance and expense requests from your team." breadcrumb={[{ label: 'Approvals' }]}
-      actions={chosen.length ? <><Button variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={() => setDeclining(chosen)}>Decline</Button><Button rounded="pill" disabled={Boolean(busy)} onClick={() => decide(chosen, 'approve')}>{busy ? 'Saving…' : `Approve ${chosen.length}`}</Button></> : null}>
+      actions={chosen.length ? <><Button variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={() => setDeclining(chosen)}>Decline</Button><Button loading={Boolean(busy)} rounded="pill" disabled={Boolean(busy)} onClick={() => decide(chosen, 'approve')}>{busy ? 'Saving…' : `Approve ${chosen.length}`}</Button></> : null}>
       <Notice error={error || (declining ? null : actionError)} />
       {skipped.length ? <Notice tone="warning">{plural(skipped.length, 'request')} could not be decided: {[...new Set(skipped.map((s) => s.message))].join(' ')}</Notice> : null}
       <TabsWithActions variant="pill" activeTab={tab} onTabChange={(t) => { setTab(t); setPicked([]) }} tabs={KINDS.map(([k, label]) => ({ key: k, label, badge: k === 'all' ? all.length : all.filter((r) => r.kind === k).length }))} />
@@ -56,7 +56,7 @@ function Approvals() {
       <Modal isOpen={Boolean(declining)} onClose={() => setDeclining(null)} title={declining?.length > 1 ? `Decline ${declining.length} requests` : 'Decline request'}>
         <Textarea label="Reason (they will see this)" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
         <Notice error={actionError} className="mt-3" />
-        <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" rounded="pill" onClick={() => setDeclining(null)}>Cancel</Button><Button variant="danger" rounded="pill" disabled={Boolean(busy)} onClick={() => decide(declining, 'reject', note)}>{busy ? 'Saving…' : 'Decline'}</Button></div>
+        <div className="mt-5 flex justify-end gap-2"><Button variant="secondary" rounded="pill" onClick={() => setDeclining(null)}>Cancel</Button><Button loading={Boolean(busy)} variant="danger" rounded="pill" disabled={Boolean(busy)} onClick={() => decide(declining, 'reject', note)}>{busy ? 'Saving…' : 'Decline'}</Button></div>
       </Modal>
     </Page>
   )

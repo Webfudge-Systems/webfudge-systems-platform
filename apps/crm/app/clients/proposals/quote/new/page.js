@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
+import { Button, Card, Select, TableSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import productService, { priceFor } from '../../../../../lib/api/productService';
 import proposalService from '../../../../../lib/api/proposalService';
@@ -229,9 +229,7 @@ export default function NewCatalogueQuotePage() {
         </p>
       ) : null}
       {products === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <TableSkeleton rows={5} card />
       ) : (
         <form onSubmit={save} className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
@@ -408,7 +406,7 @@ export default function NewCatalogueQuotePage() {
             <Button type="button" variant="outline" onClick={() => router.push('/clients/proposals')} disabled={busy}>
               Cancel
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button loading={Boolean(busy)} type="submit" disabled={busy}>
               {busy ? 'Saving…' : 'Save quote'}
             </Button>
           </div>

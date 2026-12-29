@@ -30,7 +30,7 @@ export function TableColumnPicker({
 
   return (
     <div
-      className={`absolute right-0 top-full z-40 mt-2 w-[min(100vw-2rem,20rem)] rounded-xl border border-gray-200 bg-white p-2.5 shadow-xl ${className}`}
+      className={`fudge-pop origin-top-right absolute right-0 top-full z-40 mt-2 w-[min(100vw-2rem,20rem)] rounded-xl border border-gray-200 bg-white p-2.5 shadow-xl ${className}`}
       role="dialog"
       aria-label="Table columns"
     >

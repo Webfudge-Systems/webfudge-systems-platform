@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { History, RotateCcw, Save, X } from 'lucide-react';
-import { Button, LoadingSpinner, Modal } from '@webfudge/ui';
+import { Button, Modal, ListSkeleton } from '@webfudge/ui';
 import docService from '../../lib/api/docService';
 import { docExtensions } from './docExtensions';
 
@@ -116,7 +116,7 @@ export default function DocVersionsPanel({ docId, canEdit, refreshKey, onClose, 
       {error ? <p className="px-4 py-2 text-xs text-rose-ink">{error}</p> : null}
       <div className="flex-1 overflow-y-auto p-2">
         {loading ? (
-          <div className="flex justify-center py-8"><LoadingSpinner /></div>
+          <ListSkeleton rows={5} className="p-2" />
         ) : versions.length === 0 ? (
           <p className="px-2 py-6 text-center text-xs text-ink-2">
             No versions yet. A version is kept automatically when someone else edits, or every 10 minutes while you write.

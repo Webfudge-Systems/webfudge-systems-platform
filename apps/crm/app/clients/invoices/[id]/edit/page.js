@@ -3,7 +3,13 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Button, Input, Select, Textarea, FormSectionCard, LoadingSpinner,
+  Button,
+  Input,
+  Select,
+  Textarea,
+  FormSectionCard,
+  PageSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import invoiceService from '../../../../../lib/api/invoiceService';
@@ -434,7 +440,7 @@ export default function EditInvoicePage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner size="lg" message="Loading..." /></div>;
+  if (loading) return <PageSkeleton header kpis={0} className="p-4 md:p-6" label="Loading" />;
   if (notFound) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
@@ -623,7 +629,7 @@ export default function EditInvoicePage() {
           <Button type="button" variant="outline" onClick={() => router.back()} className="flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Cancel</Button>
           <Button type="submit" disabled={saving}
             className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2 px-8">
-            {saving ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Saving...</> : <><Save className="w-4 h-4" /> Save Changes</>}
+            {saving ? <><Spinner className="h-4 w-4" />Saving...</> : <><Save className="w-4 h-4" /> Save Changes</>}
           </Button>
         </div>
       </form>

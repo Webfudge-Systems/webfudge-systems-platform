@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MoreHorizontal } from 'lucide-react';
 import {
-  Badge, Button, Card, Checkbox, EmptyState, InlineNotice, Input, LoadingSpinner, Modal, Pagination, PlanGate,
-  SegmentedControl, Select, Table, TableCellTitleSubtitle, TableRowActionMenuPortal, refreshSaasAccess, usePlanFeature,
+  Badge, Button, Card, Checkbox, EmptyState, FormSkeleton, InlineNotice, Input, Modal, Pagination, PlanGate, SegmentedControl,
+  Select, Skeleton, Spinner, Table, TableCellTitleSubtitle, TableRowActionMenuPortal, TableSkeleton, refreshSaasAccess, usePlanFeature,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import prospectingService from '../../../lib/api/prospectingService';
@@ -32,7 +32,7 @@ function addedText(results) {
 
 function Contact({ row, busy, canWrite, onFind }) {
   if (busy || row.status === 'looking') {
-    return <span className="inline-flex items-center gap-2 text-sm text-ink-2"><LoadingSpinner size="sm" /> Looking…</span>;
+    return <span className="inline-flex items-center gap-2 text-sm text-ink-2"><Spinner className="h-4 w-4 text-accent" /> Looking</span>;
   }
   if (row.personName) {
     return <TableCellTitleSubtitle title={row.personTitle ? `${row.personName}, ${row.personTitle}` : row.personName} subtitle={row.email || 'No confirmed email'} />;
@@ -53,7 +53,7 @@ function FindLeads() {
   const [paging, setPaging] = useState({ page: 1, total: 0, pageSize: 25 });
   const [result, setResult] = useState(null); // { label, searchId, hasMore } while showing one search
   const [picked, setPicked] = useState([]);
-  const [searching, setSearching] = useState(false);
+  const [busy, setBusy] = useState(null); // 'search' | 'more' | 'saved'
   const [adding, setAdding] = useState(false);
   const [looking, setLooking] = useState([]);
   const [notice, setNotice] = useState(null);
@@ -89,7 +89,7 @@ function FindLeads() {
     setNotice(null);
     if (form.what.trim().length < 2) return setNotice({ tone: 'error', text: 'Say what kind of company to look for.' });
     if (!form.city.trim() && !form.state) return setNotice({ tone: 'error', text: 'Pick a state or enter a city.' });
-    setSearching(true);
+    setBusy('search');
     try {
       const data = await prospectingService.search({ mode, ...form, size: mode === 'companies' ? form.size : '' });
       setRows(data.prospects);
@@ -99,13 +99,19 @@ function FindLeads() {
     } catch (e) {
       fail(e);
     } finally {
-      setSearching(false);
+      setBusy(null);
     }
     return undefined;
   }
 
+  async function showSaved(page) {
+    setBusy('saved');
+    await loadSaved(page).catch(fail);
+    setBusy(null);
+  }
+
   async function loadMore() {
-    setSearching(true);
+    setBusy('more');
     try {
       const data = await prospectingService.search({ searchId: result.searchId });
       setRows((old) => [...old, ...data.prospects.filter((p) => !old.some((o) => o.id === p.id))]);
@@ -114,7 +120,7 @@ function FindLeads() {
     } catch (e) {
       fail(e);
     } finally {
-      setSearching(false);
+      setBusy(null);
     }
   }
 
@@ -175,12 +181,12 @@ function FindLeads() {
     }
   }
 
-  if (!rows) return <div className="flex justify-center py-16"><LoadingSpinner /></div>;
-
-  const addable = rows.filter((r) => r.canAdd).slice(0, 25);
+  const list = rows || [];
+  const waiting = !rows || busy === 'search' || busy === 'saved';
+  const addable = list.filter((r) => r.canAdd).slice(0, 25);
   const allPicked = addable.length > 0 && addable.every((r) => picked.includes(r.id));
   const toggle = (id, on) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
-  const hasSizes = rows.some((r) => r.employees);
+  const hasSizes = list.some((r) => r.employees);
 
   const columns = [
     ...(canWrite
@@ -204,7 +210,7 @@ function FindLeads() {
         />
       ),
     },
-    ...(rows.some((r) => r.phone) ? [{ key: 'phone', label: 'Phone', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.phone || '—'}</span> }] : []),
+    ...(list.some((r) => r.phone) ? [{ key: 'phone', label: 'Phone', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.phone || '—'}</span> }] : []),
     { key: 'city', label: 'Location', render: (_, r) => <span className="text-sm">{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span> },
     ...(hasSizes ? [{ key: 'employees', label: 'Employees', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.employees || '—'}</span> }] : []),
     { key: 'contact', label: 'Contact', render: (_, r) => <Contact row={r} busy={looking.includes(r.id)} canWrite={canWrite} onFind={findContact} /> },
@@ -236,12 +242,13 @@ function FindLeads() {
   ];
 
   return (
-    <div className="space-y-4">
+    <>
       {canWrite ? (
         <Card>
           <form onSubmit={runSearch} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <SegmentedControl aria-label="What to search" options={MODES} value={mode} onChange={setMode} />
+              {!credits && !rows ? <Skeleton className="h-3 w-64 max-w-full" /> : null}
               {credits ? (
                 <p className="text-sm text-ink-2">
                   <span className="font-semibold tabular-nums text-ink">{credits.remaining}</span> of {credits.allowance} lead credits left. They reset on {day(credits.resetsOn)}.
@@ -255,7 +262,7 @@ function FindLeads() {
               {mode === 'companies' ? (
                 <Select label="Employees" placeholder="Any size" allowEmpty options={options.sizes.map((s) => ({ value: s, label: s }))} value={form.size} onChange={set('size')} />
               ) : <span className="hidden xl:block" />}
-              <Button type="submit" disabled={searching}>{searching ? 'Searching…' : 'Search'}</Button>
+              <Button type="submit" loading={busy === 'search'} disabled={Boolean(busy)}>Search</Button>
             </div>
             <p className="text-xs text-ink-2">Searching does not use credits{credits ? ` (${PLURAL(credits.searchesRemaining, 'search', 'searches')} left this month)` : ''}. One lead credit is used only when we find a named person with a confirmed email.</p>
           </form>
@@ -266,24 +273,26 @@ function FindLeads() {
 
       <Card padding={false} className="overflow-hidden">
         <div className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <h2 className="text-base font-semibold text-ink">{result ? `${PLURAL(rows.length, 'company', 'companies')}: ${result.label}` : 'Saved companies'}</h2>
+          <h2 className="text-base font-semibold text-ink">{busy === 'search' ? 'Searching companies' : result ? `${PLURAL(list.length, 'company', 'companies')}: ${result.label}` : 'Saved companies'}</h2>
           <div className="flex items-center gap-2">
-            {result ? <Button size="sm" variant="ghost" onClick={() => loadSaved().catch(fail)}>Show saved companies</Button> : null}
-            {picked.length ? <Button size="sm" variant="secondary" disabled={adding} onClick={addPicked}>{adding ? 'Adding…' : `Add ${picked.length} to CRM`}</Button> : null}
+            {result ? <Button size="sm" variant="ghost" loading={busy === 'saved'} disabled={Boolean(busy)} onClick={() => showSaved()}>Show saved companies</Button> : null}
+            {picked.length ? <Button size="sm" variant="secondary" loading={adding} disabled={waiting} onClick={addPicked}>{`Add ${picked.length} to CRM`}</Button> : null}
           </div>
         </div>
-        {rows.length ? (
-          <Table columns={columns} data={rows} keyField="id" />
+        {waiting ? (
+          <TableSkeleton label={busy === 'search' ? 'Searching companies' : 'Loading companies'} />
+        ) : list.length ? (
+          <Table columns={columns} data={list} keyField="id" />
         ) : (
           <EmptyState title={result ? 'No companies matched. Try a wider area or a simpler business type.' : 'Companies you find are saved here for 90 days.'} />
         )}
-        {result?.hasMore ? (
+        {result?.hasMore && !waiting ? (
           <div className="flex justify-center border-t border-line px-6 py-4">
-            <Button variant="secondary" size="sm" disabled={searching} onClick={loadMore}>{searching ? 'Searching…' : 'Find more companies'}</Button>
+            <Button variant="secondary" size="sm" loading={busy === 'more'} onClick={loadMore}>Find more companies</Button>
           </div>
         ) : null}
         {!result && paging.total > paging.pageSize ? (
-          <Pagination className="!my-0" currentPage={paging.page} totalPages={Math.ceil(paging.total / paging.pageSize)} totalItems={paging.total} itemsPerPage={paging.pageSize} onPageChange={(p) => loadSaved(p).catch(fail)} />
+          <Pagination className="!my-0" currentPage={paging.page} totalPages={Math.ceil(paging.total / paging.pageSize)} totalItems={paging.total} itemsPerPage={paging.pageSize} onPageChange={showSaved} />
         ) : null}
       </Card>
 
@@ -305,7 +314,7 @@ function FindLeads() {
           <Button onClick={() => removePerson('opt_out')}>They asked to be removed</Button>
         </div>
       </Modal>
-    </div>
+    </>
   );
 }
 
@@ -315,7 +324,12 @@ export default function FindLeadsPage() {
   return (
     <div className="space-y-6 p-4 md:p-6">
       <CRMPageHeader title="Find leads" subtitle="Search companies in India and add the right ones to your CRM." breadcrumb={BREADCRUMB} />
-      {feature.ready && !feature.known ? (
+      {!feature.ready ? (
+        <>
+          <FormSkeleton card fields={4} />
+          <TableSkeleton card label="Loading companies" />
+        </>
+      ) : !feature.known ? (
         <Card><EmptyState title="Find leads is not available for your organization yet." action={<Button as={Link} href="/sales/lead-companies" variant="secondary">Open lead companies</Button>} /></Card>
       ) : (
         <PlanGate feature="crm.prospecting"><FindLeads /></PlanGate>

@@ -26,6 +26,7 @@ export {
   TableResultsCount,
   TableEmptyBelow,
   KPICard,
+  AnimatedValue,
   FormSectionCard,
   PwaInstallPrompt,
   LoginBrandCorner,
@@ -186,17 +187,7 @@ export {
 } from '../layouts';
 
 // FEEDBACK - Loading states and user feedback
-export {
-  LoadingSpinner,
-  PageLoader,
-  SkeletonLoader,
-  CardSkeleton,
-  TableSkeleton,
-  KPICardSkeleton,
-  KPICardsRowSkeleton,
-  WidgetCardSkeleton,
-  DashboardContentLoader,
-} from '../feedback';
+export * from '../feedback';
 
 // HOOKS
 export { useTableSort } from '../hooks/useTableSort';

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Card, Avatar, LoadingSpinner } from '@webfudge/ui'
+import { Card, Avatar, ListSkeleton } from '@webfudge/ui'
 import {
   Activity,
   ChevronRight,
@@ -259,9 +259,7 @@ export default function TeamActivityFeedWidget({ className = '' }) {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner size="md" />
-        </div>
+        <ListSkeleton rows={5} />
       ) : entries.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line bg-canvas/70 py-10 text-center text-sm text-ink-2">
           No team activity yet.

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { KPICard, Card, Button, LoadingSpinner, formatRelativeTime } from '@webfudge/ui'
+import { KPICard, Card, Button, formatRelativeTime, PageSkeleton } from '@webfudge/ui'
 import {
   Users,
   ShieldCheck,
@@ -279,9 +279,7 @@ export default function AccountsHome() {
       />
 
       {loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-line bg-canvas/80 py-16">
-          <LoadingSpinner size="lg" message="Loading dashboard…" />
-        </div>
+        <PageSkeleton label="Loading dashboard" />
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">

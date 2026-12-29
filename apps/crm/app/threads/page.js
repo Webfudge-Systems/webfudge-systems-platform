@@ -17,7 +17,7 @@ import {
   Pin,
   Hash,
 } from 'lucide-react';
-import { Card, EmptyState, LoadingSpinner, Badge, Avatar, ChatMessageText, MentionComposer } from '@webfudge/ui';
+import { Card, EmptyState, Badge, Avatar, ChatMessageText, MentionComposer, ListSkeleton, Spinner } from '@webfudge/ui';
 import { fetchChatMentionUsers } from '../../lib/chatMentionUsers';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import {
@@ -683,9 +683,7 @@ export default function ThreadsPage() {
           {/* Thread list */}
           <div className="flex-1 space-y-2.5 overflow-y-auto px-1 py-2 sm:px-2">
             {listLoading ? (
-              <div className="flex flex-col items-center justify-center py-16">
-                <LoadingSpinner message="Loading threads…" />
-              </div>
+              <ListSkeleton rows={6} className="p-3" label="Loading threads" />
             ) : listError ? (
               <div className="mx-2 my-4 rounded-xl border border-rose-soft bg-rose-soft px-4 py-3">
                 <p className="text-sm text-rose-ink">{listError}</p>
@@ -843,9 +841,7 @@ export default function ThreadsPage() {
               {/* Messages area */}
               <div className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5">
                 {chatLoading ? (
-                  <div className="flex flex-col items-center justify-center py-16">
-                    <LoadingSpinner message="Loading messages…" />
-                  </div>
+                  <ListSkeleton rows={6} className="p-3" label="Loading messages" />
                 ) : chatError ? (
                   <div className="mx-2 my-4 rounded-xl border border-rose-soft bg-rose-soft px-4 py-3">
                     <p className="text-sm text-rose-ink">{chatError}</p>
@@ -925,7 +921,7 @@ export default function ThreadsPage() {
                     title="Send (Ctrl+Enter)"
                   >
                     {sending ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <Spinner className="w-3.5 h-3.5" />
                     ) : (
                       <Send className="w-3.5 h-3.5" />
                     )}

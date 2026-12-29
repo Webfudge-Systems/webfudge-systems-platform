@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useMemo, useRef } from 'react'
 import { clsx } from 'clsx'
+import { useRowEntrance } from '../../hooks/useMotion'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 
 const DEFAULT_MIN_COL_WIDTH = 72
@@ -87,6 +88,7 @@ export function Table({
 }) {
   const resizingRef = useRef(null)
   const widthsRef = useRef(columnWidths)
+  const bodyRef = useRowEntrance(data.length > 0)
   widthsRef.current = columnWidths
 
   const variants = {
@@ -282,12 +284,13 @@ export function Table({
             })}
           </tr>
         </thead>
-        <tbody className={clsx(styles.body, bodyClassName)}>
+        <tbody ref={bodyRef} className={clsx('fudge-rows', styles.body, bodyClassName)}>
           {data.map((row, rowIndex) => {
             const rk = row[keyField] ?? row.id ?? rowIndex
             return (
               <Fragment key={rk}>
                 <tr
+                  style={{ '--i': Math.min(rowIndex, 14) }}
                   className={clsx(
                     styles.row,
                     onRowClick && 'cursor-pointer',

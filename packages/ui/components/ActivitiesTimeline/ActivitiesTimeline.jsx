@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import Link from 'next/link';
 import { Activity, ExternalLink } from 'lucide-react';
 import { EmptyState } from '../EmptyState';
-import { LoadingSpinner } from '../../feedback';
+import { ListSkeleton } from '../../feedback';
 
 function formatWhen(iso) {
   if (!iso) return '';
@@ -84,9 +84,7 @@ export function ActivitiesTimeline({
 }) {
   if (loading) {
     return (
-      <div className={`flex flex-col items-center justify-center py-14 ${className}`.trim()}>
-        <LoadingSpinner size="lg" message="Loading activities…" />
-      </div>
+      <ListSkeleton rows={5} className="p-4" label="Loading activities" />
     );
   }
 

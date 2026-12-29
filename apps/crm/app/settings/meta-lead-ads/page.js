@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, Link2, RefreshCw, Unplug } from 'lucide-react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, ListSkeleton, Skeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import metaLeadAdsService, { META_FIELD_TARGETS } from '../../../lib/api/metaLeadAdsService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -270,9 +270,7 @@ export default function MetaLeadAdsSettingsPage() {
       {!canEdit ? <Banner tone="error">Only CRM admins can change this connection. You can view its status.</Banner> : null}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} />
       ) : !conn?.configured ? (
         <Banner tone="info">
           Meta Lead Ads isn&apos;t switched on for Webfudge yet. Your Webfudge administrator needs to finish the Meta app setup
@@ -356,7 +354,7 @@ export default function MetaLeadAdsSettingsPage() {
             {canEdit && showPagePicker ? (
               <div className="rounded-lg border border-accent-soft bg-sand-soft/40 p-4">
                 {pages === null ? (
-                  <LoadingSpinner />
+                  <Skeleton className="h-10 w-64 rounded-ctl" />
                 ) : pages.length ? (
                   <div className="flex flex-wrap items-end gap-3">
                     <label className="block min-w-[16rem] flex-1 text-sm">
@@ -404,9 +402,7 @@ export default function MetaLeadAdsSettingsPage() {
                 </Button>
               </div>
               {forms === null ? (
-                <div className="flex justify-center py-6">
-                  <LoadingSpinner />
-                </div>
+                <ListSkeleton avatar={false} />
               ) : forms.length ? (
                 <div className="space-y-3">
                   {forms.map((f) => (

@@ -2,7 +2,22 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Avatar, Badge, Button, Card, EmptyState, InlineNotice, LoadingSpinner, Modal, Pagination, Table, TableResultsCount, UpgradePrompt, planErrorDetails } from '@webfudge/ui'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  InlineNotice,
+  Modal,
+  Pagination,
+  Table,
+  TableResultsCount,
+  UpgradePrompt,
+  planErrorDetails,
+  FormSkeleton,
+  TableSkeleton,
+} from '@webfudge/ui'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import PeoplePageHeader from './PeoplePageHeader'
 import { Form } from './form'
@@ -47,9 +62,7 @@ export function Notice({ tone = 'info', error, children, className }) {
 export function Loading({ label = 'Loading...' }) {
   return (
     <Card>
-      <div className="flex justify-center p-8">
-        <LoadingSpinner size="lg" message={label} />
-      </div>
+      <FormSkeleton label={label} />
     </Card>
   )
 }
@@ -63,12 +76,10 @@ export function DataTable({ columns, rows, loading, empty, onRowClick, keyField 
   const shown = list.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="space-y-3">
-      <TableResultsCount count={count ?? list.length} />
+      <TableResultsCount count={count ?? list.length} loading={Boolean(loading)} />
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading && !rows ? (
-          <div className="flex justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading..." />
-          </div>
+          <TableSkeleton columns={columns.length} label="Loading" />
         ) : list.length === 0 ? (
           empty
         ) : (

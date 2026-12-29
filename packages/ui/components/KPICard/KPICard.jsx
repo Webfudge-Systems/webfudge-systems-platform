@@ -2,6 +2,7 @@ import React from 'react'
 import { clsx } from 'clsx'
 import { ArrowUpRight } from 'lucide-react'
 import { Card } from '../Card'
+import { AnimatedValue } from '../AnimatedValue'
 
 /**
  * KPICard (Fudge Minimal StatCard)
@@ -47,7 +48,7 @@ function Sparkline({ points }) {
       width="100%"
       height={h}
       preserveAspectRatio="none"
-      className="mt-auto block"
+      className="fudge-draw mt-auto block"
       aria-hidden
     >
       <path d={`${line} L${w},${h} L0,${h}Z`} className="fill-accent-soft" />
@@ -72,7 +73,8 @@ function DotMeter({ progress }) {
       {Array.from({ length: total }, (_, i) => (
         <i
           key={i}
-          className={clsx('block h-[5px] rounded-full', i < on ? 'bg-accent' : 'bg-canvas-2')}
+          className={clsx('block h-[5px] rounded-full', i < on ? 'fudge-fade bg-accent' : 'bg-canvas-2')}
+          style={i < on ? { animationDelay: `${120 + i * 30}ms` } : undefined}
         />
       ))}
     </div>
@@ -85,7 +87,7 @@ function SegmentBar({ segments }) {
       {segments.map((s, i) => (
         <i
           key={i}
-          className={clsx('block h-[34px] rounded-ctl', SEGMENT_TONES[s.tone || 'accent'])}
+          className={clsx('fudge-grow-x block h-[34px] rounded-ctl', SEGMENT_TONES[s.tone || 'accent'])}
           style={{ flex: s.value }}
         />
       ))}
@@ -141,7 +143,8 @@ const KPICard = ({
       className={clsx(
         'group flex flex-col gap-2.5 !rounded-card',
         hasVisual ? 'min-h-[150px] p-[22px]' : 'min-h-0 px-5 py-4',
-        onClick && 'cursor-pointer',
+        onClick &&
+          'cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_18px_rgba(21,20,15,0.07)] active:translate-y-0',
         className
       )}
       padding={false}
@@ -156,7 +159,10 @@ const KPICard = ({
           )}
           aria-hidden
         >
-          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+          <ArrowUpRight
+            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"
+            strokeWidth={1.8}
+          />
         </span>
       </div>
 
@@ -164,7 +170,7 @@ const KPICard = ({
         className="max-w-full truncate text-[32px] font-semibold leading-tight tabular-nums tracking-[-0.03em] text-ink"
         title={valueTitle || undefined}
       >
-        {value}
+        <AnimatedValue value={value} />
       </p>
 
       {!compact && (change || subtitle) ? (

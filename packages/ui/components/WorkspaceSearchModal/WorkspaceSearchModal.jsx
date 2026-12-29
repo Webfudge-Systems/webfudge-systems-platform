@@ -56,14 +56,14 @@ export function WorkspaceSearchModal({
       aria-label={ariaLabel}
     >
       <div
-        className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px]"
+        className="fudge-fade absolute inset-0 bg-slate-900/20 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div
         className={clsx(
-          'relative flex w-full flex-col overflow-hidden rounded-3xl bg-[#F1F1F1]',
+          'fudge-pop relative flex w-full flex-col overflow-hidden rounded-3xl bg-[#F1F1F1]',
           'shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06)]',
           maxWidth
         )}

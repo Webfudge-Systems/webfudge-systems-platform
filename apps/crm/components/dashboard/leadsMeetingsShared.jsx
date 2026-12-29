@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Card, Avatar } from '@webfudge/ui'
+import { Card, Avatar, ListSkeleton } from '@webfudge/ui'
 import {
   ArrowUpRight,
   CalendarDays,
@@ -160,11 +160,7 @@ export function MeetingsCard({ loading, meetingGroups, className = '' }) {
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         {loading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-[4.75rem] animate-pulse rounded-xl bg-canvas" />
-            ))}
-          </div>
+          <ListSkeleton rows={3} label="Loading meetings" />
         ) : meetingGroups.every((g) => !g.meetings.length) ? (
           <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-canvas/70 px-4 py-12 text-center">
             <CalendarDays className="mb-2 h-10 w-10 text-gray-300" aria-hidden />
@@ -251,11 +247,7 @@ export function LatestLeadsCard({
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         {loading ? (
-          <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-canvas" />
-            ))}
-          </div>
+          <ListSkeleton rows={5} label="Loading leads" />
         ) : leads.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-canvas/70 px-4 py-12 text-center">
             <Building2 className="mb-2 h-10 w-10 text-gray-300" aria-hidden />

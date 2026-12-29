@@ -242,7 +242,7 @@ export function ConfirmDialog({ isOpen, onClose, title, description, confirmLabe
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={handle} disabled={busy}>
+          <Button loading={Boolean(busy)} variant={danger ? 'danger' : 'primary'} onClick={handle} disabled={busy}>
             {busy ? 'Working…' : confirmLabel}
           </Button>
         </div>

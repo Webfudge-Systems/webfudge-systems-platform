@@ -108,7 +108,7 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
           <Button variant="ghost" size="sm" disabled={busy} onClick={() => run('cancel', 'cancelled')}>
             Cancel
           </Button>
-          <Button size="sm" rounded="pill" disabled={busy} onClick={() => run('confirm', 'done')}>
+          <Button loading={state === 'confirming'} size="sm" rounded="pill" disabled={busy} onClick={() => run('confirm', 'done')}>
             {state === 'confirming' ? 'Creating…' : 'Confirm'}
           </Button>
         </div>

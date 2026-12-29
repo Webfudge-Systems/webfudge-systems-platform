@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Button, Card, EmptyState, KPICard, TabsWithActions } from '@webfudge/ui'
+import { Button, Card, EmptyState, KPICard, TabsWithActions, PageSkeleton } from '@webfudge/ui'
 import { DataTable, Notice, Page, AccessNote, StatusBadge } from '../shared'
 import { useRouter } from 'next/navigation'
 import { broadcastsApi } from '../../lib/api'
@@ -36,7 +36,7 @@ export default function BroadcastDetail({ id }) {
 
   const act = (fn) => async () => { setBusy(true); setErr(''); try { await fn(); await load() } catch (x) { setErr(x?.message || 'Action failed.') } finally { setBusy(false) } }
   if (role && !connectCan(role, 'campaigns')) return <AccessNote title="Broadcast">Broadcasts need manager access.</AccessNote>
-  if (!b) return <Page title="Broadcast" showBack><Notice tone={err ? 'error' : 'info'}>{err || 'Loading…'}</Notice></Page>
+  if (!b) return <Page title="Broadcast" showBack>{err ? <Notice tone="error">{err}</Notice> : <PageSkeleton label="Loading broadcast" />}</Page>
   const s = b.stats
   const rows = funnel(s)
   const action = (label, fn, variant = 'secondary') => <Button variant={variant} rounded="pill" disabled={busy} onClick={act(fn)}>{label}</Button>

@@ -8,9 +8,9 @@ import {
   Button,
   Avatar,
   EmptyState,
-  LoadingSpinner,
   TableCellCreated,
   TableCellLeadStatusSelect,
+  ListSkeleton,
 } from '@webfudge/ui'
 import {
   Building2,
@@ -293,9 +293,7 @@ export default function LatestAssignedLeadsWidget({ className = '' }) {
 
       <div className="min-h-[12rem]">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <LoadingSpinner size="md" message="Loading leads…" />
-          </div>
+          <ListSkeleton rows={5} label="Loading leads" />
         ) : (
           <>
             <p className="mb-3 text-xs text-ink-2">

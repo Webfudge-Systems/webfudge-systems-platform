@@ -5,8 +5,9 @@
  * Lists runs for a workflow, expands one to show each step's status, output and error, and retries failed runs.
  */
 
+import { Spinner } from '@webfudge/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, CheckCircle2, AlertTriangle, Clock, Loader2, RefreshCw, RotateCcw } from 'lucide-react';
+import { Activity, CheckCircle2, AlertTriangle, Clock, RefreshCw, RotateCcw } from 'lucide-react';
 import { getRuns, getRun, retryRun } from '../services/automationService';
 
 const TONE = {
@@ -65,7 +66,7 @@ export default function ExecutionLogsPanel({ workflowId }) {
         <button onClick={load} className="text-xs text-ink-2 hover:text-ink flex items-center gap-1"><RefreshCw className="w-3 h-3" />Refresh</button>
       </div>
       {error && <p className="text-xs text-rose-ink">{error}</p>}
-      {runs === null && <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-ink-3" /></div>}
+      {runs === null && <div className="flex justify-center py-8"><Spinner className="w-5 h-5 text-ink-3" /></div>}
       {runs && !runs.length && (
         <div className="flex flex-col items-center py-10 text-center">
           <Activity className="w-5 h-5 text-ink-3 mb-2" />
@@ -83,7 +84,7 @@ export default function ExecutionLogsPanel({ workflowId }) {
           {r.lastError && <p className="px-3 pb-2 text-xs text-rose-ink">{r.lastError}</p>}
           {openId === r.id && (
             <div className="border-t border-line bg-canvas px-3 py-2 space-y-1.5">
-              {!detail && <Loader2 className="w-4 h-4 animate-spin text-ink-3" />}
+              {!detail && <Spinner className="w-4 h-4 text-ink-3" />}
               {detail?.steps?.map((s) => (
                 <div key={s.id} className="text-xs">
                   <div className="flex items-center gap-2">

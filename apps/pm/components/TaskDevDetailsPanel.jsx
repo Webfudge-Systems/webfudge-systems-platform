@@ -44,7 +44,7 @@ function CardEditFooter({
   if (editing) {
     return (
       <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line bg-canvas/50 px-6 py-4">
-        <Button type="button" variant="primary" size="sm" disabled={saving} onClick={onSave}>
+        <Button loading={saving} type="button" variant="primary" size="sm" disabled={saving} onClick={onSave}>
           {saving ? 'Saving…' : 'Save changes'}
         </Button>
         <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onCancel}>

@@ -7,8 +7,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, FileText, Loader2, Mail, ScanSearch, ShieldAlert, X } from 'lucide-react';
-import { LoadingSpinner, UpgradePrompt, planErrorDetails, SelectField } from '@webfudge/ui';
+import { Check, ChevronDown, ChevronRight, FileText, Mail, ScanSearch, ShieldAlert, X } from 'lucide-react';
+import { UpgradePrompt, planErrorDetails, SelectField, ListSkeleton, Spinner } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import { listEntityAttachments } from '../lib/api/entityAttachmentService';
 
@@ -102,7 +102,7 @@ function SowEditor({ projectId, sow, onSaved }) {
       {mode === 'file' ? <p className="text-xs text-ink-2">Fudge AI reads PDF and text files. For Word files, paste the text instead.</p> : null}
       {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
       <button type="button" className={btnPrimary} onClick={save} disabled={saving || (mode === 'text' ? !text.trim() : !fileId)}>
-        {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
+        {saving ? <Spinner className="h-3.5 w-3.5" /> : null}
         Save SOW
       </button>
     </div>
@@ -153,7 +153,7 @@ function CheckRow({ c, canEdit, busy, onDecide, onDismiss }) {
               {order.status === 'pending_approval' && canEdit ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className={btnPrimary} disabled={Boolean(busy)} onClick={() => onDecide(order, 'approve')}>
-                    {busy === `approve-${order.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
+                    {busy === `approve-${order.id}` ? <Spinner className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" aria-hidden />}
                     {order.to ? 'Approve and send' : 'Approve'}
                   </button>
                   <button type="button" className={btnGhost} disabled={Boolean(busy)} onClick={() => onDecide(order, 'reject')}>
@@ -258,9 +258,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
   if (upgrade) return <UpgradePrompt {...upgrade} compact />;
   if (!data && !error) {
     return (
-      <div className="flex justify-center py-10">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={5} card />
     );
   }
   if (!data) return <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink">{error}</p>;
@@ -281,7 +279,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
         </div>
         {meta.aiEnabled && canEdit && sow.configured ? (
           <button type="button" className={btnPrimary} onClick={runCheck} disabled={busy === 'check'}>
-            {busy === 'check' ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ScanSearch className="h-3.5 w-3.5" aria-hidden />}
+            {busy === 'check' ? <Spinner className="h-3.5 w-3.5" /> : <ScanSearch className="h-3.5 w-3.5" aria-hidden />}
             Check client requests{data.unchecked ? ` (${data.unchecked} new)` : ''}
           </button>
         ) : null}

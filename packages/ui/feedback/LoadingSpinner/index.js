@@ -1,12 +1,1 @@
-export {
-  default,
-  default as LoadingSpinner,
-  PageLoader,
-  SkeletonLoader,
-  CardSkeleton,
-  TableSkeleton,
-  KPICardSkeleton,
-  KPICardsRowSkeleton,
-  WidgetCardSkeleton,
-  DashboardContentLoader,
-} from './LoadingSpinner';
+export { default, default as LoadingSpinner, PageLoader, Spinner } from './LoadingSpinner'

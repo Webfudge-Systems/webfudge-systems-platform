@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Card, EmptyState, Input, KPICard, SegmentedControl, SelectField, Table } from '@webfudge/ui'
+import { Button, Card, EmptyState, Input, KPICard, SegmentedControl, SelectField, Table, KPICardsRowSkeleton } from '@webfudge/ui'
 import { AccessNote, KpiRow, Notice, Page } from '../shared'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analyticsApi, inboxApi } from '../../lib/api'
@@ -131,7 +131,7 @@ export default function AnalyticsApp() {
       {error && <Notice tone="error"><span className="mr-3">{error}</span><Button variant="secondary" size="sm" rounded="pill" onClick={load}>Retry</Button></Notice>}
       {truncated && <Notice tone="warning">This range has more than 5,000 conversations. Figures cover the most recent 5,000; narrow the range for exact numbers.</Notice>}
 
-      {loading && !s && <KpiRow>{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-card bg-white" />)}</KpiRow>}
+      {loading && !s && <KPICardsRowSkeleton label="Loading analytics" />}
 
       {empty && (
         <Card data-testid="empty-state">

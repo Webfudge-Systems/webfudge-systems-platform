@@ -10,11 +10,11 @@ import {
   Input,
   Textarea,
   Select,
-  LoadingSpinner,
   UpgradePrompt,
   planErrorDetails,
   IS_SAAS_PLATFORM,
-  SelectField
+  SelectField,
+  Spinner,
 } from '@webfudge/ui'
 import {
   ArrowLeft,
@@ -439,7 +439,7 @@ export default function AiProjectPlannerPage() {
       {generating ? (
         <Card>
           <div className="flex items-center gap-3 py-6" role="status" aria-live="polite">
-            <LoadingSpinner size="md" />
+            <Spinner className="h-6 w-6 text-accent" />
             <div>
               <p className="text-sm font-semibold text-ink">Fudge AI is reading the scope and drafting the plan…</p>
               <p className="text-xs text-ink-2">A full plan can take up to a minute.</p>
@@ -688,7 +688,7 @@ export default function AiProjectPlannerPage() {
           <Button type="button" variant="primary" rounded="pill" onClick={create} disabled={busy} className="bg-gradient-to-r from-orange-500 to-pink-500 px-6 shadow-card hover:from-orange-600 hover:to-pink-600">
             {creating ? (
               <>
-                <LoadingSpinner size="sm" />
+                <Spinner />
                 <span className="ml-2">Creating project…</span>
               </>
             ) : (

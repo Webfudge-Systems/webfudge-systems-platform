@@ -23,7 +23,7 @@ function Thread({ ticket, hr, onChange }) {
       <Notice error={error} />
       <div className="flex justify-end gap-2">
         {ticket.status !== 'resolved' ? <Button variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={() => send('resolved')}>Mark as resolved</Button> : <Button variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={() => send('open')}>Open again</Button>}
-        <Button rounded="pill" disabled={Boolean(busy) || !message.trim()} onClick={() => send(hr && ticket.status === 'open' ? 'in_progress' : undefined)}>{busy ? 'Sending…' : 'Send reply'}</Button>
+        <Button loading={Boolean(busy)} rounded="pill" disabled={Boolean(busy) || !message.trim()} onClick={() => send(hr && ticket.status === 'open' ? 'in_progress' : undefined)}>{busy ? 'Sending…' : 'Send reply'}</Button>
       </div>
     </div>
   )

@@ -4,8 +4,8 @@ import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { buildWorkspaceCalendarEvents, filterWorkspaceCalendarEvents } from '@webfudge/utils';
-import { Button, Card } from '@webfudge/ui';
-import { CalendarRange, Loader2 } from 'lucide-react';
+import { Button, Card, Spinner } from '@webfudge/ui';
+import { CalendarRange } from 'lucide-react';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import meetingService from '../../lib/api/meetingService';
 import { loadWorkspaceCalendarData } from '../../lib/loadWorkspaceCalendar';
@@ -209,7 +209,7 @@ export default function WorkspaceCalendarPage() {
             ))}
             {loading && (
               <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                <Spinner className="h-3.5 w-3.5" />
                 Updating
               </span>
             )}

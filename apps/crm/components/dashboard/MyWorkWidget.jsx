@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Card, EmptyState, LoadingSpinner } from '@webfudge/ui'
+import { Card, EmptyState, ListSkeleton } from '@webfudge/ui'
 import { CheckSquare, Calendar, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { calendarDayDiff, parseDisplayDate, startOfLocalDay } from '@webfudge/utils'
 import { fetchMyWorkSummary } from '../../lib/api/taskService'
@@ -168,9 +168,7 @@ export default function MyWorkWidget({ className = '' }) {
       </div>
 
       {loading ? (
-        <div className="flex flex-1 items-center justify-center py-8">
-          <LoadingSpinner size="md" message="Loading tasks…" />
-        </div>
+        <ListSkeleton rows={5} label="Loading tasks" />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Deadlines — fixed row band (~45% in PM); rows grow when panel is tall */}

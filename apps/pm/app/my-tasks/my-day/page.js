@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, GripVertical, Pin, RefreshCw, RotateCcw, Users, X } from 'lucide-react';
-import { IS_SAAS_PLATFORM, LoadingSpinner } from '@webfudge/ui';
+import { IS_SAAS_PLATFORM, ListSkeleton } from '@webfudge/ui';
 import PMPageHeader from '../../../components/PMPageHeader';
 import AskWorkPanel from '../../../components/AskWorkPanel';
 import myDayService from '../../../lib/api/myDayService';
@@ -145,9 +145,7 @@ export default function MyDayPage() {
           {error && <p className="mb-3 text-sm text-rose-ink">{error}</p>}
 
           {loading ? (
-            <div className="flex justify-center py-12">
-              <LoadingSpinner size="md" message="Planning your day…" />
-            </div>
+            <ListSkeleton rows={5} label="Planning your day" />
           ) : (day?.blocks || []).length === 0 ? (
             <div className="py-12 text-center text-sm text-ink-2">
               <CalendarDays className="mx-auto mb-2 h-6 w-6 text-ink-3" />

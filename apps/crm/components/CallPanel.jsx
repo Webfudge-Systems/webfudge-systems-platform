@@ -80,7 +80,7 @@ export function CallDetails({ call, outcomes, canEdit, onSaved }) {
           {outcome === 'do_not_call' ? <p className="text-xs text-sand-ink">This marks the lead and contact as do-not-call. Nobody will be able to ring them from Grow.</p> : null}
           {error ? <p className="text-xs text-rose-ink">{error}</p> : null}
           <div className="flex gap-2">
-            <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
+            <Button loading={Boolean(busy)} onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
             <Button variant="outline" onClick={() => setEditing(false)} disabled={busy}>Cancel</Button>
           </div>
         </div>

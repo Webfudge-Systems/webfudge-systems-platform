@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { Spinner } from '../../feedback'
 
 export function Button({
   children,
@@ -7,6 +8,8 @@ export function Button({
   rounded = 'default', // "default" = rounded-lg, "pill" = rounded-full
   className,
   disabled,
+  /** Shows the shared spinner over the label and blocks clicks; the button keeps its width. */
+  loading = false,
   as: Component = 'button',
   ...props
 }) {
@@ -33,18 +36,30 @@ export function Button({
   return (
     <Component
       className={clsx(
-        'inline-flex items-center justify-center font-medium transition-colors duration-150',
+        'fudge-press inline-flex items-center justify-center font-medium transition-colors duration-150',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:ring-offset-1',
         'disabled:opacity-50 disabled:cursor-not-allowed',
         roundedStyles[rounded],
         variants[variant],
         sizes[size],
+        loading && 'relative',
         className
       )}
-      disabled={Component === 'button' ? disabled : undefined}
+      disabled={Component === 'button' ? disabled || loading : undefined}
+      aria-busy={loading || undefined}
       {...props}
     >
-      {children}
+      {loading ? (
+        <>
+          <span className="invisible contents">{children}</span>
+          <span className="fudge-fade absolute inset-0 grid place-items-center">
+            <Spinner />
+            <span className="sr-only">Working</span>
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </Component>
   )
 }

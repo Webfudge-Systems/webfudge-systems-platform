@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import cadenceService from '../../../lib/api/cadenceService';
 import { canWriteCRM } from '../../../lib/rbac';
@@ -43,7 +43,7 @@ export default function BookingPageSettings() {
   }, []);
 
   if (!IS_SAAS_PLATFORM) return <div className="p-6 text-sm text-ink-2">Booking pages are available in Fudge Grow.</div>;
-  if (!form) return <div className="p-6 text-sm text-ink-2">{msg || 'Loading…'}</div>;
+  if (!form) return <div className="p-6 text-sm text-ink-2">{msg || <FormSkeleton card label="Loading booking page" />}</div>;
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const setDay = (day, win) => set({ availability: { ...(form.availability || {}), [day]: win ? [win] : [] } });
@@ -140,7 +140,7 @@ export default function BookingPageSettings() {
           </div>
         </div>
         <p className="text-xs text-ink-2">Times that clash with your CRM meetings are hidden automatically. <a href="/settings/calendar" className="text-accent hover:underline">Connect Google or Outlook</a> to hide your other busy times and put each booking on your calendar.</p>
-        {canWrite && <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>}
+        {canWrite && <Button loading={saving} onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>}
         {msg && <p className="text-sm text-ink-2">{msg}</p>}
       </Card>
     </div>

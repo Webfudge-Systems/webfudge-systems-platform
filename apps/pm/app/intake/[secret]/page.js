@@ -1,6 +1,6 @@
 'use client';
 
-import { SelectField } from '@webfudge/ui';
+import { SelectField, FormSkeleton } from '@webfudge/ui';
 /**
  * Public intake form (W13). No login. Submits to the API, which creates a task in the project.
  * The hidden "website" field is a honeypot; startedAt lets the API drop instant (bot) submissions.
@@ -93,7 +93,7 @@ export default function IntakeFormPage() {
         {loadError ? (
           <p className="text-sm text-ink-2">{loadError}</p>
         ) : !form ? (
-          <p className="text-sm text-ink-2">Loading…</p>
+          <FormSkeleton label="Loading form" />
         ) : done ? (
           <div className="space-y-2">
             <h1 className="text-xl font-semibold text-ink">Request sent</h1>

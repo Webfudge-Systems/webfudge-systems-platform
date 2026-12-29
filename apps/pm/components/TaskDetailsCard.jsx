@@ -410,7 +410,7 @@ export default function TaskDetailsCard({
           {taskInfoSaveError ? <p className="text-sm text-rose-ink">{taskInfoSaveError}</p> : null}
 
           <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-            <Button type="button" variant="primary" disabled={saving} onClick={onSaveEdit}>
+            <Button loading={saving} type="button" variant="primary" disabled={saving} onClick={onSaveEdit}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
             <Button type="button" variant="outline" disabled={saving} onClick={onCancelEdit}>

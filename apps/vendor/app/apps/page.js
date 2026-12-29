@@ -1,6 +1,6 @@
 'use client'
 
-import { KPICard, LoadingSpinner } from '@webfudge/ui'
+import { KPICard, PageSkeleton } from '@webfudge/ui'
 import { Boxes, IndianRupee, Users, Hourglass, Check, Star } from 'lucide-react'
 import VendorPageHeader from '../../components/VendorPageHeader'
 import { AppIcon, EmptyLine, ErrorState, Pill, RefreshButton } from '../../components/VendorUI'
@@ -91,9 +91,7 @@ export default function AppsPage() {
       {error ? <ErrorState error={error} onRetry={refresh} /> : null}
 
       {loading ? (
-        <div className="flex items-center justify-center py-24">
-          <LoadingSpinner size="lg" message="Loading catalogue..." />
-        </div>
+        <PageSkeleton label="Loading catalogue" />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">

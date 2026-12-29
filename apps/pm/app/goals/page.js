@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, Pencil, Plus, Target, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, SelectField } from '@webfudge/ui';
+import { Button, Card, SelectField, ListSkeleton } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 import goalService from '../../lib/api/goalService';
@@ -161,9 +161,7 @@ function ObjectiveCard({ objective, users, projects, onChanged, onDeleted }) {
         <div className="space-y-3 border-t border-line bg-canvas/60 p-4">
           {o.description ? <p className="text-sm text-ink-2">{o.description}</p> : null}
           {!detail ? (
-            <div className="flex justify-center py-4">
-              <LoadingSpinner size="sm" />
-            </div>
+            <ListSkeleton avatar={false} />
           ) : (
             <ul className="space-y-2">
               {detail.keyResults.map((kr) => (
@@ -359,9 +357,7 @@ export default function GoalsPage() {
       ) : null}
 
       {rows === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} />
       ) : !rows.length ? (
         <div className="rounded-lg border border-dashed border-line p-10 text-center">
           <Target className="mx-auto h-8 w-8 text-ink-3" aria-hidden />

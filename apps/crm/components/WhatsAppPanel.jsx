@@ -169,7 +169,7 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
                 Variables (comma separated)
                 <input className={`${inputClass} mt-1`} value={tpl.params} onChange={(e) => setTpl({ ...tpl, params: e.target.value })} placeholder="Asha, Pro plan" />
               </label>
-              <Button type="submit" disabled={busy || !tpl.id.trim() || (consent && !consent.canTemplate)}>
+              <Button loading={Boolean(busy)} type="submit" disabled={busy || !tpl.id.trim() || (consent && !consent.canTemplate)}>
                 <Send className="mr-1 h-4 w-4" aria-hidden /> {busy ? 'Sending\u2026' : 'Send template'}
               </Button>
             </form>
@@ -183,7 +183,7 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
                 <Button type="button" variant="outline" onClick={() => setShowAttach((v) => !v)}>
                   <Paperclip className="mr-1 h-4 w-4" aria-hidden /> Attach
                 </Button>
-                <Button type="submit" disabled={busy || (!text.trim() && !attach.trim())}>
+                <Button loading={Boolean(busy)} type="submit" disabled={busy || (!text.trim() && !attach.trim())}>
                   <Send className="mr-1 h-4 w-4" aria-hidden /> {busy ? 'Sending\u2026' : 'Send'}
                 </Button>
               </div>

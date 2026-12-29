@@ -9,10 +9,21 @@ import {
   RefreshCw,
   FolderOpen,
   CheckSquare,
-  Loader2,
   ArrowUpRight,
 } from 'lucide-react'
-import { Avatar, Button, Card, ChatMessageText, EmptyState, Input, LoadingSpinner, MentionComposer, SegmentedControl, InlineNotice } from '@webfudge/ui'
+import {
+  Avatar,
+  Button,
+  Card,
+  ChatMessageText,
+  EmptyState,
+  Input,
+  MentionComposer,
+  SegmentedControl,
+  InlineNotice,
+  ListSkeleton,
+  Spinner,
+} from '@webfudge/ui'
 import { fetchChatMentionUsers } from '../lib/api/chatMentionUsers'
 import { fetchPmThreadsCommentsFeed } from '../lib/api/pmInboxService'
 import { fetchProjectComments, addProjectComment } from '../lib/api/projectActivityService'
@@ -321,9 +332,7 @@ export default function PmInboxThreadsTab() {
           </div>
           <div className="max-h-[min(560px,calc(100vh-280px))] space-y-0.5 overflow-y-auto p-2">
             {listLoading ? (
-              <div className="flex h-48 items-center justify-center">
-                <LoadingSpinner size="md" message="Loading threads…" />
-              </div>
+              <ListSkeleton rows={6} className="p-3" label="Loading threads" />
             ) : listError ? (
               <EmptyState icon={MessageSquare} title="Could not load threads" description={listError} className="py-10" />
             ) : threads.length === 0 ? (
@@ -382,9 +391,7 @@ export default function PmInboxThreadsTab() {
 
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 {chatLoading ? (
-                  <div className="flex h-40 items-center justify-center">
-                    <LoadingSpinner size="md" message="Loading messages…" />
-                  </div>
+                  <ListSkeleton rows={6} className="p-3" label="Loading messages" />
                 ) : chatError ? (
                   <InlineNotice tone="error">{chatError}</InlineNotice>
                 ) : chatMessages.length === 0 ? (
@@ -441,7 +448,7 @@ export default function PmInboxThreadsTab() {
                     onClick={handleSend}
                     disabled={sending || !draft.trim()}
                   >
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                    {sending ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" />}
                     <span className="ml-2">Send</span>
                   </Button>
                 </div>

@@ -21,6 +21,7 @@ export { Pagination } from './Pagination';
 export { EmptyState } from './EmptyState';
 export { TableResultsCount, TableEmptyBelow } from './TableEmptyBelow';
 export { KPICard } from './KPICard';
+export { AnimatedValue } from './AnimatedValue';
 export { FormSectionCard } from './FormSectionCard';
 export { PwaInstallPrompt } from './PwaInstallPrompt';
 export { WorkspaceHeader } from './WorkspaceHeader';

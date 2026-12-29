@@ -8,7 +8,6 @@ import {
   TabsWithActions,
   Select,
   EmptyState,
-  LoadingSpinner,
   Avatar,
   TableCellText,
   TableCellCreated,
@@ -17,6 +16,7 @@ import {
   TableCellTaskStatusSelect,
   TableCellDealStageSelect,
   crmTableActionsColumn,
+  PageSkeleton,
 } from '@webfudge/ui'
 import {
   fetchMemberPerformanceDetail,
@@ -601,9 +601,7 @@ export default function TeamMemberPerformanceModal({ member, isOpen, onClose }) 
 
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pt-4 [scrollbar-width:thin]">
         {loading || !detail ? (
-          <div className="flex justify-center py-16">
-            <LoadingSpinner size="lg" message="Loading performance..." />
-          </div>
+          <PageSkeleton label="Loading performance" />
         ) : (
           <>
             {activeTab === 'tasks' && (

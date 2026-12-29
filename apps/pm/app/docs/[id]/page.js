@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { AlertTriangle, CheckCircle2, FolderKanban, History, ListTodo, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Modal, SelectField } from '@webfudge/ui';
+import { Button, Card, Modal, SelectField, ListSkeleton } from '@webfudge/ui';
 import PMPageHeader from '../../../components/PMPageHeader';
 import DocToolbar from '../../../components/docs/DocToolbar';
 import DocVersionsPanel from '../../../components/docs/DocVersionsPanel';
@@ -331,9 +331,7 @@ export default function DocPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={6} card className="m-4 md:m-6" />
     );
   }
 

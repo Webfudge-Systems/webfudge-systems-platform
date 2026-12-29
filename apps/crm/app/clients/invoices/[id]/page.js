@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Button, Card, LoadingSpinner, Modal } from '@webfudge/ui';
+import { Button, Card, Modal, PageSkeleton, Spinner } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import { gstBreakup } from '../../../../lib/gst';
 import { InfoRow, DetailColumnHeading, SidebarCardTitle } from '@webfudge/ui';
@@ -218,7 +218,7 @@ export default function InvoiceDetailPage() {
     finally { setIsDownloading(false); }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner size="lg" message="Loading invoice..." /></div>;
+  if (loading) return <PageSkeleton header kpis={0} className="p-4 md:p-6" label="Loading invoice" />;
   if (notFound || !invoice) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center">
@@ -247,7 +247,7 @@ export default function InvoiceDetailPage() {
           <p className="text-sm text-ink-2">Preview of invoice document</p>
           <Button onClick={handleDownloadPDF} disabled={isDownloading}
             className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2">
-            {isDownloading ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Generating...</> : <><Download className="w-4 h-4" />Download PDF</>}
+            {isDownloading ? <><Spinner className="h-4 w-4" />Generating...</> : <><Download className="w-4 h-4" />Download PDF</>}
           </Button>
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
@@ -285,7 +285,7 @@ export default function InvoiceDetailPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={isDeleting}
               type="button"
               variant="danger"
               disabled={isDeleting}

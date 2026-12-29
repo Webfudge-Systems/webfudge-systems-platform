@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import crmSettingsService from '../../../lib/api/crmSettingsService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -67,9 +67,7 @@ export default function NotificationSettingsPage() {
         </p>
       ) : null}
       {prefs === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <FormSkeleton card />
       ) : (
         <Card className="border border-line p-5">
           <form onSubmit={save} className="space-y-4">

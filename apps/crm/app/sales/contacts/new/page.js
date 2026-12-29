@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, Input, Select, Textarea, Modal, FormSectionCard, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { Button, Input, Select, Textarea, Modal, FormSectionCard, UpgradePrompt, planErrorDetails, Spinner } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import contactService from '../../../../lib/api/contactService';
 import leadCompanyService from '../../../../lib/api/leadCompanyService';
@@ -391,7 +391,7 @@ export default function NewContactPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Contact created successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
@@ -736,7 +736,7 @@ export default function NewContactPage() {
             >
               {isSubmitting ? (
                 <>
-                  <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+                  <Spinner className="h-4 w-4" />
                   Creating…
                 </>
               ) : (

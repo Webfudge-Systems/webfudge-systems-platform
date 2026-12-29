@@ -31,11 +31,11 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
-  LoadingSpinner,
   Input,
   Textarea,
   ActivitiesTimeline,
   EntityActivityPanel,
+  DetailSkeleton,
 } from '@webfudge/ui';
 import DraftWithAiButton from '../../../../components/ai/DraftWithAiButton';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
@@ -630,9 +630,7 @@ export default function ContactDetailPage() {
       </CRMPageHeader>
 
       {loading ? (
-        <Card variant="elevated" className="flex justify-center p-12">
-          <LoadingSpinner message="Loading contact..." />
-        </Card>
+        <DetailSkeleton label="Loading contact" />
       ) : !contact ? (
         <Card variant="elevated" className="p-12 text-center">
           <p className="text-ink-2">Contact not found.</p>
@@ -775,7 +773,7 @@ export default function ContactDetailPage() {
                       ) : null}
 
                       <div className="mb-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingContactInfo}
                           type="button"
                           variant="primary"
                           disabled={savingContactInfo}
@@ -970,7 +968,7 @@ export default function ContactDetailPage() {
                         <p className="mt-3 text-sm text-rose-ink">{addressSaveError}</p>
                       ) : null}
                       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingAddressInfo}
                           type="button"
                           variant="primary"
                           disabled={savingAddressInfo}

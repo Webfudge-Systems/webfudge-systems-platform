@@ -19,7 +19,6 @@ import {
   Button,
   Input,
   KPICard,
-  LoadingSpinner,
   Modal,
   Select,
   Table,
@@ -32,6 +31,7 @@ import {
   TableColumnPicker,
   TableResultsCount,
   TableEmptyBelow,
+  TableSkeleton,
 } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { departmentsService, usersService } from '../../lib/api'
@@ -513,13 +513,11 @@ export default function DepartmentsPage() {
         />
       </div>
 
-      <TableResultsCount count={filtered.length} />
+      <TableResultsCount count={filtered.length} loading={loading} />
 
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading departments..." />
-          </div>
+          <TableSkeleton label="Loading departments" />
         ) : (
           <>
             <Table columns={visibleColumns} data={filtered} keyField="id" variant="modern" {...tableResizeProps} />
@@ -607,7 +605,7 @@ export default function DepartmentsPage() {
             <Button type="button" variant="muted" onClick={() => setModalOpen(false)} disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={submitting}>
+            <Button loading={submitting} type="submit" variant="primary" disabled={submitting}>
               {submitting ? 'Saving...' : editing ? 'Save Changes' : 'Create Department'}
             </Button>
           </div>
@@ -679,7 +677,7 @@ export default function DepartmentsPage() {
           <Button variant="muted" onClick={() => setDeleteTarget(null)} disabled={deleteSubmitting}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={confirmDelete} disabled={deleteSubmitting}>
+          <Button loading={Boolean(deleteSubmitting)} variant="danger" onClick={confirmDelete} disabled={deleteSubmitting}>
             {deleteSubmitting ? 'Deleting...' : 'Delete Department'}
           </Button>
         </div>

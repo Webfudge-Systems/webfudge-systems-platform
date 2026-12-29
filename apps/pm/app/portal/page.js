@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSkeleton } from '@webfudge/ui';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, FolderKanban, MailCheck } from 'lucide-react';
@@ -75,7 +76,7 @@ function SignIn({ notice }) {
 export default function PortalHome() {
   const { loading, me, error, signOut } = usePortalMe();
 
-  if (loading) return <PortalShell><div className="py-24 text-center text-sm text-ink-2">Loading…</div></PortalShell>;
+  if (loading) return <PortalShell><ListSkeleton card label="Loading your projects" /></PortalShell>;
   if (!me) return <PortalShell><SignIn notice={error} /></PortalShell>;
 
   return (

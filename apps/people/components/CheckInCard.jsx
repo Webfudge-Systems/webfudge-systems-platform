@@ -30,7 +30,7 @@ export default function CheckInCard({ today, onDone }) {
       <p className="text-[28px] font-semibold tracking-tight text-ink">{done ? hours(row.workedMinutes) : isIn ? `In since ${time(row.checkIn)}` : 'Not checked in'}</p>
       <p className="mt-1 text-sm text-ink-2">{done ? `${time(row.checkIn)} to ${time(row.checkOut)}` : isIn ? (row.late ? 'Checked in late today.' : 'Have a good day.') : needsLocation ? 'Check in works at the office.' : 'Check in when you start.'}</p>
       <Notice error={error} className="mt-3" />
-      {done ? null : <Button rounded="pill" className="mt-4" disabled={Boolean(busy)} onClick={() => act(isIn ? peopleApi.attendance.checkOut : peopleApi.attendance.checkIn)}>{busy ? 'Saving…' : isIn ? 'Check out' : 'Check in'}</Button>}
+      {done ? null : <Button loading={Boolean(busy)} rounded="pill" className="mt-4" disabled={Boolean(busy)} onClick={() => act(isIn ? peopleApi.attendance.checkOut : peopleApi.attendance.checkIn)}>{busy ? 'Saving…' : isIn ? 'Check out' : 'Check in'}</Button>}
     </Card>
   )
 }

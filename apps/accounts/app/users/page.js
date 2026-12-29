@@ -9,7 +9,6 @@ import {
   Button,
   Input,
   KPICard,
-  LoadingSpinner,
   Modal,
   Pagination,
   Table,
@@ -20,7 +19,10 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui'
+  TableEmptyBelow,
+  Select,
+  TableSkeleton,
+} from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import DepartmentPillMultiSelect from '../../components/DepartmentPillMultiSelect'
 import TransferUserSelect from '../../components/TransferUserSelect'
@@ -810,13 +812,11 @@ export default function UsersPage() {
         />
       </div>
 
-      <TableResultsCount count={filteredUsers.length} />
+      <TableResultsCount count={filteredUsers.length} loading={loading} />
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading users..." />
-          </div>
+          <TableSkeleton label="Loading users" />
         ) : (
           <>
             <Table columns={visibleColumns} data={paginatedUsers} keyField="id" variant="modern" {...tableResizeProps} />
@@ -926,7 +926,7 @@ export default function UsersPage() {
             <Button variant="muted" onClick={() => setShowInviteModal(false)} disabled={inviteSubmitting}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={submitInvite} disabled={inviteSubmitting}>
+            <Button loading={Boolean(inviteSubmitting)} variant="primary" onClick={submitInvite} disabled={inviteSubmitting}>
               <UserPlus className="w-4 h-4 mr-2" />
               {inviteSubmitting ? 'Submitting...' : directAdd ? 'Add User' : 'Send Invite'}
             </Button>
@@ -1041,7 +1041,7 @@ export default function UsersPage() {
             <Button variant="muted" onClick={() => setEditUser(null)} disabled={editSubmitting}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={submitEdit} disabled={editSubmitting}>
+            <Button loading={Boolean(editSubmitting)} variant="primary" onClick={submitEdit} disabled={editSubmitting}>
               {editSubmitting ? 'Saving...' : 'Save Changes'}
             </Button>
           </div>
@@ -1193,7 +1193,7 @@ export default function UsersPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={Boolean(deleteSubmitting)}
               variant="danger"
               onClick={confirmDeleteUser}
               disabled={deleteSubmitting}

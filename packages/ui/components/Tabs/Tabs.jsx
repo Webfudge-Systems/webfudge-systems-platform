@@ -2,6 +2,8 @@
 
 import { clsx } from "clsx";
 import { useState } from "react";
+import { useSlidingPill } from "../../hooks/useMotion";
+import { SlidingPill } from "../SegmentedControl/SlidingPill";
 
 export function Tabs({
   tabs,
@@ -15,6 +17,8 @@ export function Tabs({
   ...props
 }) {
   const [activeTab, setActiveTab] = useState(defaultTab || tabs[0]?.id);
+
+  const pill = useSlidingPill(activeTab, variant === "modern" || variant === "glass");
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
@@ -51,15 +55,21 @@ export function Tabs({
     return (
       <div className={clsx("w-full", className)} {...props}>
         {/* Tab Headers with Badge Support */}
-        <div className={clsx("flex items-center overflow-x-auto", currentVariant.tabs, tabsClassName)}>
+        <div ref={pill.trackRef} className={clsx("relative flex items-center overflow-x-auto", currentVariant.tabs, tabsClassName)}>
+          <SlidingPill pill={pill} className={variant === "modern" ? "bg-ink" : "bg-white shadow-card"} />
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              data-active={activeTab === tab.id}
               onClick={() => handleTabChange(tab.id)}
               className={clsx(
-                "flex items-center px-4 py-2.5 rounded-pill text-sm font-medium transition-colors duration-200 whitespace-nowrap",
+                "relative flex items-center px-4 py-2.5 rounded-pill text-sm font-medium transition-colors duration-200 whitespace-nowrap",
                 currentVariant.tab,
-                activeTab === tab.id ? currentVariant.activeTab : ""
+                activeTab === tab.id
+                  ? pill.ready
+                    ? variant === "modern" ? "!bg-transparent !text-white" : "!text-ink"
+                    : currentVariant.activeTab
+                  : ""
               )}
             >
               <span>{tab.label}</span>
@@ -81,7 +91,7 @@ export function Tabs({
 
         {/* Tab Content */}
         {!showBadges && (
-          <div className={clsx("mt-6", contentClassName)}>
+          <div key={activeTab} className={clsx("fudge-rise mt-6", contentClassName)}>
             {tabs.find((tab) => tab.id === activeTab)?.content}
           </div>
         )}
@@ -117,7 +127,7 @@ export function Tabs({
       </div>
 
       {/* Tab Content */}
-      <div className={clsx("mt-6", contentClassName)}>
+      <div key={activeTab} className={clsx("fudge-rise mt-6", contentClassName)}>
         {tabs.find((tab) => tab.id === activeTab)?.content}
       </div>
     </div>

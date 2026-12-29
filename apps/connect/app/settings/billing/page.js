@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, Input, Button } from '@webfudge/ui'
+import { SelectField, Input, Button, FormSkeleton } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Wallet, Users, Download, ExternalLink } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
@@ -53,7 +53,7 @@ export default function BillingPage() {
 
   if (!role) return null
   if (!allowed) return <p className="text-sm text-ink-2">Only organization Admins and Owners can see billing and the wallet.</p>
-  if (!ov) return <p className="text-sm text-ink-2">{msg?.error ? msg.text : 'Loading…'}</p>
+  if (!ov) return msg?.error ? <p className="text-sm text-ink-2">{msg.text}</p> : <FormSkeleton card label="Loading billing" />
 
   const { plan, seats, wallet, rates, payments } = ov
   const accountsBilling = `${getAppUrl('accounts')}/billing?app=connect`

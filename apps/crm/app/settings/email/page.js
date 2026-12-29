@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link2, RefreshCw, Trash2, Unplug } from 'lucide-react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import emailService from '../../../lib/api/emailService';
 
@@ -74,7 +74,7 @@ export default function EmailSettingsPage() {
         </div>
       ) : null}
       {!status ? (
-        <div className="flex justify-center py-10"><LoadingSpinner /></div>
+        <FormSkeleton card />
       ) : (
         <>
           <Card className="space-y-4 border border-line p-5">

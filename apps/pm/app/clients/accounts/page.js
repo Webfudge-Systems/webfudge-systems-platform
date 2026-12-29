@@ -28,7 +28,6 @@ import {
   Table,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   TableCellCreated,
@@ -41,7 +40,11 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow,
+  Select,
+  Spinner,
+  TableSkeleton,
+} from '@webfudge/ui';
 import PMPageHeader from '../../../components/PMPageHeader';
 import clientAccountService from '../../../lib/api/clientAccountService';
 import contactService from '../../../lib/api/contactService';
@@ -883,7 +886,7 @@ export default function ClientAccountsPage() {
                 disabled={deletingId === account.id}
                 onClick={(e) => handleDeleteAccount(e, account.id)}
               >
-                {deletingId === account.id ? <LoadingSpinner size="sm" /> : <Trash2 className="h-4 w-4" />}
+                {deletingId === account.id ? <Spinner /> : <Trash2 className="h-4 w-4" />}
               </Button>
             ) : null}
           </div>
@@ -1012,14 +1015,12 @@ export default function ClientAccountsPage() {
       </div>
 
       {/* Results Count */}
-      <TableResultsCount count={sortedFilteredAccounts.length} />
+      <TableResultsCount count={sortedFilteredAccounts.length} loading={loading} />
 
       {/* Table */}
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading client accounts..." />
-          </div>
+          <TableSkeleton label="Loading client accounts" />
         ) : (
           <>
             <Table
@@ -1094,7 +1095,7 @@ export default function ClientAccountsPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={Boolean(deletingId)}
               type="button"
               variant="danger"
               disabled={!!deletingId}

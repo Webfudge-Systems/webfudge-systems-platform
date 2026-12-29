@@ -99,7 +99,7 @@ export function TableRowActionMenuPortal({
       ref={menuRef}
       role="menu"
       className={clsx(
-        'fixed z-[200] rounded-lg border border-slate-200 bg-white py-1 shadow-lg',
+        'fudge-pop origin-top-right fixed z-[200] rounded-lg border border-slate-200 bg-white py-1 shadow-lg',
         menuClassName ?? 'w-44'
       )}
       style={{ top: menuTop || anchor.top, left }}

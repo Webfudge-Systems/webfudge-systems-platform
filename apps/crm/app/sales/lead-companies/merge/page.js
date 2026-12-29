@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeftRight, GitMerge } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import leadCompanyService from '../../../../lib/api/leadCompanyService';
 import importService from '../../../../lib/api/importService';
@@ -146,9 +146,7 @@ export default function MergeLeadsPage() {
         </p>
       ) : null}
       {loading ? (
-        <div className="flex justify-center py-16">
-          <LoadingSpinner message="Loading leads…" />
-        </div>
+        <FormSkeleton card label="Loading leads" />
       ) : keep && dup ? (
         <Card className="space-y-5 border border-line p-6">
           <div className="overflow-x-auto">

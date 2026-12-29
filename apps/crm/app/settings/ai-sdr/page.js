@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, IS_SAAS_PLATFORM, PlanGate, planErrorDetails, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, PlanGate, planErrorDetails, SelectField, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import sdrService, { STATUS_LABELS, REASON_LABELS } from '../../../lib/api/sdrService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -44,7 +44,7 @@ function SdrSettings() {
     load().catch((e) => setMsg(e.message));
   }, [load]);
 
-  if (!s) return <p className="text-sm text-ink-2">{msg || 'Loading…'}</p>;
+  if (!s) return msg ? <p className="text-sm text-ink-2">{msg}</p> : <FormSkeleton card label="Loading AI SDR" />;
   const set = (patch) => setS((cur) => ({ ...cur, ...patch }));
   const setIn = (key, patch) => setS((cur) => ({ ...cur, [key]: { ...cur[key], ...patch } }));
   const setQ = (i, patch) => setS((cur) => ({ ...cur, questions: cur.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) }));
@@ -205,7 +205,7 @@ function SdrSettings() {
       </Card>
 
       <div className="flex items-center gap-3">
-        <Button disabled={dis} onClick={save}>{busy ? 'Saving…' : 'Save settings'}</Button>
+        <Button loading={Boolean(busy)} disabled={dis} onClick={save}>{busy ? 'Saving…' : 'Save settings'}</Button>
         {!canManage && <span className="text-xs text-ink-3">Only people who manage CRM settings can change this.</span>}
         {msg && <span className="text-xs text-ink-2">{msg}</span>}
       </div>

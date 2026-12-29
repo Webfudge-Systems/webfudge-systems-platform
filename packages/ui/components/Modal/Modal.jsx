@@ -2,10 +2,21 @@
 
 import { clsx } from 'clsx'
 import { ChevronLeft, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { usePresence } from '../../hooks/useMotion'
 
-export function Modal({
+/** Opens with a soft pop and closes with a quick fade; while closing it keeps showing what was last open. */
+export function Modal(props) {
+  const { mounted, leaving } = usePresence(Boolean(props.isOpen))
+  const lastOpen = useRef(props)
+  if (props.isOpen) lastOpen.current = props
+  if (!mounted) return null
+  return <ModalView {...(leaving ? lastOpen.current : props)} leaving={leaving} />
+}
+
+function ModalView({
   isOpen,
+  leaving,
   onClose,
   title,
   subtitle,
@@ -28,7 +39,7 @@ export function Modal({
   }
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !leaving) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = 'unset'
@@ -37,29 +48,27 @@ export function Modal({
     return () => {
       document.body.style.overflow = 'unset'
     }
-  }, [isOpen])
-
-  if (!isOpen) return null
+  }, [isOpen, leaving])
 
   const handleBack = onBack ?? onClose
 
   if (variant === 'navPanel') {
     return (
       <div
-        className="fixed inset-0 z-50 overflow-hidden"
+        className={clsx('fixed inset-0 z-50 overflow-hidden', leaving && 'fudge-leave')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
       >
         <div
-          className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity"
+          className="fudge-fade fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
           onClick={closeOnBackdrop ? onClose : undefined}
           aria-hidden="true"
         />
 
         <div
           className={clsx(
-            'fixed right-4 top-4 bottom-4 z-10 flex w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden bg-white',
+            'fudge-panel fixed right-4 top-4 bottom-4 z-10 flex w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden bg-white',
             'rounded-card shadow-[0_24px_64px_-16px_rgba(21,20,15,0.25)]',
             className
           )}
@@ -118,14 +127,17 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 sm:p-6"
+      className={clsx(
+        'fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 sm:p-6',
+        leaving && 'fudge-leave'
+      )}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity"
+        className="fudge-fade fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
         onClick={closeOnBackdrop ? onClose : undefined}
         aria-hidden="true"
       />
@@ -133,7 +145,7 @@ export function Modal({
       {/* Panel */}
       <div
         className={clsx(
-          'relative flex w-full max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-card transform transition-all',
+          'fudge-pop relative flex w-full max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-card',
           'bg-canvas shadow-[0_24px_64px_-16px_rgba(21,20,15,0.25)]',
           sizes[size],
           className

@@ -33,8 +33,8 @@ function Run({ id }) {
     <Page title={month} subtitle={draft ? 'Check the draft, then approve it.' : `Approved by ${run.approvedBy || 'an admin'} on ${dateTime(run.approvedAt)}`} showBack breadcrumb={[{ label: 'Pay' }, { label: 'Payroll', href: '/payroll' }, { label: month }]}
       actions={<>
         {draft ? <Button variant="ghost" rounded="pill" className="!text-rose-ink" disabled={busy} onClick={() => window.confirm(`Delete the draft for ${month}?`) && file.run('delete', async () => { await peopleApi.runs.remove(id); router.push('/payroll') })}>Delete draft</Button> : <Button variant="secondary" rounded="pill" disabled={busy} onClick={() => download('bank')}>Bank file</Button>}
-        {draft ? <Button variant="secondary" rounded="pill" disabled={busy} onClick={() => act.run('recalculate', () => peopleApi.runs.recalculate(id))}>{act.busy === 'recalculate' ? 'Working…' : 'Recalculate'}</Button> : null}
-        {draft ? <Button rounded="pill" disabled={busy || errors > 0} onClick={() => window.confirm(`Approve ${month}? The numbers are locked and everyone gets their payslip.`) && act.run('approve', () => peopleApi.runs.approve(id))}>{act.busy === 'approve' ? 'Approving…' : 'Approve'}</Button> : null}
+        {draft ? <Button loading={act.busy === 'recalculate'} variant="secondary" rounded="pill" disabled={busy} onClick={() => act.run('recalculate', () => peopleApi.runs.recalculate(id))}>{act.busy === 'recalculate' ? 'Working…' : 'Recalculate'}</Button> : null}
+        {draft ? <Button loading={act.busy === 'approve'} rounded="pill" disabled={busy || errors > 0} onClick={() => window.confirm(`Approve ${month}? The numbers are locked and everyone gets their payslip.`) && act.run('approve', () => peopleApi.runs.approve(id))}>{act.busy === 'approve' ? 'Approving…' : 'Approve'}</Button> : null}
         {run.status === 'approved' ? <Button rounded="pill" disabled={busy} onClick={() => window.confirm(`Mark ${month} as paid? Do this after the bank transfer.`) && act.run('paid', () => peopleApi.runs.paid(id))}>Mark as paid</Button> : null}
       </>}>
       <div><StatusBadge status={run.status} map={RUN_STATUS} /></div>

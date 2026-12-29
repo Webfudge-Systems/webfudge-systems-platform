@@ -9,6 +9,7 @@ import {
   Textarea,
   FormSectionCard,
   Modal,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import meetingService from '../../../lib/api/meetingService';
@@ -476,7 +477,7 @@ export default function NewMeetingPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Meeting Scheduled!</h2>
           <p className="mb-4 text-ink-2">Your meeting has been created successfully.</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting to meeting details…</p>
         </div>
       </div>
@@ -535,7 +536,7 @@ export default function NewMeetingPage() {
         {loadingRefs ? (
           <div className="flex min-h-[40vh] items-center justify-center">
             <div className="flex flex-col items-center gap-3">
-              <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-accent" />
+              <Spinner className="h-8 w-8 text-accent" />
               <p className="text-sm text-ink-2">Loading form…</p>
             </div>
           </div>
@@ -877,7 +878,7 @@ export default function NewMeetingPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+                    <Spinner className="h-4 w-4" />
                     Scheduling…
                   </>
                 ) : (

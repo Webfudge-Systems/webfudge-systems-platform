@@ -193,7 +193,7 @@ export default function Profile({ id }) {
       title={e.name} subtitle={[e.designation, e.department?.name].filter(Boolean).join(', ') || e.code} showBack={!own}
       breadcrumb={own ? [{ label: 'My profile' }] : [{ label: 'Directory', href: '/people' }, { label: e.name }]}
       actions={<>
-        {hr && !e.hasLogin && e.status !== 'exited' ? <Button variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={invite}>{busy === 'invite' ? 'Sending…' : 'Invite to Fudge OS'}</Button> : null}
+        {hr && !e.hasLogin && e.status !== 'exited' ? <Button loading={busy === 'invite'} variant="secondary" rounded="pill" disabled={Boolean(busy)} onClick={invite}>{busy === 'invite' ? 'Sending…' : 'Invite to Fudge OS'}</Button> : null}
         {hr && ['active', 'onboarding'].includes(e.status) && !own ? <Button variant="secondary" rounded="pill" onClick={() => setExiting('start')}>Start exit</Button> : null}
         {canFinish ? <Button variant="secondary" rounded="pill" onClick={() => setExiting('finish')}>Complete exit</Button> : null}
         {(hr || own) && e.status !== 'exited' ? <Button rounded="pill" onClick={() => setEditing(true)}>Edit</Button> : null}

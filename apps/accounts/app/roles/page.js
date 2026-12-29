@@ -7,13 +7,15 @@ import {
   Button,
   Input,
   KPICard,
-  LoadingSpinner,
   Modal,
   Table,
   TabsWithActions,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow, Select } from '@webfudge/ui'
+  TableEmptyBelow,
+  Select,
+  TableSkeleton,
+} from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import RoleTableCell from '../../components/RoleTableCell'
 import { rolesService } from '../../lib/api'
@@ -518,9 +520,7 @@ export default function RolesPage() {
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading roles..." />
-          </div>
+          <TableSkeleton label="Loading roles" />
         ) : (
           <>
             <Table columns={visibleColumns} data={filteredRoles} keyField="id" variant="modern" {...tableResizeProps} />
@@ -625,7 +625,7 @@ export default function RolesPage() {
               {readOnlyModal ? 'Close' : 'Cancel'}
             </Button>
             {!readOnlyModal ? (
-              <Button variant="primary" onClick={submitForm} disabled={formSaving}>
+              <Button loading={Boolean(formSaving)} variant="primary" onClick={submitForm} disabled={formSaving}>
                 {formSaving ? 'Saving...' : detailModal?.mode === 'edit' ? 'Save role' : 'Create role'}
               </Button>
             ) : null}
@@ -649,7 +649,7 @@ export default function RolesPage() {
             <Button variant="muted" disabled={deleteSubmitting} onClick={() => setDeleteRole(null)}>
               Cancel
             </Button>
-            <Button variant="danger" disabled={deleteSubmitting} onClick={confirmDelete}>
+            <Button loading={Boolean(deleteSubmitting)} variant="danger" disabled={deleteSubmitting} onClick={confirmDelete}>
               {deleteSubmitting ? 'Deleting...' : 'Delete Role'}
             </Button>
           </div>

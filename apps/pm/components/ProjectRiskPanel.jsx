@@ -6,8 +6,8 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, CalendarClock, Link2, Loader2, RefreshCw, Sparkles, UserRoundCog } from 'lucide-react';
-import { LoadingSpinner, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { AlertTriangle, ArrowRight, CalendarClock, Link2, RefreshCw, Sparkles, UserRoundCog } from 'lucide-react';
+import { UpgradePrompt, planErrorDetails, ListSkeleton, Spinner } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import taskService from '../lib/api/taskService';
 
@@ -98,9 +98,7 @@ export default function ProjectRiskPanel({ projectId, onTasksChanged }) {
   if (upgrade) return <UpgradePrompt {...upgrade} compact />;
   if (!data && !error) {
     return (
-      <div className="flex justify-center py-10">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={5} card />
     );
   }
   if (!data) return <p className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink">{error}</p>;
@@ -124,7 +122,7 @@ export default function ProjectRiskPanel({ projectId, onTasksChanged }) {
         <div className="flex flex-wrap gap-2">
           {meta.aiEnabled ? (
             <button type="button" className={btnPrimary} onClick={runExplain} disabled={busy === 'explain'}>
-              {busy === 'explain' ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
+              {busy === 'explain' ? <Spinner className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
               Explain with Fudge AI
             </button>
           ) : null}
@@ -202,7 +200,7 @@ export default function ProjectRiskPanel({ projectId, onTasksChanged }) {
                   </p>
                 </div>
                 <button type="button" className={btnGhost} disabled={Boolean(busy)} onClick={() => reassign(s)}>
-                  {busy === `move-${s.taskId}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
+                  {busy === `move-${s.taskId}` ? <Spinner className="h-3.5 w-3.5" /> : null}
                   Move to {s.to.name.split(' ')[0]}
                 </button>
               </li>
