@@ -45,7 +45,6 @@ import {
   Modal,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TableCellOwner,
   TableCellOrangePill,
   TableCellText,
@@ -55,6 +54,8 @@ import {
   TableColumnPicker,
   TableResultsCount,
   TableEmptyBelow,
+  Spinner,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import meetingService from '../../lib/api/meetingService';
@@ -64,7 +65,7 @@ const FullCalendarView = dynamic(() => import('../../components/MeetingsCalendar
   ssr: false,
   loading: () => (
     <div className="flex h-96 items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-accent" />
+      <Spinner className="h-8 w-8 text-accent" />
     </div>
   ),
 });
@@ -1278,7 +1279,7 @@ export default function MeetingsPage() {
       ) : (
         /* List / table view — same shell as lead companies / client accounts */
         <div className="space-y-3">
-          <TableResultsCount count={totalFiltered} />
+          <TableResultsCount count={totalFiltered} loading={loading} />
 
           {error && (
             <div className="flex items-center gap-3 rounded-xl border border-rose-soft bg-rose-soft p-4">
@@ -1292,9 +1293,7 @@ export default function MeetingsPage() {
 
           <div className="overflow-hidden rounded-card bg-white shadow-card">
             {loading ? (
-              <div className="flex flex-col items-center justify-center p-12">
-                <LoadingSpinner size="lg" message="Loading meetings…" />
-              </div>
+              <TableSkeleton label="Loading meetings" />
             ) : (
               <>
                 <Table
@@ -1464,7 +1463,7 @@ export default function MeetingsPage() {
               className="flex items-center gap-2"
             >
               {deleting ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+                <Spinner className="h-4 w-4" />
               ) : (
                 <Trash2 className="h-4 w-4" />
               )}

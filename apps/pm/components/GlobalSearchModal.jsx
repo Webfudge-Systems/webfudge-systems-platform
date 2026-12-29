@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { Search, CheckSquare, FolderOpen, ArrowUpRight } from 'lucide-react'
-import { LoadingSpinner, WorkspaceSearchModal } from '@webfudge/ui'
+import { WorkspaceSearchModal, Spinner } from '@webfudge/ui'
 import { useRouter } from 'next/navigation'
 import taskService from '../lib/api/taskService'
 import projectService from '../lib/api/projectService'
@@ -104,7 +104,7 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
   if (loading) {
     body = (
       <div className="flex items-center justify-center gap-3 px-6 py-12">
-        <LoadingSpinner size="sm" />
+        <Spinner />
         <span className="text-sm text-ink-2">Searching…</span>
       </div>
     )

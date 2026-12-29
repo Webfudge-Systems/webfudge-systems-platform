@@ -20,7 +20,6 @@ import {
   Pagination,
   Avatar,
   Badge,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   Modal,
@@ -29,8 +28,10 @@ import {
   TableCellText,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow, Select,
-  SelectField
+  TableEmptyBelow,
+  Select,
+  SelectField,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import proposalService from '../../../lib/api/proposalService';
@@ -549,9 +550,7 @@ export default function ProposalsPage() {
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading proposals..." />
-          </div>
+          <TableSkeleton label="Loading proposals" />
         ) : (
           <>
             <Table
@@ -686,7 +685,7 @@ export default function ProposalsPage() {
           >
             Cancel
           </Button>
-          <Button
+          <Button loading={Boolean(deletingId)}
             type="button"
             variant="danger"
             disabled={!!deletingId}

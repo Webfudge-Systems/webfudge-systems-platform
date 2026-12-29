@@ -21,6 +21,7 @@ export { Pagination } from './Pagination';
 export { EmptyState } from './EmptyState';
 export { TableResultsCount, TableEmptyBelow } from './TableEmptyBelow';
 export { KPICard } from './KPICard';
+export { AnimatedValue } from './AnimatedValue';
 export { FormSectionCard } from './FormSectionCard';
 export { PwaInstallPrompt } from './PwaInstallPrompt';
 export { WorkspaceHeader } from './WorkspaceHeader';
@@ -112,9 +113,10 @@ export { AccessDeniedPanel } from './AccessDeniedPanel';
 export { WorkspaceLayoutContent } from './WorkspaceLayoutContent';
 export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS } from './SidebarNav';
 export { FileField } from './FileField';
-export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps } from './SaasAccessGate';
+export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps, useSaasFeatureOffered } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';
 export { AiApprovalQueue } from './AiApprovalQueue';
+export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, useHomeMode, useAssistantUsage, ASSISTANT_NAME } from './FudgeAssistant';
 export { WorkspaceProfileView } from './WorkspaceProfileView';
 export {
   entityInfoLabelClass,
@@ -165,3 +167,6 @@ export {
 
 // QUICK ACTIONS FAB — shared floating action button base
 export { QuickActionsFab } from './QuickActionsFab';
+
+// FUDGE AI ASSISTANT: confirm card for write tools (step 2)
+export { ConfirmCard, createConfirmService } from './FudgeAssistant/ConfirmCard';

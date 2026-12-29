@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Badge, Button, Card, EmptyState, KPICard, TabsWithActions } from '@webfudge/ui'
+import { Badge, Button, Card, EmptyState, KPICard, TabsWithActions, PageSkeleton } from '@webfudge/ui'
 import { Pause, Pencil, Play } from 'lucide-react'
 import { DataTable, KpiRow, NameCell, Notice, Page, StatusBadge, TestModeNotice } from './shared'
 import { adsApi } from '../lib/api'
@@ -31,7 +31,7 @@ export default function CampaignDetail({ id }) {
   }
 
   if (c.error && !camp) return <Page title="Campaign" breadcrumb={[{ label: 'Campaigns', href: '/campaigns' }, { label: 'Not found' }]} showBack><Notice tone="error">{c.error}</Notice></Page>
-  if (!camp) return <Page title="Campaign" breadcrumb={[{ label: 'Campaigns', href: '/campaigns' }, { label: 'Loading…' }]} showBack><DataTable columns={[]} rows={[]} loading /></Page>
+  if (!camp) return <Page title="Campaign" breadcrumb={[{ label: 'Campaigns', href: '/campaigns' }, { label: 'Campaign' }]} showBack><PageSkeleton label="Loading campaign" /></Page>
 
   const m = camp.metrics
   const edit = can('campaigns.edit') && !['archived', 'completed'].includes(camp.status)

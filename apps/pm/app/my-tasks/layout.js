@@ -1,13 +1,11 @@
 import { Suspense } from 'react'
-import { LoadingSpinner } from '@webfudge/ui'
+import { PageSkeleton } from '@webfudge/ui'
 
 export default function MyTasksLayout({ children }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[40vh] items-center justify-center p-8">
-          <LoadingSpinner size="md" message="Loading…" />
-        </div>
+        <PageSkeleton header className="p-4 md:p-6" label="Loading" />
       }
     >
       {children}

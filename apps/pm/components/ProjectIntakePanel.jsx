@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, FileText, Mail, MessageCircle, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { LoadingSpinner, SelectField } from '@webfudge/ui';
+import { SelectField, ListSkeleton } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const card = 'rounded-card border border-line bg-white p-4 shadow-card sm:p-5';
@@ -243,7 +243,7 @@ export default function ProjectIntakePanel({ projectId }) {
     }
   };
 
-  if (!data && !error) return <div className="flex justify-center py-12"><LoadingSpinner /></div>;
+  if (!data && !error) return <ListSkeleton avatar={false} rows={5} card />;
   if (!data) return <div className={`${card} text-sm text-rose-700`}>{error}</div>;
 
   const { channels, availability, taskLists } = data;

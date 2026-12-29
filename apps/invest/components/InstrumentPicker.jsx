@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Loader2, Check } from 'lucide-react'
-import { Select, Input } from '@webfudge/ui'
+import { Search, Check } from 'lucide-react'
+import { Select, Input, Spinner } from '@webfudge/ui'
 import { investApi } from '../lib/api'
 import { KIND_LABELS } from '../lib/format'
 import { useInvest } from './InvestDataProvider'
@@ -146,7 +146,7 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
               <div className="max-h-56 overflow-y-auto rounded-lg border border-line">
                 {searching ? (
                   <p className="flex items-center gap-2 px-3 py-3 text-sm text-ink-2">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Searching…
+                    <Spinner className="h-4 w-4" /> Searching…
                   </p>
                 ) : results.length ? (
                   <ul>

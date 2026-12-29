@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { RefreshCw, Send } from 'lucide-react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import metaCapiService from '../../../lib/api/metaCapiService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -101,9 +101,7 @@ export default function MetaCapiSettingsPage() {
       {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
       {!canEdit ? <Banner tone="error">Only CRM admins can change these settings. You can view the event log.</Banner> : null}
       {loading ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <FormSkeleton card />
       ) : !settings?.leadAdsConnected ? (
         <Banner tone="info">
           Connect Meta Lead Ads first. <Link className="font-medium text-accent underline" href="/settings/meta-lead-ads">Open Meta Lead Ads</Link>

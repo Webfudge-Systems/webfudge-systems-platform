@@ -53,6 +53,16 @@
         "-c-1"
       ],
       "port": 4173
+    },
+    {
+      "name": "people",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--workspace=@webfudge/people"
+      ],
+      "port": 3012
     }
   ]
 }

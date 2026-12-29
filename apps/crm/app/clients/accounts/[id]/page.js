@@ -42,7 +42,6 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
-  LoadingSpinner,
   EmptyState,
   Table,
   Modal,
@@ -56,6 +55,9 @@ import {
   TableCellDealStageSelect,
   TableEmptyBelow,
   useIndustrySelectOptions,
+  DetailSkeleton,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import clientAccountService from '../../../../lib/api/clientAccountService';
@@ -1496,9 +1498,7 @@ export default function ClientAccountDetailPage() {
       </CRMPageHeader>
 
       {loading ? (
-        <Card variant="elevated" className="flex justify-center p-12">
-          <LoadingSpinner message="Loading client account..." />
-        </Card>
+        <DetailSkeleton label="Loading client account" />
       ) : !account ? (
         <Card variant="elevated" className="p-12 text-center">
           <p className="text-ink-2">Client account not found.</p>
@@ -1667,7 +1667,7 @@ export default function ClientAccountDetailPage() {
                       ) : null}
 
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingCompanyInfo}
                           type="button"
                           variant="primary"
                           disabled={savingCompanyInfo}
@@ -1816,7 +1816,7 @@ export default function ClientAccountDetailPage() {
                         <p className="mt-3 text-center text-sm text-rose-ink">{contactInfoSaveError}</p>
                       ) : null}
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingContactInfo}
                           type="button"
                           variant="primary"
                           disabled={savingContactInfo}
@@ -2051,9 +2051,7 @@ export default function ClientAccountDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {contactsLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading contacts..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading contacts" />
                 ) : (
                   <>
                     <Table
@@ -2175,9 +2173,7 @@ export default function ClientAccountDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {dealsLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading deals..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading deals" />
                 ) : linkedDeals.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2245,9 +2241,7 @@ export default function ClientAccountDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {projectsLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading projects..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading projects" />
                 ) : linkedProjects.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2315,9 +2309,7 @@ export default function ClientAccountDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {invoicesLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading invoices..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading invoices" />
                 ) : linkedInvoices.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2433,9 +2425,7 @@ export default function ClientAccountDetailPage() {
                 Select a user to assign <span className="font-semibold text-ink">{name}</span> to:
               </p>
               {assigneeUsersLoading ? (
-                <div className="flex justify-center py-10">
-                  <LoadingSpinner />
-                </div>
+                <ListSkeleton />
               ) : (
                 <Select
                   label="Assign to"
@@ -2460,7 +2450,7 @@ export default function ClientAccountDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button
+                <Button loading={savingAssignee}
                   type="button"
                   disabled={savingAssignee || assigneeUsersLoading || !assigneePickUserId}
                   rounded="default"

@@ -5,7 +5,7 @@ import AccountsPageHeader from '../../components/AccountsPageHeader'
 
 export default function TeamsPage() {
   return (
-    <div className="min-h-full space-y-4 p-4">
+    <div className="min-h-full space-y-6 p-4 md:p-6">
       <AccountsPageHeader
         title="Teams"
         subtitle="Create teams, assign leaders, and map members to departments."

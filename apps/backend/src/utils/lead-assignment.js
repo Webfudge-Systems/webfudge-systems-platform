@@ -18,6 +18,7 @@ const LEAD_UID = 'api::lead-company.lead-company';
 const CLOSED = ['LOST', 'CONVERTED'];
 const { getSetting } = require('./crm-org-settings');
 const { notifyUsers } = require('./notification-emitter');
+const { usersOnLeave } = require('./people/bridge');
 
 const norm = (v) => String(v || '').trim().toLowerCase();
 
@@ -63,11 +64,15 @@ async function pickAssignee(strapi, orgId, lead, opts = {}) {
   });
   if (!rules.length) return null;
   const members = await activeMemberIds(strapi, orgId);
+  const onLeave = await usersOnLeave(strapi, orgId); // Fudge People
   for (const rule of rules) {
     if (!matches(rule, lead)) continue;
-    const pool = (Array.isArray(rule.assigneeIds) ? rule.assigneeIds : [])
+    const everyone = (Array.isArray(rule.assigneeIds) ? rule.assigneeIds : [])
       .map(Number)
       .filter((id) => members.has(id) && id !== Number(opts.excludeUserId));
+    // Skip people on leave today. If the whole rule is away, assign as before so no lead is left without an owner.
+    const here = everyone.filter((id) => !onLeave.has(id));
+    const pool = here.length ? here : everyone;
     if (!pool.length) continue;
 
     if (rule.strategy === 'load_based') {
@@ -82,10 +87,12 @@ async function pickAssignee(strapi, orgId, lead, opts = {}) {
     }
 
     // round robin (respects the cap too)
+    // The pointer counts over everyone, so the turn order survives people coming and going.
     const start = Number.isInteger(rule.lastAssignedIndex) ? rule.lastAssignedIndex : -1;
-    for (let step = 1; step <= pool.length; step++) {
-      const idx = (start + step) % pool.length;
-      const id = pool[idx];
+    for (let step = 1; step <= everyone.length; step++) {
+      const idx = (start + step) % everyone.length;
+      const id = everyone[idx];
+      if (!pool.includes(id)) continue;
       if (rule.maxOpenLeads && (await openLeadCount(strapi, orgId, id)) >= rule.maxOpenLeads) continue;
       await strapi.entityService.update(RULE_UID, rule.id, { data: { lastAssignedIndex: idx } });
       return { userId: id, ruleId: rule.id, ruleName: rule.name };
@@ -113,6 +120,8 @@ async function applyAssignmentOnCreate(strapi, orgId, data, { explicitOwner, fal
       if (!data.assignedTo && fallbackUserId) data.assignedTo = fallbackUserId;
     }
   }
+  // Found by Find leads: nobody is waiting for a reply, so no first-contact deadline.
+  if (require('./prospecting/config').isProspectSource(data.source)) return;
   const sla = await getSetting(strapi, orgId, 'lead_sla');
   if (sla?.enabled && Number(sla.firstContactMinutes) > 0 && String(data.status || 'NEW').toUpperCase() === 'NEW') {
     data.firstContactDueAt = new Date(Date.now() + Number(sla.firstContactMinutes) * 60000).toISOString();

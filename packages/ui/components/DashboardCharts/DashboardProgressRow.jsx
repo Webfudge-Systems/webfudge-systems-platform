@@ -50,7 +50,7 @@ export default function DashboardProgressRow({
         {showProgress ? (
           <div className="mt-1.5 h-1 overflow-hidden rounded-pill bg-canvas-2">
             <div
-              className={`h-full rounded-pill transition-all duration-300 ${
+              className={`fudge-grow-x h-full rounded-pill transition-[width] duration-500 ${
                 highlight ? 'bg-accent' : 'bg-ink-3'
               }`}
               style={{ width: `${Math.max(value, value > 0 ? 3 : 0)}%` }}

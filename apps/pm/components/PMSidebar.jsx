@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { IS_SAAS_PLATFORM, LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarShell } from '@webfudge/ui'
+import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarShell, ListSkeleton } from '@webfudge/ui'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -265,9 +265,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
               <WorkspaceSwitcher ws={ws} />
             </div>
             {loadingProjects ? (
-              <div className="flex justify-center py-4">
-                <LoadingSpinner size="sm" />
-              </div>
+              <ListSkeleton rows={3} className="px-2" />
             ) : projects.length === 0 ? (
               <p className="px-3 py-2 text-xs text-ink-3">No projects yet</p>
             ) : (

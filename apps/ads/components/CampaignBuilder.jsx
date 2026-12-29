@@ -226,8 +226,8 @@ export default function CampaignBuilder({ id }) {
       <div className="flex flex-wrap items-center gap-2">
         {idx > 0 && <Button variant="secondary" rounded="pill" onClick={back}>Back</Button>}
         {step !== 'review' ? <Button rounded="pill" onClick={next}>Next</Button> : null}
-        <Button variant={step === 'review' ? 'secondary' : 'ghost'} rounded="pill" disabled={Boolean(busy) || !f.name.trim() || !f.accountId} onClick={() => save(false)}>{busy === 'save' ? 'Saving…' : 'Save draft'}</Button>
-        {step === 'review' && <Button rounded="pill" disabled={Boolean(busy)} onClick={() => save(true)}>{busy === 'publish' ? 'Publishing…' : 'Publish campaign'}</Button>}
+        <Button loading={busy === 'save'} variant={step === 'review' ? 'secondary' : 'ghost'} rounded="pill" disabled={Boolean(busy) || !f.name.trim() || !f.accountId} onClick={() => save(false)}>{busy === 'save' ? 'Saving…' : 'Save draft'}</Button>
+        {step === 'review' && <Button loading={busy === 'publish'} rounded="pill" disabled={Boolean(busy)} onClick={() => save(true)}>{busy === 'publish' ? 'Publishing…' : 'Publish campaign'}</Button>}
       </div>
     </Page>
   )

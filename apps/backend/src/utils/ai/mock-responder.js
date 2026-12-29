@@ -14,6 +14,8 @@ function plainText(req) {
 }
 
 function mockRespond(req) {
+  const assistant = require('./assistant/mock-assistant').mockAssistant(req); // Fudge AI assistant chat
+  if (assistant) return assistant;
   const props = req.jsonSchema?.properties || {};
   const user = JSON.stringify(req.messages || []);
   const w19 = require('./mock-work-risk').mockWorkRisk(req); // W19 risk radar + scope watcher

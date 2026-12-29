@@ -26,7 +26,7 @@ import {
 } from '@webfudge/auth'
 import { Avatar, Card } from '../index'
 import { WorkspaceBackButton } from '../WorkspaceBackButton'
-import { LoadingSpinner } from '../../feedback'
+import { ListSkeleton, Skeleton } from '../../feedback'
 
 export function WorkspaceHeader({
   title,
@@ -85,9 +85,8 @@ export function WorkspaceHeader({
       const userId = getCurrentUserId()
       if (!userId) return
       try {
-        setLoadingNotifications(true)
         const list = await notificationService.getNotifications(userId)
-        const transformed = list.map(notificationService.transformNotification)
+        const transformed = list.map((n) => notificationService.transformNotification(n))
         setNotifications(transformed)
         setUnreadCount(transformed.filter((n) => !n.isRead).length)
       } catch (error) {
@@ -96,6 +95,8 @@ export function WorkspaceHeader({
         setLoadingNotifications(false)
       }
     }
+    // Only the first load shows an outline; the 30s refresh swaps the list quietly.
+    if (getCurrentUserId()) setLoadingNotifications(true)
     void loadNotifications()
     const pollInterval = setInterval(loadNotifications, 30000)
     return () => clearInterval(pollInterval)
@@ -247,8 +248,11 @@ export function WorkspaceHeader({
     .filter(Boolean)
     .join(' · ')
 
+  // Record pages pass a "Loading…" title until the record arrives; show its outline instead of the word.
+  const titleLoading = typeof title === 'string' && /^loading(…|\.\.\.)?$/i.test(title.trim())
+
   return (
-    <Card variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
+    <Card data-stage-skip variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
       <div className="flex items-center justify-between">
         <div className="flex-1">
           {showBack || breadcrumbItems.length > 0 ? (
@@ -288,9 +292,13 @@ export function WorkspaceHeader({
               'whitespace-nowrap text-xl sm:text-[28px] font-semibold text-ink mb-0.5 tracking-[-0.02em] leading-snug'
             }
           >
-            {title}
+            {titleLoading ? (
+              <Skeleton className="my-1.5 h-6 w-48 rounded-ctl" />
+            ) : (
+              <span key={typeof title === 'string' ? title : 'title'} className="fudge-fade inline-block">{title}</span>
+            )}
           </h1>
-          {subtitle ? <p className="text-sm leading-relaxed text-ink-2">{subtitle}</p> : null}
+          {subtitle && !titleLoading ? <p className="fudge-fade text-sm leading-relaxed text-ink-2">{subtitle}</p> : null}
         </div>
 
         {(children || showSearch || (showActions && hasDefaultActionButtons) || actions) && (
@@ -375,12 +383,12 @@ export function WorkspaceHeader({
             <div className="relative" ref={notificationDropdownRef}>
               <button
                 onClick={() => setShowNotificationDropdown(!showNotificationDropdown)}
-                className="relative p-2.5 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200"
+                className="group relative p-2.5 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200"
                 title="Notifications"
               >
-                <Bell className="w-5 h-5 text-brand-text-light" />
+                <Bell className="h-5 w-5 origin-top text-brand-text-light transition-transform duration-200 group-hover:rotate-12" />
                 {unreadCount > 0 ? (
-                  <span className="absolute top-1.5 right-1.5 min-w-[1.25rem] h-5 px-1 bg-accent text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
+                  <span key={unreadCount} className="fudge-pop absolute top-1.5 right-1.5 min-w-[1.25rem] h-5 px-1 bg-accent text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 ) : null}
@@ -398,7 +406,7 @@ export function WorkspaceHeader({
                     onClick={() => setShowNotificationDropdown(false)}
                   />
                   <div
-                    className={`fixed right-6 top-20 w-96 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] max-h-[600px] flex flex-col ${notificationDropdownClassName || ''}`}
+                    className={`fudge-pop origin-top-right fixed right-6 top-20 w-96 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] max-h-[600px] flex flex-col ${notificationDropdownClassName || ''}`}
                   >
                     <div className="p-4 border-b border-line flex items-center justify-between">
                       <h3 className="font-semibold text-brand-foreground">Notifications</h3>
@@ -414,9 +422,7 @@ export function WorkspaceHeader({
                     </div>
                     <div className="flex-1 overflow-y-auto">
                       {loadingNotifications ? (
-                        <div className="p-8 text-center text-brand-text-light">
-                          <LoadingSpinner size="sm" message="Loading notifications..." />
-                        </div>
+                        <ListSkeleton avatar={false} label="Loading notifications" className="p-4" />
                       ) : notifications.length === 0 ? (
                         <div className="p-8 text-center text-brand-text-light">
                           <Bell className="w-12 h-12 mx-auto mb-2 opacity-50" />
@@ -512,7 +518,7 @@ export function WorkspaceHeader({
                       onClick={() => setShowProfileDropdown(false)}
                     />
                     <div
-                      className={`fixed right-6 top-20 w-80 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] ${profileDropdownClassName || ''}`}
+                      className={`fudge-pop origin-top-right fixed right-6 top-20 w-80 bg-white rounded-card shadow-[0_16px_48px_rgba(21,20,15,0.14)] z-[99999] ${profileDropdownClassName || ''}`}
                     >
                       <div className="p-4">
                         <div className="flex items-center gap-3">

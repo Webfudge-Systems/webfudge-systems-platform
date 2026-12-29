@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, Input, SegmentedControl } from '@webfudge/ui'
+import { SelectField, Input, SegmentedControl, ListSkeleton } from '@webfudge/ui'
 import { Search } from 'lucide-react'
 import { contactName, personName } from '../../lib/inbox'
 import { Avatar, SentimentBadge, SlaBadge } from './bits'
@@ -40,7 +40,7 @@ export default function ConversationList({ items, loading, activeId, onSelect, f
         {role === 'agent' ? <p className="text-[11px] text-ink-2">You see your conversations and unassigned ones.</p> : null}
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation-list">
-        {loading ? <li className="p-4 text-sm text-ink-2">Loading…</li> : null}
+        {loading ? <li className="px-4 py-2"><ListSkeleton rows={7} label="Loading conversations" /></li> : null}
         {!loading && !items.length ? <li className="p-6 text-center text-sm text-ink-2">No conversations match.</li> : null}
         {items.map((c) => (
           <li key={c.id}>

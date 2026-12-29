@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, Button, Input, Textarea } from '@webfudge/ui'
+import { SelectField, Button, Input, Textarea, ListSkeleton } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Mail, MessageSquareText } from 'lucide-react'
 import { request } from '../../../lib/api'
@@ -122,7 +122,7 @@ export default function EmailSmsPage() {
           <div className="sm:col-span-3"><Button disabled={busy} rounded="pill">Create forwarding address</Button></div>
         </form>
         <ul className="mt-4 divide-y divide-line text-sm">
-          {!mail ? <li className="py-2 text-ink-2">Loading…</li> : mail.length === 0 ? <li className="py-2 text-ink-2">No email channel yet.</li> : mail.map((c) => (
+          {!mail ? <li><ListSkeleton rows={2} label="Loading email channels" /></li> : mail.length === 0 ? <li className="py-2 text-ink-2">No email channel yet.</li> : mail.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="flex min-w-0 items-center gap-2"><ChannelBadge type="email" /><span className="truncate">{c.address}</span>
                 <span className="text-xs text-ink-2">{c.provider === 'forwarding' ? 'forwarding' : c.provider === 'google' ? 'Gmail' : 'Outlook'}</span>
@@ -164,7 +164,7 @@ export default function EmailSmsPage() {
           <div className="sm:col-span-2"><Button disabled={busy} rounded="pill">Connect SMS number</Button></div>
         </form>
         </AccountSetup>
-        {!sms ? <p className="mt-3 text-sm text-ink-2">Loading…</p> : sms.length === 0 ? <p className="mt-3 text-sm text-ink-2">No SMS channel yet.</p> : sms.map((c) => (
+        {!sms ? <ListSkeleton rows={2} label="Loading SMS channels" className="mt-3" /> : sms.length === 0 ? <p className="mt-3 text-sm text-ink-2">No SMS channel yet.</p> : sms.map((c) => (
           <div key={c.id} className="mt-4 border-t border-line pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="flex items-center gap-2"><ChannelBadge type="sms" /><span>{c.name}</span><span className="text-xs text-ink-2">{c.senderId}</span>{c.status !== 'active' && <span className="text-xs text-rose-ink">{c.status}</span>}</span>

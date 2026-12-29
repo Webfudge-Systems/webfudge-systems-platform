@@ -187,6 +187,42 @@ otherwise Whisper detects it.
 - Locally: `AI_ENABLED=true AI_PROVIDER=mock` gives plausible scripted answers for the built-in
   templates.
 
+## Assistant chat (step 1, read only)
+
+One chat panel in every app (SaaS only, behind `AI_ENABLED`). The user asks about the apps their
+organization subscribes to and gets answers from live data. It never writes anything. Spec and
+decisions: [FUDGE_AI_ASSISTANT_SPEC.md](./FUDGE_AI_ASSISTANT_SPEC.md).
+
+| Piece | Where |
+|---|---|
+| Tool loop (model, tool, result, repeat; metered; step limit) | `packages/ai/src/tools.js` (`runToolLoop`) |
+| Tools (one entry per tool; read only, org scoped, capped) | `apps/backend/src/utils/ai/assistant/tools/` |
+| Per-user day / week limits | `apps/backend/src/utils/ai/assistant/limits.js` |
+| Chat, conversations, meter | `apps/backend/src/utils/ai/assistant/index.js`, `/api/ai/assistant/*` |
+| Side panel, full-page view, `Dashboard | AI` toggle | `packages/ui/components/FudgeAssistant`; panel mounted by `WorkspaceLayoutContent`, page view and toggle on the CRM, PM, Invoice and Connect home pages |
+
+**Adding a tool.** One object in a file under `tools/`:
+`{ key, app, allowed(ctx), description, input (JSON schema), run(tc, input) }`. `app` is the
+subscription slug and `allowed` the role check; the model only sees tools that pass both, and both
+are checked again right before the call. A tool must not write (a test fails if the tools folder calls
+create / update / delete), must filter by `tc.orgId`, return only an allowlist of fields and cap its
+rows. Tool results are wrapped in `<tool_data>` tags and treated as data, never instructions.
+
+**Limits** (per user, counted in tokens like Claude, not messages): `AI_ASSISTANT_DAILY_TOKENS=200000`,
+`AI_ASSISTANT_WEEKLY_TOKENS=1000000`, on top of the org's monthly pooled credits. A "hi" costs a few
+hundred tokens, a question that reads three apps costs thousands. Every AI call a user triggers counts
+(chat, drafting, replies), summed from `ai-usage` rows. A call that starts under the limit may finish
+over it; the next one is refused with `429 AI_RATE_LIMITED` and `{ window, kind: 'tokens', resetsAt }`.
+Work the AI does with no user (auto replies) is metered against the org's monthly credits.
+
+**Stored:** chats (`ai-conversation`, `ai-message`) kept until the user deletes them, readable only
+by their owner; tool results are not stored. `ai-tool-audit` has one row per tool call (who, tool,
+rows, ms, a hash of the input).
+
+Chats are stored per user and organization, not per app: a chat started in PM is there in Grow. Both the panel and the full page load the most recent chat when opened.
+
+Name: the constant `ASSISTANT_NAME` in `packages/ui/components/FudgeAssistant/config.js`.
+
 ## Product decisions (confirmed 2026-11-25)
 
 All of these stay configurable.

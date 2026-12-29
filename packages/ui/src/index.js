@@ -26,6 +26,7 @@ export {
   TableResultsCount,
   TableEmptyBelow,
   KPICard,
+  AnimatedValue,
   FormSectionCard,
   PwaInstallPrompt,
   LoginBrandCorner,
@@ -126,6 +127,7 @@ export {
   SaasAccessGate,
   IS_SAAS_PLATFORM,
   useSaasApps,
+  useSaasFeatureOffered,
   PlanGate,
   UpgradePrompt,
   PlanLimitNotice,
@@ -135,6 +137,12 @@ export {
   refreshSaasAccess,
   upgradeHref,
   AiApprovalQueue,
+  FudgeAssistant,
+  FudgeAssistantPage,
+  HomeModeToggle,
+  useHomeMode,
+  useAssistantUsage,
+  ASSISTANT_NAME,
   WorkspaceProfileView,
   entityInfoLabelClass,
   InfoSection,
@@ -179,17 +187,7 @@ export {
 } from '../layouts';
 
 // FEEDBACK - Loading states and user feedback
-export {
-  LoadingSpinner,
-  PageLoader,
-  SkeletonLoader,
-  CardSkeleton,
-  TableSkeleton,
-  KPICardSkeleton,
-  KPICardsRowSkeleton,
-  WidgetCardSkeleton,
-  DashboardContentLoader,
-} from '../feedback';
+export * from '../feedback';
 
 // HOOKS
 export { useTableSort } from '../hooks/useTableSort';

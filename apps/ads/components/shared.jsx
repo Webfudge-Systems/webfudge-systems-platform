@@ -1,6 +1,6 @@
 'use client'
 
-import { Badge, Button, Card, EmptyState, LoadingSpinner, Table, TableResultsCount } from '@webfudge/ui'
+import { Badge, Button, Card, EmptyState, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
 import AdsPageHeader from './AdsPageHeader'
 
 /** Page shell shared by every Ads screen: same spacing and header as Grow's list pages. Content fills the full width. */
@@ -22,10 +22,10 @@ const TONES = {
   error: 'bg-rose-soft text-rose-ink',
 }
 
-export function Notice({ tone = 'info', children, ...props }) {
+export function Notice({ tone = 'info', className = '', children, ...props }) {
   if (!children) return null
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-ctl px-4 py-3 text-sm ${TONES[tone]}`} {...props}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-ctl px-4 py-3 text-sm ${TONES[tone]} ${className}`} {...props}>
       {children}
     </div>
   )
@@ -64,12 +64,10 @@ export function DataTable({ columns, rows, loading, empty, count, onRowClick, ke
   const list = rows || []
   return (
     <div className="space-y-3">
-      <TableResultsCount count={count ?? list.length} />
+      <TableResultsCount count={count ?? list.length} loading={Boolean(loading)} />
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading..." />
-          </div>
+          <TableSkeleton columns={columns.length} label="Loading" />
         ) : list.length === 0 ? (
           empty
         ) : (

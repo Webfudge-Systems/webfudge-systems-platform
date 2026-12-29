@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Select, SelectField } from '@webfudge/ui'
-import { Plus, Play } from 'lucide-react'
+import { Button, Checkbox, EmptyState, Input, Modal, SelectField } from '@webfudge/ui'
+import { Pause, Play, Plus } from 'lucide-react'
 import { recurringApi, customersApi, itemsApi } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { fmtDate, money, today, computeTotals } from '../../lib/format'
-import { Page, PageHeader, Button, Table, Empty, ErrorNote, Modal, Field, inputCls } from '../../components/ui'
+import { DataTable, ModalActions, NameCell, Notice, Page, RowAction, StatusBadge } from '../../components/shared'
 
 const FREQ = ['WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY']
+const SCHEDULE_STATUS = { ACTIVE: ['Active', 'success'], PAUSED: ['Paused', 'warning'], ENDED: ['Ended', 'default'] }
 
 export default function RecurringPage() {
   const list = useApi(() => recurringApi.list({ sort: 'nextRunOn:asc' }), [])
@@ -19,6 +20,7 @@ export default function RecurringPage() {
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   async function save() {
     setError(null); setBusy(true)
@@ -39,32 +41,56 @@ export default function RecurringPage() {
   const toggle = async (r) => { try { await recurringApi.update(r.id, { status: r.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' }); list.reload() } catch (e) { setError(e) } }
 
   const columns = [
-    { key: 'name', label: 'Schedule', render: (r) => <span className="font-medium">{r.name}</span> },
-    { key: 'billTo', label: 'Customer', render: (r) => r.template?.billToCompany || r.template?.billToName || '—' },
-    { key: 'frequency', label: 'Repeats' },
-    { key: 'next', label: 'Next run', render: (r) => fmtDate(r.nextRunOn) },
-    { key: 'amount', label: 'Amount', align: 'right', render: (r) => money(computeTotals(r.template || {}).total, r.template?.currency) },
-    { key: 'status', label: 'Status' },
-    { key: 'act', label: '', render: (r) => <button className="text-sm text-accent hover:underline" onClick={() => toggle(r)}>{r.status === 'ACTIVE' ? 'Pause' : 'Resume'}</button> },
+    { key: 'name', label: 'Schedule', render: (_, r) => <NameCell title={r.name} subtitle={r.template?.billToCompany || r.template?.billToName} /> },
+    { key: 'frequency', label: 'Repeats', render: (v) => String(v || '').charAt(0) + String(v || '').slice(1).toLowerCase() },
+    { key: 'nextRunOn', label: 'Next run', render: (v) => fmtDate(v) },
+    { key: 'amount', label: 'Amount', render: (_, r) => <span className="font-medium tabular-nums">{money(computeTotals(r.template || {}).total, r.template?.currency)}</span> },
+    { key: 'status', label: 'Status', render: (v) => <StatusBadge status={v} map={SCHEDULE_STATUS} /> },
+    { key: 'actions', label: '', render: (_, r) => <RowAction label={r.status === 'ACTIVE' ? 'Pause schedule' : 'Resume schedule'} icon={r.status === 'ACTIVE' ? Pause : Play} onClick={() => toggle(r)} /> },
   ]
   return (
-    <Page>
-      <PageHeader title="Recurring" subtitle="Invoices that repeat on a schedule." actions={<><Button variant="secondary" disabled={busy} onClick={runDue}><Play className="h-4 w-4" />Run due now</Button><Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />New schedule</Button></>} />
-      <ErrorNote error={error || list.error} />
-      {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
-      <p className="mb-4 text-sm text-ink-3">Schedules create their invoices when you press Run due now (or when a scheduler calls it). Nothing is generated automatically yet.</p>
-      <Table columns={columns} rows={list.data?.data || []} empty={<Empty title="No recurring invoices" hint="Set up a schedule for retainers and subscriptions." />} />
-      <Modal open={open} onClose={() => setOpen(false)} title="New recurring invoice" footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={busy} onClick={save}>Create</Button></>}>
-        <div className="space-y-3">
-          <Field label="Name"><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Monthly retainer — Acme" /></Field>
-          <Field label="Customer"><Select value={f.customerId} onChange={(v) => setF({ ...f, customerId: v })} options={[...((customers.data?.data || [])).map((c) => ({ value: c.id, label: c.company || c.name }))]} placeholder='Select…' /></Field>
-          <Field label="Item"><Select value={f.itemId} onChange={(v) => setF({ ...f, itemId: v })} options={[...((items.data?.data || [])).map((c) => ({ value: c.id, label: `${c.name} (${money(c.rate)})` }))]} placeholder='Select…' /></Field>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Quantity"><input type="number" min="1" className={inputCls} value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field>
-            <Field label="Repeats"><SelectField className={inputCls} value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}>{FREQ.map((x) => <option key={x}>{x}</option>)}</SelectField></Field>
-            <Field label="First run"><input type="date" className={inputCls} value={f.nextRunOn} onChange={(e) => setF({ ...f, nextRunOn: e.target.value })} /></Field>
+    <Page
+      title="Recurring"
+      subtitle="Invoices that repeat on a schedule."
+      actions={<>
+        <Button variant="secondary" rounded="pill" disabled={busy} onClick={runDue}><Play className="h-4 w-4" />Run due now</Button>
+        <Button rounded="pill" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />New schedule</Button>
+      </>}
+    >
+      <Notice error={error || list.error} />
+      <Notice tone="success">{notice}</Notice>
+      <Notice>Schedules create their invoices when you press Run due now (or when a scheduler calls it). Nothing is generated automatically yet.</Notice>
+      <DataTable
+        columns={columns}
+        rows={list.data?.data || []}
+        loading={list.loading && !list.data}
+        empty={<EmptyState title="No recurring invoices" description="Set up a schedule for retainers and subscriptions." action={<Button rounded="pill" onClick={() => setOpen(true)}>New schedule</Button>} />}
+      />
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="New recurring invoice" size="lg">
+        <div className="space-y-4">
+          <Input label="Name" value={f.name} onChange={set('name')} placeholder="Monthly retainer — Acme" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SelectField label="Customer" value={f.customerId} onChange={set('customerId')} placeholder="Select…">
+              <option value="">Select…</option>
+              {(customers.data?.data || []).map((c) => <option key={c.id} value={c.id}>{c.company || c.name}</option>)}
+            </SelectField>
+            <SelectField label="Item" value={f.itemId} onChange={set('itemId')} placeholder="Select…">
+              <option value="">Select…</option>
+              {(items.data?.data || []).map((c) => <option key={c.id} value={c.id}>{`${c.name} (${money(c.rate)})`}</option>)}
+            </SelectField>
           </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.autoSend} onChange={(e) => setF({ ...f, autoSend: e.target.checked })} />Email each invoice to the customer</label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Input label="Quantity" type="number" min="1" value={f.quantity} onChange={set('quantity')} />
+            <SelectField label="Repeats" value={f.frequency} onChange={set('frequency')}>
+              {FREQ.map((x) => <option key={x} value={x}>{x.charAt(0) + x.slice(1).toLowerCase()}</option>)}
+            </SelectField>
+            <Input label="First run" type="date" value={f.nextRunOn} onChange={set('nextRunOn')} />
+          </div>
+          <Checkbox label="Email each invoice to the customer" checked={f.autoSend} onChange={(v) => setF({ ...f, autoSend: v })} />
+          <ModalActions>
+            <Button variant="secondary" rounded="pill" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button rounded="pill" disabled={busy} onClick={save}>Create</Button>
+          </ModalActions>
         </div>
       </Modal>
     </Page>

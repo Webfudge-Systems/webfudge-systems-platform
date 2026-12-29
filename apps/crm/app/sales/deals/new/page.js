@@ -9,8 +9,9 @@ import {
   Select,
   Textarea,
   FormSectionCard,
-  LoadingSpinner,
   Modal,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import dealService from '../../../../lib/api/dealService';
@@ -314,7 +315,7 @@ export default function NewDealPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Deal created successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting to deal details...</p>
         </div>
       </div>
@@ -401,9 +402,7 @@ export default function NewDealPage() {
         />
 
         {loadingRefs ? (
-          <div className="flex min-h-[40vh] items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading form…" />
-          </div>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading form" />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {Object.keys(errors).length > 0 && !errors.submit && (
@@ -639,7 +638,7 @@ export default function NewDealPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+                    <Spinner className="h-4 w-4" />
                     Creating...
                   </>
                 ) : (

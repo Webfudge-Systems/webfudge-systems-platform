@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { LoadingSpinner, SidebarProductBranding } from '@webfudge/ui'
+import { SidebarProductBranding, ListSkeleton } from '@webfudge/ui'
 import {
   LayoutDashboard,
   Briefcase,
@@ -48,11 +48,11 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
   const shown = showAll ? holdings : holdings.slice(0, 5)
 
   const navRowClass = (active) =>
-    `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
+    `fudge-press group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
       collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
     } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
   const navIconClass = (active) =>
-    `h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
+    `h-[18px] w-[18px] shrink-0 transition-transform duration-150 ease-out group-hover:scale-110 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`
   const groupLabel = (text, action) =>
     !collapsed && (
       <div className="flex items-center justify-between px-3 pb-1.5 pt-5">
@@ -126,9 +126,7 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
               </button>
             )}
             {loading ? (
-              <div className="flex justify-center py-4">
-                <LoadingSpinner size="sm" />
-              </div>
+              <ListSkeleton rows={3} className="px-2" />
             ) : holdings.length === 0 ? (
               <p className="px-3 py-2 text-xs text-ink-3">No holdings yet</p>
             ) : (
@@ -188,7 +186,7 @@ export default function InvestSidebar({ collapsed = false, onToggle }) {
                 disabled={refreshing}
                 className={`${navRowClass(false)} disabled:opacity-60`}
               >
-                <RefreshCw className={`${navIconClass(false)} ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+                <RefreshCw className={`${navIconClass(false)} ${refreshing ? 'fudge-spin' : ''}`} strokeWidth={1.75} />
                 <span className="flex-1 truncate text-left">{refreshing ? 'Refreshing prices…' : 'Refresh prices'}</span>
               </button>
             </div>

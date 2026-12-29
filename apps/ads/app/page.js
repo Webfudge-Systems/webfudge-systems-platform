@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
-import { Button, Card, EmptyState, KPICard, PinnedLineChart } from '@webfudge/ui'
+import { Button, Card, EmptyState, KPICard, PinnedLineChart, ChartSkeleton } from '@webfudge/ui'
 import { Check, ChevronRight, ImageIcon, Megaphone, PlugZap, UserPlus, Users } from 'lucide-react'
 import { DataTable, KpiRow, NameCell, Notice, Page, TestModeNotice } from '../components/shared'
 import { adsApi } from '../lib/api'
@@ -61,7 +61,7 @@ export default function HomePage() {
           {series.length ? (
             <PinnedLineChart data={thinLabels(series.map((d) => ({ label: shortDate(d.date), value: d.spend })), 'label')} formatValue={(v) => money(v, 'INR', { short: true })} />
           ) : (
-            <EmptyState title={loading ? 'Loading…' : 'No spend yet'} description="Connect an ad account to see your daily spend here." action={!loading && can('accounts') ? <Button as={Link} href="/accounts" rounded="pill">Connect an ad account</Button> : null} />
+            loading ? <ChartSkeleton label="Loading spend" /> : <EmptyState title="No spend yet" description="Connect an ad account to see your daily spend here." action={can('accounts') ? <Button as={Link} href="/accounts" rounded="pill">Connect an ad account</Button> : null} />
           )}
         </Card>
         <Card title="Get set up" subtitle="Each step opens the screen where you do it.">

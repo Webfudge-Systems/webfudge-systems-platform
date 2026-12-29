@@ -1,45 +1,83 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@webfudge/auth'
+import { Button, Card, EmptyState, FudgeAssistantPage, HomeModeToggle, KPICard, useHomeMode } from '@webfudge/ui'
 import { Plus } from 'lucide-react'
 import { invoicesApi } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { money, fmtDate } from '../lib/format'
-import { INVOICE_SITE } from '../lib/site'
-import { Page, PageHeader, Kpi, Card, Button, StatusPill, ErrorNote, Empty } from '../components/ui'
+import { KpiRow, Loading, NameCell, Notice, Page, StatusBadge } from '../components/shared'
+
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export default function HomePage() {
+  const router = useRouter()
+  const { user } = useAuth()
+  const { mode, setMode, available: aiAvailable } = useHomeMode()
   const { data, error, loading } = useApi(() => invoicesApi.list({ sort: 'createdAt:desc', 'pagination[pageSize]': 500 }), [])
   const all = data?.data || []
   const today = new Date().toISOString().slice(0, 10)
   const live = all.filter((i) => !['DRAFT', 'CANCELLED'].includes(i.status))
   const sum = (arr, f) => arr.reduce((s, x) => s + Number(f(x) || 0), 0)
-  const overdue = live.filter((i) => Number(i.balanceDue) > 0 && i.dueDate && i.dueDate < today)
+  const open = live.filter((i) => Number(i.balanceDue) > 0)
+  const overdue = open.filter((i) => i.dueDate && i.dueDate < today)
+  const drafts = all.filter((i) => i.status === 'DRAFT')
+  const name = user?.firstName || user?.username
+  const title = name ? `${greeting()}, ${name}` : greeting()
+
+  const toggle = <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
+  if (mode === 'ai') {
+    return (
+      <Page title={title} subtitle="Ask Fudge AI about your billing." actions={toggle}>
+        <FudgeAssistantPage app="invoice" />
+      </Page>
+    )
+  }
+
+  const go = (path) => () => router.push(path)
   return (
-    <Page>
-      <PageHeader title={INVOICE_SITE.name} subtitle="Where your billing stands today." actions={<Link href="/invoices/new"><Button><Plus className="h-4 w-4" />New invoice</Button></Link>} />
-      <ErrorNote error={error} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Outstanding" value={money(sum(live, (i) => i.balanceDue))} hint={`${live.filter((i) => Number(i.balanceDue) > 0).length} open invoices`} />
-        <Kpi label="Overdue" value={money(sum(overdue, (i) => i.balanceDue))} hint={`${overdue.length} invoices`} tone={overdue.length ? 'text-red-600' : ''} />
-        <Kpi label="Collected" value={money(sum(live, (i) => i.amountPaid))} />
-        <Kpi label="Drafts" value={String(all.filter((i) => i.status === 'DRAFT').length)} />
-      </div>
-      <Card className="mt-6">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Recent invoices</h2><Link href="/invoices" className="text-sm text-accent hover:underline">View all</Link></div>
-        {loading && !data ? <p className="text-sm text-ink-3">Loading…</p> : all.length === 0 ? (
-          <Empty title="No invoices yet" hint="Create your first invoice. Add customers and items first if you want to reuse them." action={<Link href="/invoices/new"><Button>New invoice</Button></Link>} />
-        ) : (
-          <ul className="divide-y divide-line text-sm dark:divide-neutral-800">
-            {all.slice(0, 8).map((i) => (
-              <li key={i.id}><Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent">
-                <span className="min-w-0 truncate"><span className="font-medium">{i.invoiceNumber}</span> <span className="text-ink-3">· {i.billToCompany || i.billToName} · {fmtDate(i.invoiceDate)}</span></span>
-                <span className="flex items-center gap-3"><StatusPill status={i.status} /><span className="w-28 text-right font-medium tabular-nums">{money(i.total, i.currency)}</span></span>
-              </Link></li>
-            ))}
-          </ul>
-        )}
-      </Card>
+    <Page
+      title={title}
+      subtitle="Where your billing stands today."
+      actions={<>{toggle}<Link href="/invoices/new"><Button rounded="pill"><Plus className="h-4 w-4" />New invoice</Button></Link></>}
+    >
+      <Notice error={error} />
+      <KpiRow>
+        <KPICard onClick={go('/invoices')} title="Outstanding" value={money(sum(open, (i) => i.balanceDue))} subtitle={`${open.length} open invoices`} />
+        <KPICard onClick={go('/invoices')} title="Overdue" value={money(sum(overdue, (i) => i.balanceDue))} subtitle={`${overdue.length} invoices`} />
+        <KPICard onClick={go('/payments')} title="Collected" value={money(sum(live, (i) => i.amountPaid))} subtitle="Across sent invoices" />
+        <KPICard onClick={go('/invoices')} title="Drafts" value={String(drafts.length)} subtitle="Not sent yet" />
+      </KpiRow>
+      {loading && !data ? (
+        <Loading />
+      ) : (
+        <Card title="Recent invoices" subtitle="Your latest billing." actions={<Link href="/invoices" className="text-sm font-medium text-accent hover:underline">View all</Link>}>
+          {all.length === 0 ? (
+            <EmptyState title="No invoices yet" description="Create your first invoice. Add customers and items first if you want to reuse them." action={<Link href="/invoices/new"><Button rounded="pill">New invoice</Button></Link>} />
+          ) : (
+            <ul className="divide-y divide-line">
+              {all.slice(0, 8).map((i) => (
+                <li key={i.id}>
+                  <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-4 rounded-ctl px-2 py-3 hover:bg-canvas">
+                    <NameCell title={i.invoiceNumber} subtitle={`${i.billToCompany || i.billToName || '—'} · ${fmtDate(i.invoiceDate)}`} />
+                    <span className="flex shrink-0 items-center gap-4">
+                      <StatusBadge status={i.status} />
+                      <span className="w-28 text-right text-sm font-medium tabular-nums text-ink">{money(i.total, i.currency)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
     </Page>
   )
 }

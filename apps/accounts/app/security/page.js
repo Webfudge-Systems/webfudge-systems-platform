@@ -11,7 +11,7 @@ import {
   Shield,
 } from 'lucide-react'
 import { authService } from '@webfudge/auth'
-import { Button, Card, Checkbox, Input, LoadingSpinner, Select } from '@webfudge/ui'
+import { Button, Card, Checkbox, Input, Select, FormSkeleton } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { isOrganizationAdmin } from '../../lib/accountsAccess'
 import { organizationService } from '../../lib/api'
@@ -153,17 +153,16 @@ export default function SecurityPage() {
   }
 
   return (
-    <div className="min-h-full space-y-4 p-4">
+    <div className="min-h-full space-y-6 p-4 md:p-6">
       <AccountsPageHeader
         title="Security"
         subtitle="Authentication policies, session controls, and access restrictions."
         breadcrumb={[{ label: 'Security', href: '/security' }]}
+        showSearch
       />
 
       {loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-line bg-canvas/80 py-16">
-          <LoadingSpinner size="lg" message="Loading security settings..." />
-        </div>
+        <FormSkeleton card label="Loading security settings" />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
@@ -180,16 +179,18 @@ export default function SecurityPage() {
                 disabled={!canManage || saving}
                 className="space-y-4 rounded-card border border-line bg-white p-4 disabled:opacity-90"
               >
-                <Checkbox
-                  label="Require multi-factor authentication (MFA)"
-                  checked={form.requireMfa}
-                  onChange={(checked) => setField('requireMfa', checked)}
-                />
-                <Checkbox
-                  label="Allow email/password login"
-                  checked={form.allowPasswordLogin}
-                  onChange={(checked) => setField('allowPasswordLogin', checked)}
-                />
+                <div className="flex flex-col gap-3">
+                  <Checkbox
+                    label="Require multi-factor authentication (MFA)"
+                    checked={form.requireMfa}
+                    onChange={(checked) => setField('requireMfa', checked)}
+                  />
+                  <Checkbox
+                    label="Allow email/password login"
+                    checked={form.allowPasswordLogin}
+                    onChange={(checked) => setField('allowPasswordLogin', checked)}
+                  />
+                </div>
                 <Input
                   label="Minimum password length"
                   type="number"
@@ -249,7 +250,7 @@ export default function SecurityPage() {
                   <Button variant="secondary" onClick={resetForm} disabled={!isDirty || saving}>
                     Discard
                   </Button>
-                  <Button variant="primary" onClick={save} disabled={saving || !isDirty}>
+                  <Button loading={saving} variant="primary" onClick={save} disabled={saving || !isDirty}>
                     <Save className="mr-2 h-4 w-4" />
                     {saving ? 'Saving…' : 'Save security settings'}
                   </Button>

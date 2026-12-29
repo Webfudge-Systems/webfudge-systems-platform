@@ -91,6 +91,18 @@ module.exports = {
     },
     options: { rule: '*/10 * * * *' },
   },
+  /** Find leads: delete companies nobody added within 90 days, and close lookups a restart left open. */
+  prospectCleanup: {
+    task: async ({ strapi }) => {
+      if (!isSaas()) return;
+      try {
+        await require('../src/utils/prospecting').cleanup();
+      } catch (e) {
+        strapi.log.error(`[cron] prospect cleanup failed: ${e?.message || e}`);
+      }
+    },
+    options: { rule: '35 3 * * *', tz: 'Asia/Kolkata' },
+  },
   /** G7: keep the lead-capture event log to 60 days. */
   leadCaptureEventPrune: {
     task: async ({ strapi }) => {

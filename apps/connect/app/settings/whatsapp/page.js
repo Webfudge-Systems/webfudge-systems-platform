@@ -2,7 +2,7 @@
 
 import AccountSetup, { ACCOUNT_LINKS } from '../../../components/AccountSetup'
 import { useCallback, useEffect, useState } from 'react'
-import { Input, Button } from '@webfudge/ui'
+import { Input, Button, ListSkeleton } from '@webfudge/ui'
 import { MessageCircle, Copy, RefreshCw } from 'lucide-react'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
@@ -109,7 +109,7 @@ export default function WhatsAppSetupPage() {
 
       <section className={card}>
         <h2 className="font-medium">Connected numbers</h2>
-        {!data ? <p className="mt-2 text-sm text-ink-2">Loading…</p> : data.channels.length === 0 ? <p className="mt-2 text-sm text-ink-2">No WhatsApp number connected yet.</p> : (
+        {!data ? <ListSkeleton rows={2} label="Loading numbers" className="mt-2" /> : data.channels.length === 0 ? <p className="mt-2 text-sm text-ink-2">No WhatsApp number connected yet.</p> : (
           <ul className="mt-3 space-y-4">
             {data.channels.map((c) => (
               <li key={c.id} className="rounded-ctl border border-line p-4">

@@ -133,10 +133,10 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
           Cancel
         </Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={onSkipProject}>
+        <Button loading={Boolean(busy)} type="button" variant="outline" disabled={busy} onClick={onSkipProject}>
           {busy ? 'Saving…' : 'Skip project'}
         </Button>
-        <Button
+        <Button loading={Boolean(busy)}
           type="button"
           variant="primary"
           disabled={busy}

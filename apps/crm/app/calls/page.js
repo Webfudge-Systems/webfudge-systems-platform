@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, TableSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import callingService, { errorMessage } from '../../lib/api/callingService';
 import { CallDetails, CallIcon, STATUS_LABEL, STATUS_TONE, duration, when } from '../../components/CallPanel';
@@ -61,7 +61,7 @@ export default function CallsPage() {
       <CRMPageHeader title="Calls" subtitle="Every call made or received through Grow, with recordings and outcomes." breadcrumb={BREADCRUMB} />
       {error ? <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-2.5 text-sm text-rose-ink" role="alert">{error}</div> : null}
       {!stats ? (
-        <div className="flex justify-center py-10"><LoadingSpinner /></div>
+        <TableSkeleton card />
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">

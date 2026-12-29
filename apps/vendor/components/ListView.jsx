@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Table, TabsWithActions, Pagination, TableResultsCount, TableEmptyBelow, LoadingSpinner } from '@webfudge/ui'
+import { Table, TabsWithActions, Pagination, TableResultsCount, TableEmptyBelow, TableSkeleton } from '@webfudge/ui'
 
 /**
  * Tabs + search + sortable, paginated table — the list layout every vendor page shares.
@@ -116,13 +116,11 @@ export default function ListView({
         />
       ) : null}
 
-      <TableResultsCount count={filtered.length} />
+      <TableResultsCount count={filtered.length} loading={loading} />
 
       <div className="overflow-hidden rounded-card border border-line bg-white shadow-card">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading..." />
-          </div>
+          <TableSkeleton label="Loading" />
         ) : (
           <>
             <Table columns={tableColumns} data={pageRows} keyField="id" variant="modernEmbedded" onRowClick={onRowClick} />

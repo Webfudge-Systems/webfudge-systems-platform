@@ -58,9 +58,9 @@ export function Card({
   return (
     <div
       className={clsx(
-        'rounded-card transition-shadow duration-200',
+        'rounded-card transition duration-200',
         getVariantClasses(),
-        hoverable && `${getHoverClasses()} cursor-pointer`,
+        hoverable && `${getHoverClasses()} cursor-pointer hover:-translate-y-0.5 active:translate-y-0`,
         padding && 'p-6',
         className
       )}

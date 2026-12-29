@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Card, EmptyState, LoadingSpinner } from '@webfudge/ui'
+import { Card, EmptyState, ListSkeleton } from '@webfudge/ui'
 import { Calendar, ChevronLeft, ChevronRight, CheckSquare, ArrowUpRight } from 'lucide-react'
 import { calendarDayDiff, parseDisplayDate, startOfLocalDay } from '@webfudge/utils'
 
@@ -121,9 +121,7 @@ export default function UpcomingDeadlinesWidget({ tasks = [], loading = false, c
       </div>
 
       {loading ? (
-        <div className="flex flex-1 items-center justify-center py-8">
-          <LoadingSpinner size="md" message="Loading deadlines…" />
-        </div>
+        <ListSkeleton rows={5} label="Loading deadlines" />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Deadlines — grows to ~45% of panel */}

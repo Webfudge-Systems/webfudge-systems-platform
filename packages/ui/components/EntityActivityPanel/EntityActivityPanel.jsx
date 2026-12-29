@@ -18,7 +18,7 @@ import {
   Hash,
   Paperclip,
 } from 'lucide-react';
-import { LoadingSpinner } from '../../feedback';
+import { ListSkeleton, Spinner } from '../../feedback';
 import { EmptyState } from '../EmptyState';
 import { ActivitiesTimeline } from '../ActivitiesTimeline';
 import { ChatMessageAttachments } from '../ChatMessageAttachments';
@@ -137,7 +137,7 @@ function PanelTabBtn({ active, onClick, icon: Icon, label, badge }) {
       onClick={onClick}
       className={`relative flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg transition-all duration-150 ${
         active
-          ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm'
+          ? 'bg-accent text-white shadow-sm'
           : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100/80'
       }`}
     >
@@ -683,9 +683,7 @@ export function EntityActivityPanel({
             onScroll={handleScroll}
           >
             {chatLoading ? (
-              <div className="flex flex-col items-center justify-center py-12">
-                <LoadingSpinner message="Loading messages…" />
-              </div>
+              <ListSkeleton rows={6} className="p-3" label="Loading messages" />
             ) : chatError ? (
               <div className="mx-2 my-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
                 <p className="text-sm text-red-700">{chatError}</p>
@@ -699,7 +697,7 @@ export function EntityActivityPanel({
               </div>
             ) : filteredMessages.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-pink-100 flex items-center justify-center shadow-inner">
+                <div className="w-16 h-16 rounded-2xl bg-accent-soft flex items-center justify-center shadow-inner">
                   <MessageSquare className="w-7 h-7 text-orange-400" />
                 </div>
                 <div className="text-center">
@@ -839,7 +837,7 @@ export function EntityActivityPanel({
                     title="Send (Ctrl+Enter)"
                   >
                     {sending ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <Spinner className="w-3.5 h-3.5" />
                     ) : (
                       <Send className="w-3.5 h-3.5" />
                     )}

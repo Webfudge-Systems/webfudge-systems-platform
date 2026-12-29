@@ -159,7 +159,7 @@ export function MentionComposer({
                     insertMention(user);
                   }}
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-500 text-[10px] font-bold text-white">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
                     {label.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{label}</span>

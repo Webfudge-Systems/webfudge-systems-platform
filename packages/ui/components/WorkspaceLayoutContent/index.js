@@ -4,6 +4,7 @@ import { AppShell } from '../../layouts'
 import { PwaInstallPrompt } from '../PwaInstallPrompt'
 import { AccessDeniedPanel } from '../AccessDeniedPanel'
 import { SaasAccessGate } from '../SaasAccessGate'
+import { FudgeAssistant } from '../FudgeAssistant'
 
 /**
  * Shared layout shell used by PM, CRM, and Accounts `LayoutContent` files.
@@ -33,7 +34,9 @@ import { SaasAccessGate } from '../SaasAccessGate'
  *     brandName?: string,
  *     homeHref?: string,
  *   },
- *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads',
+ *   sidebarTone?: 'light' | 'dark',
+ *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads' | 'people',
+ *   assistant?: boolean,
  *   children: React.ReactNode,
  * }} props
  */
@@ -50,8 +53,11 @@ export function WorkspaceLayoutContent({
   extras,
   sidebarBehavior = 'collapse',
   sidebarBranding,
+  sidebarTone,
   /** SaaS only: app key whose trial / plan state is checked (banner or lock screen). */
   saasApp,
+  /** Fudge AI chat launcher (SaaS only, and only when the backend has AI on). Off with assistant={false}. */
+  assistant = true,
   children,
 }) {
   return (
@@ -59,6 +65,7 @@ export function WorkspaceLayoutContent({
       sidebar={sidebar}
       sidebarBehavior={sidebarBehavior}
       sidebarBranding={sidebarBranding}
+      sidebarTone={sidebarTone}
     >
       {showPwa && appName && pwaStorageKey && (
         <PwaInstallPrompt appName={appName} storageKey={pwaStorageKey} />
@@ -67,6 +74,7 @@ export function WorkspaceLayoutContent({
         <SaasAccessGate app={saasApp}>
           {children}
           {extras}
+          {assistant && <FudgeAssistant app={saasApp || 'crm'} />}
         </SaasAccessGate>
       ) : (
         deniedContent ?? (

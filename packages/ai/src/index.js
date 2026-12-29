@@ -29,6 +29,7 @@ module.exports = {
   createMockProvider,
   ...require('./models'),
   ...require('./structured'),
+  ...require('./tools'),
   ...require('./templates'),
   ...require('./memory'),
   ...require('./transcription'),

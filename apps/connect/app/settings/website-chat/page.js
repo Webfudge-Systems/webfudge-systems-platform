@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Input, Button, Textarea } from '@webfudge/ui'
+import { Input, Button, Textarea, FormSkeleton } from '@webfudge/ui'
 import { Copy, RefreshCw, MessageCircle, Check } from 'lucide-react'
 import { useConnectRole } from '../../../lib/useConnectRole'
 import { connectCan } from '../../../lib/roles'
@@ -87,7 +87,7 @@ export default function WebsiteChatSettings() {
     <div className="space-y-5">
       <p className="mt-1 text-sm text-ink-2">Add a chat bubble to your website. Visitors become Grow leads (with UTM source) and chat in the shared inbox.</p>
       {state.error && <p role="alert" className="mt-4 rounded-ctl bg-rose-soft px-3 py-2 text-sm text-rose-ink">{state.error}</p>}
-      {state.loading && <p className="mt-6 text-sm">Loading…</p>}
+      {state.loading && <FormSkeleton card label="Loading website chat" className="mt-6" />}
 
       {!state.loading && !widget && (
         <div className="mt-6 max-w-md space-y-3">

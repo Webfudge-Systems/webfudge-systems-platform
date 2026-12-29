@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense } from 'react'
-import { WorkspaceLayoutContent, LoadingSpinner } from '@webfudge/ui'
+import { WorkspaceLayoutContent, PageSkeleton } from '@webfudge/ui'
 import { useAuth } from '@webfudge/auth'
 import { ShieldAlert, WifiOff } from 'lucide-react'
 import VendorSidebar from './VendorSidebar'
@@ -16,9 +16,7 @@ function StaffGate({ children }) {
   if (!isAuthenticated) return children
   if (status === 'checking') {
     return (
-      <div className="flex min-h-full items-center justify-center p-16">
-        <LoadingSpinner size="lg" message="Checking staff access..." />
-      </div>
+      <PageSkeleton header className="p-4 md:p-6" label="Checking staff access" />
     )
   }
   if (status === 'staff') return children
@@ -84,6 +82,7 @@ export default function LayoutContent({ children }) {
           homeHref: '/',
         }}
         showPwa={false}
+        assistant={false}
         canView
       >
         <StaffGate>{children}</StaffGate>

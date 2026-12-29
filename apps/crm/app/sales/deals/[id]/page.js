@@ -39,7 +39,6 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
-  LoadingSpinner,
   EmptyState,
   Input,
   Select,
@@ -51,6 +50,9 @@ import {
   ActivitiesTimeline,
   EntityActivityPanel,
   EntityFilesPanel,
+  DetailSkeleton,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import DraftWithAiButton from '../../../../components/ai/DraftWithAiButton';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
@@ -1254,9 +1256,7 @@ export default function DealDetailPage() {
       </CRMPageHeader>
 
       {loading ? (
-        <Card variant="elevated" className="flex justify-center p-12">
-          <LoadingSpinner message="Loading deal…" />
-        </Card>
+        <DetailSkeleton label="Loading deal" />
       ) : !deal ? (
         <Card variant="elevated" className="p-12 text-center">
           <p className="text-ink-2">Deal not found.</p>
@@ -1382,7 +1382,7 @@ export default function DealDetailPage() {
                         </p>
                       ) : null}
                       <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingDealInfo}
                           type="button"
                           variant="primary"
                           disabled={savingDealInfo}
@@ -1919,9 +1919,7 @@ export default function DealDetailPage() {
                     </Link>
                   </div>
                   {dealTasksLoading ? (
-                    <div className="flex justify-center py-10">
-                      <LoadingSpinner message="Loading tasks…" />
-                    </div>
+                    <ListSkeleton label="Loading tasks" />
                   ) : sortedDealTasks.length === 0 ? (
                     <EmptyState
                       icon={Clock}
@@ -2001,9 +1999,7 @@ export default function DealDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {dealContactsLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading contacts..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading contacts" />
                 ) : dealLinkedContacts.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2276,7 +2272,7 @@ export default function DealDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button
+                <Button loading={Boolean(dealAddContactSubmitting)}
                   type="submit"
                   disabled={dealAddContactSubmitting || !canAddDealContacts}
                   rounded="default"

@@ -12,7 +12,6 @@ import {
   IS_SAAS_PLATFORM,
   Button,
   KPICard,
-  LoadingSpinner,
   Modal,
   Pagination,
   Select,
@@ -31,6 +30,8 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableEmptyBelow,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import {
   CalendarDays,
@@ -1276,9 +1277,7 @@ export default function MyTasksPage() {
 
       <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading tasks..." />
-          </div>
+          <TableSkeleton label="Loading tasks" />
         ) : taskViewMode === 'table' ? (
           <>
             <Table
@@ -1495,7 +1494,7 @@ export default function MyTasksPage() {
             <Button variant="outline" onClick={() => setDeleteModal({ open: false, task: null })} disabled={saving}>
               Cancel
             </Button>
-            <Button variant="danger" onClick={handleDeleteTask} disabled={saving}>
+            <Button loading={saving} variant="danger" onClick={handleDeleteTask} disabled={saving}>
               {saving ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
@@ -1519,7 +1518,7 @@ export default function MyTasksPage() {
               <Button variant="outline" onClick={() => setPromoteModal({ open: false, task: null })} disabled={saving}>
                 Cancel
               </Button>
-              <Button onClick={handlePromoteSubtask} disabled={saving}>
+              <Button loading={saving} onClick={handlePromoteSubtask} disabled={saving}>
                 {saving ? 'Converting...' : 'Make major task'}
               </Button>
             </div>
@@ -1559,9 +1558,7 @@ export default function MyTasksPage() {
 
                 <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingTaskId === taskRow.id ? (
-                    <div className="py-4">
-                      <LoadingSpinner size="sm" message="Loading comments..." />
-                    </div>
+                    <ListSkeleton rows={2} label="Loading comments" />
                   ) : taskComments.length > 0 ? (
                     <div className="relative">
                       <div
@@ -1629,7 +1626,7 @@ export default function MyTasksPage() {
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel
                       </Button>
-                      <Button
+                      <Button loading={Boolean(commentSubmitting)}
                         type="button"
                         variant="primary"
                         size="sm"

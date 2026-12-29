@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Select, SelectField } from '@webfudge/ui';
+import { Button, Card, Select, SelectField, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import productService from '../../../lib/api/productService';
 import { GST_RATES } from '../../../lib/gst';
@@ -186,9 +186,7 @@ export default function ProductsSettingsPage() {
       {!canEdit ? <Banner tone="error">Only CRM admins can change the catalogue. You can view it.</Banner> : null}
 
       {products === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} rows={5} card />
       ) : (
         <>
           <Card className="space-y-3 border border-line p-5">

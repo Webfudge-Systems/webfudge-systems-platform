@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
-import { Card, KPICard } from '@webfudge/ui'
+import { Card, KPICard, FudgeAssistantPage, HomeModeToggle, useHomeMode } from '@webfudge/ui'
 import { ChevronRight, FileText, Inbox, Megaphone, Radio, Workflow } from 'lucide-react'
 import { KpiRow, Page } from '../components/shared'
 import { inboxApi } from '../lib/api'
@@ -29,6 +29,7 @@ function greeting() {
 export default function HomePage() {
   const { user } = useAuth()
   const { role } = useConnectRole()
+  const { mode, setMode, available: aiAvailable } = useHomeMode()
   const [counts, setCounts] = useState(null)
   useEffect(() => { inboxApi.counts().then((r) => setCounts(r.data)).catch(() => {}) }, [])
   const name = user?.firstName || user?.username
@@ -36,8 +37,17 @@ export default function HomePage() {
   const router = useRouter()
   const open = () => router.push('/inbox')
 
+  const toggle = <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
+  if (mode === 'ai') {
+    return (
+      <Page title={name ? `${greeting()}, ${name}` : greeting()} subtitle="Ask Fudge AI about your work." actions={toggle}>
+        <FudgeAssistantPage app="connect" />
+      </Page>
+    )
+  }
+
   return (
-    <Page title={name ? `${greeting()}, ${name}` : greeting()} subtitle="What needs your attention in Fudge Connect.">
+    <Page title={name ? `${greeting()}, ${name}` : greeting()} subtitle="What needs your attention in Fudge Connect." actions={toggle}>
       <KpiRow>
         <KPICard onClick={open} title="Open conversations" value={value(counts?.all?.conversations)} subtitle={`${counts?.all?.unread ?? 0} unread`} />
         <KPICard onClick={open} title="Assigned to you" value={value(counts?.mine?.conversations)} subtitle={`${counts?.mine?.unread ?? 0} unread`} />

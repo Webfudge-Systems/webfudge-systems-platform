@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_attendance_requests",
+  "info": {
+    "singularName": "people-attendance-request",
+    "pluralName": "people-attendance-requests",
+    "displayName": "Attendance Request",
+    "description": "Request to correct a day (regularisation)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "checkIn": {
+      "type": "datetime"
+    },
+    "checkOut": {
+      "type": "datetime"
+    },
+    "reason": {
+      "type": "text"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "decidedAt": {
+      "type": "datetime"
+    },
+    "decisionNote": {
+      "type": "string"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "decidedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

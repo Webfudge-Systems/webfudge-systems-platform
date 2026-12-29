@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, IndianRupee, Percent, Target, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
-import { LoadingSpinner, PlanGate } from '@webfudge/ui';
+import { PlanGate, ListSkeleton } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -173,9 +173,7 @@ function Panel({ projectId }) {
   }
   if (!data) {
     return (
-      <div className="flex justify-center py-12">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={5} card />
     );
   }
 

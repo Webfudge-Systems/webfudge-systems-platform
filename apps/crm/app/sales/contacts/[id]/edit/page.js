@@ -7,9 +7,10 @@ import {
   Button,
   Card,
   Input,
-  LoadingSpinner,
   Select,
   Textarea,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import contactService from '../../../../../lib/api/contactService';
@@ -334,7 +335,7 @@ export default function EditContactPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Contact updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
@@ -402,7 +403,7 @@ export default function EditContactPage() {
                 Cancel
               </Button>
             </Link>
-            <Button type="submit" variant="primary" disabled={saving || loading} className={headerUpdateButtonClassName}>
+            <Button loading={saving} type="submit" variant="primary" disabled={saving || loading} className={headerUpdateButtonClassName}>
               {!saving ? <Save className="mr-2 h-4 w-4" /> : null}
               {saving ? 'Updating…' : 'Update Contact'}
             </Button>
@@ -410,9 +411,7 @@ export default function EditContactPage() {
         </CRMPageHeader>
 
         {loading ? (
-          <Card variant="elevated" className="mt-6 p-12 flex justify-center rounded-xl">
-            <LoadingSpinner message="Loading contact..." />
-          </Card>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading contact" />
         ) : (
           <div className="mt-6 space-y-6">
             {submitError ? (
@@ -630,7 +629,7 @@ export default function EditContactPage() {
                   Cancel
                 </Button>
               </Link>
-              <Button type="submit" variant="primary" disabled={saving || loading} className={headerUpdateButtonClassName}>
+              <Button loading={saving} type="submit" variant="primary" disabled={saving || loading} className={headerUpdateButtonClassName}>
                 {!saving ? <Save className="mr-2 h-4 w-4" /> : null}
                 {saving ? 'Updating…' : 'Update Contact'}
               </Button>

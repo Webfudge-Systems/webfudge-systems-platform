@@ -35,6 +35,8 @@ const eq = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCa
 function matchesTrigger(event, config = {}, payload = {}) {
   switch (event) {
     case 'lead.created':
+      // Leads from Find leads never contacted the customer: only a workflow that names this source runs for them.
+      if (any(config.source) && require('../prospecting/config').isProspectSource(payload.lead?.source)) return false;
       return (any(config.source) || eq(payload.lead?.source, config.source)) &&
         (any(config.segment) || String(payload.lead?.segment ?? '').toLowerCase().includes(String(config.segment).toLowerCase()));
     case 'deal.updated': {

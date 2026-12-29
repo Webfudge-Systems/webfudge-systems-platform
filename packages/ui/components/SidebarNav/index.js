@@ -29,18 +29,19 @@ export function SidebarShell({ collapsed = false, children }) {
 }
 
 const rowClass = (active, collapsed) =>
-  `group flex w-full items-center rounded-full text-sm font-medium transition-colors ${
+  `fudge-press group relative isolate flex w-full items-center rounded-full text-sm font-medium transition-colors ${
     collapsed ? 'h-11 w-11 justify-center' : 'gap-3 px-3 py-2.5'
-  } ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
+  } ${active ? 'text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`
 
 /**
  * One sidebar row: a link when `href` is given, otherwise a button (rows that open a group panel set `chevron`).
  * `badge` is a count shown as a soft pill (a dot when collapsed); `tag` is a small muted label such as "Soon"; `leading` replaces the icon, e.g. a project initial.
  */
 export function SidebarNavRow({ label, icon: Icon, leading = null, href, active = false, onClick, chevron = false, collapsed = false, badge = 0, tag = null, title }) {
-  const icon = leading || (Icon ? <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`} strokeWidth={1.75} /> : null)
+  const icon = leading || (Icon ? <Icon className={`h-[18px] w-[18px] shrink-0 transition duration-200 group-hover:scale-110 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`} strokeWidth={1.75} /> : null)
   const content = (
     <>
+      {active ? <span aria-hidden="true" className="fudge-pop absolute inset-0 -z-10 rounded-full bg-canvas" /> : null}
       {badge > 0 ? (
         <span className="relative inline-flex">
           {icon}
@@ -54,7 +55,7 @@ export function SidebarNavRow({ label, icon: Icon, leading = null, href, active 
         </span>
       ) : null}
       {!collapsed && tag ? <span className="shrink-0 rounded-pill bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-3">{tag}</span> : null}
-      {!collapsed && chevron ? <ChevronRight className="h-4 w-4 text-ink-3" /> : null}
+      {!collapsed && chevron ? <ChevronRight className="h-4 w-4 text-ink-3 transition-transform duration-200 group-hover:translate-x-0.5" /> : null}
     </>
   )
   if (href) {
@@ -119,8 +120,8 @@ export function SidebarSectionPanel({ isOpen, onClose, title, items = [], curren
   const circle = 'flex h-9 w-9 items-center justify-center rounded-full bg-canvas text-ink-2 transition-colors hover:text-ink'
   return (
     <div onKeyDown={(e) => e.key === 'Escape' && onClose?.()}>
-      <div className="fixed inset-0 z-50 bg-ink/20" onClick={onClose} />
-      <div role="dialog" aria-label={title} className="fixed bottom-4 right-4 top-4 z-[60] w-80 overflow-hidden rounded-card bg-white shadow-card">
+      <div className="fudge-fade fixed inset-0 z-50 bg-ink/20" onClick={onClose} />
+      <div role="dialog" aria-label={title} className="fudge-panel fixed bottom-4 right-4 top-4 z-[60] w-80 overflow-hidden rounded-card bg-white shadow-card">
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <div className="flex items-center gap-3">
             <button type="button" onClick={onClose} className={circle} aria-label="Back" autoFocus>
@@ -135,17 +136,18 @@ export function SidebarSectionPanel({ isOpen, onClose, title, items = [], curren
             <X className="h-[18px] w-[18px]" />
           </button>
         </div>
-        <nav className="max-h-[calc(100vh-110px)] space-y-0.5 overflow-y-auto px-3 pb-4">
-          {items.map((item) => {
+        <nav data-entering="" className="fudge-rows max-h-[calc(100vh-110px)] space-y-0.5 overflow-y-auto px-3 pb-4">
+          {items.map((item, index) => {
             const active = isActive ? isActive(item) : currentHref === item.href
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                style={{ '--i': index }}
                 onClick={() => onNavigate?.(item.href)}
-                className={`group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`}
+                className={`fudge-press group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors ${active ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`}
               >
-                {item.icon ? <item.icon className={`h-[18px] w-[18px] ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`} strokeWidth={1.75} /> : null}
+                {item.icon ? <item.icon className={`h-[18px] w-[18px] transition duration-200 group-hover:scale-110 ${active ? 'text-accent' : 'text-ink-2 group-hover:text-ink'}`} strokeWidth={1.75} /> : null}
                 <span>{item.label}</span>
               </Link>
             )

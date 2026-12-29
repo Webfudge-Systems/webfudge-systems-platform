@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { KPICard, LoadingSpinner, Table } from '@webfudge/ui'
+import { KPICard, Table, PageSkeleton } from '@webfudge/ui'
 import {
   Wallet,
   TrendingUp,
@@ -144,9 +144,7 @@ export default function ReportsPage() {
       {error ? <ErrorState error={error} onRetry={refresh} /> : null}
 
       {loading && !data ? (
-        <div className="flex items-center justify-center py-24">
-          <LoadingSpinner size="lg" message="Building report..." />
-        </div>
+        <PageSkeleton label="Building report" />
       ) : data ? (
         <div className={`space-y-6 transition-opacity ${loading ? 'opacity-60' : ''}`}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">

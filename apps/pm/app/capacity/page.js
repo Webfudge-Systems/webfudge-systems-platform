@@ -3,7 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, GripVertical, Users } from 'lucide-react';
-import { Button, Card, KPICard, LoadingSpinner, Select, Input, FilterBar, FilterField, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import {
+  Button,
+  Card,
+  KPICard,
+  Select,
+  Input,
+  FilterBar,
+  FilterField,
+  SegmentedControl,
+  InlineNotice,
+  EmptyState,
+  PageSkeleton,
+} from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
@@ -21,6 +33,9 @@ const STATE = {
   ok: 'bg-canvas',
   off: 'bg-canvas/60',
 };
+
+/** Approved leave and holidays from Fudge People. */
+const daysOffLabel = (n) => `${n} ${n === 1 ? 'day' : 'days'} off`;
 
 export default function CapacityPage() {
   const [weekStart, setWeekStart] = useState(() => mondayOf());
@@ -76,7 +91,7 @@ export default function CapacityPage() {
       let over = false;
       for (const c of r.cells) {
         allocated += c.allocated || 0;
-        available += r.capacity || 0;
+        available += c.capacity ?? r.capacity ?? 0; // less leave and holidays from Fudge People
         unestimated += c.unestimated || 0;
         if (c.state === 'over') over = true;
       }
@@ -223,9 +238,7 @@ export default function CapacityPage() {
       {ok ? <InlineNotice tone="success">{ok}</InlineNotice> : null}
 
       {!plan ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <PageSkeleton />
       ) : (
         <Card className="overflow-x-auto p-3">
           <table className="min-w-full border-separate border-spacing-1 text-sm">
@@ -288,14 +301,15 @@ export default function CapacityPage() {
                         }}
                         onDragLeave={() => setDragOver((k) => (k === key ? null : k))}
                         onDrop={(e) => manager && onDrop(e, row, cell)}
-                        aria-label={`${row.name}, week of ${weekLabel(cell.weekStart)}: ${cell.allocated} of ${row.capacity} hours`}
+                        aria-label={`${row.name}, week of ${weekLabel(cell.weekStart)}: ${cell.allocated} of ${cell.capacity ?? row.capacity} hours${cell.daysOff ? `, ${daysOffLabel(cell.daysOff)}` : ''}`}
                       >
                         <div className="mb-1.5 flex items-baseline justify-between">
                           <span className={`text-sm font-semibold tabular-nums ${cell.state === 'over' ? 'text-rose-ink' : 'text-ink'}`}>
-                            {cell.allocated}h <span className="font-normal text-ink-2">/ {row.capacity}h</span>
+                            {cell.allocated}h <span className="font-normal text-ink-2">/ {cell.capacity ?? row.capacity}h</span>
                           </span>
                           {cell.utilization != null ? <span className="text-xs text-ink-2">{cell.utilization}%</span> : null}
                         </div>
+                        {cell.daysOff ? <p className="mb-1 text-xs text-sky-ink">{daysOffLabel(cell.daysOff)}</p> : null}
                         {cell.unestimated ? <p className="mb-1 text-xs text-sand-ink">{cell.unestimated} without estimate</p> : null}
                         <ul className="space-y-1">
                           {cell.tasks.map((t) => (

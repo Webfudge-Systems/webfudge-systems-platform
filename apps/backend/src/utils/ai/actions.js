@@ -17,7 +17,7 @@ const { ACTIVITY_UID } = require('../crm-activity-log');
 
 const ACTION_UID = 'api::ai.ai-action';
 const LEAD_UID = 'api::lead-company.lead-company';
-const KEY_APP = { grow: 'crm', work: 'pm', connect: 'connect' };
+const KEY_APP = { grow: 'crm', work: 'pm', connect: 'connect', invoice: 'invoice' };
 
 const relId = (v) => (v && typeof v === 'object' ? v.id ?? null : v ?? null);
 const toDate = (v) => (v ? new Date(v) : v);
@@ -160,6 +160,7 @@ function getActionRunner(strapi) {
   require('./auto-capture').registerCaptureActions(runner, strapi); // G10
   require('../enrichment').registerEnrichmentActions(runner, strapi); // G25
   require('../call-coach/actions').register(runner, strapi); // G18
+  require('./assistant/tools/write').registerWriteActions(runner, strapi); // assistant write tools (step 2)
   return runner;
 }
 

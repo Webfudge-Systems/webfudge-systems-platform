@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@webfudge/auth'
-import { Loader2 } from 'lucide-react'
+import { PageLoader, ShellSkeleton } from '../../feedback'
+import { beginEntering, beginHandover, useIsomorphicLayoutEffect } from '../../hooks/useMotion'
+import { RouteProgress } from './RouteProgress'
 import { WorkspaceTopBar } from './WorkspaceTopBar'
 import { getAppUrl } from '@webfudge/utils'
 import { IS_SAAS_PLATFORM } from '../../components/SaasAccessGate'
@@ -19,6 +21,8 @@ export function AppShell({
   sidebarBehavior = 'collapse',
   /** Shown in the top bar when sidebar is hidden (logo + label). */
   sidebarBranding,
+  /** 'dark' when the app's sidebar is dark (Connect), so its loading outline matches. */
+  sidebarTone = 'light',
 }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [sidebarHidden, setSidebarHidden] = useState(false)
@@ -26,6 +30,8 @@ export function AppShell({
   const { isAuthenticated, loading } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
+  const stageRef = useRef(null)
+  const outlineShown = useRef(false)
 
   const isLoginPage = pathname === loginPath
   const isUnauthorizedPage = pathname === unauthorizedPath
@@ -48,15 +54,24 @@ export function AppShell({
     }
   }, [redirectToAccounts, isAuthenticated, loading, isLoginPage, isUnauthorizedPage, router, loginPath])
 
+  // Each new page's blocks arrive one after another; menus and panels opened later appear at once.
+  useIsomorphicLayoutEffect(() => {
+    if (loading) {
+      outlineShown.current = true
+      return
+    }
+    if (!stageRef.current) return
+    if (outlineShown.current) beginHandover(stageRef.current)
+    else beginEntering(stageRef.current)
+    outlineShown.current = false
+  }, [pathname, loading, isAuthenticated])
+
+  if (loading && !isLoginPage && !isUnauthorizedPage) {
+    return <ShellSkeleton label={loadingMessage} tone={sidebarTone} />
+  }
+
   if (loading || redirectToAccounts || (IS_SAAS_PLATFORM && isLoginPage)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-primary" />
-          <p className="text-gray-900">{loadingMessage}</p>
-        </div>
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (isLoginPage || isUnauthorizedPage) {
@@ -67,7 +82,8 @@ export function AppShell({
     const showSidebar = Sidebar && (!isHideMode || !sidebarHidden)
 
     return (
-      <div className="flex h-screen overflow-hidden bg-canvas flex-col">
+      <div className="flex h-screen h-dvh overflow-hidden bg-canvas flex-col">
+        <RouteProgress />
         {isHideMode && sidebarHidden ? (
           <WorkspaceTopBar
             onOpenSidebar={() => setSidebarHidden(false)}
@@ -85,7 +101,7 @@ export function AppShell({
               }
             />
           ) : null}
-          <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-canvas">
+          <main ref={stageRef} data-stage className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-canvas">
             {children}
           </main>
         </div>
@@ -93,14 +109,7 @@ export function AppShell({
     )
   }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-white">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-primary" />
-        <p className="text-gray-900">{redirectingMessage}</p>
-      </div>
-    </div>
-  )
+  return <PageLoader message={redirectingMessage} />
 }
 
 export default AppShell

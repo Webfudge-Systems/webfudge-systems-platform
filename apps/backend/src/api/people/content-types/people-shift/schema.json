@@ -1,0 +1,38 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_shifts",
+  "info": {
+    "singularName": "people-shift",
+    "pluralName": "people-shifts",
+    "displayName": "Work Shift",
+    "description": "Start and end time (HH:MM), grace and weekly offs (0 = Sunday)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "startTime": {
+      "type": "string"
+    },
+    "endTime": {
+      "type": "string"
+    },
+    "graceMinutes": {
+      "type": "integer",
+      "default": 10
+    },
+    "weeklyOffs": {
+      "type": "json"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

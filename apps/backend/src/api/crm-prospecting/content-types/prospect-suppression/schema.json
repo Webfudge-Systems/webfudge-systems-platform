@@ -1,0 +1,25 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_prospect_suppressions",
+  "info": {
+    "singularName": "prospect-suppression",
+    "pluralName": "prospect-suppressions",
+    "displayName": "Prospect Suppression",
+    "description": "Find leads: hashes of people who asked to be removed, for every organization"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "hash": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    }
+  }
+}

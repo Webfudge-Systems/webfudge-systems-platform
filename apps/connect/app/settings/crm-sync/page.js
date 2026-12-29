@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Input, Button } from '@webfudge/ui'
+import { Input, Button, FormSkeleton } from '@webfudge/ui'
 import { inboxApi } from '../../../lib/api'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
@@ -18,7 +18,7 @@ export default function CrmSyncSettings() {
   useEffect(() => { if (role && connectCan(role, 'settings')) inboxApi.crmSettings().then((r) => setS(r.data)).catch((e) => setMsg({ text: e.message, error: true })) }, [role])
   if (!role) return null
   if (!connectCan(role, 'settings')) return <p className="text-sm text-ink-2">Only organization Admins and Owners can manage CRM sync.</p>
-  if (!s) return <p className="text-sm text-ink-2">{msg?.error ? msg.text : 'Loading…'}</p>
+  if (!s) return msg?.error ? <p className="text-sm text-ink-2">{msg.text}</p> : <FormSkeleton card label="Loading CRM sync" />
 
   const save = async () => {
     setBusy(true)

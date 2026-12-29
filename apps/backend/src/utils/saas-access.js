@@ -64,6 +64,9 @@ function computeAccess(sub, now = Date.now()) {
   return { ...base, state: stateAfter, access: 'locked', endsAt: new Date(endsAt), lockAt: new Date(readOnlyUntil), deleteAfter: new Date(readOnlyUntil + RETENTION_DAYS * DAY), daysLeft: 0 };
 }
 
+/** People on the books. Fudge People is billed on this, not on logins. */
+const employeeCount = (strapi, orgId) => strapi.db.query('api::people.people-employee').count({ where: { organization: orgId, status: { $ne: 'exited' } } });
+
 const cache = new Map();
 const CACHE_MS = 20 * 1000;
 
@@ -99,6 +102,7 @@ async function getOrgAccess(strapi, orgId, { fresh = false } = {}) {
     if (value.ads) {
       value.ads.usage.adAccounts = await strapi.entityService.count('api::ads.ad-account', { filters: { organization: orgId, status: { $ne: 'disconnected' } } });
     }
+    if (value.people) value.people.usage.employees = await employeeCount(strapi, orgId);
     if (value.crm) {
       value.crm.usage.contacts = await strapi.entityService.count('api::contact.contact', { filters: { organization: orgId } });
     }
@@ -121,6 +125,7 @@ module.exports = {
   READ_ONLY_DAYS,
   RETENTION_DAYS,
   computeAccess,
+  employeeCount,
   getOrgAccess,
   invalidateOrgAccess,
 };

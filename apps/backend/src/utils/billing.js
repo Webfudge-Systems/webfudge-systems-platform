@@ -49,23 +49,24 @@ class QuoteError extends Error {
  * @param {number} args.users         seats to pay for
  * @param {number} args.memberCount   active members in the organization
  * @param {object|null} args.subscription current subscription for the app
+ * @param {string} args.noun          what a seat is called on the bill ('employee' for Fudge People)
  * @param {object|null} args.lastPaid last paid payment for the subscription (for credit)
  */
-function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = new Date() }) {
+function quote({ plan, cycle, users, memberCount, subscription, lastPaid, noun = 'user', now = new Date() }) {
   if (!plan || plan.isActive === false) throw new QuoteError('This plan is not available.');
   if (!['monthly', 'annual'].includes(cycle)) throw new QuoteError('Choose monthly or yearly billing.');
   if (plan.code === 'free') throw new QuoteError('The Free plan needs no payment.');
   const flat = Number(plan.flatPriceMonthly) > 0;
   const seats = flat && plan.maxUsers ? Number(plan.maxUsers) : Math.floor(Number(users));
-  if (!Number.isFinite(seats) || seats < 1) throw new QuoteError('Enter how many users you need.', { field: 'users' });
+  if (!Number.isFinite(seats) || seats < 1) throw new QuoteError(`Enter how many ${noun}s you need.`, { field: 'users' });
   if (flat && seats < memberCount) {
     throw new QuoteError(`${plan.name} includes ${seats} agents but your organization has ${memberCount} members. Remove members or choose a bigger plan.`, { field: 'users', min: memberCount });
   }
   if (seats < memberCount) {
-    throw new QuoteError(`Your organization has ${memberCount} members, so pay for at least ${memberCount} users.`, { field: 'users', min: memberCount });
+    throw new QuoteError(`Your organization has ${memberCount} ${noun === 'user' ? 'member' : noun}s, so pay for at least ${memberCount} ${noun}s.`, { field: 'users', min: memberCount });
   }
   if (plan.maxUsers && seats > plan.maxUsers) {
-    throw new QuoteError(`The ${plan.name} plan allows up to ${plan.maxUsers} users.`, { field: 'users', max: plan.maxUsers });
+    throw new QuoteError(`The ${plan.name} plan allows up to ${plan.maxUsers} ${noun}s.`, { field: 'users', max: plan.maxUsers });
   }
 
   const unit = perUserPeriodPrice(plan, cycle);
@@ -80,7 +81,7 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = 
   let periodEnd = addPeriod(now, cycle);
   let subtotal = flat ? unit : round2(unit * seats);
   let credit = 0;
-  let description = `${plan.name} · ${seats} user${seats === 1 ? '' : 's'} · ${cycle === 'annual' ? '1 year' : '1 month'}`;
+  let description = `${plan.name} · ${seats} ${noun}${seats === 1 ? '' : 's'} · ${cycle === 'annual' ? '1 year' : '1 month'}`;
 
   if (samePlan && !flat && seats > (sub.totalUsers || 0)) {
     kind = 'seats';
@@ -90,7 +91,7 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, now = 
     const remaining = Math.max(0, periodEnd - now);
     const extra = seats - (sub.totalUsers || 0);
     subtotal = round2(unit * extra * (remaining / total));
-    description = `${plan.name} · ${extra} extra user${extra === 1 ? '' : 's'} until ${periodEnd.toDateString()}`;
+    description = `${plan.name} · ${extra} extra ${noun}${extra === 1 ? '' : 's'} until ${periodEnd.toDateString()}`;
   } else if (samePlan) {
     kind = 'renewal';
     periodStart = new Date(sub.currentPeriodEnd);

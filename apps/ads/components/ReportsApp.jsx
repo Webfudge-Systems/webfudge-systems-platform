@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Button, Card, EmptyState, HatchedBarChart, Input, KPICard, PinnedLineChart, SegmentedControl, SelectField, UpgradePrompt, planErrorDetails, usePlanFeature } from '@webfudge/ui'
+import { Button, Card, EmptyState, HatchedBarChart, Input, KPICard, PinnedLineChart, SegmentedControl, SelectField, UpgradePrompt, planErrorDetails, usePlanFeature, ChartSkeleton } from '@webfudge/ui'
 import { Download } from 'lucide-react'
 import { AccessNote, DataTable, KpiRow, NameCell, Notice, Page, TestModeNotice } from './shared'
 import { adsApi } from '../lib/api'
@@ -83,7 +83,7 @@ export default function ReportsApp() {
       <Card title="Trend" subtitle={`${shortDate(range.from)} to ${shortDate(range.to)}`} actions={<SegmentedControl aria-label="Metric" value={metric} onChange={setMetric} options={[{ value: 'spend', label: 'Spend' }, { value: 'results', label: 'Results' }, { value: 'clicks', label: 'Clicks' }]} />}>
         {chart.some((c) => c.value) ? (
           chart.length > 31 ? <PinnedLineChart data={thinLabels(chart, 'label')} formatValue={fmt} /> : <HatchedBarChart data={thinLabels(chart.map((c) => ({ name: c.label, value: c.value })), 'name')} formatValue={fmt} />
-        ) : <EmptyState title={rep.loading ? 'Loading…' : 'No data for these dates'} description="Pick a wider range or connect an ad account." />}
+        ) : rep.loading ? <ChartSkeleton label="Loading report" /> : <EmptyState title="No data for these dates" description="Pick a wider range or connect an ad account." />}
       </Card>
       <DataTable columns={columns} rows={rows.map((r) => ({ ...r, id: r.key }))} loading={rep.loading && !d} empty={<EmptyState title="Nothing to show" description="No spend in this range." />} />
     </Page>

@@ -12,6 +12,7 @@ import {
   FormSectionCard,
   Badge,
   useIndustrySelectOptions,
+  Spinner,
 } from '@webfudge/ui';
 import PMPageHeader from '../../../../components/PMPageHeader';
 import clientAccountService from '../../../../lib/api/clientAccountService';
@@ -415,7 +416,7 @@ export default function NewClientAccountPage() {
           <CheckCircle2 className="w-16 h-16 text-sage-ink mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-ink mb-2">Success!</h2>
           <p className="text-ink-2 mb-4">Client account created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <Spinner className="h-6 w-6 mx-auto text-accent" />
           <p className="text-sm text-ink-2 mt-2">Redirecting...</p>
         </div>
       </div>
@@ -1032,7 +1033,7 @@ export default function NewClientAccountPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                    <Spinner className="h-4 w-4" />
                     Creating...
                   </>
                 ) : (

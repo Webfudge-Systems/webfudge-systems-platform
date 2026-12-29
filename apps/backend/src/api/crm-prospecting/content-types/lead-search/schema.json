@@ -1,0 +1,40 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_lead_searches",
+  "info": {
+    "singularName": "lead-search",
+    "pluralName": "lead-searches",
+    "displayName": "Lead Search",
+    "description": "Find leads: one search and where its next page starts"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "filters": {
+      "type": "json"
+    },
+    "cursor": {
+      "type": "text"
+    },
+    "resultCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

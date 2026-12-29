@@ -15,11 +15,11 @@ import {
   EntityFilesPanel,
   Input,
   KPICard,
-  LoadingSpinner,
   Modal,
   Select,
   TabsWithActions,
   Textarea,
+  DetailSkeleton,
 } from '@webfudge/ui';
 import {
   Activity,
@@ -646,9 +646,7 @@ export default function ProjectDetailPage() {
     return (
       <div className="p-4 md:p-6 space-y-6">
         <PMPageHeader title="Loading..." breadcrumb={[{ label: 'PM', href: '/' }, { label: 'Projects', href: '/projects' }]} showProfile />
-        <Card variant="elevated" className="flex justify-center p-12">
-          <LoadingSpinner message="Loading project..." />
-        </Card>
+        <DetailSkeleton label="Loading project" />
       </div>
     );
   }
@@ -929,7 +927,7 @@ export default function ProjectDetailPage() {
                     ) : null}
 
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                      <Button type="button" variant="primary" disabled={saving} onClick={saveProjectInfo}>
+                      <Button loading={saving} type="button" variant="primary" disabled={saving} onClick={saveProjectInfo}>
                         {saving ? 'Saving…' : 'Save changes'}
                       </Button>
                       <Button type="button" variant="outline" disabled={saving} onClick={cancelProjectInfoEdit}>
@@ -1294,7 +1292,7 @@ export default function ProjectDetailPage() {
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteProjectOpen(false)} disabled={saving}>Cancel</Button>
-            <Button variant="danger" onClick={deleteProject} disabled={saving}>{saving ? 'Deleting...' : 'Delete'}</Button>
+            <Button loading={saving} variant="danger" onClick={deleteProject} disabled={saving}>{saving ? 'Deleting...' : 'Delete'}</Button>
           </div>
         </div>
       </Modal>
@@ -1306,7 +1304,7 @@ export default function ProjectDetailPage() {
           </p>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setDeleteTaskModal({ open: false, task: null })} disabled={saving}>Cancel</Button>
-            <Button variant="danger" onClick={deleteTask} disabled={saving}>{saving ? 'Deleting...' : 'Delete'}</Button>
+            <Button loading={saving} variant="danger" onClick={deleteTask} disabled={saving}>{saving ? 'Deleting...' : 'Delete'}</Button>
           </div>
         </div>
       </Modal>

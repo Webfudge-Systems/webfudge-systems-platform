@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { Clock, Lock, Sparkles, X } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
 import { getApiUrl } from '@webfudge/utils'
@@ -26,6 +26,24 @@ export function useSaasApps() {
     ready: !IS_SAAS_PLATFORM || apps !== null,
     hasApp: (slug) => !IS_SAAS_PLATFORM || (apps !== null && Boolean(apps[slug]) && apps[slug].access !== 'locked'),
   }
+}
+
+// The app sidebar renders outside the gate, so it reads the offered features from here.
+let offeredFeatures = null
+const offeredListeners = new Set()
+const setOfferedFeatures = (features) => {
+  offeredFeatures = features
+  offeredListeners.forEach((notify) => notify())
+}
+const subscribeOffered = (notify) => {
+  offeredListeners.add(notify)
+  return () => offeredListeners.delete(notify)
+}
+
+/** Whether the API offers a feature (e.g. 'crm.prospecting') to this organization on any plan. Works outside the gate, such as in a sidebar. */
+export function useSaasFeatureOffered(key) {
+  const features = useSyncExternalStore(subscribeOffered, () => offeredFeatures, () => null)
+  return !IS_SAAS_PLATFORM || Boolean(features?.[key])
 }
 
 export const REFRESH_EVENT = 'webfudge:saas-access-refresh'
@@ -84,7 +102,9 @@ export function SaasAccessGate({ app, children }) {
         })
         if (!res.ok) return
         const data = await res.json()
-        if (!cancelled) setState(data)
+        if (cancelled) return
+        setState(data)
+        setOfferedFeatures(data.features || {})
       } catch {
         /* the app keeps working; the API itself enforces access */
       }
@@ -102,7 +122,16 @@ export function SaasAccessGate({ app, children }) {
   }, [app])
 
   if (!IS_SAAS_PLATFORM) return children
-  if (!state) return <AppAccessContext.Provider value={null}>{children}</AppAccessContext.Provider>
+  // Same shape as the final return (banner slot, then children). Otherwise React remounts the whole page when
+  // the answer arrives, and every screen loads its data twice.
+  if (!state) {
+    return (
+      <AppAccessContext.Provider value={null}>
+        {null}
+        {children}
+      </AppAccessContext.Provider>
+    )
+  }
   const contextValue = { apps: state.apps || {}, isAdmin: Boolean(state.isAdmin), features: state.features || {} }
 
   const accounts = getAppUrl('accounts')

@@ -292,7 +292,7 @@ function SearchableSelect({
     <div
       ref={menuRef}
       className={clsx(
- 'flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_12px_32px_-8px_rgba(26,26,23,0.18)] outline-none',
+ 'fudge-pop flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_12px_32px_-8px_rgba(26,26,23,0.18)] outline-none',
         menuPortal
           ? 'fixed z-[200]'
           : clsx(

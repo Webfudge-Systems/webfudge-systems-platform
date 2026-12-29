@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Bot, FileText, Globe, HelpCircle, Package, RefreshCw, Trash2, Upload } from 'lucide-react'
-import { PlanGate, SelectField, Input, Button, Textarea, TabsWithActions } from '@webfudge/ui'
+import { PlanGate, SelectField, Input, Button, Textarea, TabsWithActions, FormSkeleton, ListSkeleton } from '@webfudge/ui'
 import { aiAgentApi } from '../../../lib/aiAgentApi'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
@@ -31,7 +31,7 @@ function Settings({ flash, run }) {
     aiAgentApi.getSettings().then(setS).catch((e) => flash(e.message, true))
     aiAgentApi.usage().then(setUsage).catch(() => {})
   }, [flash])
-  if (!s) return <div className={card}>Loading…</div>
+  if (!s) return <FormSkeleton card label="Loading AI agent" />
   const set = (k, v) => setS({ ...s, [k]: v })
   const save = () => run(async () => { setS(await aiAgentApi.saveSettings({ ...s, refuseTopics: Array.isArray(s.refuseTopics) ? s.refuseTopics : String(s.refuseTopics) })); flash('AI agent settings saved') })
   const topics = Array.isArray(s.refuseTopics) ? s.refuseTopics.join(', ') : s.refuseTopics
@@ -106,7 +106,7 @@ function Sources({ flash, run }) {
         {kind === 'products' ? <p className="text-sm text-ink-2">Adds your active Grow products with prices as a knowledge source, so the agent may quote them.</p> : null}
         {kind !== 'file' ? <div><Button onClick={add} rounded="pill">Add source</Button></div> : null}
       </div>
-      {rows === null ? <p className="text-sm text-ink-2">Loading…</p> : rows.length === 0 ? <p className="text-sm text-ink-2">No sources yet. Add a few FAQs to get started.</p> : (
+      {rows === null ? <ListSkeleton rows={3} label="Loading sources" /> : rows.length === 0 ? <p className="text-sm text-ink-2">No sources yet. Add a few FAQs to get started.</p> : (
         <ul className="divide-y divide-line" data-testid="ai-sources">
           {rows.map((r) => {
             const [Icon, label] = KIND[r.kind] || KIND.text

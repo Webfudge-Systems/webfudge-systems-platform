@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUp, CalendarDays, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import cadenceService, { STEP_TYPE_LABELS, STOP_REASON_LABELS } from '../../../lib/api/cadenceService';
 import { canWriteCRM } from '../../../lib/rbac';
@@ -160,7 +160,7 @@ export default function CadencesPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <Card className="rounded-card p-0 overflow-hidden">
           {loading ? (
-            <p className="p-4 text-sm text-ink-2">Loading…</p>
+            <ListSkeleton label="Loading cadences" className="p-4" />
           ) : cadences.length === 0 ? (
             <p className="p-4 text-sm text-ink-2">No cadences yet. Create one, then enrol leads from a lead&apos;s page.</p>
           ) : (
@@ -212,7 +212,7 @@ export default function CadencesPage() {
                 <Button variant="secondary" onClick={() => setForm((f) => ({ ...f, steps: [...f.steps, { day: (f.steps.at(-1)?.day || 0) + 2, type: 'task', title: '', subject: '', body: '' }] }))}>
                   Add step
                 </Button>
-                <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : form.id ? 'Save changes' : 'Create cadence'}</Button>
+                <Button loading={saving} onClick={save} disabled={saving}>{saving ? 'Saving…' : form.id ? 'Save changes' : 'Create cadence'}</Button>
               </div>
             )}
 

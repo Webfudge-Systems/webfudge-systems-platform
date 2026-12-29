@@ -1,0 +1,23 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ai_tool_audits",
+  "info": {
+    "singularName": "ai-tool-audit",
+    "pluralName": "ai-tool-audits",
+    "displayName": "AI Tool Audit",
+    "description": "One row per assistant tool call: who, which tool, whether it ran, how many rows, how long. No results are stored."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "orgKey": { "type": "integer", "required": true },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "tool": { "type": "string", "required": true },
+    "ok": { "type": "boolean", "default": true },
+    "rowCount": { "type": "integer" },
+    "ms": { "type": "integer" },
+    "inputHash": { "type": "string" },
+    "error": { "type": "string" }
+  }
+}

@@ -16,10 +16,10 @@ import {
   Card,
   TabsWithActions,
   EmptyState,
-  LoadingSpinner,
   TableCellText,
   TableCellInvoiceStatusSelect,
   HatchedBarChart,
+  ChartSkeleton,
 } from '@webfudge/ui'
 import { COMPACT_HEADER, COMPACT_CELL, DashboardDocRowActions } from './dashboardDocTableShared'
 import { formatCurrency } from '@webfudge/utils'
@@ -294,16 +294,12 @@ export default function SalesInvoicesWidget({ className = '' }) {
 
       {activeTab === 'graph' ? (
         loading ? (
-          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-line bg-canvas/50">
-            <LoadingSpinner size="md" />
-          </div>
+          <ChartSkeleton className="h-72" />
         ) : (
           <InvoicesStatusChart data={chartData} />
         )
       ) : loading ? (
-        <div className="flex h-72 items-center justify-center">
-          <LoadingSpinner size="md" />
-        </div>
+        <ChartSkeleton className="h-72" />
       ) : (
         <InvoicesTable
           rows={tableRows}

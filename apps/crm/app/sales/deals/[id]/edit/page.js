@@ -10,7 +10,8 @@ import {
   Select,
   Textarea,
   FormSectionCard,
-  LoadingSpinner,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import WonDealProjectModal from '../../../../../components/WonDealProjectModal';
@@ -487,7 +488,7 @@ export default function EditDealPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Deal updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
@@ -550,7 +551,7 @@ export default function EditDealPage() {
                   Cancel
                 </Button>
               </Link>
-              <Button
+              <Button loading={saving}
                 type="submit"
                 variant="primary"
                 disabled={saving || busy}
@@ -564,9 +565,7 @@ export default function EditDealPage() {
         </CRMPageHeader>
 
         {loading ? (
-          <Card variant="elevated" className="mt-6 flex justify-center rounded-xl p-12">
-            <LoadingSpinner message="Loading deal…" />
-          </Card>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading deal" />
         ) : notFound ? (
           <Card variant="default" className="mx-auto mt-6 max-w-lg rounded-xl p-10 text-center">
             <p className="text-ink-2">This deal could not be found.</p>

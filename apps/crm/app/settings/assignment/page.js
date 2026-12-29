@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
+import { Button, Card, Select, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import strapiClient from '../../../lib/strapiClient';
 import assignmentService, { ASSIGNMENT_STRATEGIES, MATCH_FIELDS } from '../../../lib/api/assignmentService';
@@ -226,9 +226,7 @@ export default function AssignmentSettingsPage() {
       {!canEdit ? <Banner tone="error">Only CRM admins can change these settings. You can view them.</Banner> : null}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <FormSkeleton card />
       ) : (
         <>
           <Card className="space-y-4 border border-line p-5">

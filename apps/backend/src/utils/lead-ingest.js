@@ -10,6 +10,8 @@
  *     lead: { fullName, firstName, lastName, email, phone, companyName, city, state, country, zipCode,
  *             address, website, jobTitle, message, industry },
  *   });
+ *   // Optional: existingLeadId (caller already knows the lead), actorId (person adding it: owner when no rule
+ *   // matches, not notified about their own action), contactOnlyIfNamed (a company phone alone makes no contact).
  *   // r = { status: 'created' | 'merged' | 'duplicate_delivery', leadCompanyId, contactId, matchedOn }
  *
  * - Dedupe (G4 normalisation): an existing lead-company in the org with the same email or phone (on the
@@ -202,7 +204,10 @@ async function ingestLead(strapi, input) {
 
     const name = personName(lead);
     const message = str(lead.message, 4000);
-    const existing = await findExistingLead(strapi, orgId, email, phone);
+    const known = input.existingLeadId
+      ? (await strapi.entityService.findMany(LEAD_UID, { filters: { id: input.existingLeadId, organization: orgId }, fields: LEAD_FIELDS, limit: 1 }))[0]
+      : null;
+    const existing = known ? { lead: known, matchedOn: 'website' } : await findExistingLead(strapi, orgId, email, phone);
     const captureMeta = { capture: { source, sourceLabel, externalId: externalId || undefined, details: sourceDetails } };
     let result;
 
@@ -248,10 +253,10 @@ async function ingestLead(strapi, input) {
         status: 'NEW',
         notes: message ? `${stamp(sourceLabel)} ${message}` : null,
       };
-      await applyAssignmentOnCreate(strapi, orgId, data, { explicitOwner: false, fallbackUserId: await orgOwnerId(strapi, orgId) });
+      await applyAssignmentOnCreate(strapi, orgId, data, { explicitOwner: false, fallbackUserId: input.actorId || (await orgOwnerId(strapi, orgId)) });
       const entry = await strapi.entityService.create(LEAD_UID, { data });
       require('./workflows').emit(strapi, 'lead.created', { orgId, eventId: `lead.created:${entry.id}`, payload: { lead: { id: entry.id, companyName: entry.companyName, status: entry.status, source: entry.source, email: entry.email, assignedTo: data.assignedTo ?? null } } }); // P6
-      const contact = await createContact(strapi, orgId, entry.id, lead, email, phone, source, data.assignedTo);
+      const contact = input.contactOnlyIfNamed && !name ? null : await createContact(strapi, orgId, entry.id, lead, email, phone, source, data.assignedTo);
       await writeActivity(strapi, {
         orgId,
         leadId: entry.id,
@@ -259,7 +264,7 @@ async function ingestLead(strapi, input) {
         summary: `Lead "${entry.companyName}" captured from ${sourceLabel}`,
         meta: { ...captureMeta, assignedByRule: data.assignedByRule || undefined },
       });
-      if (data.assignedTo) {
+      if (data.assignedTo && Number(data.assignedTo) !== Number(input.actorId)) {
         await notifyUsers(strapi, {
           userIds: [Number(data.assignedTo)],
           organizationId: orgId,

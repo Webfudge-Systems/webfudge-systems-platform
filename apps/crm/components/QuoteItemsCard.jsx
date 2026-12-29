@@ -47,7 +47,7 @@ export default function QuoteItemsCard({ proposal, onConverted }) {
             Invoice raised. Open it
           </Link>
         ) : canConvert ? (
-          <Button onClick={convert} disabled={busy}>
+          <Button loading={Boolean(busy)} onClick={convert} disabled={busy}>
             <Receipt className="mr-1 h-4 w-4" aria-hidden />
             {busy ? 'Creating invoice…' : 'Convert to invoice'}
           </Button>

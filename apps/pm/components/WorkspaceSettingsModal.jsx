@@ -287,7 +287,7 @@ export default function WorkspaceSettingsModal({ isOpen, onClose, workspace = nu
             <Button type="button" variant="outline" onClick={onClose} disabled={busy} className="flex-1 sm:flex-none">
               Cancel
             </Button>
-            <Button type="button" onClick={save} disabled={busy} className="flex-1 sm:flex-none">
+            <Button loading={Boolean(busy)} type="button" onClick={save} disabled={busy} className="flex-1 sm:flex-none">
               {busy ? 'Saving…' : isEdit ? 'Save' : 'Create workspace'}
             </Button>
           </div>

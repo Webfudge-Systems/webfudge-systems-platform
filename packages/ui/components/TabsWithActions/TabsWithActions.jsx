@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { clsx } from 'clsx'
-import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown } from 'lucide-react'
+import { useSlidingPill } from '../../hooks/useMotion'
+import { SlidingPill } from '../SegmentedControl/SlidingPill'
+import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
 
 /**
  * Advanced Tabs component with integrated actions, search, and view toggles
@@ -38,6 +40,12 @@ export function TabsWithActions({
   onBulkEditClick,
   bulkEditActive = false,
   bulkEditTitle = 'Bulk edit',
+
+  /** Round icon button that reloads the list; spins while `refreshing`. */
+  showRefresh = false,
+  onRefreshClick,
+  refreshing = false,
+  refreshTitle = 'Refresh',
 
   showColumnVisibility = false,
   onColumnVisibilityClick,
@@ -82,12 +90,14 @@ export function TabsWithActions({
     (showFilter && onFilterClick) ||
     (showBulkEdit && onBulkEditClick) ||
     (showColumnVisibility && onColumnVisibilityClick) ||
+    (showRefresh && onRefreshClick) ||
     (showSort && onSortClick) ||
     showViewToggle
 
   const hasAfterTabs = Boolean(afterTabs)
 
   const isPill = variant === 'pill'
+  const pill = useSlidingPill(`${activeTab}|${tabs.length}`, showTabs && tabs.some((t) => (t.id || t.key) === activeTab))
   const pillHug = isPill && pillTrack === 'hug'
 
   const containerClasses = {
@@ -108,11 +118,11 @@ export function TabsWithActions({
     const active = activeTab === tabId
     return clsx(
       flexGrow
-        ? 'flex min-w-[5rem] flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-all duration-200'
-        : 'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-all duration-200',
+        ? 'flex min-w-[5rem] flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-sm transition-colors duration-200'
+        : 'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm transition-colors duration-200',
       active
-        ? 'bg-ink font-medium text-white'
-        : 'bg-transparent font-normal text-ink-2 hover:bg-canvas hover:text-ink'
+        ? clsx('relative font-medium text-white', !pill.ready && 'bg-ink')
+        : 'relative bg-transparent font-normal text-ink-2 hover:bg-canvas hover:text-ink'
     )
   }
 
@@ -132,8 +142,8 @@ export function TabsWithActions({
     return clsx(
       'flex items-center whitespace-nowrap rounded-pill px-4 py-2.5 text-sm font-medium transition-colors duration-200',
       active
-        ? 'bg-ink text-white'
-        : 'bg-white text-ink-2 hover:text-ink'
+        ? clsx('relative text-white', !pill.ready && 'bg-ink')
+        : clsx('relative text-ink-2 hover:text-ink', variant === 'default' ? 'bg-white' : 'bg-transparent')
     )
   }
 
@@ -154,6 +164,7 @@ export function TabsWithActions({
       <button
         key={tabId}
         type="button"
+        data-active={activeTab === tabId}
         onClick={() => handleTabClick(tabId)}
         className={tabButtonClass(tabId)}
       >
@@ -169,12 +180,15 @@ export function TabsWithActions({
 
   const tabScrollArea = (
     <div
+      ref={pill.trackRef}
       className={clsx(
+        'relative',
         isPill
           ? pillTrackClass
           : 'flex min-w-0 flex-1 items-center gap-2 overflow-x-auto'
       )}
     >
+      <SlidingPill pill={pill} className="bg-ink" />
       {tabButtons}
     </div>
   )
@@ -309,6 +323,19 @@ export function TabsWithActions({
         >
           <ListChecks className="h-4 w-4 flex-shrink-0" />
           <span className="hidden lg:inline">{bulkEditTitle}</span>
+        </button>
+      )}
+
+      {showRefresh && onRefreshClick && (
+        <button
+          type="button"
+          onClick={onRefreshClick}
+          disabled={refreshing}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-2 transition-colors duration-200 hover:text-ink hover:bg-canvas-2 disabled:opacity-60"
+          title={refreshTitle}
+          aria-label={refreshTitle}
+        >
+          <RefreshCw className={clsx('h-5 w-5', refreshing && 'animate-spin')} />
         </button>
       )}
 

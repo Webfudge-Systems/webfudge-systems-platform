@@ -19,7 +19,7 @@ import { Avatar } from '../Avatar'
 import { Badge } from '../Badge'
 import { Card } from '../Card'
 import { InfoRow, InfoSection } from '../EntityDetailLayout'
-import { LoadingSpinner } from '../../feedback'
+import { DetailSkeleton } from '../../feedback'
 
 function formatValue(value) {
   if (value === null || value === undefined) return '—'
@@ -61,9 +61,7 @@ export function WorkspaceProfileView({ PageHeader }) {
 
   if (loading && !user) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center p-6">
-        <LoadingSpinner message="Loading profile…" />
-      </div>
+      <DetailSkeleton className="p-4 md:p-6" label="Loading profile" />
     )
   }
 

@@ -131,6 +131,8 @@ function BillingContent() {
   }
 
   const subsBySlug = Object.fromEntries(summary.subscriptions.map((s) => [s.app.slug, s]))
+  /** What a plan of this app is counted by: employee records for People, workspace members for the rest. */
+  const countFor = (slug) => (slug === 'people' ? summary.employeeCount ?? 0 : summary.memberCount)
   const isAdmin = summary.isAdmin
   const activeSubs = summary.subscriptions.filter((s) => s.access !== 'locked')
   const paidSubs = summary.subscriptions.filter((s) => s.status === 'active' && !['free', 'trial'].includes(s.planCode) && s.endsAt)
@@ -162,7 +164,7 @@ function BillingContent() {
       {notice && <Alert tone="success">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
 
-      <Card title="Apps" subtitle="Start a trial, choose a plan or change users">
+      <Card title="Apps" subtitle="Start a trial, choose a plan or change how many people it covers">
         <div className="space-y-3">
         {catalog.apps.map((app) => {
           const meta = APP_META[app.slug] || {}
@@ -171,7 +173,7 @@ function BillingContent() {
           const status = sub ? appStatus({ ...sub, slug: app.slug }) : null
           const freePlan = app.plans.find((p) => p.code === 'free')
           const isPaid = sub && sub.status === 'active' && !['free', 'trial'].includes(sub.planCode) && sub.access === 'full'
-          const canChooseFree = sub && freePlan && sub.planCode !== 'free' && (!isPaid || sub.cancelAtPeriodEnd) && summary.memberCount <= (freePlan.maxUsers || Infinity)
+          const canChooseFree = sub && freePlan && sub.planCode !== 'free' && (!isPaid || sub.cancelAtPeriodEnd) && countFor(app.slug) <= (freePlan.maxUsers || Infinity)
           return (
             <article key={app.slug} className={`flex flex-wrap items-center gap-4 rounded-card border border-line bg-white p-4 shadow-card ${soon ? 'opacity-75' : ''}`}>
               <AppIcon src={meta.icon} size={44} tint={meta.tint} />
@@ -198,7 +200,7 @@ function BillingContent() {
                   )}
                   {sub && (
                     <Button variant={isPaid ? 'outline' : 'dark'} onClick={() => setPlanFor(app.slug)}>
-                      {isPaid ? 'Change plan or users' : 'Choose a plan'}
+                      {isPaid ? `Change plan or ${app.slug === 'people' ? 'employees' : 'users'}` : 'Choose a plan'}
                     </Button>
                   )}
                   {canChooseFree && (
@@ -257,7 +259,7 @@ function BillingContent() {
                         <td className="px-2 py-3">{formatDate(p.paidAt || p.createdAt)}</td>
                         <td className="px-2 py-3">{APP_META[p.app]?.name || p.appName}</td>
                         <td className="px-2 py-3">
-                          {p.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[p.planCode]} · ${p.users} users · ${p.billingCycle === 'annual' ? 'yearly' : 'monthly'}`}
+                          {p.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[p.planCode]} · ${p.users} ${p.app === 'people' ? 'employees' : 'users'} · ${p.billingCycle === 'annual' ? 'yearly' : 'monthly'}`}
                         </td>
                         <td className="px-2 py-3 font-medium">{formatINR(p.amountTotal, { decimals: 2 })}</td>
                         <td className="px-2 py-3">
@@ -289,7 +291,7 @@ function BillingContent() {
           app={catalog.apps.find((a) => a.slug === planFor)}
           plans={catalog.apps.find((a) => a.slug === planFor)?.plans || []}
           subscription={subsBySlug[planFor]}
-          memberCount={summary.memberCount}
+          memberCount={countFor(planFor)}
           paymentsEnabled={summary.payments.enabled}
           onPaid={refresh}
         />

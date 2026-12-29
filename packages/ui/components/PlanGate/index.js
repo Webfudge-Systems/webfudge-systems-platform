@@ -4,6 +4,7 @@ import { useContext } from 'react'
 import { ArrowUpRight, Lock, Users } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
 import { AppAccessContext, IS_SAAS_PLATFORM, REFRESH_EVENT } from '../SaasAccessGate'
+import { ListSkeleton } from '../../feedback/Skeleton'
 
 /**
  * SaaS plan gating (G16 Grow, W15 Work). Feature keys and the plan that unlocks each one come from
@@ -15,7 +16,7 @@ import { AppAccessContext, IS_SAAS_PLATFORM, REFRESH_EVENT } from '../SaasAccess
  *   const prompt = planErrorDetails(error)   // from a 402/400 API error → <UpgradePrompt {...prompt} />
  */
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads' }
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads', people: 'Fudge People' }
 const TIER_LABEL = { free: 'Free', pro: 'Pro', business: 'Business' }
 
 export function upgradeHref(app) {
@@ -49,11 +50,12 @@ export function usePlan(app) {
 export function usePlanFeature(key) {
   const ctx = useContext(AppAccessContext)
   const app = String(key).split('.')[0]
-  if (!IS_SAAS_PLATFORM) return { ready: true, allowed: true, app, feature: { label: key } }
+  if (!IS_SAAS_PLATFORM) return { ready: true, allowed: true, known: true, app, feature: { label: key } }
   const def = ctx?.features?.[key] || { app, tier: 'business', label: key }
   const access = ctx?.apps?.[def.app]
   return {
     ready: ctx != null,
+    known: Boolean(ctx?.features?.[key]), // false when the API does not offer this feature to the organization
     allowed: Boolean(access && access.access !== 'locked' && access.features?.includes(key)),
     app: def.app,
     feature: def,
@@ -103,11 +105,11 @@ export function UpgradePrompt({ app, title, message, requiredTier = 'pro', isAdm
 
 /**
  * Renders children only when the plan includes `feature`; otherwise an upgrade prompt (or `fallback`).
- * Renders nothing while the plan is loading.
+ * While the plan is loading it shows an outline, or nothing where the gate is `compact` or has a `fallback`.
  */
 export function PlanGate({ feature, children, fallback, compact = false, className = '' }) {
   const state = usePlanFeature(feature)
-  if (!state.ready) return null
+  if (!state.ready) return compact || fallback !== undefined ? null : <ListSkeleton card />
   if (state.allowed) return children
   if (fallback !== undefined) return fallback
   const plan = `${APP_LABEL[state.app] || state.app} ${TIER_LABEL[state.requiredTier] || ''}`.trim()
@@ -153,7 +155,7 @@ export function PlanLimitNotice({ app, limit = 'contacts', threshold = 0.8, clas
   )
 }
 
-const PLAN_CODES = new Set(['PLAN_CONTACT_LIMIT', 'PLAN_USER_LIMIT', 'PLAN_AD_ACCOUNT_LIMIT', 'PLAN_FEATURE_REQUIRED', 'AI_CREDITS_EXHAUSTED'])
+const PLAN_CODES = new Set(['PLAN_CONTACT_LIMIT', 'PLAN_USER_LIMIT', 'PLAN_AD_ACCOUNT_LIMIT', 'PLAN_EMPLOYEE_LIMIT', 'PLAN_FEATURE_REQUIRED', 'AI_CREDITS_EXHAUSTED'])
 
 /**
  * Reads a plan-limit error from an API failure (axios error, fetch JSON body, or a thrown Error with

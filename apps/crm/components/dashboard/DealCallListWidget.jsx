@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Card, LoadingSpinner, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { Button, Card, UpgradePrompt, planErrorDetails, ListSkeleton } from '@webfudge/ui';
 import { AlertTriangle, PhoneCall, RefreshCw, Sparkles } from 'lucide-react';
 import strapiClient from '../../lib/strapiClient';
 
@@ -74,9 +74,7 @@ export default function DealCallListWidget({ className = '' }) {
       </div>
 
       {state.loading ? (
-        <div className="flex justify-center py-8">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton rows={5} />
       ) : state.error && !items.length ? (
         <p className="py-6 text-center text-sm text-ink-2">{state.error}</p>
       ) : !items.length ? (

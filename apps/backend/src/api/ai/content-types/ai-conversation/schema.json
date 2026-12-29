@@ -1,0 +1,19 @@
+{
+  "kind": "collectionType",
+  "collectionName": "ai_conversations",
+  "info": {
+    "singularName": "ai-conversation",
+    "pluralName": "ai-conversations",
+    "displayName": "AI Conversation",
+    "description": "One Fudge AI assistant chat. Private to its user; kept until the user deletes it."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": {},
+  "attributes": {
+    "organization": { "type": "relation", "relation": "manyToOne", "target": "api::organization.organization" },
+    "orgKey": { "type": "integer", "required": true },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "title": { "type": "string" },
+    "lastMessageAt": { "type": "datetime" }
+  }
+}

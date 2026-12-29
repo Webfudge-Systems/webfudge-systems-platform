@@ -10,13 +10,13 @@ import {
   FilterBar,
   InfoPopover,
   InlineNotice,
-  LoadingSpinner,
   Pagination,
   Select,
   Table,
   TableEmptyBelow,
   TableCellTitleSubtitle,
   usePlanFeature,
+  PageSkeleton,
 } from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
@@ -240,9 +240,7 @@ export default function PortfolioPage() {
       {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
 
       {!data ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <PageSkeleton />
       ) : (
         <div className="overflow-hidden rounded-card bg-white shadow-card">
           <Table

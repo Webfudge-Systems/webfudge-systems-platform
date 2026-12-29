@@ -46,9 +46,11 @@ import {
   Select,
   Modal,
   EmptyState,
-  LoadingSpinner,
   EntityActivityPanel,
   IS_SAAS_PLATFORM,
+  DetailSkeleton,
+  Spinner,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import MeetingAiPanel from '../../../components/MeetingAiPanel'; // G18 (SaaS)
@@ -601,9 +603,7 @@ export default function MeetingDetailPage() {
       </CRMPageHeader>
 
       {loading ? (
-        <Card variant="elevated" className="p-12 flex justify-center">
-          <LoadingSpinner message="Loading meeting…" />
-        </Card>
+        <DetailSkeleton label="Loading meeting" />
       ) : error || !meeting ? (
         <Card variant="elevated" className="p-12 text-center">
           <AlertCircle className="mx-auto mb-3 h-12 w-12 text-red-400" />
@@ -786,7 +786,7 @@ export default function MeetingDetailPage() {
                           disabled={savingAgenda}
                           className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                         >
-                          {savingAgenda ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
+                          {savingAgenda ? <Spinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
                           Save
                         </button>
                         <Button size="sm" variant="ghost" onClick={() => setEditingAgenda(false)}>
@@ -1171,7 +1171,7 @@ export default function MeetingDetailPage() {
                         disabled={savingNotes}
                         className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
-                        {savingNotes ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
+                        {savingNotes ? <Spinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
                         Save Notes
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => setEditingNotes(false)}>
@@ -1224,7 +1224,7 @@ export default function MeetingDetailPage() {
                         disabled={savingRecording}
                         className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
-                        {savingRecording ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Save className="h-3.5 w-3.5" />}
+                        {savingRecording ? <Spinner className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
                         Save
                       </button>
                       <Button size="sm" variant="ghost" onClick={() => setEditingRecording(false)}>Cancel</Button>
@@ -1371,7 +1371,7 @@ export default function MeetingDetailPage() {
                         disabled={addingTask || !newTaskForm.title.trim()}
                         className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-sm font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-50"
                       >
-                        {addingTask ? <div className="h-3.5 w-3.5 animate-spin rounded-full border-b-2 border-white" /> : <Plus className="h-3.5 w-3.5" />}
+                        {addingTask ? <Spinner className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                         Add Task
                       </button>
                       <Button type="button" size="sm" variant="ghost" onClick={() => setShowTaskForm(false)}>Cancel</Button>
@@ -1382,9 +1382,7 @@ export default function MeetingDetailPage() {
 
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {tasksLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading tasks…" />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading tasks" />
                 ) : tasks.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -1527,7 +1525,7 @@ export default function MeetingDetailPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={Boolean(deleting)}
               type="button"
               variant="danger"
               disabled={deleting}

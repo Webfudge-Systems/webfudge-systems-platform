@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, Select } from '@webfudge/ui';
+import { Button, Card, Select, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import customFieldService, { CUSTOM_FIELD_ENTITIES, CUSTOM_FIELD_TYPES } from '../../../lib/api/customFieldService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -220,9 +220,7 @@ export default function CustomFieldsSettingsPage() {
           {CUSTOM_FIELD_ENTITIES.find((x) => x.value === entity)?.label} fields
         </h2>
         {loading ? (
-          <div className="flex justify-center py-8">
-            <LoadingSpinner message="Loading fields…" />
-          </div>
+          <ListSkeleton avatar={false} label="Loading fields" />
         ) : entityFields.length === 0 ? (
           <p className="py-4 text-sm text-ink-2">No custom fields yet.</p>
         ) : (

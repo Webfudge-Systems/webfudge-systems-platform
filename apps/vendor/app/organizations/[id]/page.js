@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { KPICard, LoadingSpinner, TabsWithActions, Table } from '@webfudge/ui'
+import { KPICard, TabsWithActions, Table, PageSkeleton } from '@webfudge/ui'
 import {
   IndianRupee,
   Users,
@@ -128,9 +128,7 @@ export default function OrganizationDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-24">
-        <LoadingSpinner size="lg" message="Loading organization..." />
-      </div>
+      <PageSkeleton header className="p-4 md:p-6" label="Loading organization" />
     )
   }
   if (error || !data) {

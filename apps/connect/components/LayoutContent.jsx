@@ -33,6 +33,7 @@ export default function LayoutContent({ children }) {
     <WorkspaceLayoutContent
       sidebar={ConnectSidebar}
       sidebarBehavior="hide"
+      sidebarTone="dark"
       sidebarBranding={{
         logoPath: CONNECT_SITE.logoPath,
         productName: CONNECT_SITE.name,

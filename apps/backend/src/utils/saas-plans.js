@@ -39,24 +39,28 @@ const FEATURES = {
   'pm.ai_teammates': { app: 'pm', tier: 'business', label: 'AI teammates' },
   'crm.deal_health': { app: 'crm', tier: 'pro', label: 'AI deal health and call list' }, // G19
   'crm.enrichment': { app: 'crm', tier: 'pro', label: 'Data enrichment and duplicate scan' }, // G25
+  'crm.prospecting': { app: 'crm', tier: 'pro', label: 'Find leads' },
   'pm.risk_radar': { app: 'pm', tier: 'business', label: 'Risk radar' }, // W19
   'pm.scope_watch': { app: 'pm', tier: 'business', label: 'Scope-creep watcher' }, // W19
   'connect.ai': { app: 'connect', tier: 'business', label: 'AI replies and chatbot' }, // C1
   'ads.breakdowns': { app: 'ads', tier: 'business', label: 'Report breakdowns (age, gender, placement, device)' }, // Fudge Ads
   'ads.lookalikes': { app: 'ads', tier: 'business', label: 'Lookalike audiences' }, // Fudge Ads
+  'people.payroll': { app: 'people', tier: 'business', label: 'Payroll' }, // Fudge People
+  'people.signals': { app: 'people', tier: 'business', label: 'Team signals' }, // Fudge People
 };
 
 /**
  * Default limits per app and plan code. null = no limit.
  * aiCreditsMonthly is the monthly Fudge AI credit allowance (metered in utils/ai, ticket P5).
+ * leadCreditsMonthly is the monthly number of contacts Find leads may find (utils/prospecting/credits.js).
  */
 const PLAN_LIMITS = {
   crm: {
-    free: { maxUsers: 2, maxContacts: 500, aiCreditsMonthly: 0 },
-    trial: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 100 },
-    standard: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 100 },
-    professional: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
-    enterprise: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
+    free: { maxUsers: 2, maxContacts: 500, aiCreditsMonthly: 0, leadCreditsMonthly: 0 },
+    trial: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 100, leadCreditsMonthly: 10 },
+    standard: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 100, leadCreditsMonthly: 50 },
+    professional: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000, leadCreditsMonthly: 250 },
+    enterprise: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000, leadCreditsMonthly: 250 },
   },
   pm: {
     free: { maxUsers: 5, maxContacts: null, aiCreditsMonthly: 0 },
@@ -82,9 +86,16 @@ const PLAN_LIMITS = {
     standard: { maxUsers: 3, maxContacts: null, aiCreditsMonthly: 0, maxAdAccounts: 1 },
     professional: { maxUsers: 10, maxContacts: null, aiCreditsMonthly: 0, maxAdAccounts: 5 },
   },
+  // Fudge People: priced per employee, not per login. maxEmployees caps the Free plan; paid plans cover the number bought.
+  people: {
+    free: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 0, maxEmployees: 10 },
+    trial: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 100 },
+    standard: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 0 },
+    professional: { maxUsers: null, maxContacts: null, aiCreditsMonthly: 1000 },
+  },
 };
 
-const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads' };
+const APP_LABEL = { crm: 'Fudge Grow', pm: 'Fudge Work', connect: 'Fudge Connect', invoice: 'Fudge Invoice', ads: 'Fudge Ads', people: 'Fudge People' };
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
 
@@ -113,8 +124,9 @@ function planEntitlements(sub) {
   return {
     tier,
     tierLabel: TIER_LABEL[tier],
-    limits: { users: maxUsers, contacts: maxContacts, ...(app === 'ads' ? { adAccounts: defaults.maxAdAccounts ?? null } : {}) },
+    limits: { users: maxUsers, contacts: maxContacts, ...(app === 'ads' ? { adAccounts: defaults.maxAdAccounts ?? null } : {}), ...(app === 'people' ? { employees: isTrial ? null : planCode === 'free' ? defaults.maxEmployees : sub.totalUsers || 1 } : {}) },
     aiCreditsMonthly,
+    ...(app === 'crm' ? { leadCreditsMonthly: defaults.leadCreditsMonthly ?? 0 } : {}),
     features,
   };
 }

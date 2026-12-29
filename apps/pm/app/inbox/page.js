@@ -9,12 +9,12 @@ import {
   EmptyState,
   Badge,
   Button,
-  LoadingSpinner,
   TabsWithActions,
   SegmentedControl,
   Input,
   ActivitiesTimeline,
   Pagination,
+  ListSkeleton,
 } from '@webfudge/ui'
 import {
   Bell,
@@ -408,9 +408,7 @@ export default function InboxPage() {
               )}
 
               {notifLoading ? (
-                <div className="flex h-48 items-center justify-center">
-                  <LoadingSpinner size="md" message="Loading…" />
-                </div>
+                <ListSkeleton rows={6} className="p-3" label="Loading" />
               ) : filtered.length === 0 ? (
                 <div className="p-6">
                   <EmptyState

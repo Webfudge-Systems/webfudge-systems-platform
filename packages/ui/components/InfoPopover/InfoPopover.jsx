@@ -43,8 +43,8 @@ export function InfoPopover({ children, label = 'More info', align = 'left', cla
         <div
           role="tooltip"
           className={clsx(
-            'absolute top-full z-30 mt-2 w-80 rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed text-ink-2 shadow-[0_12px_32px_-8px_rgba(26,26,23,0.18)]',
-            align === 'right' ? 'right-0' : 'left-0'
+            'fudge-pop absolute top-full z-30 mt-2 w-80 rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed text-ink-2 shadow-[0_12px_32px_-8px_rgba(26,26,23,0.18)]',
+            align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           )}
         >
           {children}

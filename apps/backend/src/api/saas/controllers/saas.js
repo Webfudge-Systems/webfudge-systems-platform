@@ -11,6 +11,7 @@ const { membershipSummary } = require('../../../utils/rbac');
 const { uniqueUsernameFromEmail } = require('../../../utils/user-username');
 const { TRIAL_DAYS, DAY, getOrgAccess, invalidateOrgAccess } = require('../../../utils/saas-access');
 const { requireMember, memberCount, addMember, relationId, seatLimitProblem, MEMBERSHIP_UID } = require('../../../utils/saas-org');
+const prospecting = require('../../../utils/prospecting/config');
 const { accountsBillingUrl, FEATURES, CODE_TIER, requireFeature } = require('../../../utils/saas-plans');
 const { sessionPayload, userPayload, normalizeEmail, isEmail, passwordProblem } = require('../../../utils/auth-session');
 const { listPacks, getPack } = require('../../../utils/vertical-packs');
@@ -299,7 +300,8 @@ module.exports = {
       isAdmin: guard.isAdmin,
       apps: await getOrgAccess(strapi, ctx.state.orgId, { fresh: true }),
       // Every plan-gated feature, so the apps can say which plan unlocks it (G16 / W15).
-      features: FEATURES,
+      // Find leads is listed only for organizations it is switched on for.
+      features: Object.fromEntries(Object.entries(FEATURES).filter(([key]) => key !== prospecting.FEATURE || prospecting.enabledFor(ctx.state.orgId))),
     });
   },
 

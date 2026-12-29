@@ -11,7 +11,6 @@ import {
   Button,
   Card,
   KPICard,
-  LoadingSpinner,
   Modal,
   Pagination,
   Select,
@@ -31,6 +30,8 @@ import {
   TableColumnPicker,
   TableResultsCount,
   TableEmptyBelow,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import { clsx } from 'clsx';
 import {
@@ -1190,13 +1191,11 @@ export default function ProjectsPage() {
         />
       </div>
 
-      <TableResultsCount count={displayTotal} />
+      <TableResultsCount count={displayTotal} loading={loading} />
 
       {loading ? (
         <div className="overflow-hidden rounded-card bg-white shadow-card">
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading projects..." />
-          </div>
+          <TableSkeleton label="Loading projects" />
         </div>
       ) : activeView === 'kanban' ? (
         <div className="overflow-x-auto rounded-xl border border-line bg-canvas/60">
@@ -1337,7 +1336,7 @@ export default function ProjectsPage() {
             <Button variant="outline" onClick={() => setDeleteModal({ open: false, project: null })} disabled={deleting}>
               Cancel
             </Button>
-            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+            <Button loading={Boolean(deleting)} variant="danger" onClick={handleDelete} disabled={deleting}>
               {deleting ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
@@ -1376,9 +1375,7 @@ export default function ProjectsPage() {
 
                 <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingProjectId === projectRow.id ? (
-                    <div className="py-4">
-                      <LoadingSpinner size="sm" message="Loading comments..." />
-                    </div>
+                    <ListSkeleton rows={2} label="Loading comments" />
                   ) : projectComments.length > 0 ? (
                     <div className="relative">
                       <div
@@ -1446,7 +1443,7 @@ export default function ProjectsPage() {
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel
                       </Button>
-                      <Button
+                      <Button loading={Boolean(commentSubmitting)}
                         type="button"
                         variant="primary"
                         size="sm"

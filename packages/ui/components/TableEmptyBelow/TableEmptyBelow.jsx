@@ -1,9 +1,12 @@
 import { clsx } from 'clsx'
+import { AnimatedValue } from '../AnimatedValue'
+import { Skeleton } from '../../feedback/Skeleton'
 
 /**
- * CRM-style "Showing N results" line above a data table.
+ * CRM-style "Showing N results" line above a data table. `loading` hides the count until it is known.
  */
-export function TableResultsCount({ count, className }) {
+export function TableResultsCount({ count, loading = false, className }) {
+  if (loading) return <div className={clsx('flex h-5 items-center', className)}><Skeleton className="h-2.5 w-32" /></div>
   return (
     <div
       className={clsx(
@@ -19,7 +22,7 @@ export function TableResultsCount({ count, className }) {
           'text-ink'
         )}
       >
-        {count}
+        <AnimatedValue value={count} />
       </span>{' '}
       result{count !== 1 ? 's' : ''}
     </div>
@@ -41,7 +44,7 @@ export function TableEmptyBelow({
   return (
     <div
       className={clsx(
-        'p-12 text-center',
+        'fudge-rise p-12 text-center',
         bordered && 'border-t border-line',
         className
       )}

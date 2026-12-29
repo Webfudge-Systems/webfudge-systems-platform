@@ -9,8 +9,9 @@ import {
   Select,
   Textarea,
   FormSectionCard,
-  LoadingSpinner,
   Modal,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import meetingService from '../../../../lib/api/meetingService';
@@ -524,7 +525,7 @@ export default function EditMeetingPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Meeting Updated!</h2>
           <p className="mb-4 text-ink-2">Your changes have been saved successfully.</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting to meeting details…</p>
         </div>
       </div>
@@ -584,9 +585,7 @@ export default function EditMeetingPage() {
         />
 
         {isLoading ? (
-          <div className="flex min-h-[40vh] items-center justify-center">
-            <LoadingSpinner message="Loading meeting…" />
-          </div>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading meeting" />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {errors.submit && (
@@ -918,7 +917,7 @@ export default function EditMeetingPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
+                    <Spinner className="h-4 w-4" />
                     Saving…
                   </>
                 ) : (

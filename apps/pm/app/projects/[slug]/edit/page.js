@@ -13,7 +13,8 @@ import {
   Input,
   Textarea,
   Select,
-  LoadingSpinner,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import {
   ArrowLeft,
@@ -232,9 +233,7 @@ export default function EditProjectPage() {
     return (
       <div className="p-4 md:p-6 space-y-6">
         <PMPageHeader title="Loading..." breadcrumb={[{ label: 'PM', href: '/' }, { label: 'Projects', href: '/projects' }]} showProfile />
-        <Card variant="elevated" className="flex justify-center p-12">
-          <LoadingSpinner message="Loading project..." />
-        </Card>
+        <FormSkeleton card fields={8} className="mt-6" label="Loading project" />
       </div>
     );
   }
@@ -453,7 +452,7 @@ export default function EditProjectPage() {
           >
             {saving ? (
               <>
-                <LoadingSpinner size="sm" />
+                <Spinner />
                 <span className="ml-2">Saving…</span>
               </>
             ) : (

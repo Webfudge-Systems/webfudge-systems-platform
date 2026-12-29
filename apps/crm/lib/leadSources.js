@@ -21,6 +21,7 @@ const CAPTURE_SOURCE_LABELS = {
   '99ACRES': '99acres',
   MAGICBRICKS: 'MagicBricks',
   META_ADS: 'Meta Lead Ads',
+  PROSPECTING: 'Found by Fudge',
 };
 
 export const humanizeSourceValue = (value) =>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth, resolveUserGreetingName } from '@webfudge/auth'
-import { KPICard, LoadingSpinner } from '@webfudge/ui'
+import { KPICard, PageSkeleton } from '@webfudge/ui'
 import {
   IndianRupee,
   Building2,
@@ -100,9 +100,7 @@ export default function VendorDashboard() {
       {error ? <ErrorState error={error} onRetry={refresh} /> : null}
 
       {loading ? (
-        <div className="flex items-center justify-center py-24">
-          <LoadingSpinner size="lg" message="Loading platform overview..." />
-        </div>
+        <PageSkeleton label="Loading platform overview" />
       ) : data ? (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
