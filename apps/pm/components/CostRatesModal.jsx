@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Lock } from 'lucide-react';
-import { LoadingSpinner, Modal } from '@webfudge/ui';
+import { Modal, ListSkeleton, Spinner } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const input =
@@ -71,7 +71,7 @@ function RateRow({ member, onSaved }) {
             <span className="pointer-events-none absolute right-2.5 top-1.5 text-xs text-ink-3">/h</span>
           </div>
           <span className="w-4" aria-live="polite">
-            {state === 'saving' ? <LoadingSpinner size="sm" /> : state === 'saved' && !dirty ? <Check className="h-4 w-4 text-sage-ink" aria-label="Saved" /> : null}
+            {state === 'saving' ? <Spinner /> : state === 'saved' && !dirty ? <Check className="h-4 w-4 text-sage-ink" aria-label="Saved" /> : null}
           </span>
         </form>
         {member.peopleRate != null && value === '' ? <p className="mt-1 text-right text-xs text-ink-2">From the salary in Fudge People</p> : null}
@@ -125,9 +125,7 @@ export default function CostRatesModal({ isOpen, onClose, onChanged }) {
         </p>
       ) : null}
       {!data ? (
-        <div className="flex justify-center py-10">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton rows={5} className="p-2" />
       ) : (
         <div className="space-y-5">
           <form onSubmit={saveTarget} className="rounded-card border border-line p-4">

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FileText, Plus, Search } from 'lucide-react';
-import { Button, Card, EmptyState, LoadingSpinner, Modal, SelectField } from '@webfudge/ui';
+import { Button, Card, EmptyState, Modal, SelectField, ListSkeleton } from '@webfudge/ui';
 import docService, { DOC_TYPES, docTypeLabel, templateFor } from '../../lib/api/docService';
 
 const inputClass =
@@ -113,7 +113,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
       {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
 
       {loading ? (
-        <div className="flex justify-center py-10"><LoadingSpinner /></div>
+        <ListSkeleton avatar={false} card />
       ) : items.length === 0 ? (
         <Card className="p-2">
           <EmptyState
@@ -204,7 +204,7 @@ export default function DocsList({ projectId, projectName, projects = [], worksp
           <p className="text-xs text-ink-2">Briefs, SOPs and meeting notes start from a short template you can change.</p>
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
-            <Button type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create doc'}</Button>
+            <Button loading={creating} type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create doc'}</Button>
           </div>
         </form>
       </Modal>

@@ -18,7 +18,7 @@ import {
   Hash,
   Paperclip,
 } from 'lucide-react';
-import { LoadingSpinner } from '../../feedback';
+import { ListSkeleton, Spinner } from '../../feedback';
 import { EmptyState } from '../EmptyState';
 import { ActivitiesTimeline } from '../ActivitiesTimeline';
 import { ChatMessageAttachments } from '../ChatMessageAttachments';
@@ -683,9 +683,7 @@ export function EntityActivityPanel({
             onScroll={handleScroll}
           >
             {chatLoading ? (
-              <div className="flex flex-col items-center justify-center py-12">
-                <LoadingSpinner message="Loading messages…" />
-              </div>
+              <ListSkeleton rows={6} className="p-3" label="Loading messages" />
             ) : chatError ? (
               <div className="mx-2 my-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
                 <p className="text-sm text-red-700">{chatError}</p>
@@ -839,7 +837,7 @@ export function EntityActivityPanel({
                     title="Send (Ctrl+Enter)"
                   >
                     {sending ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <Spinner className="w-3.5 h-3.5" />
                     ) : (
                       <Send className="w-3.5 h-3.5" />
                     )}

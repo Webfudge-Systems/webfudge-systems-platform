@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, ExternalLink, FileText, Globe2, Mail, ShieldOff, UserCheck } from 'lucide-react';
-import { LoadingSpinner } from '@webfudge/ui';
+import { ListSkeleton } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const APPROVAL = {
@@ -87,9 +87,7 @@ export default function ProjectClientPortalPanel({ projectId, canEdit = true }) 
 
   if (!data && !error) {
     return (
-      <div className="flex justify-center py-16">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={5} card />
     );
   }
   if (!data) return <div className={`${card} text-sm text-rose-700`}>{error}</div>;

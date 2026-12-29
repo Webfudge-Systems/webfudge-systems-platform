@@ -32,7 +32,7 @@ export function TableSortDropdown({
   onMoveRule,
   onClear,
   maxRules = 5,
-  className = 'absolute right-0 top-full z-40 mt-2',
+  className = 'fudge-pop origin-top-right absolute right-0 top-full z-40 mt-2',
 }) {
   if (!open) return null
 

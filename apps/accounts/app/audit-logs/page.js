@@ -21,7 +21,6 @@ import {
   Avatar,
   Input,
   KPICard,
-  LoadingSpinner,
   Modal,
   Pagination,
   Table,
@@ -33,7 +32,10 @@ import {
   ownerDisplayFromUser,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow, Select } from '@webfudge/ui'
+  TableEmptyBelow,
+  Select,
+  TableSkeleton,
+} from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { auditService } from '../../lib/api'
 
@@ -1048,7 +1050,7 @@ export default function AuditLogsPage() {
         />
       </div>
 
-      <TableResultsCount count={filteredLogs.length} />
+      <TableResultsCount count={filteredLogs.length} loading={loading} />
 
       {loadError ? (
         <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">
@@ -1058,9 +1060,7 @@ export default function AuditLogsPage() {
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading organization audit logs..." />
-          </div>
+          <TableSkeleton label="Loading organization audit logs" />
         ) : (
           <>
             {viewMode === 'table' ? (

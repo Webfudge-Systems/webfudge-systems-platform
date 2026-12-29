@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, RefreshCw, Sparkles, X } from 'lucide-react';
-import { Button, Card, LoadingSpinner, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
+import { Button, Card, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM, SelectField, TableSkeleton } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import smartTriageService, { aiErrorMessage } from '../../lib/api/smartTriageService';
 import projectService from '../../lib/api/projectService';
@@ -140,9 +140,7 @@ function TriageTab({ language }) {
 
   if (tasks === null) {
     return (
-      <div className="flex justify-center py-16">
-        <LoadingSpinner />
-      </div>
+      <TableSkeleton card />
     );
   }
 
@@ -153,7 +151,7 @@ function TriageTab({ language }) {
           <Sparkles className="mr-1.5 h-4 w-4" />
           {busy === 'suggest' ? 'Thinking…' : selected.size ? `Suggest for ${selected.size} selected` : 'Suggest for all'}
         </Button>
-        <Button variant="outline" onClick={() => accept(pendingIds)} disabled={!pendingIds.length || busy}>
+        <Button loading={busy === 'apply'} variant="outline" onClick={() => accept(pendingIds)} disabled={!pendingIds.length || busy}>
           <Check className="mr-1.5 h-4 w-4" />
           {busy === 'apply' ? 'Applying…' : `Accept all suggestions (${pendingIds.length})`}
         </Button>
@@ -422,7 +420,7 @@ function MeetingTab({ language }) {
                   </SelectField>
                 </label>
               )}
-              <Button className="ml-auto" onClick={create} disabled={!chosen.length || Boolean(busy)}>
+              <Button loading={busy === 'create'} className="ml-auto" onClick={create} disabled={!chosen.length || Boolean(busy)}>
                 <Check className="mr-1.5 h-4 w-4" />
                 {busy === 'create' ? 'Creating…' : `Create ${chosen.length} task${chosen.length === 1 ? '' : 's'}`}
               </Button>

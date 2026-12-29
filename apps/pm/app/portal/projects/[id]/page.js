@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from '@webfudge/ui';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -181,7 +182,7 @@ export default function PortalProject() {
   const replaceTask = (task) =>
     setData((d) => ({ ...d, deliverables: d.deliverables.map((t) => (t.id === task.id ? task : t)) }));
 
-  if (loading || !me) return <PortalShell><div className="py-24 text-center text-sm text-ink-2">Loading…</div></PortalShell>;
+  if (loading || !me) return <PortalShell><DetailSkeleton label="Loading project" /></PortalShell>;
 
   return (
     <PortalShell me={me} onSignOut={signOut}>
@@ -191,7 +192,7 @@ export default function PortalProject() {
       {error ? (
         <div className="mt-6 rounded-2xl border border-line bg-white p-8 text-center text-sm text-ink-2">{error}</div>
       ) : !data ? (
-        <div className="py-24 text-center text-sm text-ink-2">Loading…</div>
+        <DetailSkeleton label="Loading project" />
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">

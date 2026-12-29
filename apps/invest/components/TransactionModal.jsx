@@ -137,7 +137,7 @@ export default function TransactionModal({ isOpen, onClose, transaction, default
           <Button type="button" variant="muted" onClick={() => onClose(false)} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={saving || !picked} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
+          <Button loading={saving} type="submit" variant="primary" disabled={saving || !picked} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
             {saving ? 'Saving…' : editing ? 'Save changes' : 'Add transaction'}
           </Button>
         </div>

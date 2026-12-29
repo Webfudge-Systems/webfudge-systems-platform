@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Button, Card, IS_SAAS_PLATFORM, LoadingSpinner, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, TableSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import adAttributionService from '../../../lib/api/adAttributionService';
 import { canWriteCRM } from '../../../lib/rbac';
@@ -86,7 +86,7 @@ export default function AdAttributionPage() {
       </Card>
 
       {error && <p className="rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error}</p>}
-      {loading && !data ? <LoadingSpinner /> : null}
+      {loading && !data ? <TableSkeleton card label="Loading ad results" /> : null}
 
       {t && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">

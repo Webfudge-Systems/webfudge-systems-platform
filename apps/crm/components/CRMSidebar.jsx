@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, useSaasFeatureOffered } from '@webfudge/ui'
+import { ListSkeleton, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, useSaasFeatureOffered } from '@webfudge/ui'
 import { isHiddenInSaas } from '../lib/saasHiddenRoutes'
 import {
   LayoutDashboard,
@@ -116,7 +116,6 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
 
   const loadFeed = useCallback(async () => {
     try {
-      setLoadingFeed(true)
       const { data } = await fetchGlobalActivityFeed({ limit: SIDEBAR_ACTIVITY_LIMIT })
       setFeedItems(Array.isArray(data) ? data : [])
     } catch (e) {
@@ -416,7 +415,10 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => loadFeed()}
+                      onClick={() => {
+                        setLoadingFeed(true)
+                        loadFeed()
+                      }}
                       className="text-xs text-ink-3 hover:text-ink"
                     >
                       Refresh
@@ -425,9 +427,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
                 </div>
                 <div className="mt-2 max-h-72 divide-y divide-line overflow-y-auto overscroll-contain">
                   {loadingFeed ? (
-                    <div className="flex justify-center py-6">
-                      <LoadingSpinner size="sm" />
-                    </div>
+                    <ListSkeleton rows={3} className="px-2" />
                   ) : feedItems.length === 0 ? (
                     <p className="py-6 text-center text-xs text-ink-3">No activity yet</p>
                   ) : (

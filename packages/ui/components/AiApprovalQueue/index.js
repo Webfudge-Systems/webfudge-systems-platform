@@ -1,7 +1,8 @@
 'use client'
 
+import { ListSkeleton, Spinner } from '../../feedback'
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Loader2, Mail, RefreshCw, Sparkles, X } from 'lucide-react'
+import { Check, Mail, RefreshCw, Sparkles, X } from 'lucide-react'
 
 /**
  * Fudge AI approval queue (P5). Outbound messages the AI drafts (emails today; WhatsApp/SMS later)
@@ -142,9 +143,7 @@ export function AiApprovalQueue({ request, app, className = '' }) {
 
       <div className="mt-4 space-y-3">
         {rows === null && (
-          <p className="flex items-center gap-2 text-sm text-ink-2">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <ListSkeleton rows={3} label="Loading approvals" />
         )}
         {rows?.length === 0 && !error && <p className="rounded-card bg-canvas px-4 py-6 text-center text-sm text-ink-2">Nothing here.</p>}
         {rows?.map((row) => (
@@ -172,7 +171,7 @@ export function AiApprovalQueue({ request, app, className = '' }) {
                   onClick={() => decide(row, 'approve')}
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#F5630F] px-4 text-sm font-semibold text-[#0F0F0F] hover:bg-[#E85A0A] disabled:opacity-60"
                 >
-                  {busy === `approve-${row.id}` ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                  {busy === `approve-${row.id}` ? <Spinner className="h-4 w-4" /> : <Check className="h-4 w-4" aria-hidden="true" />}
                   Approve and send
                 </button>
                 <button

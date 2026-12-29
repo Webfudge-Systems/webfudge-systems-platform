@@ -12,7 +12,7 @@ export function InlineNotice({ tone = 'info', children, className }) {
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={clsx('rounded-ctl px-4 py-2.5 text-sm', TONES[tone] || TONES.info, className)}
+      className={clsx('fudge-rise rounded-ctl px-4 py-2.5 text-sm', TONES[tone] || TONES.info, className)}
     >
       {children}
     </p>

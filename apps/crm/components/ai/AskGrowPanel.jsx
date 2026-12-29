@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Sparkles, ArrowRight, Building2 } from 'lucide-react';
-import { LoadingSpinner, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { UpgradePrompt, planErrorDetails, Spinner } from '@webfudge/ui';
 import askGrowService, { leadsHrefForFilter } from '../../lib/api/askGrowService';
 
 /**
@@ -54,7 +54,7 @@ export default function AskGrowPanel({ question, onNavigate }) {
 
       {state.status === 'loading' && (
         <div className="flex items-center gap-2 px-2 py-2 text-sm text-ink-2">
-          <LoadingSpinner size="sm" /> Finding leads…
+          <Spinner /> Finding leads…
         </div>
       )}
 

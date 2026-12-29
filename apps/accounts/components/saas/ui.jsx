@@ -1,21 +1,15 @@
 'use client'
 
-import { SelectField } from '@webfudge/ui'
+import { PageLoader, SelectField, Spinner } from '@webfudge/ui'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, X } from 'lucide-react'
+import { Eye, EyeOff, AlertCircle, CheckCircle2, X } from 'lucide-react'
 
 const cx = (...c) => c.filter(Boolean).join(' ')
 
-export function Spinner({ className = 'h-5 w-5' }) {
-  return <Loader2 className={cx('animate-spin', className)} aria-hidden="true" />
-}
+export { Spinner }
 
 export function FullPageSpinner() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-white" role="status" aria-label="Loading">
-      <Spinner className="h-6 w-6 text-[#F5630F]" />
-    </div>
-  )
+  return <PageLoader />
 }
 
 const BUTTON = {
@@ -31,7 +25,7 @@ export function Button({ variant = 'dark', size = 'md', loading = false, classNa
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5630F]/30 disabled:cursor-not-allowed',
+        'fudge-press inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5630F]/30 disabled:cursor-not-allowed',
         BUTTON[variant],
         sizes[size],
         className
@@ -270,8 +264,8 @@ export function Modal({ open, onClose, title, children, wide }) {
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={cx('max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-8', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}>
+    <div className="fudge-fade fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cx('fudge-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-8', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
           <button type="button" onClick={onClose} className="-mr-2 -mt-1 flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#F4F4F2]" aria-label="Close">

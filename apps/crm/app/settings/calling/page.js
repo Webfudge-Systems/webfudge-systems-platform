@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, LoadingSpinner, IS_SAAS_PLATFORM, SelectField } from '@webfudge/ui';
+import { Button, Card, IS_SAAS_PLATFORM, SelectField, FormSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import callingService, { errorMessage } from '../../../lib/api/callingService';
 
@@ -59,7 +59,7 @@ export default function CallingSettingsPage() {
         </div>
       ) : null}
       {!data ? (
-        <div className="flex justify-center py-10"><LoadingSpinner /></div>
+        <FormSkeleton card />
       ) : (
         <>
           <Card className="space-y-3 border border-line p-5">

@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, Button } from '@webfudge/ui'
+import { SelectField, Button, ListSkeleton } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { Plug } from 'lucide-react'
 import { request } from '../../../lib/api'
@@ -104,7 +104,7 @@ export default function ChannelsPage() {
 
       <section className={card}>
         <h2 className="font-medium">Connected</h2>
-        {!channels ? <p className="mt-2 text-sm text-ink-2">Loading…</p> : channels.length === 0 ? <p className="mt-2 text-sm text-ink-2">Nothing connected yet.</p> : (
+        {!channels ? <ListSkeleton rows={3} label="Loading channels" className="mt-2" /> : channels.length === 0 ? <p className="mt-2 text-sm text-ink-2">Nothing connected yet.</p> : (
           <ul className="mt-2 divide-y divide-line text-sm">
             {channels.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 py-2">

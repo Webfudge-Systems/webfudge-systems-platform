@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowUpRight } from 'lucide-react'
-import { LoadingSpinner } from '../../feedback'
+import { ChartSkeleton } from '../../feedback'
 import { DashboardChartCanvas } from './dashboardChartCanvas'
 
 /**
@@ -49,13 +49,7 @@ export default function DashboardChartPanel({
         }`}
       >
         {loading ? (
-          <div
-            className={`flex items-center justify-center ${
-              brandChart ? 'h-full min-h-[15rem]' : 'h-full'
-            }`}
-          >
-            <LoadingSpinner size="md" />
-          </div>
+          <ChartSkeleton label={`Loading ${title || 'chart'}`} className={brandChart ? 'h-full min-h-[15rem]' : 'h-full'} />
         ) : brandChart ? (
           <DashboardChartCanvas className={fullHeight ? 'h-full min-h-[15rem]' : chartClassName}>
             {children}

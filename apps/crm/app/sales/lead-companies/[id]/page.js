@@ -37,7 +37,6 @@ import {
   Avatar,
   TabsWithActions,
   EmptyState,
-  LoadingSpinner,
   Table,
   Input,
   Textarea,
@@ -48,6 +47,9 @@ import {
   EntityActivityPanel,
   useIndustrySelectOptions,
   TableCellNextConnect,
+  DetailSkeleton,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import DraftWithAiButton from '../../../../components/ai/DraftWithAiButton';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
@@ -1504,9 +1506,7 @@ export default function LeadCompanyDetailPage() {
       </CRMPageHeader>
 
       {loading ? (
-        <Card variant="elevated" className="p-12 flex justify-center">
-          <LoadingSpinner message="Loading lead company..." />
-        </Card>
+        <DetailSkeleton label="Loading lead company" />
       ) : !lead ? (
         <Card variant="elevated" className="p-12 text-center">
           <p className="text-ink-2">Lead company not found.</p>
@@ -1677,7 +1677,7 @@ export default function LeadCompanyDetailPage() {
                       ) : null}
 
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingCompanyInfo}
                           type="button"
                           variant="primary"
                           disabled={savingCompanyInfo}
@@ -1906,7 +1906,7 @@ export default function LeadCompanyDetailPage() {
                         <p className="mt-3 text-center text-sm text-rose-ink">{contactInfoSaveError}</p>
                       ) : null}
                       <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-4">
-                        <Button
+                        <Button loading={savingContactInfo}
                           type="button"
                           variant="primary"
                           disabled={savingContactInfo}
@@ -2158,9 +2158,7 @@ export default function LeadCompanyDetailPage() {
               </div>
               <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {contactsLoading ? (
-                  <div className="p-12 flex flex-col items-center justify-center">
-                    <LoadingSpinner size="lg" message="Loading contacts..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading contacts" />
                 ) : linkedContacts.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2298,9 +2296,7 @@ export default function LeadCompanyDetailPage() {
               </div>
               <div className="bg-white rounded-card shadow-card overflow-hidden">
                 {dealsLoading ? (
-                  <div className="p-12 flex flex-col items-center justify-center">
-                    <LoadingSpinner size="lg" message="Loading deals..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading deals" />
                 ) : linkedDeals.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2357,9 +2353,7 @@ export default function LeadCompanyDetailPage() {
               </div>
               <div className="overflow-hidden rounded-card bg-white shadow-card">
                 {proposalsLoading ? (
-                  <div className="flex flex-col items-center justify-center p-12">
-                    <LoadingSpinner size="lg" message="Loading proposals..." />
-                  </div>
+                  <TableSkeleton rows={5} label="Loading proposals" />
                 ) : linkedProposals.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -2467,9 +2461,7 @@ export default function LeadCompanyDetailPage() {
                 <span className="font-semibold text-ink">{name}</span> to:
               </p>
               {assigneeUsersLoading ? (
-                <div className="flex justify-center py-10">
-                  <LoadingSpinner />
-                </div>
+                <ListSkeleton />
               ) : (
                 <Select
                   label="Assign To"
@@ -2494,7 +2486,7 @@ export default function LeadCompanyDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button
+                <Button loading={savingAssignee}
                   type="button"
                   disabled={savingAssignee || assigneeUsersLoading || !assigneePickUserId}
                   rounded="default"
@@ -2644,7 +2636,7 @@ export default function LeadCompanyDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button
+                <Button loading={Boolean(addContactSubmitting)}
                   type="submit"
                   disabled={addContactSubmitting}
                   rounded="default"

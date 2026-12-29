@@ -6,12 +6,12 @@ import { Eye, LayoutGrid, ShieldCheck } from 'lucide-react'
 import {
   Badge,
   KPICard,
-  LoadingSpinner,
   Table,
   TableCellText,
   TableEmptyBelow,
   useTableColumnPreferences,
   TableColumnPicker,
+  TableSkeleton,
 } from '@webfudge/ui'
 import RoleTableCell from '../../components/RoleTableCell'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
@@ -268,9 +268,7 @@ export default function AppAccessPage() {
 
         <div className="bg-white rounded-card shadow-card overflow-hidden">
           {loading ? (
-            <div className="p-12 flex items-center justify-center">
-              <LoadingSpinner size="lg" message="Loading app access..." />
-            </div>
+            <TableSkeleton label="Loading app access" />
           ) : (
             <>
               <Table columns={visibleColumns} data={roleRows} keyField="id" variant="modernEmbedded" {...tableResizeProps} />

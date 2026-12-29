@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, FileText, Image as ImageIcon, Paperclip, Trash2, Upload } from 'lucide-react';
-import { LoadingSpinner } from '../../feedback';
+import { ListSkeleton } from '../../feedback';
 import { EmptyState } from '../EmptyState';
 import { Button } from '../Button';
 
@@ -175,9 +175,7 @@ export function EntityFilesPanel({
 
       <div className="p-4">
         {loading ? (
-          <div className="flex justify-center py-10">
-            <LoadingSpinner message="Loading files…" />
-          </div>
+          <ListSkeleton label="Loading files" />
         ) : rows.length === 0 ? (
           <EmptyState
             icon={Paperclip}

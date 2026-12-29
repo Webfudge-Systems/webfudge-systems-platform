@@ -1,7 +1,8 @@
 'use client'
 
+import { Spinner } from '../../feedback'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ChevronLeft, History, Loader2, PenSquare, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowUp, ChevronLeft, History, PenSquare, Sparkles, Trash2, X } from 'lucide-react'
 import { useAuth } from '@webfudge/auth'
 import { Button } from '../Button'
 import { Badge } from '../Badge'
@@ -116,7 +117,7 @@ function HistoryList({ chat, onPick }) {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-3">
       {history === null ? (
-        <Loader2 className="mx-auto mt-8 h-5 w-5 animate-spin text-ink-3" />
+        <Spinner className="mx-auto mt-8 h-5 w-5 text-ink-3" />
       ) : history.length === 0 ? (
         <p className="mt-8 text-center text-sm text-ink-2">No saved chats.</p>
       ) : (
@@ -248,7 +249,7 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
       <div className="flex-1 overflow-y-auto px-4 py-4">
         <div className={`space-y-4 ${isPage ? 'mx-auto max-w-3xl' : ''}`}>
           {chat.restoring && chat.messages.length === 0 ? (
-            <Loader2 className="mx-auto mt-8 h-5 w-5 animate-spin text-ink-3" />
+            <Spinner className="mx-auto mt-8 h-5 w-5 text-ink-3" />
           ) : chat.messages.length === 0 ? (
             <div className="pt-6">
               <h3 className="text-base font-semibold text-ink">{greeting()}{firstName ? `, ${firstName}` : ''}</h3>

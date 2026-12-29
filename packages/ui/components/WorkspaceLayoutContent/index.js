@@ -34,6 +34,7 @@ import { FudgeAssistant } from '../FudgeAssistant'
  *     brandName?: string,
  *     homeHref?: string,
  *   },
+ *   sidebarTone?: 'light' | 'dark',
  *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads' | 'people',
  *   assistant?: boolean,
  *   children: React.ReactNode,
@@ -52,6 +53,7 @@ export function WorkspaceLayoutContent({
   extras,
   sidebarBehavior = 'collapse',
   sidebarBranding,
+  sidebarTone,
   /** SaaS only: app key whose trial / plan state is checked (banner or lock screen). */
   saasApp,
   /** Fudge AI chat launcher (SaaS only, and only when the backend has AI on). Off with assistant={false}. */
@@ -63,6 +65,7 @@ export function WorkspaceLayoutContent({
       sidebar={sidebar}
       sidebarBehavior={sidebarBehavior}
       sidebarBranding={sidebarBranding}
+      sidebarTone={sidebarTone}
     >
       {showPwa && appName && pwaStorageKey && (
         <PwaInstallPrompt appName={appName} storageKey={pwaStorageKey} />

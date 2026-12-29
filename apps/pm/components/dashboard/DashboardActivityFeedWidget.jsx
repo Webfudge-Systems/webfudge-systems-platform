@@ -8,8 +8,8 @@ import {
   Avatar,
   Button,
   EmptyState,
-  LoadingSpinner,
   ownerDisplayFromUser,
+  ListSkeleton,
 } from '@webfudge/ui'
 import {
   Activity,
@@ -148,9 +148,7 @@ export default function DashboardActivityFeedWidget({ className = '', limit = 8 
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-14">
-          <LoadingSpinner size="md" message="Loading activity…" />
-        </div>
+        <ListSkeleton rows={5} label="Loading activity" />
       ) : rows.length === 0 ? (
         <EmptyState
           icon={Activity}

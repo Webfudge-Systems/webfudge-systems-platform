@@ -41,7 +41,7 @@ export function QuickActionsFab({ actions = [], menuWidth = 'w-52' }) {
     <div ref={rootRef} className="fixed bottom-5 right-5 z-[200] flex flex-col items-end gap-2">
       {open && (
         <div
-          className={`${menuWidth} max-h-[min(70vh,24rem)] overflow-hidden overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl`}
+          className={`fudge-pop origin-bottom-right ${menuWidth} max-h-[min(70vh,24rem)] overflow-hidden overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl`}
         >
           <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
@@ -86,7 +86,7 @@ export function QuickActionsFab({ actions = [], menuWidth = 'w-52' }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/30 transition-all hover:scale-105 hover:shadow-xl ${
+        className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/30 transition hover:scale-105 hover:shadow-xl ${
           open ? 'rotate-45' : ''
         }`}
         aria-expanded={open}

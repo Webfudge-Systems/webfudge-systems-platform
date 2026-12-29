@@ -3,13 +3,15 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@webfudge/auth';
-import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import {
   Button,
   Input,
   LoginBrandCorner,
   LoginProductCredit,
   LoginMobileBrandHeader,
+  Spinner,
+  PageLoader,
 } from '@webfudge/ui';
 import { CRM_SITE } from '../../lib/site';
 
@@ -58,14 +60,7 @@ export default function LoginPage() {
   };
 
   if (loading && !isSubmitting) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-brand-light">
-        <div className="flex items-center gap-3 bg-white px-6 py-4 rounded-2xl shadow-card border border-line">
-          <Loader2 className="w-6 h-6 animate-spin text-accent" />
-          <span className="font-medium text-brand-dark">Loading...</span>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (
@@ -126,7 +121,7 @@ export default function LoginPage() {
               {errors.password && <p className="mt-1 text-sm text-rose-ink">{errors.password}</p>}
             </div>
             <Button type="submit" disabled={isSubmitting} className="w-full" variant="primary">
-              {isSubmitting ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Signing in...</span> : 'Sign in'}
+              {isSubmitting ? <span className="flex items-center gap-2"><Spinner className="w-4 h-4" />Signing in...</span> : 'Sign in'}
             </Button>
           </form>
           <p className="mt-6 text-center text-sm text-ink-2">

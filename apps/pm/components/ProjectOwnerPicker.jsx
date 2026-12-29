@@ -148,7 +148,7 @@ export default function ProjectOwnerPicker({
 
   return (
     <>
-      <Button
+      <Button loading={saving}
         type="button"
         variant="outline"
         disabled={disabled || saving}

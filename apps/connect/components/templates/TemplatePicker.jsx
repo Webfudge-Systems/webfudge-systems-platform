@@ -38,7 +38,7 @@ export default function TemplatePicker({ conv }) {
             <Input key={n} aria-label={`Value for {{${n}}}`} placeholder={`Value for {{${n}}}`} value={vals[n] || ''} onChange={(e) => setVals({ ...vals, [n]: e.target.value })} />
           ))}
           <Bubble tpl={tpl} values={vars.map((n) => vals[n] || (tpl.examples?.body || [])[n - 1] || '')} />
-          <Button onClick={send} disabled={busy || missing} rounded="pill" size="sm">{busy ? 'Sending…' : 'Send template'}</Button>
+          <Button loading={Boolean(busy)} onClick={send} disabled={busy || missing} rounded="pill" size="sm">{busy ? 'Sending…' : 'Send template'}</Button>
         </>
       )}
       {err && <p role="alert" className="text-rose-ink">{err}</p>}

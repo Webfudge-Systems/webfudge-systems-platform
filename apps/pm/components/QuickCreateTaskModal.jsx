@@ -365,7 +365,7 @@ export default function QuickCreateTaskModal({
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={saving || !form.name.trim()}>
+          <Button loading={saving} onClick={submit} disabled={saving || !form.name.trim()}>
             {saving ? 'Saving...' : task ? 'Save Task' : isSubtaskCreate ? 'Create subtask' : 'Create Task'}
           </Button>
         </div>

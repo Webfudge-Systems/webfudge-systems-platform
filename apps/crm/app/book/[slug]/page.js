@@ -1,5 +1,6 @@
 'use client';
 
+import { FormSkeleton } from '@webfudge/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { publicBooking } from '../../../lib/api/cadenceService';
@@ -72,7 +73,7 @@ export default function PublicBookingPage() {
   return (
     <main className="min-h-screen bg-canvas px-4 py-10">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-card">
-        {!page && !error && <p className="text-sm text-ink-2">Loading…</p>}
+        {!page && !error && <FormSkeleton label="Loading booking page" />}
         {!page && error && <p className="text-sm text-ink-2">{error}</p>}
         {page && booked && (
           <div className="space-y-2">

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Badge, Button, Card, EmptyState, FileField, Input, Modal, SegmentedControl, SelectField, TabsWithActions } from '@webfudge/ui'
+import { Badge, Button, Card, EmptyState, FileField, Input, Modal, SegmentedControl, SelectField, TabsWithActions, ListSkeleton } from '@webfudge/ui'
 import { ImageIcon, Plus, Trash2, Video } from 'lucide-react'
 import { AccessNote, Field, Notice, Page, TestModeNotice } from './shared'
 import { API_BASE, adsApi, uploadFile } from '../lib/api'
@@ -63,7 +63,7 @@ function AddCreative({ accounts, onDone, onCancel }) {
       )}
       <Input label="Tags (comma separated)" value={f.tags} onChange={set('tags')} placeholder="spring, offer" />
       <Notice tone="error">{err}</Notice>
-      <div className="flex gap-2"><Button type="submit" rounded="pill" disabled={Boolean(busy)}>{busy === 'upload' ? 'Uploading…' : busy ? 'Saving…' : 'Add to library'}</Button><Button type="button" variant="secondary" rounded="pill" onClick={onCancel}>Cancel</Button></div>
+      <div className="flex gap-2"><Button loading={busy === 'upload'} type="submit" rounded="pill" disabled={Boolean(busy)}>{busy === 'upload' ? 'Uploading…' : busy ? 'Saving…' : 'Add to library'}</Button><Button type="button" variant="secondary" rounded="pill" onClick={onCancel}>Cancel</Button></div>
     </form>
   )
 }
@@ -106,7 +106,7 @@ export default function CreativesApp() {
         activeTab={tab} onTabChange={setTab} showSearch searchQuery={search} onSearchChange={setSearch} searchPlaceholder="Search name or tag"
       />
       {shown.length === 0 ? (
-        <Card><EmptyState icon={ImageIcon} title={list.loading && !list.data ? 'Loading…' : 'No creatives here'} description={all.length ? 'Try another tab or search.' : 'Add your first image or video to use it in ads.'} /></Card>
+        list.loading && !list.data ? <ListSkeleton card rows={5} label="Loading creatives" /> : <Card><EmptyState icon={ImageIcon} title="No creatives here" description={all.length ? 'Try another tab or search.' : 'Add your first image or video to use it in ads.'} /></Card>
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
           {shown.map((c) => (

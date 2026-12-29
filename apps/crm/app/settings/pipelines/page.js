@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Star } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import StagesEditor from '../../../components/settings/StagesEditor';
 import pipelineService from '../../../lib/api/pipelineService';
@@ -130,9 +130,7 @@ export default function PipelineSettingsPage() {
       {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
 
       {loading && !pipelines.length ? (
-        <div className="flex min-h-[300px] items-center justify-center">
-          <LoadingSpinner message="Loading pipelines…" />
-        </div>
+        <ListSkeleton avatar={false} rows={5} card label="Loading pipelines" />
       ) : (
         <>
           <Card className="space-y-5 border border-line p-5">
@@ -204,7 +202,7 @@ export default function PipelineSettingsPage() {
                 />
                 {canEdit ? (
                   <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                    <Button variant="primary" onClick={savePipeline} disabled={saving}>
+                    <Button loading={saving} variant="primary" onClick={savePipeline} disabled={saving}>
                       {saving ? 'Saving…' : 'Save pipeline'}
                     </Button>
                     {!selected.isDefault ? (
@@ -244,7 +242,7 @@ export default function PipelineSettingsPage() {
               />
               {canEdit ? (
                 <div className="border-t border-line pt-4">
-                  <Button variant="primary" onClick={saveLeadStatuses} disabled={saving}>
+                  <Button loading={saving} variant="primary" onClick={saveLeadStatuses} disabled={saving}>
                     {saving ? 'Saving…' : 'Save lead statuses'}
                   </Button>
                 </div>

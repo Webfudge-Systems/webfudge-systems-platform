@@ -96,7 +96,7 @@ export function Form({ fields, initial = {}, onSubmit, onDone, onCancel, submitL
       <div className="flex items-center justify-end gap-2 pt-1">
         {footer}
         {onCancel ? <Button type="button" variant="secondary" rounded="pill" onClick={onCancel}>Cancel</Button> : null}
-        <Button type="submit" rounded="pill" disabled={Boolean(busy)}>{busy ? 'Saving…' : submitLabel}</Button>
+        <Button loading={Boolean(busy)} type="submit" rounded="pill" disabled={Boolean(busy)}>{busy ? 'Saving…' : submitLabel}</Button>
       </div>
     </form>
   )

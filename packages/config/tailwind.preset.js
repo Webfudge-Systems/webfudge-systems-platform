@@ -4,6 +4,7 @@
 // ============================================
 
 const plugin = require('tailwindcss/plugin');
+const motionPlugin = require('./motion');
 const { brandColors, brandGradients, brandShadows, minimalTokens: m } = require('./src/brand/colors');
 
 /** @type {import('tailwindcss').Config} */
@@ -123,5 +124,7 @@ module.exports = {
         },
       });
     }),
+    // FUDGE_MOTION: press feedback, page reveal, skeletons. After the checkbox plugin, whose tick it animates.
+    motionPlugin,
   ],
 };

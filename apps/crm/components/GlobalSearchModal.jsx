@@ -11,7 +11,7 @@ import {
   ArrowRight,
   FileText,
 } from 'lucide-react';
-import { LoadingSpinner, WorkspaceSearchModal, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { WorkspaceSearchModal, IS_SAAS_PLATFORM, Spinner } from '@webfudge/ui';
 import AskGrowPanel from './ai/AskGrowPanel';
 import globalSearchService from '../lib/api/globalSearchService';
 
@@ -179,7 +179,7 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
   if (loading) {
     body = (
       <div className="flex items-center justify-center gap-3 px-6 py-12">
-        <LoadingSpinner size="sm" />
+        <Spinner />
         <span className="text-sm text-ink-2">Searching…</span>
       </div>
     );

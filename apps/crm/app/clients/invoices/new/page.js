@@ -11,6 +11,7 @@ import {
   Textarea,
   Modal,
   FormSectionCard,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import invoiceService from '../../../../lib/api/invoiceService';
@@ -676,7 +677,7 @@ export default function NewInvoicePage() {
           <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-ink mb-2">Invoice Saved!</h2>
           <p className="text-ink-2 mb-4">Your invoice has been created successfully</p>
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-accent mx-auto" />
+          <Spinner className="h-6 w-6 mx-auto text-accent" />
           <p className="text-sm text-ink-2 mt-2">Redirecting to invoices...</p>
         </div>
       </div>
@@ -705,7 +706,7 @@ export default function NewInvoicePage() {
             className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
           >
             {isDownloading ? (
-              <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> Generating PDF...</>
+              <><Spinner className="h-4 w-4" /> Generating PDF...</>
             ) : (
               <><Download className="w-4 h-4" /> Download PDF</>
             )}

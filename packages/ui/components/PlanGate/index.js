@@ -4,6 +4,7 @@ import { useContext } from 'react'
 import { ArrowUpRight, Lock, Users } from 'lucide-react'
 import { getAppUrl } from '@webfudge/utils'
 import { AppAccessContext, IS_SAAS_PLATFORM, REFRESH_EVENT } from '../SaasAccessGate'
+import { ListSkeleton } from '../../feedback/Skeleton'
 
 /**
  * SaaS plan gating (G16 Grow, W15 Work). Feature keys and the plan that unlocks each one come from
@@ -104,11 +105,11 @@ export function UpgradePrompt({ app, title, message, requiredTier = 'pro', isAdm
 
 /**
  * Renders children only when the plan includes `feature`; otherwise an upgrade prompt (or `fallback`).
- * Renders nothing while the plan is loading.
+ * While the plan is loading it shows an outline, or nothing where the gate is `compact` or has a `fallback`.
  */
 export function PlanGate({ feature, children, fallback, compact = false, className = '' }) {
   const state = usePlanFeature(feature)
-  if (!state.ready) return null
+  if (!state.ready) return compact || fallback !== undefined ? null : <ListSkeleton card />
   if (state.allowed) return children
   if (fallback !== undefined) return fallback
   const plan = `${APP_LABEL[state.app] || state.app} ${TIER_LABEL[state.requiredTier] || ''}`.trim()

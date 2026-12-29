@@ -134,7 +134,7 @@ export default function AccountsPanel() {
                     <option value="manual">I will send them myself</option>
                   </SelectField>
                 </Field>
-                <div><Button rounded="pill" disabled={!pick || busy === 'connect'} onClick={connect}>{busy === 'connect' ? 'Connecting…' : 'Connect ad account'}</Button></div>
+                <div><Button loading={busy === 'connect'} rounded="pill" disabled={!pick || busy === 'connect'} onClick={connect}>{busy === 'connect' ? 'Connecting…' : 'Connect ad account'}</Button></div>
               </div>
             )}
           </AccountSetup>

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
-import { WorkspaceLayoutContent, AccessDeniedPanel } from '@webfudge/ui'
+import { WorkspaceLayoutContent, AccessDeniedPanel, PageSkeleton } from '@webfudge/ui'
 import { useAuth } from '@webfudge/auth'
 import InvestSidebar from './InvestSidebar'
 import { InvestDataProvider } from './InvestDataProvider'
@@ -48,10 +47,7 @@ export default function LayoutContent({ children }) {
 
   const deniedContent =
     access === null ? (
-      <div className="flex h-full min-h-[60vh] items-center justify-center gap-3 text-ink-2">
-        <Loader2 className="h-5 w-5 animate-spin text-accent" />
-        Checking access…
-      </div>
+      <PageSkeleton header label="Checking access" className="p-4 md:p-6" />
     ) : (
       <AccessDeniedPanel
         title="Access restricted"

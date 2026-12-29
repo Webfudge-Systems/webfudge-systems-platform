@@ -12,7 +12,7 @@ import { ROLE_LABEL, connectCan } from '../lib/roles'
 import { useConnectRole } from '../lib/useConnectRole'
 import { NAV, SETTINGS_ROW } from './nav'
 
-const menu = 'absolute left-3 right-3 z-20 rounded-ctl bg-white py-1 text-ink shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)]'
+const menu = 'fudge-pop absolute left-3 right-3 z-20 rounded-ctl bg-white py-1 text-ink shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)]'
 const menuItem = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-canvas'
 
 /** Black sidebar (Connect's one visual difference from Grow and Projects) with a right-hand section panel. */
@@ -38,7 +38,7 @@ export default function ConnectSidebar({ onToggle }) {
 
   const open = rows.find((n) => n.id === section)
   const rowClass = (active) =>
-    `flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${
+    `fudge-press group flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${
       active ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
     }`
 
@@ -66,7 +66,7 @@ export default function ConnectSidebar({ onToggle }) {
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-white/40" />
           </button>
           {orgOpen && (
-            <ul className={`${menu} mt-1`}>
+            <ul className={`${menu} mt-1 origin-top`}>
               {(organizations || []).map((o) => (
                 <li key={o.id}>
                   <button type="button" onClick={() => { switchOrg(o.id); setOrgOpen(false); window.location.reload() }} className={`${menuItem} ${o.id === currentOrg?.id ? 'font-semibold' : ''}`}>
@@ -83,9 +83,9 @@ export default function ConnectSidebar({ onToggle }) {
             const active = current?.id === n.id
             const content = (
               <>
-                <n.icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-accent' : ''}`} strokeWidth={1.75} />
+                <n.icon className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 ease-out group-hover:scale-110 ${active ? 'text-accent' : ''}`} strokeWidth={1.75} />
                 <span className="flex-1 truncate text-left">{n.label}</span>
-                {n.children && <ChevronRight className="h-4 w-4 text-white/30" />}
+                {n.children && <ChevronRight className="h-4 w-4 text-white/30 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />}
               </>
             )
             return n.children ? (
@@ -102,7 +102,7 @@ export default function ConnectSidebar({ onToggle }) {
 
         <div className="relative border-t border-white/10 p-3">
           {profileOpen && (
-            <div className={`${menu} bottom-full mb-1`}>
+            <div className={`${menu} bottom-full mb-1 origin-bottom`}>
               <a href={getAppUrl('accounts')} className={menuItem}><LayoutGrid className="h-4 w-4" />All apps</a>
               <button type="button" onClick={() => { logout(); window.location.assign(`${getAppUrl('accounts')}/login`) }} className={menuItem}>
                 <LogOut className="h-4 w-4" />Sign out
@@ -128,8 +128,8 @@ function SectionPanel({ section, currentHref, onClose }) {
   const round = 'grid h-9 w-9 place-items-center rounded-full bg-canvas text-ink-2 hover:text-ink'
   return (
     <div onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="fixed inset-0 z-50 bg-ink/20" onClick={onClose} />
-      <div role="dialog" aria-label={section.label} className="fixed bottom-4 right-4 top-4 z-[60] w-80 overflow-hidden rounded-card bg-white shadow-card">
+      <div className="fudge-fade fixed inset-0 z-50 bg-ink/20" onClick={onClose} />
+      <div role="dialog" aria-label={section.label} className="fudge-panel fixed bottom-4 right-4 top-4 z-[60] w-80 overflow-hidden rounded-card bg-white shadow-card">
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <div className="flex items-center gap-3">
             <button type="button" onClick={onClose} className={round} aria-label="Back" autoFocus><ChevronLeft className="h-[18px] w-[18px]" /></button>
@@ -140,10 +140,10 @@ function SectionPanel({ section, currentHref, onClose }) {
           </div>
           <button type="button" onClick={onClose} className={round} aria-label="Close"><X className="h-[18px] w-[18px]" /></button>
         </div>
-        <nav className="space-y-0.5 px-3 pb-4">
-          {section.children.map((c) => (
-            <Link key={c.href} href={c.href} onClick={onClose} className={`group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium ${currentHref === c.href ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`}>
-              <c.icon className={`h-[18px] w-[18px] ${currentHref === c.href ? 'text-accent' : ''}`} strokeWidth={1.75} />
+        <nav data-entering="" className="fudge-rows space-y-0.5 px-3 pb-4">
+          {section.children.map((c, i) => (
+            <Link key={c.href} href={c.href} onClick={onClose} style={{ '--i': i }} className={`fudge-press group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium ${currentHref === c.href ? 'bg-canvas text-ink' : 'text-ink-2 hover:bg-canvas/70 hover:text-ink'}`}>
+              <c.icon className={`h-[18px] w-[18px] transition-transform duration-150 ease-out group-hover:scale-110 ${currentHref === c.href ? 'text-accent' : ''}`} strokeWidth={1.75} />
               {c.label}
             </Link>
           ))}

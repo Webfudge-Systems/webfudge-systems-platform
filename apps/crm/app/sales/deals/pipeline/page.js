@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Briefcase, Plus, Kanban, Table2 } from 'lucide-react';
-import { LoadingSpinner, TabsWithActions, ViewToggleGroup, ViewToggleButton } from '@webfudge/ui';
+import { TabsWithActions, ViewToggleGroup, ViewToggleButton, BoardSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import { DealsKanbanBoard, DEAL_PIPELINE_STAGES } from '../../../../components/DealsKanbanBoard';
 import dealService from '../../../../lib/api/dealService';
@@ -309,9 +309,7 @@ export default function PipelinePage() {
 
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         {loading ? (
-          <div className="flex min-h-[420px] flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading pipeline…" />
-          </div>
+          <BoardSkeleton label="Loading pipeline" />
         ) : allDeals.length === 0 && !searchQuery ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center p-10 text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-canvas">

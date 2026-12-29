@@ -25,7 +25,7 @@ function Picker({ onDone, onCancel }) {
       <Notice error={saveError} />
       <div className="flex justify-end gap-2">
         <Button variant="secondary" rounded="pill" onClick={onCancel}>Cancel</Button>
-        <Button rounded="pill" disabled={!chosen.length || Boolean(busy)} onClick={() => run('add', () => peopleApi.employees.importTeam(chosen.map((m) => m.userId)))}>{busy ? 'Adding…' : `Add ${plural(chosen.length, 'person', 'people')}`}</Button>
+        <Button loading={Boolean(busy)} rounded="pill" disabled={!chosen.length || Boolean(busy)} onClick={() => run('add', () => peopleApi.employees.importTeam(chosen.map((m) => m.userId)))}>{busy ? 'Adding…' : `Add ${plural(chosen.length, 'person', 'people')}`}</Button>
       </div>
     </div>
   )

@@ -26,7 +26,6 @@ import {
   Table,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   Modal,
@@ -49,7 +48,11 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow,
+  Select,
+  ListSkeleton,
+  TableSkeleton,
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
 import { DealsKanbanBoard, DEAL_PIPELINE_STAGES } from '../../../components/DealsKanbanBoard';
@@ -1090,13 +1093,11 @@ export default function DealsPage() {
         />
       </div>
 
-      <TableResultsCount count={sortedDeals.length} />
+      <TableResultsCount count={sortedDeals.length} loading={loading} />
 
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading deals..." />
-          </div>
+          <TableSkeleton label="Loading deals" />
         ) : dealViewMode === 'table' ? (
           <>
             <Table
@@ -1223,7 +1224,7 @@ export default function DealsPage() {
               >
                 Cancel
               </Button>
-              <Button
+              <Button loading={Boolean(deleting)}
                 type="button"
                 variant="danger"
                 disabled={deleting}
@@ -1414,9 +1415,7 @@ export default function DealsPage() {
                 </div>
                 <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingDealId === deal.id ? (
-                    <div className="py-4">
-                      <LoadingSpinner size="sm" message="Loading comments…" />
-                    </div>
+                    <ListSkeleton rows={2} label="Loading comments" />
                   ) : list.length > 0 ? (
                     <div className="relative">
                       <div
@@ -1482,7 +1481,7 @@ export default function DealsPage() {
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel
                       </Button>
-                      <Button
+                      <Button loading={Boolean(commentSubmitting)}
                         type="button"
                         variant="primary"
                         size="sm"

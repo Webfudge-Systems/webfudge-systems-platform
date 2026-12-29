@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download, IndianRupee, Percent, Target, TrendingUp, Trophy } from 'lucide-react';
-import { Button, Card, DashboardKpiRow, LoadingSpinner, DASHBOARD_CHART_ACCENT, CHART, CHART_AXIS, PlanGate, SelectField } from '@webfudge/ui';
+import { Button, Card, DashboardKpiRow, DASHBOARD_CHART_ACCENT, CHART, CHART_AXIS, PlanGate, SelectField, PageSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 import analyticsService, { downloadCsv } from '../../lib/api/analyticsService';
@@ -325,9 +325,7 @@ export default function AnalyticsPage() {
       ) : null}
 
       {loading && !report ? (
-        <div className="flex justify-center py-16">
-          <LoadingSpinner />
-        </div>
+        <PageSkeleton />
       ) : report ? (
         <div className={`space-y-6 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
           <DashboardKpiRow stats={kpis} />

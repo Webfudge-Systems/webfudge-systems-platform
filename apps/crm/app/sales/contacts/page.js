@@ -21,7 +21,6 @@ import {
   Table,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   TableCellCreated,
@@ -37,6 +36,8 @@ import {
   TableEmptyBelow,
   PlanLimitNotice,
   Select,
+  Spinner,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
@@ -721,7 +722,7 @@ export default function ContactsPage() {
                 disabled={deletingId === contact.id}
                 onClick={(e) => handleDeleteContact(e, contact.id)}
               >
-                {deletingId === contact.id ? <LoadingSpinner size="sm" /> : <Trash2 className="h-4 w-4" />}
+                {deletingId === contact.id ? <Spinner /> : <Trash2 className="h-4 w-4" />}
               </Button>
             ) : null}
           </div>
@@ -859,14 +860,12 @@ export default function ContactsPage() {
       </div>
 
       {/* Results Count */}
-      <TableResultsCount count={totalItems} />
+      <TableResultsCount count={totalItems} loading={loading} />
 
       {/* Table */}
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading contacts..." />
-          </div>
+          <TableSkeleton label="Loading contacts" />
         ) : (
           <>
             <Table
@@ -937,7 +936,7 @@ export default function ContactsPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={Boolean(deletingId)}
               type="button"
               variant="danger"
               disabled={!!deletingId}

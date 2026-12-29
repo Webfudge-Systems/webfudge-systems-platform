@@ -34,7 +34,6 @@ import {
   Table,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   Modal,
@@ -55,8 +54,11 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select,
-  SelectField
+  TableEmptyBelow,
+  Select,
+  SelectField,
+  ListSkeleton,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
@@ -1605,14 +1607,12 @@ export default function LeadCompaniesPage() {
       </div>
 
       {/* Results Count */}
-      <TableResultsCount count={totalItems} />
+      <TableResultsCount count={totalItems} loading={loading} />
 
       {/* Table */}
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading lead companies..." />
-          </div>
+          <TableSkeleton label="Loading lead companies" />
         ) : leadViewMode === 'table' ? (
           <>
             <Table
@@ -2060,9 +2060,7 @@ export default function LeadCompaniesPage() {
 
                 <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
                   {commentLoadingCompanyId === company.id ? (
-                    <div className="py-4">
-                      <LoadingSpinner size="sm" message={isNextConnectMode ? 'Loading reasons...' : 'Loading comments...'} />
-                    </div>
+                    <ListSkeleton rows={2} label={isNextConnectMode ? 'Loading reasons...' : 'Loading comments...'} />
                   ) : threadItems.length > 0 ? (
                     <div className="relative">
                       <div
@@ -2136,7 +2134,7 @@ export default function LeadCompaniesPage() {
                       <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                         Cancel
                       </Button>
-                      <Button
+                      <Button loading={Boolean(commentSubmitting)}
                         type="button"
                         variant="primary"
                         size="sm"

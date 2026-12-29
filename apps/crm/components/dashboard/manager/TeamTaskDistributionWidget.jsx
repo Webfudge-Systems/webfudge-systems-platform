@@ -9,11 +9,11 @@ import {
   Table,
   Badge,
   EmptyState,
-  LoadingSpinner,
   TableCellText,
   TableCellCreated,
   TableCellOwner,
   TableCellTaskStatus,
+  ChartSkeleton,
 } from '@webfudge/ui'
 import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { GradientStackedBarChart } from '@webfudge/ui'
@@ -269,16 +269,12 @@ export default function TeamTaskDistributionWidget({ className = '' }) {
 
       {activeTab === 'graph' ? (
         loading ? (
-          <div className="flex h-[21rem] items-center justify-center rounded-xl border border-line bg-canvas/50">
-            <LoadingSpinner size="md" />
-          </div>
+          <ChartSkeleton className="h-72" />
         ) : (
           <TaskDistributionChart data={taskDistribution} />
         )
       ) : loading ? (
-        <div className="flex h-72 items-center justify-center">
-          <LoadingSpinner size="md" />
-        </div>
+        <ChartSkeleton className="h-72" />
       ) : (
         <TaskDistributionTable rows={tableRows} />
       )}

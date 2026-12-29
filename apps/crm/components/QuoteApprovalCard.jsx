@@ -84,7 +84,7 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
 
       {canDecide ? (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => decide('approve')} disabled={Boolean(busy)}>{busy === 'approve' ? 'Approving…' : 'Approve discount'}</Button>
+          <Button loading={busy === 'approve'} onClick={() => decide('approve')} disabled={Boolean(busy)}>{busy === 'approve' ? 'Approving…' : 'Approve discount'}</Button>
           <Button variant="outline" onClick={() => decide('reject')} disabled={Boolean(busy)}>{busy === 'reject' ? 'Rejecting…' : 'Reject'}</Button>
         </div>
       ) : null}
@@ -97,7 +97,7 @@ export default function QuoteApprovalCard({ proposal, onChange, onDownloadPdf })
           </a>
         ) : null}
         {canWriteCRM('proposals') ? (
-          <Button onClick={sendForSignature} disabled={blocked || Boolean(busy)} title={blocked ? 'Needs discount approval first' : undefined}>
+          <Button loading={busy === 'esign'} onClick={sendForSignature} disabled={blocked || Boolean(busy)} title={blocked ? 'Needs discount approval first' : undefined}>
             <PenLine className="mr-1 h-4 w-4" aria-hidden />
             {busy === 'esign' ? 'Sending…' : 'Send for signature'}
           </Button>

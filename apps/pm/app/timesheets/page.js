@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, ClipboardList, Download, Lock, Plus, Send, X } from 'lucide-react';
-import { Button, Card, KPICard, LoadingSpinner, Select, Input, Table, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import { Button, Card, KPICard, Select, Input, Table, SegmentedControl, InlineNotice, EmptyState, TableSkeleton } from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import taskService from '../../lib/api/taskService';
@@ -344,9 +344,7 @@ function WeekTab({ initialWeek }) {
       {ok ? <Banner tone="ok">{ok}</Banner> : null}
 
       {!week ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <TableSkeleton card />
       ) : (
         <div className="overflow-hidden rounded-card bg-white shadow-card">
           {rows.length ? (
@@ -448,9 +446,7 @@ function ApprovalsTab() {
       {error ? <Banner>{error}</Banner> : null}
       {ok ? <Banner tone="ok">{ok}</Banner> : null}
       {rows === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <TableSkeleton card />
       ) : !rows.length ? (
         <Card>
           <EmptyState icon={ClipboardList} title="Nothing here" description="No timesheets match this filter." className="py-8" />

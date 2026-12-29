@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlertCircle, CheckCircle2, Globe, Mail, Phone } from 'lucide-react'
-import { Button, Card, Input, LoadingSpinner, Select } from '@webfudge/ui'
+import { Button, Card, Input, Select, FormSkeleton } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { organizationService } from '../../lib/api'
 import {
@@ -136,9 +136,7 @@ export default function SettingsPage() {
       />
 
       {loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-card bg-white py-16">
-          <LoadingSpinner size="lg" message="Loading organization..." />
-        </div>
+        <FormSkeleton card label="Loading organization" />
       ) : (
         <>
           {!canEdit ? (
@@ -265,7 +263,7 @@ export default function SettingsPage() {
                 <Button variant="secondary" rounded="pill" onClick={resetForm} disabled={saving}>
                   Discard
                 </Button>
-                <Button variant="primary" rounded="pill" onClick={save} disabled={saving}>
+                <Button loading={saving} variant="primary" rounded="pill" onClick={save} disabled={saving}>
                   {saving ? 'Saving…' : 'Save changes'}
                 </Button>
               </div>

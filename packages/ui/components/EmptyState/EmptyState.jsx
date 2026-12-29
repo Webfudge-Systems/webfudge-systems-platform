@@ -9,7 +9,7 @@ export function EmptyState({
   ...props
 }) {
   return (
-    <div className={clsx("text-center py-12 px-6", className)} {...props}>
+    <div className={clsx("fudge-rise text-center py-12 px-6", className)} {...props}>
       {Icon && (
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center text-ink-3">
           <Icon className="h-10 w-10" strokeWidth={1.25} />

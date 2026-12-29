@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, LoadingSpinner, UpgradePrompt, planErrorDetails } from '@webfudge/ui';
+import { Button, Card, UpgradePrompt, planErrorDetails, ChartSkeleton } from '@webfudge/ui';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import strapiClient from '../../lib/strapiClient';
 
@@ -69,9 +69,7 @@ export default function RevenueForecastWidget({ className = '' }) {
       </div>
 
       {state.loading ? (
-        <div className="flex justify-center py-8">
-          <LoadingSpinner />
-        </div>
+        <ChartSkeleton />
       ) : !now ? (
         <p className="py-6 text-center text-sm text-ink-2">{state.error || 'No forecast yet.'}</p>
       ) : (

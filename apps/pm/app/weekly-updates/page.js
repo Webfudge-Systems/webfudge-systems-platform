@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Loader2, Mail, MessageCircle, RefreshCw, Send, Sparkles, Trash2 } from 'lucide-react';
-import { Card, IS_SAAS_PLATFORM, LoadingSpinner, PlanGate, UpgradePrompt, planErrorDetails, SelectField } from '@webfudge/ui';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Mail, MessageCircle, RefreshCw, Send, Sparkles, Trash2 } from 'lucide-react';
+import { Card, IS_SAAS_PLATFORM, PlanGate, UpgradePrompt, planErrorDetails, SelectField, ListSkeleton, Spinner } from '@webfudge/ui';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
@@ -161,11 +161,11 @@ function VersionEditor({ report, audience, channels, onChanged }) {
             disabled={Boolean(busy)}
             className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F5630F] px-4 text-sm font-semibold text-[#0F0F0F] hover:bg-[#E85A0A] disabled:opacity-60"
           >
-            {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
+            {busy === 'send' ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             Approve and send {audience} update
           </button>
           <button type="button" onClick={() => run('save')} disabled={Boolean(busy)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-60">
-            {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+            {busy === 'save' ? <Spinner className="h-4 w-4" /> : <Check className="h-4 w-4" aria-hidden="true" />}
             Save draft
           </button>
           <button type="button" onClick={() => run('discard')} disabled={Boolean(busy)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 text-sm text-ink-2 hover:bg-canvas disabled:opacity-60">
@@ -311,7 +311,7 @@ function WeeklyUpdates() {
             disabled={!gen.projectId || gen.busy}
             className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
           >
-            {gen.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
+            {gen.busy ? <Spinner className="h-4 w-4" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
             {gen.busy ? 'Writing…' : 'Write update'}
           </button>
         </form>
@@ -343,9 +343,7 @@ function WeeklyUpdates() {
       <ErrorNotice error={error} />
 
       {reports === null ? (
-        <div className="flex justify-center py-10">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} card />
       ) : reports.length === 0 && !error ? (
         <Card className="p-8 text-center text-sm text-ink-2">
           {scope === 'week' ? 'No updates for this week yet. They are drafted on Friday afternoon, or write one now above.' : 'No weekly updates yet.'}

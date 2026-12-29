@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Button } from '@webfudge/ui'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Button, Spinner } from '@webfudge/ui'
+import { Sparkles } from 'lucide-react'
 import { aiFeaturesApi } from '../../lib/aiFeaturesApi'
 import { SentimentBadge } from './bits'
 
@@ -42,9 +42,9 @@ export default function AiSummary({ conv }) {
       {err ? <p role="alert" className="mt-1.5 text-xs text-rose-ink">{err}</p> : null}
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Button onClick={run('sum', aiFeaturesApi.makeSummary, setSum)} disabled={Boolean(busy)} variant="ghost" rounded="pill" size="sm">
-          {busy === 'sum' ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}{sum ? 'Refresh summary' : 'Summarize'}
+          {busy === 'sum' ? <Spinner className="h-3 w-3" /> : null}{sum ? 'Refresh summary' : 'Summarize'}
         </Button>
-        <Button onClick={run('sent', aiFeaturesApi.analyzeSentiment, setSent)} disabled={Boolean(busy)} variant="secondary" rounded="pill" size="sm">
+        <Button loading={busy === 'sent'} onClick={run('sent', aiFeaturesApi.analyzeSentiment, setSent)} disabled={Boolean(busy)} variant="secondary" rounded="pill" size="sm">
           {busy === 'sent' ? 'Checking…' : 'Check mood with AI'}
         </Button>
       </div>

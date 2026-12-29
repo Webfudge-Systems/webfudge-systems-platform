@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Bar, BarChart, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Play, Plus, Flag, CheckCircle2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner, CHART, CHART_AXIS, Select } from '@webfudge/ui';
+import { Button, Card, CHART, CHART_AXIS, Select, ListSkeleton } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const inputClass =
@@ -96,9 +96,7 @@ export default function ProjectSprintsPanel({ projectId }) {
 
   if (!data) {
     return (
-      <div className="flex justify-center py-12">
-        <LoadingSpinner />
-      </div>
+      <ListSkeleton avatar={false} rows={5} card />
     );
   }
 

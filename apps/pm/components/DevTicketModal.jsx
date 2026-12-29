@@ -136,7 +136,7 @@ export default function DevTicketModal({
         <Button variant="outline" onClick={onClose} disabled={saving}>
           Cancel
         </Button>
-        <Button onClick={submit} disabled={saving || !form.name.trim()}>
+        <Button loading={saving} onClick={submit} disabled={saving || !form.name.trim()}>
           {saving ? 'Creating…' : 'Create ticket'}
         </Button>
       </div>

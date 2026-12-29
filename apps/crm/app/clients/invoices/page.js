@@ -7,13 +7,25 @@ import {
   CheckCircle, AlertCircle, Pencil, Trash2, Send, MoreHorizontal, Link2, Eye, Mail,
 } from 'lucide-react';
 import {
-  Button, Table, Pagination, Avatar, Badge, LoadingSpinner,
-  TabsWithActions, KPICard, Modal,
-  TableCellCreated, TableCellDateOnly, TableCellText, TableCellTitleSubtitle, TableRowActionMenuPortal,
+  Button,
+  Table,
+  Pagination,
+  Avatar,
+  Badge,
+  TabsWithActions,
+  KPICard,
+  Modal,
+  TableCellCreated,
+  TableCellDateOnly,
+  TableCellText,
+  TableCellTitleSubtitle,
+  TableRowActionMenuPortal,
   useTableColumnPreferences,
   TableColumnPicker,
-  TableEmptyBelow, Select,
-  SelectField
+  TableEmptyBelow,
+  Select,
+  SelectField,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import invoiceService from '../../../lib/api/invoiceService';
@@ -473,9 +485,7 @@ export default function InvoicesPage() {
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center">
-            <LoadingSpinner size="lg" message="Loading invoices..." />
-          </div>
+          <TableSkeleton label="Loading invoices" />
         ) : (
           <>
             <Table columns={visibleColumns} data={filtered} keyField="id" variant="modern"
@@ -598,7 +608,7 @@ export default function InvoicesPage() {
           >
             Cancel
           </Button>
-          <Button
+          <Button loading={Boolean(deletingId)}
             type="button"
             variant="danger"
             disabled={!!deletingId}

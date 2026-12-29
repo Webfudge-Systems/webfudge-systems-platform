@@ -11,7 +11,7 @@ import {
   Shield,
 } from 'lucide-react'
 import { authService } from '@webfudge/auth'
-import { Button, Card, Checkbox, Input, LoadingSpinner, Select } from '@webfudge/ui'
+import { Button, Card, Checkbox, Input, Select, FormSkeleton } from '@webfudge/ui'
 import AccountsPageHeader from '../../components/AccountsPageHeader'
 import { isOrganizationAdmin } from '../../lib/accountsAccess'
 import { organizationService } from '../../lib/api'
@@ -162,9 +162,7 @@ export default function SecurityPage() {
       />
 
       {loading ? (
-        <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-line bg-canvas/80 py-16">
-          <LoadingSpinner size="lg" message="Loading security settings..." />
-        </div>
+        <FormSkeleton card label="Loading security settings" />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
@@ -252,7 +250,7 @@ export default function SecurityPage() {
                   <Button variant="secondary" onClick={resetForm} disabled={!isDirty || saving}>
                     Discard
                   </Button>
-                  <Button variant="primary" onClick={save} disabled={saving || !isDirty}>
+                  <Button loading={saving} variant="primary" onClick={save} disabled={saving || !isDirty}>
                     <Save className="mr-2 h-4 w-4" />
                     {saving ? 'Saving…' : 'Save security settings'}
                   </Button>

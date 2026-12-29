@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Badge, Button, Input, TabsWithActions } from '@webfudge/ui'
+import { Badge, Button, Input, TabsWithActions, DetailSkeleton } from '@webfudge/ui'
 import { AccessNote, Notice, Page } from '../../../components/shared'
 import ConnectPageHeader from '../../../components/ConnectPageHeader'
 import { useParams } from 'next/navigation'
@@ -81,7 +81,7 @@ export default function FlowEditor() {
   const patchFlow = (p) => { setFlow((f) => ({ ...f, ...p })); setDirty(true) }
 
   if (role && !ok) return <AccessNote title="Chatbot flows">Only managers and admins can build chatbot flows.</AccessNote>
-  if (!flow) return <Page title="Chatbot flow" showBack><Notice tone={msg.type === 'error' ? 'error' : 'info'}>{msg.text || 'Loading…'}</Notice></Page>
+  if (!flow) return <Page title="Chatbot flow" showBack>{msg.text ? <Notice tone={msg.type === 'error' ? 'error' : 'info'}>{msg.text}</Notice> : <DetailSkeleton label="Loading flow" />}</Page>
   const live = flow.status === 'active'
   const sess = flow.sessions || {}
 

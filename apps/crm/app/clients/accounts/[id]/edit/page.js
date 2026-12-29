@@ -7,12 +7,13 @@ import {
   Card,
   Button,
   Input,
-  LoadingSpinner,
   Select,
   Textarea,
   FormSectionCard,
   useIndustrySelectOptions,
   ACCOUNT_STATUS_OPTIONS,
+  FormSkeleton,
+  Spinner,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import clientAccountService from '../../../../../lib/api/clientAccountService';
@@ -352,7 +353,7 @@ export default function EditClientAccountPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Client account updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
@@ -417,7 +418,7 @@ export default function EditClientAccountPage() {
                 Cancel
               </Button>
             </Link>
-            <Button
+            <Button loading={saving}
               type="submit"
               variant="primary"
               disabled={saving || loading}
@@ -430,9 +431,7 @@ export default function EditClientAccountPage() {
         </CRMPageHeader>
 
         {loading ? (
-          <Card variant="elevated" className="mt-6 flex justify-center rounded-xl p-12">
-            <LoadingSpinner message="Loading client account..." />
-          </Card>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading client account" />
         ) : (
           <div className="mt-6 space-y-6">
             {submitError ? (
@@ -723,7 +722,7 @@ export default function EditClientAccountPage() {
                   Cancel
                 </Button>
               </Link>
-              <Button
+              <Button loading={saving}
                 type="submit"
                 variant="primary"
                 disabled={saving || loading}

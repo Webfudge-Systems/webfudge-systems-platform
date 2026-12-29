@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Sector } from 'recharts'
 import { PieChart as PieChartIcon, ChevronRight } from 'lucide-react'
-import { Card, LoadingSpinner, EmptyState } from '@webfudge/ui'
+import { Card, EmptyState, Skeleton, SkeletonRegion } from '@webfudge/ui'
 import leadCompanyService from '../../lib/api/leadCompanyService'
 import { SOURCE_OPTIONS } from '../../lib/dealFormOptions'
 import {
@@ -236,13 +236,9 @@ export default function LeadSourcesWidget({ className = '', dashboardRow = false
       </div>
 
       {loading ? (
-        <div className={`space-y-4 animate-pulse ${dashboardRow ? 'min-h-[15rem] flex-1' : ''}`}>
-          <div className="flex gap-2">
-            <div className="h-8 w-24 rounded-full bg-canvas" />
-            <div className="h-8 w-20 rounded-full bg-canvas" />
-          </div>
-          <div className="mx-auto h-40 w-40 rounded-full bg-canvas" />
-        </div>
+        <SkeletonRegion label="Loading lead sources" className={dashboardRow ? 'min-h-[15rem] flex-1' : ''}>
+          <Skeleton className="mx-auto h-40 w-40" />
+        </SkeletonRegion>
       ) : total === 0 ? (
         <EmptyState
           icon={PieChartIcon}

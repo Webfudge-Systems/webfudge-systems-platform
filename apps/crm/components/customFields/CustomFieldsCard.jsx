@@ -127,7 +127,7 @@ export default function CustomFieldsCard({ entity, values, canEdit = false, onSa
             </p>
           ) : null}
           <div className="flex gap-2">
-            <Button variant="primary" onClick={save} disabled={saving}>
+            <Button loading={saving} variant="primary" onClick={save} disabled={saving}>
               {saving ? 'Saving…' : 'Save'}
             </Button>
             <Button variant="outline" onClick={() => setEditing(false)} disabled={saving}>

@@ -14,7 +14,6 @@ import {
   EntityActivityPanel,
   EntityFilesPanel,
   KPICard,
-  LoadingSpinner,
   Modal,
   Select,
   Table,
@@ -22,6 +21,7 @@ import {
   TabsWithActions,
   TableCellTaskStatusSelect,
   PM_TASK_STATUS_OPTIONS,
+  DetailSkeleton,
 } from '@webfudge/ui';
 import {
   Activity,
@@ -803,9 +803,7 @@ export default function TaskDetailPage() {
     return (
       <div className="space-y-6 p-4 md:p-6">
         <PMPageHeader title="Loading task..." breadcrumb={[{ label: 'PM', href: '/' }, { label: 'Tasks', href: '/my-tasks' }]} showProfile />
-        <Card variant="elevated" className="flex justify-center rounded-xl p-12">
-          <LoadingSpinner message="Loading task..." />
-        </Card>
+        <DetailSkeleton label="Loading task" />
       </div>
     );
   }
@@ -1494,7 +1492,7 @@ export default function TaskDetailPage() {
             <Button variant="outline" onClick={() => setDeleteModalOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button variant="danger" onClick={deleteTask} disabled={saving}>
+            <Button loading={saving} variant="danger" onClick={deleteTask} disabled={saving}>
               {saving ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
@@ -1519,7 +1517,7 @@ export default function TaskDetailPage() {
             <Button variant="outline" onClick={() => setPromoteModal({ open: false, task: null })} disabled={saving}>
               Cancel
             </Button>
-            <Button onClick={confirmPromoteSubtask} disabled={saving}>
+            <Button loading={saving} onClick={confirmPromoteSubtask} disabled={saving}>
               {saving ? 'Converting...' : 'Make major task'}
             </Button>
           </div>
@@ -1546,7 +1544,7 @@ export default function TaskDetailPage() {
             >
               Cancel
             </Button>
-            <Button variant="danger" onClick={deleteSubtask} disabled={saving}>
+            <Button loading={saving} variant="danger" onClick={deleteSubtask} disabled={saving}>
               {saving ? 'Deleting...' : 'Delete'}
             </Button>
           </div>

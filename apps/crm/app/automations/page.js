@@ -24,7 +24,6 @@ import {
   KPICard,
   Table,
   TabsWithActions,
-  LoadingSpinner,
   Modal,
   WorkflowStatusBadge,
   Pagination,
@@ -34,7 +33,10 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow,
+  Select,
+  TableSkeleton,
+} from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import { getWorkflows, deleteWorkflow, publishWorkflow, pauseWorkflow, saveWorkflow } from './services/automationService';
 import { WORKFLOW_TEMPLATES } from './utils/nodeTypes';
@@ -599,13 +601,11 @@ export default function AutomationsPage() {
         />
       </div>
 
-      <TableResultsCount count={filteredWorkflows.length} />
+      <TableResultsCount count={filteredWorkflows.length} loading={loading} />
 
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading automations..." />
-          </div>
+          <TableSkeleton label="Loading automations" />
         ) : (
           <>
             <Table
@@ -735,7 +735,7 @@ export default function AutomationsPage() {
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               Cancel
             </Button>
-            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+            <Button loading={Boolean(deleting)} variant="danger" onClick={handleDelete} disabled={deleting}>
               {deleting ? 'Deleting…' : 'Delete Workflow'}
             </Button>
           </div>

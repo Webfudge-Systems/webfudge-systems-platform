@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
   Avatar,
   Button,
-  LoadingSpinner,
   Modal,
   Select,
   Table,
@@ -22,6 +21,7 @@ import {
   TableCellTaskStatusSelect,
   PM_TASK_STATUS_OPTIONS,
   useTableColumnPreferences,
+  ListSkeleton,
 } from '@webfudge/ui';
 import {
   CheckSquare,
@@ -867,9 +867,7 @@ export default function ProjectTasksPanel({
 
             <div className="max-h-56 overflow-y-auto bg-canvas/50 px-4 py-3">
               {commentLoadingTaskId === activeCommentTask.id ? (
-                <div className="py-4">
-                  <LoadingSpinner size="sm" message="Loading comments..." />
-                </div>
+                <ListSkeleton rows={2} label="Loading comments" />
               ) : taskComments.length > 0 ? (
                 <div className="relative">
                   <div
@@ -937,7 +935,7 @@ export default function ProjectTasksPanel({
                   <Button type="button" variant="muted" size="sm" onClick={closeCommentComposer}>
                     Cancel
                   </Button>
-                  <Button
+                  <Button loading={Boolean(commentSubmitting)}
                     type="button"
                     variant="primary"
                     size="sm"

@@ -49,7 +49,7 @@ export default function LeadsApp() {
       breadcrumb={[{ label: 'Leads' }]}
       title="Leads"
       subtitle="People who filled in your Meta or Google lead forms."
-      actions={can('leads.push') ? <Button rounded="pill" disabled={busy || waiting.length === 0} onClick={push}><Send className="mr-2 h-4 w-4" />{busy ? 'Sending…' : `Send ${waiting.length || ''} to Grow`.replace('  ', ' ')}</Button> : null}
+      actions={can('leads.push') ? <Button loading={Boolean(busy)} rounded="pill" disabled={busy || waiting.length === 0} onClick={push}><Send className="mr-2 h-4 w-4" />{busy ? 'Sending…' : `Send ${waiting.length || ''} to Grow`.replace('  ', ' ')}</Button> : null}
     >
       <TestModeNotice />
       <Notice tone="error">{err || list.error}</Notice>

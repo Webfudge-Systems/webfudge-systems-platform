@@ -122,7 +122,16 @@ export function SaasAccessGate({ app, children }) {
   }, [app])
 
   if (!IS_SAAS_PLATFORM) return children
-  if (!state) return <AppAccessContext.Provider value={null}>{children}</AppAccessContext.Provider>
+  // Same shape as the final return (banner slot, then children). Otherwise React remounts the whole page when
+  // the answer arrives, and every screen loads its data twice.
+  if (!state) {
+    return (
+      <AppAccessContext.Provider value={null}>
+        {null}
+        {children}
+      </AppAccessContext.Provider>
+    )
+  }
   const contextValue = { apps: state.apps || {}, isAdmin: Boolean(state.isAdmin), features: state.features || {} }
 
   const accounts = getAppUrl('accounts')

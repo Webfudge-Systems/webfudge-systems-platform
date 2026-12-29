@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Card } from '@webfudge/ui'
+import { Card, TableSkeleton } from '@webfudge/ui'
 import { ctwaApi } from '../../lib/api'
 import { adTitle, isEmptyReport, money } from '../../lib/ctwa'
 
@@ -22,7 +22,7 @@ export default function CtwaReport({ range }) {
   const { loading, error, report } = state
   return (
     <Card title="Click-to-WhatsApp ads" subtitle="Chats started from an ad, the leads and sales they produced, and cost per lead / sale from the ad spend you added in Grow." className="overflow-x-auto" data-testid="ctwa-report" aria-label="Click-to-WhatsApp ads">
-      {error ? <p role="alert" className="text-sm text-rose-ink">{error}</p> : loading && !report ? <p className="text-sm text-ink-2">Loading…</p> : isEmptyReport(report) ? (
+      {error ? <p role="alert" className="text-sm text-rose-ink">{error}</p> : loading && !report ? <TableSkeleton rows={4} columns={5} label="Loading ad report" /> : isEmptyReport(report) ? (
         <p className="text-sm text-ink-2" data-testid="ctwa-empty">No chats from Click-to-WhatsApp ads in this range yet.</p>
       ) : (
         <table className="w-full min-w-[640px] text-sm">

@@ -25,6 +25,7 @@ import {
   RefreshCw,
   ChevronRight,
 } from 'lucide-react';
+import { ListSkeleton } from '../../feedback/Skeleton';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 
@@ -120,21 +121,7 @@ export function MeetingsEmbedList({
 
   if (loading) {
     return (
-      <div className="space-y-3 animate-pulse">
-        {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-4"
-          >
-            <div className="h-9 w-9 rounded-lg bg-gray-100" />
-            <div className="flex-1 space-y-2">
-              <div className="h-3.5 w-48 rounded bg-gray-100" />
-              <div className="h-3 w-32 rounded bg-gray-100" />
-            </div>
-            <div className="h-6 w-20 rounded-full bg-gray-100" />
-          </div>
-        ))}
-      </div>
+      <ListSkeleton card rows={3} label="Loading meetings" />
     );
   }
 

@@ -9,6 +9,7 @@ import {
   Avatar,
   EmptyState,
   TableCellCreated,
+  ListSkeleton,
 } from '@webfudge/ui'
 import strapiClient from '../../../lib/strapiClient'
 import leadCompanyService from '../../../lib/api/leadCompanyService'
@@ -303,11 +304,7 @@ export default function LeadsAssignedWidget({ className = '' }) {
 
       <div className="min-h-[12rem]">
         {loading ? (
-          <div className="space-y-2">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-canvas" />
-            ))}
-          </div>
+          <ListSkeleton rows={4} label="Loading leads" />
         ) : !userOptions.length ? (
           <EmptyState
             icon={Building2}

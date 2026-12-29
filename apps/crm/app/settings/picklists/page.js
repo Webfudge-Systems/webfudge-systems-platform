@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { Button, Card, LoadingSpinner } from '@webfudge/ui';
+import { Button, Card, ListSkeleton } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import crmSettingsService from '../../../lib/api/crmSettingsService';
 import { DEFAULT_LEAD_SOURCES } from '../../../lib/leadSources';
@@ -154,9 +154,7 @@ export default function PicklistsSettingsPage() {
       {!canEdit ? <Banner tone="error">Only CRM admins can change these lists. You can view them.</Banner> : null}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <ListSkeleton avatar={false} rows={5} card />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="space-y-4 border border-line p-5">

@@ -13,7 +13,9 @@ import {
   TableResultsCount,
   TableEmptyBelow,
   Pagination,
-  LoadingSpinner, Select } from '@webfudge/ui'
+  Select,
+  PageSkeleton,
+} from '@webfudge/ui'
 import { formatINR, formatPct, relativeAge, KIND_LABELS, KIND_COLORS } from '../lib/format'
 import { useInvest } from './InvestDataProvider'
 
@@ -132,9 +134,7 @@ export function PriceStatus() {
 
 export function LoadingBlock({ message = 'Loading portfolio...' }) {
   return (
-    <div className="p-12 flex flex-col items-center justify-center">
-      <LoadingSpinner size="lg" message={message} />
-    </div>
+    <PageSkeleton label={message} />
   )
 }
 
@@ -252,7 +252,7 @@ export function ListView({
         ) : null}
       </div>
 
-      <TableResultsCount count={rows.length} />
+      <TableResultsCount count={rows.length} loading={loading} />
 
       <div className="bg-white rounded-card shadow-card overflow-hidden">
         {loading ? (
@@ -314,7 +314,7 @@ export function ConfirmDeleteModal({ isOpen, title, message, confirmLabel = 'Del
           <Button type="button" variant="muted" disabled={busy} onClick={onClose} className="w-full rounded-xl border-[1.5px] border-line bg-line px-5 py-2.5 sm:w-auto">
             Cancel
           </Button>
-          <Button type="button" variant="danger" disabled={busy} onClick={confirm} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
+          <Button loading={Boolean(busy)} type="button" variant="danger" disabled={busy} onClick={confirm} className="w-full min-w-[9rem] rounded-xl py-2.5 sm:w-auto">
             {busy ? 'Deleting…' : confirmLabel}
           </Button>
         </div>

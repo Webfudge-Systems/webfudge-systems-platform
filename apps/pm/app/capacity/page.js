@@ -3,7 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, GripVertical, Users } from 'lucide-react';
-import { Button, Card, KPICard, LoadingSpinner, Select, Input, FilterBar, FilterField, SegmentedControl, InlineNotice, EmptyState } from '@webfudge/ui';
+import {
+  Button,
+  Card,
+  KPICard,
+  Select,
+  Input,
+  FilterBar,
+  FilterField,
+  SegmentedControl,
+  InlineNotice,
+  EmptyState,
+  PageSkeleton,
+} from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
@@ -226,9 +238,7 @@ export default function CapacityPage() {
       {ok ? <InlineNotice tone="success">{ok}</InlineNotice> : null}
 
       {!plan ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <PageSkeleton />
       ) : (
         <Card className="overflow-x-auto p-3">
           <table className="min-w-full border-separate border-spacing-1 text-sm">

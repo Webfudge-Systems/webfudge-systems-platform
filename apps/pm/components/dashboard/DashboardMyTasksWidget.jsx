@@ -6,11 +6,11 @@ import {
   Card,
   Button,
   EmptyState,
-  LoadingSpinner,
   Table,
   TableCellCreated,
   formatRelativeTime,
   formatTableDate,
+  ListSkeleton,
 } from '@webfudge/ui'
 import { CheckSquare, ChevronRight, ArrowUpRight, FolderKanban } from 'lucide-react'
 import { isTaskDueOverdue, parseDisplayDate } from '@webfudge/utils'
@@ -239,9 +239,7 @@ export default function DashboardMyTasksWidget({
       </div>
 
       {loading ? (
-        <div className="flex flex-1 items-center justify-center py-12">
-          <LoadingSpinner size="md" message="Loading tasks…" />
-        </div>
+        <ListSkeleton rows={5} label="Loading tasks" />
       ) : showing === 0 ? (
         <EmptyState
           icon={CheckSquare}

@@ -3,14 +3,5 @@
 // Loading states and user feedback
 // ============================================
 
-export {
-  default as LoadingSpinner,
-  PageLoader,
-  SkeletonLoader,
-  CardSkeleton,
-  TableSkeleton,
-  KPICardSkeleton,
-  KPICardsRowSkeleton,
-  WidgetCardSkeleton,
-  DashboardContentLoader,
-} from './LoadingSpinner';
+export { LoadingSpinner, PageLoader, Spinner } from './LoadingSpinner'
+export * from './Skeleton'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { Card, KPICard, HatchedBarChart, PinnedLineChart } from '@webfudge/ui'
+import { Card, KPICard, HatchedBarChart, PinnedLineChart, ChartSkeleton } from '@webfudge/ui'
 import { formatCurrency } from '@webfudge/utils'
 import dealService from '../../lib/api/dealService'
 import { DEAL_STAGE_OPTIONS } from '../../lib/dealFormOptions'
@@ -142,21 +142,7 @@ export default function SalesAnalyticsWidget({ className = '' }) {
   if (loading) {
     return (
       <Card className={`p-6 shadow-card ${className}`}>
-        <div className="animate-pulse space-y-4">
-          <div className="h-6 bg-canvas-2 rounded w-1/3" />
-          <div className="grid grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-24 rounded-lg bg-accent-soft opacity-90"
-              />
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-            <div className="h-56 bg-canvas rounded-lg" />
-            <div className="h-56 bg-canvas rounded-lg" />
-          </div>
-        </div>
+        <ChartSkeleton label="Loading sales analytics" className="h-80" />
       </Card>
     )
   }

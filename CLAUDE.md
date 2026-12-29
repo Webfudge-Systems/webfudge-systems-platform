@@ -17,4 +17,4 @@ Rules:
 
 ## Fudge OS UI consistency
 
-For any UI work in any app (crm, pm, connect, invoice, invest, accounts, vendor and future apps), invoke the `fudge-os-shared-ui` skill first, plus `fudge-minimal-ui` for the look. Reuse `packages/ui` components and the shared app-shell pattern; extend the shared component rather than forking it into one app, so a change lands in every app at once. Do this without being asked.
+For any UI work in any app (crm, pm, connect, ads, people, invoice, invest, accounts, vendor and future apps), however small, invoke the `fudge-os-shared-ui` skill first, plus `fudge-minimal-ui` for the look. It also covers loading states, page reveal and micro-interactions, which belong in every new page without being asked for. Put this rule in every subagent prompt and session brief that touches UI. Reuse `packages/ui` components and the shared app-shell pattern; extend the shared component rather than forking it into one app, so a change lands in every app at once. Do this without being asked.

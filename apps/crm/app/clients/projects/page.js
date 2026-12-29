@@ -23,7 +23,6 @@ import {
   Table,
   Pagination,
   Avatar,
-  LoadingSpinner,
   TabsWithActions,
   KPICard,
   Modal,
@@ -37,7 +36,10 @@ import {
   useTableColumnPreferences,
   TableColumnPicker,
   TableResultsCount,
-  TableEmptyBelow, Select } from '@webfudge/ui';
+  TableEmptyBelow,
+  Select,
+  TableSkeleton,
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import projectService from '../../../lib/api/projectService';
 
@@ -818,13 +820,11 @@ export default function ClientsProjectsPage() {
         />
       </div>
 
-      <TableResultsCount count={filteredProjects.length} />
+      <TableResultsCount count={filteredProjects.length} loading={loading} />
 
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading projects..." />
-          </div>
+          <TableSkeleton label="Loading projects" />
         ) : (
           <>
             <Table
@@ -945,7 +945,7 @@ export default function ClientsProjectsPage() {
             <Button variant="muted" type="button" onClick={() => setCreateOpen(false)} disabled={createSaving}>
               Cancel
             </Button>
-            <Button variant="primary" type="button" onClick={submitCreate} disabled={createSaving || !createName.trim()}>
+            <Button loading={Boolean(createSaving)} variant="primary" type="button" onClick={submitCreate} disabled={createSaving || !createName.trim()}>
               {createSaving ? 'Saving…' : 'Create'}
             </Button>
           </div>
@@ -1016,7 +1016,7 @@ export default function ClientsProjectsPage() {
               <Button variant="muted" type="button" onClick={() => setEditOpen(false)} disabled={editSaving}>
                 Cancel
               </Button>
-              <Button variant="primary" type="button" onClick={submitEdit} disabled={editSaving || !editName.trim()}>
+              <Button loading={Boolean(editSaving)} variant="primary" type="button" onClick={submitEdit} disabled={editSaving || !editName.trim()}>
                 {editSaving ? 'Saving…' : 'Save'}
               </Button>
             </div>

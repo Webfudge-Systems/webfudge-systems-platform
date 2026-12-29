@@ -10,7 +10,6 @@ import {
   Card,
   FormSectionCard,
   Input,
-  LoadingSpinner,
   Modal,
   Select,
   Table,
@@ -18,6 +17,9 @@ import {
   useIndustrySelectOptions,
   toDateInputValue,
   LEAD_STATUS_OPTIONS,
+  FormSkeleton,
+  Spinner,
+  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../../components/CRMPageHeader';
 import leadCompanyService from '../../../../../lib/api/leadCompanyService';
@@ -538,7 +540,7 @@ export default function EditLeadCompanyPage() {
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-green-500" />
           <h2 className="mb-2 text-2xl font-bold text-ink">Success!</h2>
           <p className="mb-4 text-ink-2">Lead company updated successfully</p>
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-accent" />
+          <Spinner className="mx-auto h-6 w-6 text-accent" />
           <p className="mt-2 text-sm text-ink-2">Redirecting…</p>
         </div>
       </div>
@@ -598,7 +600,7 @@ export default function EditLeadCompanyPage() {
                 Cancel
               </Button>
             </Link>
-            <Button
+            <Button loading={saving}
               type="submit"
               variant="primary"
               disabled={saving || loading}
@@ -611,9 +613,7 @@ export default function EditLeadCompanyPage() {
         </CRMPageHeader>
 
         {loading ? (
-          <Card variant="elevated" className="mt-6 p-12 flex justify-center rounded-xl">
-            <LoadingSpinner message="Loading lead company..." />
-          </Card>
+          <FormSkeleton card fields={8} className="mt-6" label="Loading lead company" />
         ) : (
           <div className="mt-6 space-y-6">
             <FormSectionCard
@@ -851,9 +851,7 @@ export default function EditLeadCompanyPage() {
 
               <div className="bg-white rounded-xl border border-line overflow-hidden">
                 {contactsLoading ? (
-                  <div className="p-12 flex justify-center">
-                    <LoadingSpinner size="lg" message="Loading contacts..." />
-                  </div>
+                  <TableSkeleton rows={4} label="Loading contacts" />
                 ) : linkedContacts.length === 0 ? (
                   <div className="p-6 text-center text-ink-2">
                     No contacts linked yet.
@@ -959,7 +957,7 @@ export default function EditLeadCompanyPage() {
               Cancel
             </Button>
 
-            <Button
+            <Button loading={Boolean(addContactSubmitting)}
               type="submit"
               disabled={addContactSubmitting}
               className="w-full sm:w-auto min-w-[10rem] rounded-xl border-0 bg-accent px-5 py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60"
@@ -998,7 +996,7 @@ export default function EditLeadCompanyPage() {
             >
               Cancel
             </Button>
-            <Button
+            <Button loading={Boolean(deleteContactSubmitting)}
               type="button"
               variant="danger"
               disabled={deleteContactSubmitting}

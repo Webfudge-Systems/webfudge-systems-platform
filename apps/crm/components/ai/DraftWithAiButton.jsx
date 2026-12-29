@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Sparkles, Mail, Copy, MessageCircle } from 'lucide-react';
-import { Button, Modal, Select, Textarea, Input, LoadingSpinner, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM } from '@webfudge/ui';
+import { Button, Modal, Select, Textarea, Input, UpgradePrompt, planErrorDetails, IS_SAAS_PLATFORM, Spinner } from '@webfudge/ui';
 import askGrowService from '../../lib/api/askGrowService';
 
 const KINDS = [
@@ -89,7 +89,7 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
           </details>
 
           <Button onClick={generate} disabled={status === 'loading'}>
-            {status === 'loading' ? <LoadingSpinner size="sm" /> : <Sparkles className="mr-1.5 h-4 w-4" aria-hidden />}
+            {status === 'loading' ? <Spinner /> : <Sparkles className="mr-1.5 h-4 w-4" aria-hidden />}
             {draft ? 'Draft again' : 'Draft'}
           </Button>
 

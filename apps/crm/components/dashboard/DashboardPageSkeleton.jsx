@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  DashboardContentLoader,
   KPICardsRowSkeleton,
   WidgetCardSkeleton,
 } from '@webfudge/ui';
@@ -9,8 +8,6 @@ import {
 export default function DashboardPageSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading dashboard">
-      <DashboardContentLoader message="Loading dashboard..." />
-
       <KPICardsRowSkeleton count={4} />
 
       <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">

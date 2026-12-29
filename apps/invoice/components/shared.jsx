@@ -1,7 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Badge, Button, Card, EmptyState, InlineNotice, LoadingSpinner, Pagination, Table, TableResultsCount } from '@webfudge/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  InlineNotice,
+  Pagination,
+  Table,
+  TableResultsCount,
+  FormSkeleton,
+  TableSkeleton,
+} from '@webfudge/ui'
 import InvoicePageHeader from './InvoicePageHeader'
 import { INVOICE_STATUS } from '../lib/format'
 
@@ -27,9 +38,7 @@ export function Notice({ tone = 'info', error, children, className }) {
 export function Loading({ label = 'Loading...' }) {
   return (
     <Card>
-      <div className="flex justify-center p-8">
-        <LoadingSpinner size="lg" message={label} />
-      </div>
+      <FormSkeleton label={label} />
     </Card>
   )
 }
@@ -43,12 +52,10 @@ export function DataTable({ columns, rows, loading, empty, onRowClick, keyField 
   const shown = list.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="space-y-3">
-      <TableResultsCount count={count ?? list.length} />
+      <TableResultsCount count={count ?? list.length} loading={Boolean(loading)} />
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading..." />
-          </div>
+          <TableSkeleton columns={columns.length} label="Loading" />
         ) : list.length === 0 ? (
           empty
         ) : (

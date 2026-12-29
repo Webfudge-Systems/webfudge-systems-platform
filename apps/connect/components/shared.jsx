@@ -1,6 +1,6 @@
 'use client'
 
-import { Badge, Button, Card, EmptyState, LoadingSpinner, Table, TableResultsCount } from '@webfudge/ui'
+import { Badge, Button, Card, EmptyState, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
 import ConnectPageHeader from './ConnectPageHeader'
 
 /** Page shell shared by every Connect screen: same spacing and header as Grow's list pages. */
@@ -46,12 +46,10 @@ export function DataTable({ columns, rows, loading, empty, count, onRowClick, ke
   const list = rows || []
   return (
     <div className="space-y-3">
-      <TableResultsCount count={count ?? list.length} />
+      <TableResultsCount count={count ?? list.length} loading={Boolean(loading)} />
       <div className="overflow-hidden rounded-card bg-white shadow-card">
         {loading ? (
-          <div className="flex justify-center p-12">
-            <LoadingSpinner size="lg" message="Loading..." />
-          </div>
+          <TableSkeleton columns={columns.length} label="Loading" />
         ) : list.length === 0 ? (
           empty
         ) : (

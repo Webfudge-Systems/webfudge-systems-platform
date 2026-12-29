@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, Input, Button } from '@webfudge/ui'
+import { SelectField, Input, Button, FormSkeleton } from '@webfudge/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { api } from '../../lib/api'
@@ -35,7 +35,7 @@ export default function SettingsPage() {
 
   if (!role) return null
   if (!connectCan(role, 'settings')) return <p className="text-sm text-ink-2">Only organization Admins and Owners can manage messaging and consent.</p>
-  if (!settings) return <p className="text-sm text-ink-2">{msg?.error ? msg.text : 'Loading…'}</p>
+  if (!settings) return msg?.error ? <p className="text-sm text-ink-2">{msg.text}</p> : <FormSkeleton card label="Loading settings" />
 
   const save = () => run(async () => {
     const days = String(settings.retentionDays ?? '').trim()

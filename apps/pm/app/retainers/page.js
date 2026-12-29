@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Repeat, Trash2 } from 'lucide-react';
-import { Button, Card, DashboardKpiRow, LoadingSpinner, Input, Select, Checkbox, InlineNotice, EmptyState } from '@webfudge/ui';
+import { Button, Card, DashboardKpiRow, Input, Select, Checkbox, InlineNotice, EmptyState, TableSkeleton } from '@webfudge/ui';
 import { ratioPercent } from '@webfudge/utils';
 import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
@@ -242,9 +242,7 @@ export default function RetainersPage() {
       ) : null}
 
       {rows === null ? (
-        <div className="flex justify-center py-12">
-          <LoadingSpinner />
-        </div>
+        <TableSkeleton card />
       ) : !rows.length ? (
         <Card>
           <EmptyState
