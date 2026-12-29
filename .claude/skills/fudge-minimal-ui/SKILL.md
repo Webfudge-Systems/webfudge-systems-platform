@@ -25,7 +25,7 @@ less cognitive load, clearer choices, better hierarchy, fewer steps, faster unde
 --card:     #FFFFFF
 --ink:      #15140F   primary text
 --ink-2:    #6B6A62   secondary text
---ink-3:    #A19F94   tertiary, axis labels
+--ink-3:    #76746B   tertiary, axis labels (4.7:1 on white; was #A19F94, 2.7:1, too pale to read)
 --line:     #EFEDE3   hairline dividers
 --accent:   #F5630F   the one accent (brand.primary)
 --accent-soft: #FFEADD

@@ -157,7 +157,7 @@ export function MeetingsEmbedList({
             type="button"
             size="sm"
             onClick={() => router.push(scheduleHref)}
-            className="gap-1.5 border-0 bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md hover:opacity-95"
+            className="gap-1.5 border-0 bg-accent text-white shadow-md hover:opacity-95"
           >
             <Plus className="h-3.5 w-3.5" />
             Add meeting
@@ -180,7 +180,7 @@ export function MeetingsEmbedList({
             type="button"
             size="sm"
             onClick={() => router.push(scheduleHref)}
-            className="w-full gap-1.5 border-0 bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md hover:opacity-95 sm:w-auto"
+            className="w-full gap-1.5 border-0 bg-accent text-white shadow-md hover:opacity-95 sm:w-auto"
           >
             <Plus className="h-3.5 w-3.5" />
             Add meeting

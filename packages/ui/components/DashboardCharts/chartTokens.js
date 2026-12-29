@@ -4,7 +4,7 @@ export const CHART = {
   canvas: '#F4F2E8',
   ink: '#15140F',
   ink2: '#6B6A62',
-  ink3: '#A19F94',
+  ink3: '#76746B',
   line: '#EFEDE3',
   hatch: '#CFCDC2',
   accent: '#F5630F',
