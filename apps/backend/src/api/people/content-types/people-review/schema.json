@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_reviews",
+  "info": {
+    "singularName": "people-review",
+    "pluralName": "people-reviews",
+    "displayName": "Performance Review",
+    "description": "One review of one employee for one cycle"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "cycle": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "self",
+        "manager",
+        "shared"
+      ],
+      "default": "self"
+    },
+    "dueOn": {
+      "type": "date"
+    },
+    "selfReview": {
+      "type": "text"
+    },
+    "strengths": {
+      "type": "text"
+    },
+    "improvements": {
+      "type": "text"
+    },
+    "rating": {
+      "type": "integer"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "reviewer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

@@ -10,6 +10,7 @@ const SKIP_PREFIXES = [
   '/api/auth',
   '/api/health',
   '/api/connect',
+  '/api/people', // Fudge People: salaries, IDs and leave stay out of Redis; its controller clears the org cache after a write
   '/api/upload',
   '/api/entity-attachments',
   '/api/invest', // internal investment manager: live prices + financial data stay out of Redis

@@ -223,7 +223,7 @@ function HomeContent() {
           ))}
           <article className="flex flex-col justify-center gap-2 rounded-card border border-dashed border-line bg-white/60 p-4">
             <h3 className="font-semibold text-ink">{apps.length ? 'Add an app' : 'Start with an app'}</h3>
-            <p className="text-sm text-ink-2">CRM and Projects are ready to try. Books and HR are coming soon.</p>
+            <p className="text-sm text-ink-2">CRM, Projects and People are ready to try. Books is coming soon.</p>
             {org.isAdmin ? (
               <Link href="/billing" className="text-sm font-medium text-accent hover:underline">
                 Browse apps →

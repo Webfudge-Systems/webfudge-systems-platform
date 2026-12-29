@@ -11,7 +11,8 @@
 const { isSaas } = require('../../../utils/platform');
 const razorpay = require('../../../utils/razorpay');
 const { quote, QuoteError, invoiceNumber, GST_RATE } = require('../../../utils/billing');
-const { computeAccess, invalidateOrgAccess } = require('../../../utils/saas-access');
+const { computeAccess, invalidateOrgAccess, employeeCount } = require('../../../utils/saas-access');
+const { PLAN_LIMITS } = require('../../../utils/saas-plans');
 const { requireMember, memberCount, relationId } = require('../../../utils/saas-org');
 const { sendMail, layout, escapeHtml } = require('../../../utils/mailer');
 
@@ -70,6 +71,9 @@ async function lastPaidPayment(subId) {
   return payment || null;
 }
 
+/** What a plan is counted in: employee records for Fudge People, workspace members for every other app. */
+const seatCount = (slug, orgId) => (slug === 'people' ? employeeCount(strapi, orgId) : memberCount(strapi, orgId));
+
 /** Shared by quote and checkout: validates the request and prices it. */
 async function priceRequest(ctx) {
   const { organizationId, app: appSlug, plan: planCode, cycle, users } = ctx.request.body || {};
@@ -86,12 +90,13 @@ async function priceRequest(ctx) {
     ctx.badRequest('Add this app to your organization first.');
     return null;
   }
-  const members = await memberCount(strapi, orgId);
+  const members = await seatCount(appSlug, orgId);
   try {
     const priced = quote({
       plan,
       cycle,
       users,
+      noun: app.slug === 'people' ? 'employee' : 'user',
       memberCount: members,
       subscription,
       lastPaid: await lastPaidPayment(subscription.id),
@@ -220,6 +225,7 @@ module.exports = {
       organization: { id: orgId, name: org?.name, billingDetails: guard.isAdmin ? org?.billingDetails || null : null },
       isAdmin: guard.isAdmin,
       memberCount: await memberCount(strapi, orgId),
+      employeeCount: await employeeCount(strapi, orgId),
       payments: {
         enabled: razorpay.isConfigured(),
         testMode: razorpay.isTestMode(),
@@ -354,7 +360,11 @@ module.exports = {
     if (sub.status === 'active' && sub.planCode !== 'free' && access.access === 'full' && !sub.cancelAtPeriodEnd) {
       return ctx.badRequest('Cancel your paid plan first. You can switch to Free when the paid period ends.');
     }
-    const members = await memberCount(strapi, orgId);
+    const members = await seatCount(app.slug, orgId);
+    const maxEmployees = app.slug === 'people' ? PLAN_LIMITS.people.free.maxEmployees : null;
+    if (maxEmployees && members > maxEmployees) {
+      return ctx.badRequest(`The Free plan covers up to ${maxEmployees} employees and you have ${members}.`, { code: 'TOO_MANY_USERS' });
+    }
     if (plan.maxUsers && members > plan.maxUsers) {
       return ctx.badRequest(`The Free plan allows up to ${plan.maxUsers} users and your organization has ${members}.`, { code: 'TOO_MANY_USERS' });
     }

@@ -1,0 +1,32 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_holidays",
+  "info": {
+    "singularName": "people-holiday",
+    "pluralName": "people-holidays",
+    "displayName": "Company Holiday",
+    "description": "Holiday; empty location = everyone"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "location": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

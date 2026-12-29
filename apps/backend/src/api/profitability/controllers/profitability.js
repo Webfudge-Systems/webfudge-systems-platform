@@ -19,6 +19,8 @@ const { requireFeature } = require('../../../utils/saas-plans');
 const { buildProjectVisibilityFilters, loadProjectForAccess } = require('../../../utils/workspaces');
 const { computeProfitability, loadTargets, TARGET_UID } = require('../../../utils/profitability');
 
+const { hourlyCosts } = require('../../../utils/people/bridge');
+
 const PROJECT_UID = 'api::project.project';
 const RATE_UID = 'api::profitability.cost-rate';
 const ORG_USER_UID = 'api::organization-user.organization-user';
@@ -157,7 +159,7 @@ module.exports = {
   async settings(ctx) {
     if (!(await guard(ctx, { admin: true }))) return;
     const orgId = ctx.state.orgId;
-    const [members, rates, { orgTarget, orgRow }] = await Promise.all([
+    const [members, rates, { orgTarget, orgRow }, peopleRates] = await Promise.all([
       orgMembers(orgId),
       strapi.entityService.findMany(RATE_UID, {
         filters: { organization: orgId },
@@ -166,6 +168,7 @@ module.exports = {
         limit: 5000,
       }),
       loadTargets(strapi, orgId),
+      hourlyCosts(strapi, orgId),
     ]);
     const byUser = new Map(rates.map((r) => [relId(r.user), r]));
     return {
@@ -182,6 +185,7 @@ module.exports = {
               jobRole: m.jobRole || null,
               role: m.role?.name || null,
               hourlyCost: r ? Number(r.hourlyCost) || 0 : null,
+              peopleRate: peopleRates.get(m.user.id) ?? null, // from the salary in Fudge People, used when no rate is set here
               currency: r?.currency || 'INR',
               updatedAt: r?.updatedAt || null,
             };

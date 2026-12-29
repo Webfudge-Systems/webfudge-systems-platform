@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_policies",
+  "info": {
+    "singularName": "people-policy",
+    "pluralName": "people-policies",
+    "displayName": "HR Policy",
+    "description": "Handbook page; people can be asked to acknowledge it"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "category": {
+      "type": "string"
+    },
+    "body": {
+      "type": "text"
+    },
+    "version": {
+      "type": "integer",
+      "default": 1
+    },
+    "requiresAck": {
+      "type": "boolean",
+      "default": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "draft",
+        "published"
+      ],
+      "default": "draft"
+    },
+    "publishedOn": {
+      "type": "date"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

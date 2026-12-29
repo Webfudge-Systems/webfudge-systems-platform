@@ -1,0 +1,87 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_expenses",
+  "info": {
+    "singularName": "people-expense",
+    "pluralName": "people-expenses",
+    "displayName": "Expense Claim",
+    "description": "Claim paid back with payroll once approved"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "category": {
+      "type": "enumeration",
+      "enum": [
+        "travel",
+        "fuel",
+        "food",
+        "stay",
+        "supplies",
+        "software",
+        "other"
+      ],
+      "default": "other"
+    },
+    "amount": {
+      "type": "decimal",
+      "default": 0
+    },
+    "spentOn": {
+      "type": "date"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "receiptUrl": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "paid"
+      ],
+      "default": "pending"
+    },
+    "decidedAt": {
+      "type": "datetime"
+    },
+    "decisionNote": {
+      "type": "string"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "project": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::project.project"
+    },
+    "payslip": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-payslip"
+    },
+    "decidedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

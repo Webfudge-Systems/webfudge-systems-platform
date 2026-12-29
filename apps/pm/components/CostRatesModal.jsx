@@ -2,7 +2,7 @@
 
 /**
  * Cost rates & target margin (W22). Org admins only — the API refuses everyone else.
- * Hourly cost per member is entered by hand for now; Fudge People will supply it later.
+ * Hourly cost comes from the salary in Fudge People when there is one; a rate typed here wins over it.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -59,7 +59,7 @@ function RateRow({ member, onSaved }) {
               min={0}
               step="1"
               inputMode="decimal"
-              placeholder="Not set"
+              placeholder={member.peopleRate != null ? String(Math.round(member.peopleRate)) : 'Not set'}
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -74,6 +74,7 @@ function RateRow({ member, onSaved }) {
             {state === 'saving' ? <LoadingSpinner size="sm" /> : state === 'saved' && !dirty ? <Check className="h-4 w-4 text-sage-ink" aria-label="Saved" /> : null}
           </span>
         </form>
+        {member.peopleRate != null && value === '' ? <p className="mt-1 text-right text-xs text-ink-2">From the salary in Fudge People</p> : null}
         {error ? <p className="mt-1 text-right text-xs text-rose-ink">{error}</p> : null}
       </td>
     </tr>
@@ -114,7 +115,7 @@ export default function CostRatesModal({ isOpen, onClose, onChanged }) {
     }
   };
 
-  const missing = data ? data.members.filter((m) => m.hourlyCost == null).length : 0;
+  const missing = data ? data.members.filter((m) => m.hourlyCost == null && m.peopleRate == null).length : 0;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Cost rates & targets" subtitle="Used to work out each project's real margin" size="lg">

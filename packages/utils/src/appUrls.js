@@ -12,9 +12,10 @@ const APP_URLS = {
   connect: process.env.NEXT_PUBLIC_CONNECT_APP_URL || 'http://localhost:3009',
   invoice: process.env.NEXT_PUBLIC_INVOICE_APP_URL || 'http://localhost:3010',
   ads: process.env.NEXT_PUBLIC_ADS_APP_URL || 'http://localhost:3011',
+  people: process.env.NEXT_PUBLIC_PEOPLE_APP_URL || 'http://localhost:3012',
 }
 
-/** @param {'landing'|'accounts'|'vendor'|'pm'|'crm'|'connect'|'invoice'|'ads'} slug */
+/** @param {'landing'|'accounts'|'vendor'|'pm'|'crm'|'connect'|'invoice'|'ads'|'people'} slug */
 export function getAppUrl(slug) {
   return (APP_URLS[slug] || APP_URLS.landing).replace(/\/$/, '')
 }

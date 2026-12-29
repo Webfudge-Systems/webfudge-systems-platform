@@ -3,9 +3,9 @@
 /**
  * Cost source for project profitability (W22).
  *
- * Today: approved timesheet hours (W5) × a manual hourly cost rate per member, kept in
- * api::profitability.cost-rate and edited by org admins. When Fudge People ships, replace
- * `ratesFor` with a reader of its salary / cost data; the rest of profitability stays the same.
+ * Approved timesheet hours (W5) × an hourly cost per member. A rate set by hand in
+ * api::profitability.cost-rate wins; without one, the hourly cost comes from the person's salary in
+ * Fudge People (when the organization has it).
  *
  * Contract:
  *   ratesFor(strapi, orgId)                → Map<userId, hourlyCost>
@@ -14,6 +14,8 @@
 
 const RATE_UID = 'api::profitability.cost-rate';
 const ENTRY_UID = 'api::timesheet.time-entry';
+
+const { hourlyCosts } = require('../people/bridge');
 
 const relId = (v) => (v == null ? null : typeof v === 'object' ? v.id ?? null : Number(v));
 
@@ -24,7 +26,7 @@ async function ratesFor(strapi, orgId) {
     populate: { user: { fields: ['id'] } },
     limit: 5000,
   });
-  const map = new Map();
+  const map = await hourlyCosts(strapi, orgId);
   for (const r of rows) {
     const uid = relId(r.user);
     if (uid != null) map.set(uid, Number(r.hourlyCost) || 0);
@@ -45,4 +47,4 @@ async function approvedHours(strapi, orgId, projectIds) {
     .filter((e) => e.projectId != null && e.hours > 0);
 }
 
-module.exports = { name: 'manual-rates+timesheets', ratesFor, approvedHours };
+module.exports = { name: 'manual-rates+people+timesheets', ratesFor, approvedHours };

@@ -1,0 +1,155 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_employees",
+  "info": {
+    "singularName": "people-employee",
+    "pluralName": "people-employees",
+    "displayName": "Employee",
+    "description": "One person on the team. Shared by People, Work (assignees, cost) and Grow (owners) through `user`. `secure` holds PAN, Aadhaar, UAN, ESIC and bank details, encrypted."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "string"
+    },
+    "firstName": {
+      "type": "string",
+      "required": true
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "workEmail": {
+      "type": "email"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "designation": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "employmentType": {
+      "type": "enumeration",
+      "enum": [
+        "full_time",
+        "part_time",
+        "contract",
+        "intern"
+      ],
+      "default": "full_time"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "onboarding",
+        "active",
+        "notice",
+        "exited"
+      ],
+      "default": "active"
+    },
+    "joinedOn": {
+      "type": "date"
+    },
+    "confirmedOn": {
+      "type": "date"
+    },
+    "exitOn": {
+      "type": "date"
+    },
+    "exitReason": {
+      "type": "string"
+    },
+    "dateOfBirth": {
+      "type": "date"
+    },
+    "gender": {
+      "type": "enumeration",
+      "enum": [
+        "female",
+        "male",
+        "other"
+      ]
+    },
+    "personalEmail": {
+      "type": "email"
+    },
+    "address": {
+      "type": "text"
+    },
+    "emergencyContact": {
+      "type": "string"
+    },
+    "skills": {
+      "type": "json"
+    },
+    "secure": {
+      "type": "text",
+      "private": true
+    },
+    "secureHints": {
+      "type": "json"
+    },
+    "openingLeave": {
+      "type": "json"
+    },
+    "taxRegime": {
+      "type": "enumeration",
+      "enum": [
+        "new",
+        "old"
+      ],
+      "default": "new"
+    },
+    "declaredDeductions": {
+      "type": "decimal",
+      "default": 0
+    },
+    "priorFy": {
+      "type": "string"
+    },
+    "priorGross": {
+      "type": "decimal",
+      "default": 0
+    },
+    "priorTds": {
+      "type": "decimal",
+      "default": 0
+    },
+    "pfEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "department": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::department.department"
+    },
+    "manager": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "shift": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-shift"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
