@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell } from '@webfudge/ui'
+import { LoadingSpinner, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, useSaasFeatureOffered } from '@webfudge/ui'
 import { isHiddenInSaas } from '../lib/saasHiddenRoutes'
 import {
   LayoutDashboard,
@@ -28,6 +28,7 @@ import {
   Trash2,
   Activity,
   CalendarDays,
+  Search,
 } from 'lucide-react'
 import { fetchGlobalActivityFeed } from '../lib/api/crmActivityService'
 import { canReadCRM, canManageCRM } from '../lib/rbac'
@@ -166,6 +167,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
     },
   ]
 
+  const findLeadsOffered = useSaasFeatureOffered('crm.prospecting')
   const navigationData = [
     {
       id: 'sales',
@@ -178,6 +180,10 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
           icon: Users,
           href: '/sales/lead-companies',
         },
+        // Only for organizations it is switched on for (SaaS)
+        ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && findLeadsOffered
+          ? [{ id: 'find-leads', module: 'leads', label: 'Find leads', icon: Search, href: '/sales/find-leads' }]
+          : []),
         {
           id: 'contacts',
           module: 'contacts',

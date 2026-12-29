@@ -56,6 +56,7 @@ const RESOURCE_APPS = {
   'smart-triage': ['pm'], // W20 smart triage + meeting -> tasks
   'ai-capture': ['crm'], // G10 AI auto-capture
   'crm-enrichment': ['crm'], // G25 data enrichment + duplicate scan
+  'crm-prospecting': ['crm'], // Find leads
   // Client portal controls (W10). The client-facing /api/portal/* has no team user and checks the
   // portal session and plan feature itself.
   'client-portal': ['pm'],

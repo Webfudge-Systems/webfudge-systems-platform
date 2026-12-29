@@ -50,6 +50,7 @@
     "test:connect-analytics": "node --test --test-concurrency=1 \"tests/connect-analytics/*.test.js\"",
     "seed:connect-analytics-dev": "node scripts/dev-seed-connect-analytics.js",
     "test:email-sync": "node --test --test-concurrency=1 \"tests/email-sync/*.test.js\"",
+    "test:prospecting": "node --test --test-concurrency=1 \"tests/prospecting/*.test.js\"",
     "test:enrichment": "node --test --test-concurrency=1 \"tests/enrichment/*.test.js\"",
     "test:ad-attribution": "node --test --test-concurrency=1 \"tests/ad-attribution/*.test.js\"",
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",

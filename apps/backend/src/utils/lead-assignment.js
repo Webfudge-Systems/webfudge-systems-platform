@@ -120,6 +120,8 @@ async function applyAssignmentOnCreate(strapi, orgId, data, { explicitOwner, fal
       if (!data.assignedTo && fallbackUserId) data.assignedTo = fallbackUserId;
     }
   }
+  // Found by Find leads: nobody is waiting for a reply, so no first-contact deadline.
+  if (require('./prospecting/config').isProspectSource(data.source)) return;
   const sla = await getSetting(strapi, orgId, 'lead_sla');
   if (sla?.enabled && Number(sla.firstContactMinutes) > 0 && String(data.status || 'NEW').toUpperCase() === 'NEW') {
     data.firstContactDueAt = new Date(Date.now() + Number(sla.firstContactMinutes) * 60000).toISOString();

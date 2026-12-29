@@ -61,6 +61,7 @@ import crmActivityService from '../../../lib/api/crmActivityService';
 import { contactDisplayName } from '../../../lib/dealFormOptions';
 import { canEditCRMRecord, canManageCRM, canWriteCRM } from '../../../lib/rbac';
 import { TableSortDropdown as CrmTableSortDropdown } from '@webfudge/ui';
+import { useLeadSourceLabel } from '../../../lib/leadSources';
 import useCustomFields from '../../../lib/useCustomFields';
 import { customFieldColumns } from '../../../components/customFields/customFieldColumns';
 import { useCrmTableSort } from '../../../hooks/useCrmTableSort';
@@ -233,6 +234,7 @@ function companyLine(deal) {
 }
 
 export default function DealsPage() {
+  const sourceLabel = useLeadSourceLabel();
   const router = useRouter();
   const [deals, setDeals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -820,7 +822,7 @@ export default function DealsPage() {
         key: 'source',
         visibilityKey: 'source',
         label: 'SOURCE',
-        render: (_, deal) => <TableCellSource value={deal.source} />,
+        render: (_, deal) => <TableCellSource value={deal.source && sourceLabel(deal.source)} />,
       },
       {
         key: 'visibility',
@@ -954,6 +956,7 @@ export default function DealsPage() {
       openCommentComposer,
       handleStageChange,
       stageSavingId,
+      sourceLabel,
     ]
   );
 

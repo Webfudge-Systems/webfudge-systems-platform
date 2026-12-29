@@ -418,6 +418,17 @@ test('rules that skip a lead: chat sources, no phone, plan, disabled, AI off, In
   process.env.PLATFORM_MODE = 'saas';
 });
 
+test('a lead from Find leads never gets a message, also by hand, until they come in themselves', async () => {
+  const lead = await captureLead('PROSPECTING');
+  await sdr().idle();
+  assert.equal(await runOf(lead.leadCompanyId), null);
+  for (const manual of [false, true]) assert.equal((await sdr().trigger({ orgId: ids.orgA, leadCompanyId: lead.leadCompanyId, manual })).skipped, 'prospect');
+  const again = await captureLead('WEBSITE', { phone: lead.phone });
+  assert.equal(again.leadCompanyId, lead.leadCompanyId);
+  assert.equal((await sdr().trigger({ orgId: ids.orgA, leadCompanyId: lead.leadCompanyId })).skipped, 'prospect', 'still never automatic');
+  assert.ok((await sdr().trigger({ orgId: ids.orgA, leadCompanyId: lead.leadCompanyId, manual: true })).runId, 'a person may start it now');
+});
+
 test('source allow-list: only the chosen sources start a run', async () => {
   await setSettings({ sources: ['WEBSITE_FORM'] });
   const before = await db(RUN).count({ where: { organization: ids.orgA } });

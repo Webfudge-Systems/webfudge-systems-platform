@@ -126,6 +126,7 @@ export {
   SaasAccessGate,
   IS_SAAS_PLATFORM,
   useSaasApps,
+  useSaasFeatureOffered,
   PlanGate,
   UpgradePrompt,
   PlanLimitNotice,

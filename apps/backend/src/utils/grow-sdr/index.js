@@ -222,6 +222,11 @@ async function trigger({ orgId, leadCompanyId, manual = false }) {
     const lead = await q(UID.lead).findOne({ where: { id: leadCompanyId, organization: orgId } });
     if (!lead) return { skipped: 'lead' };
     const src = String(lead.source || '').toUpperCase();
+    // Found by Find leads: this person never contacted the customer, so the SDR may not write first, even when started
+    // by hand. Once they have come in through another source as well, a person may start it.
+    const { isProspectSource } = require('../prospecting/config');
+    const cameIn = (lead.sourceDetails?.recaptures || []).some((r) => r?.source && !isProspectSource(r.source));
+    if (isProspectSource(src) && !(manual && cameIn)) return { skipped: 'prospect' };
     if (!manual && ((settings.sources.length && !settings.sources.includes(src)) || settings.skipSources.includes(src))) return { skipped: 'source' };
     const prev = await q(UID.run).findOne({ where: { organization: orgId, leadCompany: lead.id }, orderBy: { id: 'desc' } });
     if (prev && (L.ACTIVE.includes(prev.status) || !manual)) return { skipped: 'already_started', runId: prev.id };

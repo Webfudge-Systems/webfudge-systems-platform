@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "crm_lead_credit_meters",
+  "info": {
+    "singularName": "lead-credit-meter",
+    "pluralName": "lead-credit-meters",
+    "displayName": "Lead Credit Meter",
+    "description": "Find leads: monthly counters per organization, and total spending for the platform"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "used": {
+      "type": "integer",
+      "default": 0
+    },
+    "lookups": {
+      "type": "integer",
+      "default": 0
+    },
+    "searches": {
+      "type": "integer",
+      "default": 0
+    },
+    "costMicro": {
+      "type": "integer",
+      "default": 0
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
