@@ -124,6 +124,10 @@ module.exports = {
         },
       });
     }),
+    // Code, ids and timers: a slashed zero, so 0 and O are never confused.
+    plugin(({ addBase }) => {
+      addBase({ 'code, kbd, pre, samp, .font-mono': { fontFeatureSettings: '"zero"' } });
+    }),
     // FUDGE_MOTION: press feedback, page reveal, skeletons. After the checkbox plugin, whose tick it animates.
     motionPlugin,
   ],

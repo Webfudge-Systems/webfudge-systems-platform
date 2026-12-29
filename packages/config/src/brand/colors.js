@@ -108,7 +108,7 @@ const minimalTokens = {
   card: '#FFFFFF',
   ink: '#15140F',
   ink2: '#6B6A62',
-  ink3: '#A19F94',
+  ink3: '#76746B',
   line: '#EFEDE3',
   accent: '#F5630F',
   accentSoft: '#FFEADD',

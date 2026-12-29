@@ -82,7 +82,7 @@ export function AppShell({
     const showSidebar = Sidebar && (!isHideMode || !sidebarHidden)
 
     return (
-      <div className="flex h-screen overflow-hidden bg-canvas flex-col">
+      <div className="flex h-screen h-dvh overflow-hidden bg-canvas flex-col">
         <RouteProgress />
         {isHideMode && sidebarHidden ? (
           <WorkspaceTopBar

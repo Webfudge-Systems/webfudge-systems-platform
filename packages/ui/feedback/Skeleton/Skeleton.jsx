@@ -244,7 +244,7 @@ export function PageSkeleton({ label = 'Loading', header = false, kpis = 4, clas
 export function ShellSkeleton({ label = 'Loading', tone = 'light' }) {
   const dark = tone === 'dark'
   return (
-    <div role="status" aria-busy="true" className="flex h-screen overflow-hidden bg-canvas">
+    <div role="status" aria-busy="true" className="flex h-screen h-dvh overflow-hidden bg-canvas">
       <span className="sr-only">{label}</span>
       <div
         aria-hidden="true"

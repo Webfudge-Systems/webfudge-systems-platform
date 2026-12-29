@@ -137,7 +137,7 @@ function PanelTabBtn({ active, onClick, icon: Icon, label, badge }) {
       onClick={onClick}
       className={`relative flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg transition-all duration-150 ${
         active
-          ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm'
+          ? 'bg-accent text-white shadow-sm'
           : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100/80'
       }`}
     >
@@ -697,7 +697,7 @@ export function EntityActivityPanel({
               </div>
             ) : filteredMessages.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-pink-100 flex items-center justify-center shadow-inner">
+                <div className="w-16 h-16 rounded-2xl bg-accent-soft flex items-center justify-center shadow-inner">
                   <MessageSquare className="w-7 h-7 text-orange-400" />
                 </div>
                 <div className="text-center">
