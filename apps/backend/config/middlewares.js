@@ -111,6 +111,7 @@ module.exports = [
   'strapi::session',
   'strapi::favicon',
   'strapi::public',
+  'global::auth-rate-limit', // Brute-force protection for login, signup, codes and password reset
   'global::jwt-auth', // Custom JWT authentication middleware
   'global::tenant-guard', // SaaS: anonymous 401 outside utils/public-routes.js, closes cross-tenant plugin routes
   'global::app-access', // SaaS: trial / plan / lock rules per app (no-op on Internal)

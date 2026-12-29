@@ -56,6 +56,7 @@
     "test:meta-capi": "node --test --test-concurrency=1 \"tests/meta-capi/*.test.js\"",
     "test:calling": "node --test --test-concurrency=1 \"tests/calling/*.test.js\"",
     "test:call-coach": "node --test --test-concurrency=1 \"tests/call-coach/*.test.js\"",
+    "test:security": "node --test tests/security/*.test.js",
     "test:people": "node --test --test-concurrency=1 \"tests/people/*.test.js\"",
     "test:ads": "node --test --test-concurrency=1 \"tests/ads/*.test.js\"",
     "test:tenant": "node --test --test-concurrency=1 tests/tenant/tenant-isolation.test.js",
