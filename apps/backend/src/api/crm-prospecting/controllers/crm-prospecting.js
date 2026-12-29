@@ -14,7 +14,7 @@
 
 const { isSaas } = require('../../../utils/platform');
 const P = require('../../../utils/prospecting');
-const { FEATURE, enabledFor, ProspectingError } = require('../../../utils/prospecting/config');
+const { FEATURE, isEnabled, ProspectingError } = require('../../../utils/prospecting/config');
 const { requireModuleAccess } = require('../../../utils/rbac');
 const { hasFeature, requireFeature } = require('../../../utils/saas-plans');
 
@@ -40,7 +40,7 @@ function member(ctx, access) {
 const action = (access, fn) => async (ctx) => {
   const orgId = member(ctx, access);
   if (!orgId) return undefined;
-  if (!enabledFor(orgId)) return ctx.notFound('Find leads is not available for your organization yet.');
+  if (!isEnabled()) return ctx.notFound('Find leads is not available yet.');
   if (!(await requireFeature(ctx, strapi, FEATURE))) return undefined;
   try {
     return { data: await fn(orgId, ctx, ctx.state.user.id) };
@@ -56,7 +56,7 @@ module.exports = {
   async status(ctx) {
     const orgId = member(ctx, 'read');
     if (!orgId) return undefined;
-    if (!enabledFor(orgId)) return { data: { enabled: false } };
+    if (!isEnabled()) return { data: { enabled: false } };
     const allowed = await hasFeature(strapi, orgId, FEATURE);
     return { data: { enabled: true, states: P.STATE_NAMES, sizes: P.SIZE_BANDS, credits: allowed ? await P.status(orgId) : null } };
   },

@@ -179,7 +179,7 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
           icon: Users,
           href: '/sales/lead-companies',
         },
-        // Only for organizations it is switched on for (SaaS)
+        // Only while the backend has it switched on (SaaS); the page asks Free plans to upgrade
         ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && findLeadsOffered
           ? [{ id: 'find-leads', module: 'leads', label: 'Find leads', icon: Search, href: '/sales/find-leads' }]
           : []),

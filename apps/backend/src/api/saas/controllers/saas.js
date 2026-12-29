@@ -300,8 +300,8 @@ module.exports = {
       isAdmin: guard.isAdmin,
       apps: await getOrgAccess(strapi, ctx.state.orgId, { fresh: true }),
       // Every plan-gated feature, so the apps can say which plan unlocks it (G16 / W15).
-      // Find leads is listed only for organizations it is switched on for.
-      features: Object.fromEntries(Object.entries(FEATURES).filter(([key]) => key !== prospecting.FEATURE || prospecting.enabledFor(ctx.state.orgId))),
+      // Find leads is listed only while it is switched on (utils/prospecting/config.js).
+      features: Object.fromEntries(Object.entries(FEATURES).filter(([key]) => key !== prospecting.FEATURE || prospecting.isEnabled())),
     });
   },
 
