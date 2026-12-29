@@ -34,7 +34,7 @@ import { FudgeAssistant } from '../FudgeAssistant'
  *     brandName?: string,
  *     homeHref?: string,
  *   },
- *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads',
+ *   saasApp?: 'crm' | 'pm' | 'connect' | 'invoice' | 'ads' | 'people',
  *   assistant?: boolean,
  *   children: React.ReactNode,
  * }} props

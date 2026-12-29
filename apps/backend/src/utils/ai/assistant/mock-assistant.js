@@ -33,6 +33,11 @@ const SUMMARISE = {
   'grow.create_contact': prepared('contact'),
   'work.create_task': prepared('task'),
   'invoice.create_draft': prepared('draft invoice'),
+  'people.my_leave': (d) => `You have ${(d.balances || []).filter((b) => b.available != null).map((b) => `${b.available} days of ${b.name.toLowerCase()}`).join(', ') || 'no leave types set up'}.`,
+  'people.who_is_away': (d) => ((d.away || []).length ? `Away in that period:${d.away.map((a) => `\n- ${a.name}: ${a.from}${a.to !== a.from ? ` to ${a.to}` : ''}`).join('')}` : 'Nobody is away in that period.'),
+  'people.policy_search': (d) => ((d.policies || []).length ? d.policies.map((p) => `**${p.title}**\n${p.excerpt}`).join('\n\n') : 'I could not find a policy about that.'),
+  'people.headcount': (d) => `You have ${plural(d.total, 'employee')}.`,
+  'people.request_leave': prepared('leave request'),
   'org.today': (d) => `Today is ${d.localDate || 'today'}.`,
 };
 
@@ -63,6 +68,10 @@ function mockAssistant(req) {
   if (/^(hi|hello|hey|yo|good (morning|afternoon|evening))( there| fudge( os| ai)?)?[\s!.,]*$/.test(q.trim())) return { text: 'Hi! What would you like to get done today? I can look things up across your apps, for example your leads, projects, tasks or invoices.' };
   if (/how are you|who are you|what are you/.test(q)) return { text: "I'm an AI assistant built into your workspace. I can look through your apps and tell you what is going on. What do you need?" };
   if (/(list|agenda|plan).*(today)|today.*(list|agenda|plan)|what.*(on|for).*today/.test(q)) return pick('work__my_tasks') || { text: 'I cannot see your tasks, but tell me what you want to look at.' };
+  if (/who.*(away|leave|off)/.test(q)) return pick('people__who_is_away') || { text: 'I do not have access to People.' };
+  if (/leave|holiday balance/.test(q)) return pick('people__my_leave') || { text: 'I do not have access to your leave.' };
+  if (/polic/.test(q)) return pick('people__policy_search', { query: q.replace(/[^a-z0-9 ]/g, ' ').slice(0, 100) }) || { text: 'I do not have access to policies.' };
+  if (/headcount|how many (people|employees)/.test(q)) return pick('people__headcount') || { text: 'I do not have access to that.' };
   if (/invoice|overdue|payment/.test(q)) return pick('invoice__summary') || { text: 'I do not have access to invoices.' };
   const named = q.match(/(?:add|create|new|make)\s+(?:a\s+)?(lead|task)(?:\s+(?:called|named|for|to))?\s+(.+)/);
   if (named) {

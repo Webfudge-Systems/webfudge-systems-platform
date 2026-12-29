@@ -1,0 +1,71 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_leave_requests",
+  "info": {
+    "singularName": "people-leave-request",
+    "pluralName": "people-leave-requests",
+    "displayName": "Leave Request",
+    "description": "Time off asked for by an employee"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fromDate": {
+      "type": "date",
+      "required": true
+    },
+    "toDate": {
+      "type": "date",
+      "required": true
+    },
+    "halfDay": {
+      "type": "boolean",
+      "default": false
+    },
+    "days": {
+      "type": "decimal",
+      "default": 0
+    },
+    "reason": {
+      "type": "text"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "decidedAt": {
+      "type": "datetime"
+    },
+    "decisionNote": {
+      "type": "string"
+    },
+    "leaveType": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-leave-type"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "decidedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

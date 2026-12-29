@@ -85,7 +85,8 @@ async function seatLimitProblem(strapi, orgId, adding) {
       cap: s.planCode === 'free' ? planEntitlements(s).limits.users : s.totalUsers,
       free: s.planCode === 'free',
     }))
-    .filter((l) => l.cap);
+    // Fudge People is billed per employee record, not per login.
+    .filter((l) => l.cap && l.slug !== 'people');
   if (!limits.length) return null;
   const pending = await strapi.entityService.count('api::invitation.invitation', {
     filters: { organization: orgId, status: 'pending', expiresAt: { $gt: new Date() } },

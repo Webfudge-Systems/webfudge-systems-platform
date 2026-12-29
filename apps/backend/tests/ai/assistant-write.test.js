@@ -163,8 +163,8 @@ after(async () => {
 
 const LEAD_INPUT = { companyName: 'Globex Foods', email: 'hello@globex.test', phone: '+91 90000 00001', source: 'Referral' };
 
-test('contract: four write tools, each backed by a runner action that needs approval and is never outbound', () => {
-  assert.deepEqual(tools.map((t) => t.key).sort(), ['grow.create_contact', 'grow.create_lead', 'invoice.create_draft', 'work.create_task']);
+test('contract: five write tools, each backed by a runner action that needs approval and is never outbound', () => {
+  assert.deepEqual(tools.map((t) => t.key).sort(), ['grow.create_contact', 'grow.create_lead', 'invoice.create_draft', 'people.request_leave', 'work.create_task']);
   for (const t of tools) {
     assert.equal(t.write, true);
     assert.equal(typeof t.run, 'function');

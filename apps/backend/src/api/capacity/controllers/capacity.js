@@ -5,12 +5,15 @@
  * GET /capacity?weekStart=YYYY-MM-DD&weeks=4&departmentId=&jobRole=
  *   → per active member: weekly capacity (hours), allocated hours per week (sum of estimates of their
  *     open tasks due that week), unestimated task count, and the tasks themselves.
+ *   With Fudge People, approved leave and holidays come off that week: cell.capacity and cell.daysOff.
  *   Overdue open tasks are counted in the first week (they still need doing).
  * PUT /capacity/members/:userId { weeklyCapacityHours?, jobRole? } — PM admin / manager only.
  * Managers (PM admin / manager role or PM projects manage) see everyone; members see only themselves.
  */
 
 const { requireModuleAccess, canAccess, isPmOrgAdminRole, isPmOrgManagerRole } = require('../../../utils/rbac');
+
+const { daysOff } = require('../../../utils/people/bridge');
 
 const TASK_UID = 'api::task.task';
 const MEMBER_UID = 'api::organization-user.organization-user';
@@ -70,6 +73,8 @@ module.exports = {
         })
       : [];
 
+    const off = await daysOff(strapi, ctx.state.orgId, weekStart, end);
+
     const byUser = new Map(userIds.map((id) => [id, []]));
     for (const t of tasks) {
       const uid = t.assignee?.id;
@@ -80,7 +85,11 @@ module.exports = {
       .filter((m) => m.user?.id)
       .map((m) => {
         const capacity = m.weeklyCapacityHours == null ? 40 : Number(m.weeklyCapacityHours);
-        const cells = weekStarts.map((ws) => ({ weekStart: ws, allocated: 0, unestimated: 0, tasks: [] }));
+        const away = off.get(m.user.id);
+        const cells = weekStarts.map((ws) => {
+          const n = away ? Object.entries(away.days).filter(([d]) => d >= ws && d <= addDays(ws, 6)).reduce((s, [, x]) => s + x.days, 0) : 0;
+          return { weekStart: ws, allocated: 0, unestimated: 0, tasks: [], daysOff: n, capacity: n ? r1(capacity * Math.max(0, 1 - n / away.perWeek)) : capacity };
+        });
         const noDate = [];
         for (const t of byUser.get(m.user.id) || []) {
           const due = t.scheduledDate ? String(t.scheduledDate).slice(0, 10) : null;
@@ -108,8 +117,9 @@ module.exports = {
         }
         for (const c of cells) {
           c.allocated = r1(c.allocated);
-          c.utilization = capacity > 0 ? Math.round((c.allocated / capacity) * 100) : null;
-          c.state = capacity <= 0 ? 'off' : c.allocated > capacity ? 'over' : c.allocated >= capacity * 0.8 ? 'full' : 'ok';
+          c.utilization = c.capacity > 0 ? Math.round((c.allocated / c.capacity) * 100) : null;
+          // Away all week with work still due is over capacity, not "off".
+          c.state = c.capacity <= 0 && !(c.daysOff && c.allocated) ? 'off' : c.allocated > c.capacity ? 'over' : c.allocated >= c.capacity * 0.8 ? 'full' : 'ok';
         }
         return {
           userId: m.user.id,

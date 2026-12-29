@@ -19,6 +19,7 @@ const factories = [
   require('./grow-create-contact'),
   require('./work-create-task'),
   require('./invoice-create-draft'),
+  require('./people-request-leave'),
 ];
 
 const defs = new WeakMap();

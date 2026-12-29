@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_documents",
+  "info": {
+    "singularName": "people-document",
+    "pluralName": "people-documents",
+    "displayName": "Employee Document",
+    "description": "A file on an employee record"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "id_proof",
+        "address_proof",
+        "education",
+        "experience",
+        "contract",
+        "tax",
+        "other"
+      ],
+      "default": "other"
+    },
+    "fileId": {
+      "type": "integer"
+    },
+    "url": {
+      "type": "string"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "uploadedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

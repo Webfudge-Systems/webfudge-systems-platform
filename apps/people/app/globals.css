@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-primary antialiased;
+  }
+}
+
+/* Payslips and letters print on their own, without the app around them. */
+@media print {
+  body * { visibility: hidden; }
+  [data-print], [data-print] * { visibility: visible; }
+  [data-print] { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  [data-noprint] { display: none; }
+}

@@ -10,6 +10,10 @@ export const SOURCE_LABELS = {
   'work.my_tasks': 'Tasks',
   'invoice.summary': 'Invoices',
   'invoice.find_invoices': 'Invoices',
+  'people.my_leave': 'Leave',
+  'people.who_is_away': 'Leave',
+  'people.policy_search': 'Policies',
+  'people.headcount': 'Employees',
 }
 
 export const sourceLabels = (sources = []) => [...new Set(sources.map((s) => SOURCE_LABELS[s]).filter(Boolean))]

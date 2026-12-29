@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_leave_types",
+  "info": {
+    "singularName": "people-leave-type",
+    "pluralName": "people-leave-types",
+    "displayName": "Leave Type",
+    "description": "Allowance rules for one kind of leave"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "required": true
+    },
+    "annualDays": {
+      "type": "decimal",
+      "default": 0
+    },
+    "accrual": {
+      "type": "enumeration",
+      "enum": [
+        "yearly",
+        "monthly"
+      ],
+      "default": "monthly"
+    },
+    "paid": {
+      "type": "boolean",
+      "default": true
+    },
+    "carryForwardMax": {
+      "type": "decimal",
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

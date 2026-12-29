@@ -14,7 +14,7 @@
 const { isSaas } = require('../../../platform');
 const { getOrgAccess } = require('../../../saas-access');
 
-const ALL_TOOLS = [...require('./org'), ...require('./grow'), ...require('./work'), ...require('./invoice')];
+const ALL_TOOLS = [...require('./org'), ...require('./grow'), ...require('./work'), ...require('./invoice'), ...require('./people')];
 
 const byKey = new Map(ALL_TOOLS.map((t) => [t.key, t]));
 

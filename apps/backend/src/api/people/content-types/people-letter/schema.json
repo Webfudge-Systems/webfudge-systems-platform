@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_letters",
+  "info": {
+    "singularName": "people-letter",
+    "pluralName": "people-letters",
+    "displayName": "HR Letter",
+    "description": "Letter issued to an employee, stored as issued"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "offer",
+        "appointment",
+        "experience",
+        "relieving",
+        "salary_certificate",
+        "other"
+      ],
+      "default": "other"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "text"
+    },
+    "issuedOn": {
+      "type": "date"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::people.people-employee"
+    },
+    "issuedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

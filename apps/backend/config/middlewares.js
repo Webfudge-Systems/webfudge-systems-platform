@@ -8,6 +8,7 @@ const localOrigins = [
   'http://localhost:3009', // Connect (SaaS only)
   'http://localhost:3010', // Invoice (SaaS only)
   'http://localhost:3011', // Ads (SaaS only)
+  'http://localhost:3012', // People (SaaS only)
 ];
 
 // CORS_ORIGINS (comma-separated) pins this deployment to its own frontends, e.g. the SaaS API

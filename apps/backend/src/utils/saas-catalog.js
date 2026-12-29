@@ -23,7 +23,7 @@ const APPS = [
   { slug: 'ads', name: 'Ads', tagline: 'Meta ads: campaigns, creatives, audiences and reports', color: '#F5630F', order: 5, availability: 'available' },
   { slug: 'invoice', name: 'Invoice', tagline: 'Free GST-ready invoices, customers and payments', color: '#0891B2', order: 4, availability: 'available' },
   { slug: 'books', name: 'Books', tagline: 'Invoices, payments and GST-ready accounts', color: '#0E9F6E', order: 3, availability: 'coming_soon' },
-  { slug: 'hr', name: 'HR', tagline: 'People, leave and attendance', color: '#7A3FF2', order: 4, availability: 'coming_soon' },
+  { slug: 'people', name: 'People', tagline: 'Employees, leave, attendance and payroll', color: '#7A3FF2', order: 6, availability: 'available' },
 ];
 
 const plan = (app, code, rest) => ({ code, ...PLAN_LIMITS[app][code], ...rest });
@@ -53,6 +53,13 @@ const PLANS = {
     plan('ads', 'professional', { tier: 'business', name: 'Business', flatPriceMonthly: 3999, pricePerUserMonthly: 0, order: 2, description: 'For agencies and multi-brand teams.', features: ['5 ad accounts', '10 team members', 'Everything in Pro', 'Report breakdowns', 'Lookalike audiences'] }),
   ],
 };
+
+// (Fudge People plans are per employee: pricePerUserMonthly × employees, see billing.js.)
+PLANS.people = [
+  plan('people', 'free', { tier: 'free', name: 'Free', pricePerUserMonthly: 0, order: 0, description: 'For a small team getting organised.', features: ['Up to 10 employees', 'Employee records, onboarding and exits', 'Leave and attendance', 'Policies, expenses and helpdesk'] }),
+  plan('people', 'standard', { tier: 'pro', name: 'Pro', pricePerUserMonthly: 79, order: 1, isPopular: true, description: 'Per employee, for growing teams.', features: ['Everything in Free', 'As many employees as you need', 'Leave shown in Work capacity and Grow lead assignment'] }),
+  plan('people', 'professional', { tier: 'business', name: 'Business', pricePerUserMonthly: 129, order: 2, description: 'Per employee, with payroll.', features: ['Everything in Pro', 'Payroll with PF, ESI, PT and TDS', 'Payslips and bank file', 'Team signals', 'Salary cost in Work profitability'] }),
+];
 
 // The first catalogue's defaults. A row that still matches is treated as untouched.
 const OLD_DEFAULTS = {
@@ -103,7 +110,17 @@ async function syncPlans(strapi, app, slug) {
   }
 }
 
+/** The catalogue announced this app as "HR". The row keeps its id, so nothing that points at it breaks. */
+async function renameHrToPeople(strapi) {
+  const [old] = await strapi.entityService.findMany(APP_UID, { filters: { slug: 'hr' }, limit: 1 });
+  if (!old || (await strapi.entityService.count(APP_UID, { filters: { slug: 'people' } }))) return;
+  const { slug, name, tagline, order, availability } = APPS.find((a) => a.slug === 'people');
+  await strapi.entityService.update(APP_UID, old.id, { data: { slug, name, tagline, description: tagline, order, availability } });
+  console.log('🧩 Renamed catalogue app "HR" to "People"');
+}
+
 async function ensureSaasCatalog(strapi) {
+  await renameHrToPeople(strapi);
   for (const def of APPS) {
     let [app] = await strapi.entityService.findMany(APP_UID, { filters: { slug: def.slug }, limit: 1 });
     if (!app) {

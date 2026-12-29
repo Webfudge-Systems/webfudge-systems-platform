@@ -8,7 +8,7 @@ import { payWithRazorpay } from './razorpay'
 
 const KIND_LABEL = {
   new: 'New plan, starting today',
-  seats: 'Extra users for the rest of this period',
+  seats: 'Extra people for the rest of this period',
   renewal: 'Renewal, starting when the current period ends',
 }
 
@@ -85,6 +85,8 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
   const selected = paidPlans.find((p) => p.code === planCode)
   const flat = Number(selected?.flatPriceMonthly) > 0 // flat org price: no per-user choice
   const minUsers = Math.max(memberCount, 1)
+  const unit = app.slug === 'people' ? 'employee' : 'user' // Fudge People is billed per employee record
+  const counted = app.slug === 'people' ? 'employee' : 'member'
 
   if (done) {
     return (
@@ -133,7 +135,7 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
                 {p.isPopular && <span className="rounded-full bg-sand-soft px-2 py-0.5 text-[11px] font-semibold text-[#8F3907]">Popular</span>}
               </span>
               <span className="mt-2 text-2xl font-semibold">{formatINR(monthly)}</span>
-              <span className="text-xs text-ink-2">{isFlat ? `per month · includes ${p.maxUsers} agents` : 'per user / month'}{cycle === 'annual' ? ', billed yearly' : ''}</span>
+              <span className="text-xs text-ink-2">{isFlat ? `per month · includes ${p.maxUsers} agents` : `per ${unit} / month`}{cycle === 'annual' ? ', billed yearly' : ''}</span>
               <ul className="mt-3 space-y-1.5">
                 {p.features.slice(0, 4).map((f) => (
                   <li key={f} className="flex gap-1.5 text-[13px] text-ink-2">
@@ -155,21 +157,21 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
       ) : (
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-card bg-canvas p-4">
         <div>
-          <p id="users-label" className="font-semibold">Users</p>
-          <p className="text-[13px] text-ink-2">Your organization has {memberCount} member{memberCount === 1 ? '' : 's'}. Pay for at least that many.</p>
+          <p id="users-label" className="font-semibold">{unit === 'employee' ? 'Employees' : 'Users'}</p>
+          <p className="text-[13px] text-ink-2">Your organization has {memberCount} {counted}{memberCount === 1 ? '' : 's'}. Pay for at least that many.</p>
         </div>
         <div className="flex items-center gap-2" role="group" aria-labelledby="users-label">
-          <button type="button" aria-label="Fewer users" disabled={users <= minUsers} onClick={() => setUsers((u) => Math.max(minUsers, u - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white disabled:opacity-40">
+          <button type="button" aria-label={`Fewer ${unit}s`} disabled={users <= minUsers} onClick={() => setUsers((u) => Math.max(minUsers, u - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white disabled:opacity-40">
             <Minus className="h-4 w-4" />
           </button>
           <input
-            aria-label="Number of users"
+            aria-label={`Number of ${unit}s`}
             inputMode="numeric"
             value={users}
             onChange={(e) => setUsers(Math.max(1, Math.min(10000, Number(e.target.value.replace(/\D/g, '')) || 1)))}
             className="h-11 w-16 rounded-card border border-line text-center text-lg font-semibold"
           />
-          <button type="button" aria-label="More users" onClick={() => setUsers((u) => u + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white">
+          <button type="button" aria-label={`More ${unit}s`} onClick={() => setUsers((u) => u + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white">
             <Plus className="h-4 w-4" />
           </button>
         </div>

@@ -1,0 +1,24 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_settings",
+  "info": {
+    "singularName": "people-setting",
+    "pluralName": "people-settings",
+    "displayName": "People Settings",
+    "description": "One row per organization: work week, geo-fence, payroll rates"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "data": {
+      "type": "json"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}

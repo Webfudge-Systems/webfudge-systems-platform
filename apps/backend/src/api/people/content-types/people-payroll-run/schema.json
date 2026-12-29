@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "people_payroll_runs",
+  "info": {
+    "singularName": "people-payroll-run",
+    "pluralName": "people-payroll-runs",
+    "displayName": "Payroll Run",
+    "description": "One month of payroll: draft, approved (locked, payslips visible) or paid"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "month": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "draft",
+        "approved",
+        "paid"
+      ],
+      "default": "draft"
+    },
+    "totals": {
+      "type": "json"
+    },
+    "checks": {
+      "type": "json"
+    },
+    "journal": {
+      "type": "json"
+    },
+    "approvedAt": {
+      "type": "datetime"
+    },
+    "paidAt": {
+      "type": "datetime"
+    },
+    "approvedBy": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "organization": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::organization.organization"
+    }
+  }
+}
