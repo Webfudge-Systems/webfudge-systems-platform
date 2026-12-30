@@ -62,9 +62,7 @@ import pipelineService, { dealPipelineId, dealStageKey } from '../../../../lib/a
 import contactService from '../../../../lib/api/contactService';
 import taskService from '../../../../lib/api/taskService';
 import { fetchActivityTimeline, fetchDealComments, addDealComment } from '../../../../lib/api/crmActivityService';
-import CallPanel from '../../../../components/CallPanel'; // G17
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
-import CalendarPanel from '../../../../components/CalendarPanel'; // G9
 import { MeetingsEmbedList } from '@webfudge/ui';
 import meetingService from '../../../../lib/api/meetingService';
 import {
@@ -2112,11 +2110,6 @@ export default function DealDetailPage() {
 
               {/* Right: Activity + Chat panel */}
               <div className="lg:col-span-3">
-                <div className="mb-6">
-                  <CallPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
-                  <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} onOpen={() => setDetailTab('whatsapp')} />
-                  <CalendarPanel dealId={deal?.id ?? id} />
-                </div>
                 <EntityActivityPanel
                   entityType="deal"
                   entityId={deal?.id ?? id}
@@ -2134,6 +2127,7 @@ export default function DealDetailPage() {
                           addDealComment({ dealId: entityId, comment, attachments })
                       : null
                   }
+                  hideChat
                   fetchMentionUsers={fetchChatMentionUsers}
                   {...entityChatMediaProps}
                 />
