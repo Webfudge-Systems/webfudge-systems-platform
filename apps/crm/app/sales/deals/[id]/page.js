@@ -1164,7 +1164,6 @@ export default function DealDetailPage() {
       { key: 'overview', label: 'Overview' },
       { key: 'contacts', label: 'Contacts', badge: dealLinkedContacts.length || undefined },
       { key: 'meetings', label: 'Meetings', badge: dealMeetingsCount || undefined },
-      { key: 'products', label: 'Products' },
       { key: 'documents', label: 'Documents' },
       { key: 'activities', label: 'Activities' },
       ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
@@ -2057,16 +2056,6 @@ export default function DealDetailPage() {
                 scheduleHref={`/meetings/new?deal=${id}`}
                 emptyTitle="No meetings for this deal"
                 entityLabel="this deal"
-              />
-            </Card>
-          )}
-
-          {detailTab === 'products' && (
-            <Card variant="elevated" className="rounded-xl p-10">
-              <EmptyState
-                icon={Briefcase}
-                title="Coming soon"
-                description="Product line items for this deal will be connected in a future update."
               />
             </Card>
           )}
