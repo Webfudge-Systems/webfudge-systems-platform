@@ -14,6 +14,7 @@ import {
   Users,
   Briefcase,
   CheckCircle2,
+  UserCheck,
   User,
   Activity,
   FileText,
@@ -2537,61 +2538,53 @@ export default function LeadCompanyDetailPage() {
           <Modal
             isOpen={convertModalOpen}
             onClose={() => { if (!converting) { setConvertModalOpen(false); setConvertError(''); } }}
-            title="Convert to Client Account"
+            title="Convert to client"
+            description={name}
+            icon={UserCheck}
             size="md"
             closeOnBackdrop={!converting}
           >
             <div className="space-y-5">
-              <p className="text-sm text-ink-2">
-                Convert{' '}
-                <span className="font-semibold text-ink">{name}</span> to a client account?
-              </p>
-              <div className="rounded-xl border border-accent-soft bg-accent-soft/60 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
-                  This will:
+              <div className="rounded-ctl bg-canvas p-4">
+                <p className="text-sm font-semibold text-ink">{name}</p>
+                <p className="mt-0.5 text-xs text-ink-2">
+                  {[lead?.industry, lead?.email].filter(Boolean).join(' · ') || 'No industry or email saved yet'}
                 </p>
-                <ul className="space-y-1 text-sm text-orange-900">
-                  <li>• Convert now creates the client from the saved details</li>
-                  <li>• Add details first opens Add Client, prefilled, and marks the lead Converted when you save</li>
-                  <li>• Link contacts and keep deal/activity history</li>
-                  <li>• Enable client-specific features and billing</li>
+              </div>
+              <div>
+                <p className="mb-2 text-sm font-semibold text-ink">What happens next</p>
+                <ul className="space-y-2 text-sm text-ink-2">
+                  {[
+                    'Convert now creates the client from the saved details',
+                    'Add details first opens Add Client, filled in from this lead',
+                    'Contacts stay linked, and deal and activity history is kept',
+                    'The lead is marked Converted once the client exists',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
+                      {line}
+                    </li>
+                  ))}
                 </ul>
               </div>
-              {convertError ? (
-                <p className="text-sm text-rose-ink text-center" role="alert">
-                  {convertError}
-                </p>
-              ) : null}
-              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+              {convertError ? <Modal.Callout tone="danger">{convertError}</Modal.Callout> : null}
+              <Modal.Footer>
                 <Button
                   type="button"
-                  variant="muted"
+                  variant="outline"
+                  rounded="pill"
                   disabled={converting}
                   onClick={() => { setConvertModalOpen(false); setConvertError(''); }}
-                  className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
                 >
                   Cancel
                 </Button>
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    rounded="pill"
-                    disabled={converting}
-                    onClick={handleConvertToClient}
-                  >
-                    Add details first
-                  </Button>
-                  <Button
-                    type="button"
-                    rounded="pill"
-                    loading={converting}
-                    onClick={handleConvertNow}
-                  >
-                    Convert now
-                  </Button>
-                </div>
-              </div>
+                <Button type="button" variant="outline" rounded="pill" disabled={converting} onClick={handleConvertToClient}>
+                  Add details first
+                </Button>
+                <Button type="button" rounded="pill" loading={converting} onClick={handleConvertNow}>
+                  Convert now
+                </Button>
+              </Modal.Footer>
             </div>
           </Modal>
 

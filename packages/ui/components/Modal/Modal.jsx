@@ -1,9 +1,10 @@
 'use client'
 
 import { clsx } from 'clsx'
-import { ChevronLeft, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { AlertTriangle, CheckCircle2, ChevronLeft, Info, X, XCircle } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { usePresence } from '../../hooks/useMotion'
+import { NexaOrb } from '../FudgeAssistant/NexaOrb'
 
 /** Opens with a soft pop and closes with a quick fade; while closing it keeps showing what was last open. */
 export function Modal(props) {
@@ -20,6 +21,8 @@ function ModalView({
   onClose,
   title,
   subtitle,
+  description,
+  icon: Icon,
   children,
   size = 'md',
   className,
@@ -30,6 +33,15 @@ function ModalView({
   onBack,
   ...props
 }) {
+  const subtitleText = description ?? subtitle
+  const uid = useId()
+  const titleId = `modal-title-${uid}`
+  const descId = `modal-desc-${uid}`
+  const panelRef = useRef(null)
+  const bodyRef = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+  const lastFocus = useRef(null)
+
   const sizes = {
     sm: 'max-w-md',
     md: 'max-w-lg',
@@ -47,6 +59,44 @@ function ModalView({
 
     return () => {
       document.body.style.overflow = 'unset'
+    }
+  }, [isOpen, leaving])
+
+  // Esc closes, Tab stays inside the dialog, and focus returns to what opened it.
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === 'Escape' && closeOnBackdrop) {
+        e.stopPropagation()
+        onClose?.()
+        return
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return
+      const items = panelRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    },
+    [closeOnBackdrop, onClose]
+  )
+
+  useEffect(() => {
+    if (!isOpen || leaving) return undefined
+    lastFocus.current = document.activeElement
+    const t = setTimeout(() => {
+      if (panelRef.current && !panelRef.current.contains(document.activeElement)) panelRef.current.focus()
+    }, 0)
+    return () => {
+      clearTimeout(t)
+      lastFocus.current?.focus?.()
     }
   }, [isOpen, leaving])
 
@@ -125,15 +175,25 @@ function ModalView({
     )
   }
 
+  const tone = {
+    default: 'bg-accent-soft text-accent',
+    accent: 'bg-accent-soft text-accent',
+    danger: 'bg-rose-soft text-rose-ink',
+    ai: 'bg-canvas text-accent',
+  }[variant] || 'bg-accent-soft text-accent'
+  const hasIcon = Boolean(Icon) || variant === 'ai'
+
   return (
     <div
       className={clsx(
-        'fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 sm:p-6',
+        'fixed inset-0 z-50 flex items-end justify-center overflow-hidden sm:items-center sm:p-6',
         leaving && 'fudge-leave'
       )}
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? 'modal-title' : undefined}
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={subtitleText ? descId : undefined}
+      onKeyDown={handleKeyDown}
     >
       {/* Backdrop */}
       <div
@@ -142,69 +202,63 @@ function ModalView({
         aria-hidden="true"
       />
 
-      {/* Panel */}
+      {/* Panel: a centred card on desktop, a bottom sheet on phones */}
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={clsx(
-          'fudge-pop relative flex w-full max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-card',
-          'bg-canvas shadow-[0_24px_64px_-16px_rgba(21,20,15,0.25)]',
+          'fudge-pop relative flex w-full max-h-[92vh] flex-col overflow-hidden outline-none sm:max-h-[calc(100vh-2rem)]',
+          'rounded-t-card bg-white shadow-[0_24px_64px_-16px_rgba(21,20,15,0.3)] sm:rounded-card',
           sizes[size],
           className
         )}
         {...props}
       >
+        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
         {(title || showCloseButton) && (
           <div
             className={clsx(
-              'flex shrink-0 items-start gap-4 px-8 pt-8 pb-5 border-b',
-              'border-line',
+              'flex shrink-0 items-start gap-4 px-6 pt-5 pb-4 sm:pt-6',
+              scrolled && 'border-b border-line',
               title ? 'justify-between' : 'justify-end'
             )}
           >
             {title && (
-              <div className="min-w-0 pr-2">
-                <h3
-                  id="modal-title"
-                  className={clsx(
-                    'text-2xl font-semibold tracking-tight leading-tight',
-                    'text-ink'
-                  )}
-                >
-                  {title}
-                </h3>
-                {subtitle ? (
-                  <p
-                    className={clsx(
-                      'mt-1.5 text-sm',
-                      'text-ink-2'
-                    )}
-                  >
-                    {subtitle}
-                  </p>
+              <div className="flex min-w-0 items-start gap-3 pr-2">
+                {hasIcon ? (
+                  <span className={clsx('grid h-10 w-10 shrink-0 place-items-center rounded-ctl', tone)}>
+                    {variant === 'ai' ? <NexaOrb size="sm" /> : <Icon className="h-5 w-5" aria-hidden />}
+                  </span>
                 ) : null}
+                <div className="min-w-0">
+                  <h3 id={titleId} className="text-xl font-semibold leading-tight tracking-tight text-ink">
+                    {title}
+                  </h3>
+                  {subtitleText ? (
+                    <p id={descId} className="mt-1 text-sm text-ink-2">
+                      {subtitleText}
+                    </p>
+                  ) : null}
+                </div>
               </div>
             )}
             {showCloseButton && (
               <button
                 type="button"
                 onClick={onClose}
-                className={clsx(
-                  'shrink-0 p-2 rounded-full transition-colors',
-                  'text-ink-2 hover:text-ink bg-white hover:bg-canvas-2',
-                  title ? '-mr-1 -mt-0.5' : '-mr-1'
-                )}
+                className="-mr-1 shrink-0 rounded-full p-2 text-ink-2 transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
                 aria-label="Close dialog"
               >
-                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden />
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               </button>
             )}
           </div>
         )}
 
         <div
-          className={clsx(
-            'min-h-0 flex-1 overflow-y-auto px-8 pb-8 pt-6',
-            contentClassName
-          )}
+          ref={bodyRef}
+          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 2)}
+          className={clsx('min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-2', contentClassName)}
         >
           {children}
         </div>
@@ -212,5 +266,40 @@ function ModalView({
     </div>
   )
 }
+
+/** Tinted action bar for the bottom of a modal body: secondary on the left of the primary, right-aligned. */
+function ModalFooter({ className, children }) {
+  return (
+    <div
+      className={clsx(
+        '-mx-6 -mb-6 mt-6 flex flex-col-reverse gap-3 bg-canvas px-6 py-4 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto',
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+const CALLOUT_TONES = {
+  info: { box: 'bg-sky-soft text-sky-ink', icon: Info },
+  success: { box: 'bg-sage text-sage-ink', icon: CheckCircle2 },
+  warning: { box: 'bg-sand-soft text-sand-ink', icon: AlertTriangle },
+  danger: { box: 'bg-rose-soft text-rose-ink', icon: XCircle },
+}
+
+/** One note inside a modal. Normal weight text, a small icon, one tone. */
+function ModalCallout({ tone = 'info', className, children }) {
+  const { box, icon: ToneIcon } = CALLOUT_TONES[tone] || CALLOUT_TONES.info
+  return (
+    <div className={clsx('flex items-start gap-2.5 rounded-ctl px-3.5 py-3 text-sm', box, className)} role="note">
+      <ToneIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <div className="min-w-0">{children}</div>
+    </div>
+  )
+}
+
+Modal.Footer = ModalFooter
+Modal.Callout = ModalCallout
 
 export default Modal
