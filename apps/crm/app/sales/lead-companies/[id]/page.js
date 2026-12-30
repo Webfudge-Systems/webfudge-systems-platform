@@ -37,6 +37,7 @@ import {
   Badge,
   Avatar,
   TabsWithActions,
+  SegmentedControl,
   IS_SAAS_PLATFORM,
   EmptyState,
   Table,
@@ -302,6 +303,7 @@ export default function LeadCompanyDetailPage() {
   const [linkedContacts, setLinkedContacts] = useState([]);
   const [contactsLoading, setContactsLoading] = useState(true);
   const [detailTab, setDetailTab] = useState('overview');
+  const [commTab, setCommTab] = useState('email');
   const [editingCompanyInfo, setEditingCompanyInfo] = useState(false);
   const [companyInfoDraft, setCompanyInfoDraft] = useState(null);
   const [savingCompanyInfo, setSavingCompanyInfo] = useState(false);
@@ -630,45 +632,6 @@ export default function LeadCompanyDetailPage() {
     const parts = [lead.city, lead.state, lead.country].filter(Boolean);
     return parts.length ? parts.join(', ') : '';
   }, [lead]);
-
-  const healthPercent = useMemo(() => {
-    if (!lead) return 0;
-    const h = lead.healthScore ?? lead.score ?? 0;
-    const n = Number(h);
-    if (Number.isNaN(n)) return 0;
-    return Math.min(100, Math.max(0, n));
-  }, [lead]);
-
-  const healthVisual = useMemo(() => {
-    const p = healthPercent;
-    if (p >= 80)
-      return {
-        barClass: 'bg-emerald-500',
-        accentClass: 'text-sage-ink',
-        chipClass: 'bg-sage text-sage-ink ring-sage',
-        summary: 'Strong engagement',
-      };
-    if (p >= 60)
-      return {
-        barClass: 'bg-lime-500',
-        accentClass: 'text-lime-700',
-        chipClass: 'bg-lime-50 text-lime-900 ring-lime-200',
-        summary: 'On track',
-      };
-    if (p >= 40)
-      return {
-        barClass: 'bg-amber-500',
-        accentClass: 'text-sand-ink',
-        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
-        summary: 'Needs attention',
-      };
-    return {
-      barClass: 'bg-red-500',
-      accentClass: 'text-rose-ink',
-      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
-      summary: 'At risk',
-    };
-  }, [healthPercent]);
 
   const activityCount = crmTimelineTotal;
 
@@ -1848,39 +1811,6 @@ export default function LeadCompanyDetailPage() {
                   excludeId={lead?.id}
                   allowMerge={canManageCRM('leads')}
                 />
-                <EnrichmentCard
-                  lead={lead}
-                  canEdit={canEditLeadCompany}
-                  onApplied={async () => {
-                    const r = await leadCompanyService.getOne(id);
-                    if (r?.data) setLead(r.data);
-                  }}
-                />
-                <AiCaptureCard
-                  subjectType="lead_company"
-                  subjectId={lead?.id}
-                  canEdit={canEditLeadCompany}
-                  onApplied={async () => {
-                    const r = await leadCompanyService.getOne(id);
-                    if (r?.data) setLead(r.data);
-                  }}
-                />
-                <CustomFieldsCard
-                  entity="lead"
-                  values={lead?.customFields}
-                  canEdit={canEditLeadCompany}
-                  onSave={async (customFields) => {
-                    const res = await leadCompanyService.update(id, { customFields });
-                    setLead((prev) => (prev ? { ...prev, customFields: res?.data?.customFields ?? customFields } : prev));
-                  }}
-                />
-                <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
-                <LeadSdrPanel leadId={lead?.id} canEdit={canEditLeadCompany} />
-                <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
-                <CalendarPanel leadId={lead?.id} />
-                <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
-                <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} onOpen={() => setDetailTab('whatsapp')} />
-
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6">
                     <h2 className="text-xl font-semibold text-ink">Contact information</h2>
@@ -2011,6 +1941,34 @@ export default function LeadCompanyDetailPage() {
                     </>
                   )}
                 </Card>
+                <SegmentedControl
+                  aria-label="Communication"
+                  value={commTab}
+                  onChange={setCommTab}
+                  options={[
+                    { value: 'email', label: 'Email' },
+                    { value: 'calls', label: 'Calls' },
+                    { value: 'whatsapp', label: 'WhatsApp' },
+                  ]}
+                />
+                {commTab === 'email' && (
+                  <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
+                )}
+                {commTab === 'calls' && (
+                  <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
+                )}
+                {commTab === 'whatsapp' && (
+                  <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} onOpen={() => setDetailTab('whatsapp')} />
+                )}
+                <CustomFieldsCard
+                  entity="lead"
+                  values={lead?.customFields}
+                  canEdit={canEditLeadCompany}
+                  onSave={async (customFields) => {
+                    const res = await leadCompanyService.update(id, { customFields });
+                    setLead((prev) => (prev ? { ...prev, customFields: res?.data?.customFields ?? customFields } : prev));
+                  }}
+                />
               </div>
 
               <div className="space-y-4">
@@ -2049,57 +2007,8 @@ export default function LeadCompanyDetailPage() {
                 <LeadScoreCard lead={lead} onUpdated={(patch) => setLead((prev) => (prev ? { ...prev, ...patch } : prev))} />
 
                 <Card variant="elevated" className="rounded-xl">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-ink">Lead Health</h2>
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${healthVisual.chipClass}`}
-                    >
-                      {healthVisual.summary}
-                    </span>
-                  </div>
-
-                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-                      <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
-                          Health score
-                        </p>
-                        <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${healthVisual.accentClass}`}
-                        >
-                          <span className="text-3xl font-bold tabular-nums leading-none">
-                            {healthPercent}%
-                          </span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
-                            Score
-                          </span>
-                        </div>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
-                          Health score
-                        </p>
-                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
-                          Derived from the health score stored on this lead.
-                        </p>
-                        <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
-                          role="progressbar"
-                          aria-valuenow={healthPercent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label="Health score"
-                        >
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ease-out ${healthVisual.barClass}`}
-                            style={{ width: `${healthPercent}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 space-y-5">
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
+                  <div className="space-y-5">
                     <div>
                       <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
                         <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
@@ -2162,6 +2071,26 @@ export default function LeadCompanyDetailPage() {
                     </div>
                   </div>
                 </Card>
+                <AiCaptureCard
+                  subjectType="lead_company"
+                  subjectId={lead?.id}
+                  canEdit={canEditLeadCompany}
+                  onApplied={async () => {
+                    const r = await leadCompanyService.getOne(id);
+                    if (r?.data) setLead(r.data);
+                  }}
+                />
+                <EnrichmentCard
+                  lead={lead}
+                  canEdit={canEditLeadCompany}
+                  onApplied={async () => {
+                    const r = await leadCompanyService.getOne(id);
+                    if (r?.data) setLead(r.data);
+                  }}
+                />
+                <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
+                <CalendarPanel leadId={lead?.id} />
+                <LeadSdrPanel leadId={lead?.id} canEdit={canEditLeadCompany} />
               </div>
             </div>
           )}

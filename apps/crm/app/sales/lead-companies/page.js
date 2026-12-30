@@ -141,7 +141,6 @@ const DEFAULT_COLUMN_WIDTHS = {
   twitter: 120,
   score: 90,
   aiScore: 110,
-  healthScore: 100,
   notes: 180,
   organization: 160,
   actions: 220,
@@ -184,7 +183,6 @@ const TOGGLEABLE_COLUMNS = [
   { key: 'twitter', label: 'Twitter / X' },
   { key: 'score', label: 'Score' },
   { key: 'aiScore', label: 'AI score' },
-  { key: 'healthScore', label: 'Health score' },
   { key: 'notes', label: 'Notes' },
   { key: 'organization', label: 'Organization' },
 ];
@@ -1335,14 +1333,6 @@ export default function LeadCompaniesPage() {
         visibilityKey: 'aiScore',
         label: 'AI SCORE',
         render: (_, company) => <LeadScoreBadge lead={company} />,
-      },
-      {
-        key: 'healthScore',
-        visibilityKey: 'healthScore',
-        label: 'HEALTH',
-        render: (_, company) => (
-          <span className="text-sm text-ink tabular-nums">{company.healthScore != null ? company.healthScore : '—'}</span>
-        ),
       },
       {
         key: 'notes',
