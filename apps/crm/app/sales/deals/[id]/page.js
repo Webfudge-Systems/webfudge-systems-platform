@@ -39,6 +39,7 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
+  IS_SAAS_PLATFORM,
   EmptyState,
   Input,
   Select,
@@ -1166,6 +1167,7 @@ export default function DealDetailPage() {
       { key: 'products', label: 'Products' },
       { key: 'documents', label: 'Documents' },
       { key: 'activities', label: 'Activities' },
+      ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
     ],
     [dealLinkedContacts.length, dealMeetingsCount]
   );
@@ -1293,6 +1295,8 @@ export default function DealDetailPage() {
           </div>
 
           <TabsWithActions variant="pill" tabs={detailTabs} activeTab={detailTab} onTabChange={setDetailTab} />
+
+          {detailTab === 'whatsapp' && <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />}
 
           {detailTab === 'overview' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -2121,7 +2125,7 @@ export default function DealDetailPage() {
               <div className="lg:col-span-3">
                 <div className="mb-6">
                   <CallPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
-                  <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
+                  <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} onOpen={() => setDetailTab('whatsapp')} />
                   <CalendarPanel dealId={deal?.id ?? id} />
                 </div>
                 <EntityActivityPanel

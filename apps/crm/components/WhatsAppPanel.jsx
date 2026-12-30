@@ -7,6 +7,7 @@ import whatsappService, { errorCode, errorMessage } from '../lib/api/whatsappSer
 
 const inputClass =
   'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
+const bodyOf = (m) => m.body || (m.type === 'template' ? `Template: ${m.template?.name || m.template?.id || ''}` : m.media ? `[${m.media.kind || m.type}] ${m.media.filename || ''}` : `[${m.type}]`);
 const when = (v) => (v ? new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const STATUS = { queued: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed' };
 const CONSENT_TEXT = {
@@ -22,7 +23,7 @@ const EMPTY_STATE = {
 
 function Bubble({ m }) {
   const out = m.direction === 'outbound';
-  const text = m.body || (m.type === 'template' ? `Template: ${m.template?.name || m.template?.id || ''}` : m.media ? `[${m.media.kind || m.type}] ${m.media.filename || ''}` : `[${m.type}]`);
+  const text = bodyOf(m);
   return (
     <li className={`flex ${out ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${out ? 'bg-sand-soft text-ink' : 'bg-canvas text-ink'}`}>
@@ -44,8 +45,11 @@ function Bubble({ m }) {
 /**
  * G8: the WhatsApp chat of a lead, contact or deal, with reply, template (outside the 24h window) and attachment link.
  * SaaS only. Pass the record it sits on. Replies go through Fudge Connect, so consent and the 24h window are enforced there.
+ * With `onOpen` it is the small card on the overview (last message and a button to the WhatsApp tab);
+ * without it, the full-height chat shown in that tab.
  */
-export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, label = 'this record' }) {
+export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, label = 'this record', onOpen }) {
+  const full = !onOpen;
   const target = dealId ? { dealId } : contactId ? { contactId } : { leadCompanyId: leadId };
   const recordKey = dealId ? `d${dealId}` : contactId ? `c${contactId}` : `l${leadId}`;
   const [data, setData] = useState(null);
@@ -57,6 +61,7 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const listRef = useRef(null);
+  const cardRef = useRef(null);
   const enabled = IS_SAAS_PLATFORM && Boolean(leadId || contactId || dealId);
 
   const load = useCallback(async () => {
@@ -80,6 +85,11 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [data?.messages?.length]);
+
+  // Opened from the card far down the overview: bring the chat into view.
+  useEffect(() => {
+    if (full) cardRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [full]);
 
   if (!enabled) return null;
 
@@ -119,9 +129,12 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
     submit({ type: 'template', template: { id: tpl.id.trim(), name: tpl.name.trim() || undefined, params: tpl.params.split(',').map((p) => p.trim()).filter(Boolean) } });
   };
 
+  const last = data?.messages?.[data.messages.length - 1];
+
   return (
-    <Card variant="elevated" className="mb-6 rounded-card">
-      <div className="mb-4 flex items-start justify-between gap-3">
+    <div ref={cardRef} className={full ? '' : 'mb-6'}>
+    <Card variant="elevated" className={full ? 'flex h-[calc(100vh-13rem)] min-h-[520px] flex-col rounded-card' : 'rounded-card'}>
+      <div className={`flex items-start justify-between gap-3 ${full ? 'mb-4 border-b border-line pb-4' : 'mb-4'}`}>
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
             <MessageCircle className="h-5 w-5 text-sage-ink" aria-hidden /> WhatsApp
@@ -131,21 +144,32 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
           </p>
         </div>
         {ready ? (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${windowOpen ? 'bg-sage text-sage-ink' : 'bg-sand-soft text-sand-ink'}`}>
+          <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${windowOpen ? 'bg-sage text-sage-ink' : 'bg-sand-soft text-sand-ink'}`}>
             {windowOpen ? '24h window open' : 'Template only'}
           </span>
         ) : null}
       </div>
       {loadError ? <p className="mb-3 text-sm text-rose-ink" role="alert">{loadError}</p> : null}
       {data && !ready ? <p className="text-sm text-ink-2">{EMPTY_STATE[data.state] || 'WhatsApp is not available for this record.'}</p> : null}
-      {ready ? (
+      {!full ? (
+        <>
+          {ready ? (
+            <p className="truncate text-sm text-ink-2">
+              {last ? `${last.direction === 'outbound' ? 'You' : 'Them'}: ${bodyOf(last)} \u00b7 ${when(last.sentAt || last.createdAt)}` : 'No messages yet.'}
+            </p>
+          ) : null}
+          <Button type="button" className="mt-3" onClick={onOpen}>
+            <MessageCircle className="mr-1 h-4 w-4" aria-hidden /> Open chat
+          </Button>
+        </>
+      ) : ready ? (
         <>
           {data.messages.length ? (
-            <ul ref={listRef} className="mb-4 max-h-96 space-y-2 overflow-y-auto pr-1" aria-label="WhatsApp messages">
+            <ul ref={listRef} className="mb-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1" aria-label="WhatsApp messages">
               {data.messages.map((m) => <Bubble key={m.id} m={m} />)}
             </ul>
           ) : (
-            <p className="mb-4 text-sm text-ink-2">No messages yet. The first message to a customer must be an approved template.</p>
+            <p className="mb-4 flex flex-1 items-center justify-center text-center text-sm text-ink-2">No messages yet. The first message to a customer must be an approved template.</p>
           )}
           {consent && !consent.canFreeForm ? <p className="mb-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{CONSENT_TEXT[consent.reason] || CONSENT_TEXT.opted_out}</p> : null}
           {consent && consent.canFreeForm && !consent.canTemplate ? <p className="mb-3 rounded-lg bg-sand-soft px-3 py-2 text-sm text-sand-ink">{CONSENT_TEXT.no_opt_in}</p> : null}
@@ -192,5 +216,6 @@ export default function WhatsAppPanel({ leadId, contactId, dealId, canEdit, labe
         </>
       ) : null}
     </Card>
+    </div>
   );
 }

@@ -31,6 +31,7 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
+  IS_SAAS_PLATFORM,
   Input,
   Textarea,
   ActivitiesTimeline,
@@ -589,6 +590,7 @@ export default function ContactDetailPage() {
   const detailTabs = [
     { key: 'overview', label: 'Overview' },
     { key: 'activities', label: 'Activities' },
+    ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
     { key: 'details', label: 'Details' },
   ];
 
@@ -666,6 +668,8 @@ export default function ContactDetailPage() {
           </div>
 
           <TabsWithActions variant="pill" tabs={detailTabs} activeTab={detailTab} onTabChange={setDetailTab} />
+
+          {detailTab === 'whatsapp' && <WhatsAppPanel contactId={contact?.id ?? id} canEdit={canEditContact} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} />}
 
           {detailTab === 'overview' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -1297,7 +1301,7 @@ export default function ContactDetailPage() {
               <div className="lg:col-span-3">
                 <div className="mb-6">
                   <CallPanel contactId={contact?.id ?? id} canEdit={canEditContact} doNotCall={contact?.doNotCall} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} />
-                  <WhatsAppPanel contactId={contact?.id ?? id} canEdit={canEditContact} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} />
+                  <WhatsAppPanel contactId={contact?.id ?? id} canEdit={canEditContact} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} onOpen={() => setDetailTab('whatsapp')} />
                 </div>
                 <EntityActivityPanel
                   entityType="contact"

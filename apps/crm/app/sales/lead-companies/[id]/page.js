@@ -36,6 +36,7 @@ import {
   Badge,
   Avatar,
   TabsWithActions,
+  IS_SAAS_PLATFORM,
   EmptyState,
   Table,
   Input,
@@ -1440,6 +1441,7 @@ export default function LeadCompanyDetailPage() {
     { key: 'overview', label: 'Overview' },
     { key: 'contacts', label: 'Contacts', badge: contactsCount || undefined },
     { key: 'activities', label: 'Activities' },
+    ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
     { key: 'deals', label: 'Deals', badge: linkedDeals.length || undefined },
     { key: 'proposals', label: 'Proposals', badge: linkedProposals.length || undefined },
     { key: 'meetings', label: 'Meetings', badge: meetingsCount || undefined },
@@ -1522,6 +1524,8 @@ export default function LeadCompanyDetailPage() {
             activeTab={detailTab}
             onTabChange={setDetailTab}
           />
+
+          {detailTab === 'whatsapp' && <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />}
 
           {detailTab === 'overview' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1844,7 +1848,7 @@ export default function LeadCompanyDetailPage() {
                 <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
                 <CalendarPanel leadId={lead?.id} />
                 <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
-                <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />
+                <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} onOpen={() => setDetailTab('whatsapp')} />
 
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6">
