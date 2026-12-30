@@ -10,6 +10,7 @@ import {
   Badge,
   Modal,
   FormSectionCard,
+  SegmentedControl,
   useIndustrySelectOptions,
   buildUserSelectOptions,
   LEAD_STATUS_OPTIONS,
@@ -52,6 +53,19 @@ export default function AddLeadCompanyPage() {
   const { options: industrySelectOptions, onIndustrySaved } = useIndustrySelectOptions({
     fetchStoredIndustries: fetchStoredIndustriesForCrm,
   });
+  // Quick mode is a view over the same form: hidden fields stay mounted, keep their values and never block submit.
+  const [mode, setMode] = useState('detailed');
+  const quick = mode === 'quick';
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('crm:lead-form-mode');
+      if (saved === 'quick' || saved === 'detailed') setMode(saved);
+    } catch (_) { /* storage unavailable */ }
+  }, []);
+  const changeMode = (next) => {
+    setMode(next);
+    try { window.localStorage.setItem('crm:lead-form-mode', next); } catch (_) { /* ignore */ }
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [autoAssign, setAutoAssign] = useState(false);
   const [errors, setErrors] = useState({});
@@ -463,6 +477,18 @@ export default function AddLeadCompanyPage() {
             </div>
           )}
 
+          <div className="flex justify-end">
+            <SegmentedControl
+              aria-label="Form detail"
+              value={mode}
+              onChange={changeMode}
+              options={[
+                { value: 'detailed', label: 'Detailed' },
+                { value: 'quick', label: 'Quick' },
+              ]}
+            />
+          </div>
+
           {/* Company Information */}
           <FormSectionCard
             icon={Building2}
@@ -504,7 +530,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Select
                   label="Company Type"
                   value={companyData.type}
@@ -515,7 +541,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <GstinAutofill
                   value={companyData.gstin}
                   onChange={(v) => handleCompanyChange('gstin', v)}
@@ -523,7 +549,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="Website"
                   type="url"
@@ -555,7 +581,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div className="lg:col-span-2">
+              <div className={`lg:col-span-2 ${quick ? 'hidden' : ''}`}>
                 <Input
                   label="Address"
                   value={companyData.address}
@@ -564,7 +590,7 @@ export default function AddLeadCompanyPage() {
                   icon={MapPin}
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="City"
                   value={companyData.city}
@@ -572,7 +598,7 @@ export default function AddLeadCompanyPage() {
                   placeholder="City"
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="State/Province"
                   value={companyData.state}
@@ -580,7 +606,7 @@ export default function AddLeadCompanyPage() {
                   placeholder="State or Province"
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="Country"
                   value={companyData.country}
@@ -588,7 +614,7 @@ export default function AddLeadCompanyPage() {
                   placeholder="Country"
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="ZIP/Postal Code"
                   value={companyData.zipCode}
@@ -597,7 +623,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Select
                   label="Company Size"
                   value={companyData.employees}
@@ -606,7 +632,7 @@ export default function AddLeadCompanyPage() {
                   placeholder="Select company size"
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="Founded Year"
                   type="number"
@@ -630,7 +656,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="LinkedIn"
                   value={companyData.linkedIn}
@@ -638,7 +664,7 @@ export default function AddLeadCompanyPage() {
                   placeholder="https://linkedin.com/company/..."
                 />
               </div>
-              <div>
+              <div className={`${quick ? 'hidden' : ''}`}>
                 <Input
                   label="Twitter"
                   value={companyData.twitter}
@@ -665,7 +691,7 @@ export default function AddLeadCompanyPage() {
                 />
               </div>
 
-              <div className="lg:col-span-3">
+              <div className={`lg:col-span-3 ${quick ? 'hidden' : ''}`}>
                 <Textarea
                   label="Company Description"
                   value={companyData.description}
@@ -674,7 +700,7 @@ export default function AddLeadCompanyPage() {
                   rows={3}
                 />
               </div>
-              <div className="lg:col-span-3">
+              <div className={`lg:col-span-3 ${quick ? 'hidden' : ''}`}>
                 <Textarea
                   label="Notes"
                   value={companyData.notes}
@@ -793,7 +819,7 @@ export default function AddLeadCompanyPage() {
                         icon={Phone}
                       />
                     </div>
-                    <div>
+                    <div className={`${quick ? 'hidden' : ''}`}>
                       <Input
                         label="Job Title"
                         value={contact.jobTitle}
@@ -803,7 +829,7 @@ export default function AddLeadCompanyPage() {
                         placeholder="CEO, Manager, etc."
                       />
                     </div>
-                    <div>
+                    <div className={`${quick ? 'hidden' : ''}`}>
                       <Input
                         label="Department"
                         value={contact.department}
@@ -813,7 +839,7 @@ export default function AddLeadCompanyPage() {
                         placeholder="Sales, Marketing, IT, etc."
                       />
                     </div>
-                    <div>
+                    <div className={`${quick ? 'hidden' : ''}`}>
                       <Input
                         label="LinkedIn URL"
                         type="url"
@@ -825,7 +851,7 @@ export default function AddLeadCompanyPage() {
                         icon={Linkedin}
                       />
                     </div>
-                    <div className="md:col-span-2 lg:col-span-1">
+                    <div className={`md:col-span-2 lg:col-span-1 ${quick ? 'hidden' : ''}`}>
                       <Select
                         label="Contact Role"
                         value={contact.role}
@@ -840,6 +866,7 @@ export default function AddLeadCompanyPage() {
           </FormSectionCard>
 
           {/* Lead Status */}
+          <div className={quick ? 'hidden' : ''}>
           <FormSectionCard
             icon={Calendar}
             title="Lead Status"
@@ -875,6 +902,7 @@ export default function AddLeadCompanyPage() {
               </div>
             </div>
           </FormSectionCard>
+          </div>
 
           {errors.submit && (
             <div className="rounded-xl bg-rose-soft border border-rose-soft p-4 flex items-center gap-3">
