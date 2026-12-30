@@ -130,12 +130,6 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
           populate: ['leadCompany', 'clientAccount', 'contact', 'assignedTo'],
         });
       }
-      try {
-        const { seedDealTasks } = require('../../../utils/deal-task-seed');
-        await seedDealTasks(strapi, forLog, ctx.state.orgId);
-      } catch (seedErr) {
-        strapi.log.warn('[deal.create] seedDealTasks:', seedErr?.message || seedErr);
-      }
       await logCrmActivity(strapi, {
         organizationId: ctx.state.orgId,
         actorUserId: ctx.state.user?.id,

@@ -1749,7 +1749,14 @@ export default function DealDetailPage() {
                         ) : null}
                       </>
                     ) : (
-                      <p className="text-sm text-ink-2">No primary contact linked.</p>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-ink-2">No primary contact linked.</p>
+                        {canEditDeal ? (
+                          <Button variant="outline" size="sm" rounded="pill" onClick={openDealAddContactModal}>
+                            Link contact
+                          </Button>
+                        ) : null}
+                      </div>
                     )}
                   </Card>
                 </div>
@@ -1909,7 +1916,7 @@ export default function DealDetailPage() {
                     <div>
                       <h2 className="text-lg font-semibold text-ink">Next steps</h2>
                       <p className="mt-1 text-sm text-ink-2">
-                        Tasks linked to this deal and company when the deal was created.
+                        Tasks linked to this deal.
                       </p>
                     </div>
                     <Link
@@ -1924,8 +1931,9 @@ export default function DealDetailPage() {
                   ) : sortedDealTasks.length === 0 ? (
                     <EmptyState
                       icon={Clock}
-                      title="No tasks yet"
-                      description="Tasks are created automatically when a new deal is saved. Older deals may not have them—create tasks from My tasks if needed."
+                      title="No tasks for this deal"
+                      description="Add a task to plan the next step."
+                      action={<Button as="a" href="/clients/tasks" size="sm" rounded="pill">Add task</Button>}
                     />
                   ) : (
                     <ul className="divide-y divide-line" role="list">
