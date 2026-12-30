@@ -1,4 +1,4 @@
-# Fudge AI assistant, step 1: read-only chat
+# Fudge Nexa assistant, step 1: read-only chat
 
 Status: draft for review. SaaS only. Builds on the P5 platform in `docs/AI_PLATFORM.md`.
 
@@ -47,7 +47,7 @@ automations, AI steps inside Connect templates, answers that join data across ap
   `NEXT_PUBLIC_PLATFORM_MODE=saas` and AI is enabled. On a plan with no AI credits (Free) it opens an upgrade prompt instead of a chat.
 - It opens a right-hand panel (not a modal): message list, a single input, send button, a new-chat
   button, and a past-chats list.
-- The assistant name is one constant (`ASSISTANT_NAME`, default "Fudge AI") so it can be renamed
+- The assistant name is one constant (`ASSISTANT_NAME`, default "Fudge Nexa") so it can be renamed
   later without code changes elsewhere.
 - Each answer shows small "Used: Leads, Deals" chips so users see where the data came from.
 - A footer line shows the meter, for example "12 of 50 messages left today". When a limit is hit
@@ -226,14 +226,14 @@ Done when:
 - All of the above pass, plus the existing AI tests.
 - With `AI_ENABLED=true` and a real `ANTHROPIC_API_KEY` on a staging backend, the four example
   questions in section 1 return correct numbers checked against the app screens. This is the
-  first real-model run of any Fudge AI feature, so budget time for prompt tuning.
+  first real-model run of any Fudge Nexa feature, so budget time for prompt tuning.
 - CRM, PM, Invoice and one other app build and show the launcher only in SaaS mode.
 - `docs/AI_PLATFORM.md` gets a short "Assistant" section linking here.
 
 ## 11. Decisions (confirmed 2026-12-25)
 
 1. **Name.** A persona name, to be supplied by the product owner. Until then the constant
-   `ASSISTANT_NAME` is "Fudge AI". Renaming is a one-line change.
+   `ASSISTANT_NAME` is "Fudge Nexa". Renaming is a one-line change.
 2. **Limits.** Defaults as in section 6 (50 messages a day, 200 a week, 40 credits a day per
    user). Business may get higher limits later through plan overrides. **Free-plan users still see
    the launcher**, and it opens an upgrade prompt instead of a chat.

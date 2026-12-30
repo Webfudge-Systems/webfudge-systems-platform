@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI assistant, step 2: write tools with confirm cards. Real Strapi on a throwaway SQLite
+ * Fudge Nexa assistant, step 2: write tools with confirm cards. Real Strapi on a throwaway SQLite
  * database, mock model provider, and a tiny scripted stand-in for the step-1 tool loop (kept here,
  * not in shared code). The loop only ever calls tool.run; confirming goes through the same
  * /api/ai/actions/:id/approve endpoint the card uses, with the user's own token.   npm run test:ai

@@ -22,7 +22,7 @@ function Policies() {
   const rows = (data || []).filter((p) => !term || [p.title, p.category, p.body].some((x) => String(x || '').toLowerCase().includes(term)))
   const mustRead = (p) => p.status === 'published' && p.requiresAck && !p.acknowledged && me.employeeId
   return (
-    <Page title="Policies" subtitle="The handbook. Fudge AI answers questions from these." breadcrumb={[{ label: 'Policies' }]} actions={hr ? <Button rounded="pill" onClick={() => setEditing({})}><Plus className="mr-2 h-4 w-4" />Add policy</Button> : null}>
+    <Page title="Policies" subtitle="The handbook. Fudge Nexa answers questions from these." breadcrumb={[{ label: 'Policies' }]} actions={hr ? <Button rounded="pill" onClick={() => setEditing({})}><Plus className="mr-2 h-4 w-4" />Add policy</Button> : null}>
       <Notice error={error || actionError} />
       <TabsWithActions variant="pill" showTabs={false} showSearch searchQuery={search} onSearchChange={setSearch} searchPlaceholder="Search policies" />
       <DataTable rows={data ? rows : null} loading={loading} onRowClick={setReading} columns={[

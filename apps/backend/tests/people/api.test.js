@@ -1,6 +1,6 @@
 'use strict';
 
-/** Fudge People API on a real Strapi + throwaway SQLite: app gating, roles and reporting line, privacy, leave, attendance, payroll, exits, plan limits and the links to Work, Grow and Fudge AI. */
+/** Fudge People API on a real Strapi + throwaway SQLite: app gating, roles and reporting line, privacy, leave, attendance, payroll, exits, plan limits and the links to Work, Grow and Fudge Nexa. */
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -284,7 +284,7 @@ test('Fudge Grow: new leads skip people on leave today, unless everyone is away'
   assert.deepEqual(new Set(await turns(2)), new Set([ids.Asha, ids.Ravi]));
 });
 
-test('Fudge AI: own leave, who is away and policies; a leave request is only proposed, then goes to the manager', async () => {
+test('Fudge Nexa: own leave, who is away and policies; a leave request is only proposed, then goes to the manager', async () => {
   const { toolsForUser, byKey } = require('../../src/utils/ai/assistant/tools');
   const { definitions } = require('../../src/utils/ai/assistant/tools/write');
   const state = { user: { id: ids.Asha, email: 'asha@people.test' }, orgId: ids.orgA, orgRole: 'Member', orgRoleDetails: { name: 'Member', code: 'member' } };

@@ -4,11 +4,11 @@
  * Deal health, daily call list and revenue forecast (ticket G19, SaaS only).
  *
  *   GET  /deal-health/call-list            → today's prioritised list for me (?userId= for managers)
- *   POST /deal-health/call-list/refresh    → rebuild my list now (runs Fudge AI on my deals when on; metered)
+ *   POST /deal-health/call-list/refresh    → rebuild my list now (runs Fudge Nexa on my deals when on; metered)
  *   GET  /deal-health/deals/:id            → health score + reasons + what to say for one deal
- *   POST /deal-health/deals/:id/analyse    → re-read this deal's notes with Fudge AI (metered)
+ *   POST /deal-health/deals/:id/analyse    → re-read this deal's notes with Fudge Nexa (metered)
  *   GET  /deal-health/forecast             → 3-month weighted forecast with 80% range (plan feature crm.forecast)
- *   POST /deal-health/forecast/explain     → Fudge AI explains this month's forecast (metered)
+ *   POST /deal-health/forecast/explain     → Fudge Nexa explains this month's forecast (metered)
  *
  * All numbers come from utils/deal-health.js (deterministic). AI only finds competitor/tone mentions
  * in notes and writes text. With AI off the reasons and talking points are deterministic.

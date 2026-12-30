@@ -56,7 +56,7 @@ export function WorkspaceLayoutContent({
   sidebarTone,
   /** SaaS only: app key whose trial / plan state is checked (banner or lock screen). */
   saasApp,
-  /** Fudge AI chat launcher (SaaS only, and only when the backend has AI on). Off with assistant={false}. */
+  /** Fudge Nexa chat launcher (SaaS only, and only when the backend has AI on). Off with assistant={false}. */
   assistant = true,
   children,
 }) {

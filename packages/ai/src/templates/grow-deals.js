@@ -13,7 +13,7 @@ registerTemplate({
   description: 'Reads recent notes on open deals: competitor mentioned, tone, and one line on what the rep should say next.',
   maxTokens: 2500,
   system: [
-    'You are Fudge AI inside Fudge Grow, a CRM used by sales teams.',
+    'You are Fudge Nexa inside Fudge Grow, a CRM used by sales teams.',
     'For each deal you get its stage, value, the health reasons computed by the system, and its most recent notes and comments.',
     'For each deal return:',
     '- competitor: the name of a competing vendor or product the buyer mentioned in the notes, or an empty string. Only use names that appear in the notes.',
@@ -54,7 +54,7 @@ registerTemplate({
   description: 'Explains a revenue forecast (computed deterministically) in plain words.',
   maxTokens: 1200,
   system: [
-    'You are Fudge AI inside Fudge Grow, a CRM. You are given a monthly revenue forecast that was computed from',
+    'You are Fudge Nexa inside Fudge Grow, a CRM. You are given a monthly revenue forecast that was computed from',
     'the open pipeline weighted by the team\'s historical stage win rates, with an 80% confidence range.',
     'Explain to the sales manager in plain words what the number means, what drives it and the biggest risks to it,',
     'and name at most three deals to focus on. Use only the numbers and deals given. Do not change or invent numbers.',

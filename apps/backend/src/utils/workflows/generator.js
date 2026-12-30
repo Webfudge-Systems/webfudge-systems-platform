@@ -2,7 +2,7 @@
 
 /**
  * AI workflow draft (P6 on the P5 foundation). Plain text in → a canvas graph out for the user to review.
- * Nothing is saved or activated here; credits are metered through ai.clientFor like every Fudge AI call.
+ * Nothing is saved or activated here; credits are metered through ai.clientFor like every Fudge Nexa call.
  */
 const { generateObject } = require('@webfudge/ai');
 const ai = require('../ai');
@@ -57,7 +57,7 @@ async function generateDraft(strapi, ctx, prompt) {
   ].join('\n');
   const out = await generateObject(ai.clientFor(strapi, ctx), { system, prompt: text, schema: SCHEMA, task: 'extract', feature: FEATURE, maxAttempts: 2, metadata: { subjectType: 'workflow_draft' } });
   const graph = toGraph(out.object);
-  if (!graph) throw Object.assign(new Error('Fudge AI could not turn that into a workflow. Try describing the trigger and the steps.'), { code: 'AI_INVALID_OUTPUT', status: 502 });
+  if (!graph) throw Object.assign(new Error('Fudge Nexa could not turn that into a workflow. Try describing the trigger and the steps.'), { code: 'AI_INVALID_OUTPUT', status: 502 });
   return { name: String(out.object.name || 'AI workflow').slice(0, 120), graph, creditsUsed: out.credits, credits: await ai.creditStatus(strapi, ctx.state.orgId) };
 }
 

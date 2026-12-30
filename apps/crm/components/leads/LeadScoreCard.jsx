@@ -96,7 +96,7 @@ export default function LeadScoreCard({ lead, onUpdated }) {
           ) : null}
           <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-3">
             {viaAi ? <Sparkles className="h-3.5 w-3.5" aria-hidden /> : null}
-            {viaAi ? 'Fudge AI + rules' : 'Rules (fit, engagement, win history)'}
+            {viaAi ? 'Fudge Nexa + rules' : 'Rules (fit, engagement, win history)'}
             {lead.aiScoredAt ? ` · updated ${timeAgo(lead.aiScoredAt)}` : ''}
           </p>
         </>

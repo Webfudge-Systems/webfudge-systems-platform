@@ -3,7 +3,7 @@
 /**
  * G11 AI lead scoring service.
  *
- *   rescoreLead      — deterministic base score, plus the Fudge AI layer (sentiment/intent + top reasons) when
+ *   rescoreLead      — deterministic base score, plus the Fudge Nexa layer (sentiment/intent + top reasons) when
  *                      AI is enabled, a provider is configured and the org has credits; falls back to the
  *                      deterministic reasons otherwise. Stores aiScore / aiScoreLabel / aiScoreReasons / aiScoredAt.
  *   scheduleRescore  — debounced per lead; called from crm-activity and meeting lifecycles.

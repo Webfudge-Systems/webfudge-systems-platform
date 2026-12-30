@@ -116,7 +116,7 @@ module.exports = {
     },
     options: { rule: '15 3 * * *', tz: 'Asia/Kolkata' },
   },
-  /** W17: Friday 16:00 IST, Fudge AI drafts each active project's weekly update for approval (SaaS + AI + Business plan). */
+  /** W17: Friday 16:00 IST, Fudge Nexa drafts each active project's weekly update for approval (SaaS + AI + Business plan). */
   weeklyStatusDrafts: {
     task: async ({ strapi }) => {
       if (!isSaas() || String(process.env.WEEKLY_STATUS_CRON || '').toLowerCase() === 'off') return;

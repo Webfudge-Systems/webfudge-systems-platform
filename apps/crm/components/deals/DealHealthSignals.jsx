@@ -2,7 +2,7 @@
 
 /**
  * G19 (SaaS): deal health from the backend — score, at-risk reasons (gone silent, stalled stage,
- * overdue tasks, close date passed, competitor / negative tone found by Fudge AI) and what to say next.
+ * overdue tasks, close date passed, competitor / negative tone found by Fudge Nexa) and what to say next.
  * Calls onHealth({ level, label }) so the page can replace its probability-only chip.
  */
 
@@ -48,7 +48,7 @@ export default function DealHealthSignals({ dealId, onHealth }) {
       const res = await strapiClient.post(`/deal-health/deals/${dealId}/analyse`, {});
       apply(res?.data || health);
     } catch (err) {
-      setError(planErrorDetails(err)?.message || err?.message || 'Fudge AI could not read the notes');
+      setError(planErrorDetails(err)?.message || err?.message || 'Fudge Nexa could not read the notes');
     } finally {
       setBusy(false);
     }

@@ -20,7 +20,7 @@ The server decides who can do what (`GET /api/people/me` returns the role and ar
 - **Work:** approved leave and holidays lower capacity; salary gives an hourly cost when no rate is typed in Work; an expense can belong to a project.
 - **Grow:** automatic lead assignment skips people who are away; a person's profile shows their open leads and deals.
 - **Accounts:** plans are counted by employee, not by user.
-- **Fudge AI:** answers questions about leave, who is away and policies, and can ask for leave after the person confirms.
+- **Fudge Nexa:** answers questions about leave, who is away and policies, and can ask for leave after the person confirms.
 
 ## Setup
 

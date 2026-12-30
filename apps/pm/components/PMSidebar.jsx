@@ -102,7 +102,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
       label: 'Smart triage',
       icon: Sparkles,
       href: '/triage',
-      saasOnly: true, // W20: Fudge AI, SaaS only
+      saasOnly: true, // W20: Fudge Nexa, SaaS only
     },
     {
       id: 'inbox',

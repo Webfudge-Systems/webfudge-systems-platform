@@ -5,7 +5,7 @@ import { Card } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import { canManageCRM } from '../lib/rbac';
 
-/** Org setting for Fudge AI auto-capture (G10): read conversations automatically, and auto-apply or suggest. */
+/** Org setting for Fudge Nexa auto-capture (G10): read conversations automatically, and auto-apply or suggest. */
 export default function AiCaptureSettings() {
   const [settings, setSettings] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -48,7 +48,7 @@ export default function AiCaptureSettings() {
     <Card variant="elevated" className="rounded-card">
       <h2 className="text-sm font-semibold text-ink">AI auto-capture</h2>
       <p className="mt-1 text-xs text-ink-2">
-        Fudge AI reads comments, call and meeting notes and emails on leads and deals (English, Hindi or Hinglish) and proposes budget, timeline, requirement, next step and stage.
+        Fudge Nexa reads comments, call and meeting notes and emails on leads and deals (English, Hindi or Hinglish) and proposes budget, timeline, requirement, next step and stage.
       </p>
       <div className="mt-2 divide-y divide-line">
         <Row k="autoRun" title="Read new conversations automatically" help="Runs a minute or two after a new comment or meeting note. Uses AI credits." />

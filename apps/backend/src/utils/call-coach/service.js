@@ -9,7 +9,7 @@
  *             → stored on the crm-call row (transcript, summary, aiCoach) or the meeting (aiSummary, aiTranscript, aiInsights)
  *             → agent action grow.call.create_followups → CRM tasks (action log + activity feed, undoable)
  *
- * Credits: both steps use the Fudge AI meter (ai-usage rows, monthly org allowance) like every other AI feature.
+ * Credits: both steps use the Fudge Nexa meter (ai-usage rows, monthly org allowance) like every other AI feature.
  */
 const { createAiClient, renderTemplate, generateObject, creditsFor, normalizeLanguage } = require('@webfudge/ai');
 const ai = require('../ai');
@@ -71,7 +71,7 @@ async function coach(strapi, { orgId, userId, transcript, language, kind }) {
 }
 
 function assertEnabled() {
-  if (!ai.aiEnabled()) throw new CoachError(403, 'AI_DISABLED', 'Fudge AI is not switched on for this workspace.');
+  if (!ai.aiEnabled()) throw new CoachError(403, 'AI_DISABLED', 'Fudge Nexa is not switched on for this workspace.');
 }
 
 function canCoach(actor, ownerIds) {

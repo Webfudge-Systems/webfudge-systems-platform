@@ -20,7 +20,7 @@ export function openInEmailComposer({ to, subject, body }) {
 }
 
 /**
- * G20 Draft anything: from a lead / deal / contact, Fudge AI drafts an email, follow-up or proposal
+ * G20 Draft anything: from a lead / deal / contact, Fudge Nexa drafts an email, follow-up or proposal
  * intro in the org's brand tone. The draft is editable and goes into the email composer; nothing is
  * sent from here. WhatsApp needs Fudge Connect (not available yet). SaaS only; uses AI credits.
  */
@@ -69,7 +69,7 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
         <Sparkles className="mr-1.5 h-4 w-4 text-accent" aria-hidden />
         Draft with AI
       </Button>
-      <Modal isOpen={open} onClose={() => setOpen(false)} title="Draft with Fudge AI" size="lg">
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Draft with Fudge Nexa" size="lg">
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
             <Select label="Draft" value={kind} onChange={(e) => setKind(e?.target ? e.target.value : e)} options={KINDS} />

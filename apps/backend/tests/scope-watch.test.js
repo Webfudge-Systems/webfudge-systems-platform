@@ -194,7 +194,7 @@ test('risk radar portfolio lists the project with its level', async () => {
   assert.ok(res.body.data.summary.total >= 1);
 });
 
-test('risk radar explanation uses Fudge AI and is metered', async () => {
+test('risk radar explanation uses Fudge Nexa and is metered', async () => {
   const res = await api('POST', `/risk-radar/projects/${ids.project}/explain`, as('A'));
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.ok(res.body.data.headline);

@@ -48,8 +48,8 @@ export default function DashboardPage() {
     setActiveView(resolveDashboardView(stored, availableViewIds));
   }, [availableViewIds]);
 
-  // Fudge AI is one more pill next to Personal / Sales / Manager.
-  const switcherViews = aiAvailable ? [...availableViews, { id: 'ai', label: 'AI', description: 'Ask Fudge AI about your work.' }] : availableViews;
+  // Fudge Nexa is one more pill next to Personal / Sales / Manager.
+  const switcherViews = aiAvailable ? [...availableViews, { id: 'ai', label: 'AI', description: 'Ask Fudge Nexa about your work.' }] : availableViews;
   const viewSwitcher =
     switcherViews.length > 1 ? (
       <DashboardViewSwitcher

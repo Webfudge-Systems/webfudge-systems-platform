@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI assistant, step 1: read-only chat across the apps an organization subscribes to.
+ * Fudge Nexa assistant, step 1: read-only chat across the apps an organization subscribes to.
  * Spec: docs/FUDGE_AI_ASSISTANT_SPEC.md.
  *
  *   chat()           one user message -> tool loop -> reply, stored in the user's private conversation
@@ -25,7 +25,7 @@ const MAX_MESSAGE_CHARS = 2000;
 const HISTORY_MESSAGES = 20;
 const MAX_STEPS = 6;
 
-const NAME = process.env.AI_ASSISTANT_NAME || 'Fudge AI';
+const NAME = process.env.AI_ASSISTANT_NAME || 'Fudge Nexa';
 
 const SYSTEM_PROMPT = [
   `${MARK}, called ${NAME}: an AI assistant that works alongside the user inside their business suite (CRM / Grow, Projects / Work, Invoice, People / HR and the other apps their organization has). Think of yourself as a capable AI colleague, not a search box and not a human.`,
@@ -150,7 +150,7 @@ async function chat(strapi, ctx, { message, conversationId, language } = {}) {
   const text = String(message || '').trim();
   if (!text) throw fail('Type a question first.', 'AI_BAD_REQUEST', 400);
   if (text.length > MAX_MESSAGE_CHARS) throw fail(`Please keep your message under ${MAX_MESSAGE_CHARS} characters.`, 'AI_BAD_REQUEST', 400);
-  if (inflight.has(user.id)) throw fail('Fudge AI is still answering your last message.', 'AI_BUSY', 409);
+  if (inflight.has(user.id)) throw fail('Fudge Nexa is still answering your last message.', 'AI_BUSY', 409);
 
   inflight.add(user.id);
   try {

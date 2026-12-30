@@ -32,7 +32,7 @@ function Home() {
   const toggle = <HomeModeToggle mode={mode} onChange={setMode} available={available} />
   const go = (path) => () => router.push(path)
 
-  if (mode === 'ai') return <Page title={title} subtitle="Ask Fudge AI about leave, policies and your team." actions={toggle}><FudgeAssistantPage app="people" /></Page>
+  if (mode === 'ai') return <Page title={title} subtitle="Ask Fudge Nexa about leave, policies and your team." actions={toggle}><FudgeAssistantPage app="people" /></Page>
   if (!d) return <Page title={title} actions={toggle}><Notice error={error} />{error ? null : <Loading />}</Page>
 
   const hr = can('hr')

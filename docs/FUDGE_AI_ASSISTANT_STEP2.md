@@ -1,4 +1,4 @@
-# Fudge AI assistant, step 2: write tools with confirm cards
+# Fudge Nexa assistant, step 2: write tools with confirm cards
 
 Status: built on `claude/fudge-ai-assistant-step2-*`, waiting for step 1 (`feat/fudge-ai-assistant-step1`).
 SaaS only, behind `AI_ENABLED`. Read `docs/FUDGE_AI_ASSISTANT_SPEC.md` (sections 5.1 and 11) and

@@ -30,7 +30,7 @@ export default function AskWorkPanel() {
     } catch (err) {
       const p = planErrorDetails(err);
       if (p) setPlan(p);
-      else if (err?.details?.code === 'AI_DISABLED' || err?.details?.code === 'AI_NOT_CONFIGURED') setError('Fudge AI is not switched on for this workspace yet.');
+      else if (err?.details?.code === 'AI_DISABLED' || err?.details?.code === 'AI_NOT_CONFIGURED') setError('Fudge Nexa is not switched on for this workspace yet.');
       else setError(err?.message || 'Could not answer that right now.');
     } finally {
       setBusy(false);

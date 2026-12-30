@@ -2,7 +2,7 @@
 
 /**
  * G19: monthly revenue forecast with an 80% confidence range (SaaS, plan feature crm.forecast).
- * Numbers are deterministic (pipeline × the team's historical stage win rates); Fudge AI only explains them.
+ * Numbers are deterministic (pipeline × the team's historical stage win rates); Fudge Nexa only explains them.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -40,7 +40,7 @@ export default function RevenueForecastWidget({ className = '' }) {
       setExplain({ loading: false, data: res?.data || null, error: null });
     } catch (err) {
       const plan = planErrorDetails(err);
-      setExplain({ loading: false, data: null, error: plan?.message || err?.message || 'Fudge AI could not explain the forecast' });
+      setExplain({ loading: false, data: null, error: plan?.message || err?.message || 'Fudge Nexa could not explain the forecast' });
     }
   };
 

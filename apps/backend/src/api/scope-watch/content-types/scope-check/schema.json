@@ -5,7 +5,7 @@
     "singularName": "scope-check",
     "pluralName": "scope-checks",
     "displayName": "Scope Check",
-    "description": "Fudge AI verdict on one client request against the project SOW (W19). Out-of-scope ones link to a draft change order in the AI approval queue."
+    "description": "Fudge Nexa verdict on one client request against the project SOW (W19). Out-of-scope ones link to a draft change order in the AI approval queue."
   },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},

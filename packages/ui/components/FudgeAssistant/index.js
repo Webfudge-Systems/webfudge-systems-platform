@@ -15,7 +15,7 @@ export { FudgeAssistantPage } from './FudgeAssistantPage'
 export { HomeModeToggle, useHomeMode } from './HomeModeToggle'
 
 /**
- * Fudge AI side panel + launcher, mounted once by WorkspaceLayoutContent so every app gets it.
+ * Fudge Nexa side panel + launcher, mounted once by WorkspaceLayoutContent so every app gets it.
  * SaaS only, and only when the backend has AI switched on. On the home pages the full-page AI view
  * can show the same chat; the launcher steps aside while that view is open.
  * Spec: docs/FUDGE_AI_ASSISTANT_SPEC.md

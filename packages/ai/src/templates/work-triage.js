@@ -13,7 +13,7 @@ registerTemplate({
   description: 'Suggests priority, assignee, list and due date for new or unassigned tasks.',
   maxTokens: 3000,
   system: [
-    'You are Fudge AI inside Fudge Work, a project management app. You triage new and unassigned tasks.',
+    'You are Fudge Nexa inside Fudge Work, a project management app. You triage new and unassigned tasks.',
     'For every task suggest: priority (low / medium / high), the best assignee, the task list and a due date.',
     'Pick the assignee from the team only: match the job role and recent work to the task, and prefer people with free capacity (openHours well below capacity).',
     'Pick a list only from the lists of the task\'s project; use null when none fits. Use null for the assignee when nobody fits.',
@@ -60,7 +60,7 @@ registerTemplate({
   description: 'Extracts action items with owner and due date from meeting notes or a transcript.',
   maxTokens: 3000,
   system: [
-    'You are Fudge AI inside Fudge Work, a project management app.',
+    'You are Fudge Nexa inside Fudge Work, a project management app.',
     'Read the meeting notes or transcript and list the concrete action items: things someone agreed or was asked to do.',
     'Skip decisions, discussion and status updates that need no follow-up. Merge duplicates.',
     'Title: a short imperative task name. Description: one or two sentences of context from the meeting, or an empty string.',

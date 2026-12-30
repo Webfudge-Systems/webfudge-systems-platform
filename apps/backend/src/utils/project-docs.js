@@ -2,7 +2,7 @@
 
 /**
  * W8 project docs: pure helpers for the TipTap (ProseMirror JSON) content stored on a doc.
- * Kept free of Strapi so they can be unit-tested and reused (e.g. by Fudge AI later).
+ * Kept free of Strapi so they can be unit-tested and reused (e.g. by Fudge Nexa later).
  *
  * Node types the PM editor writes that the backend cares about:
  *  - `mention`  { attrs: { id: <userId>, label } }   → @mention, notifies the user

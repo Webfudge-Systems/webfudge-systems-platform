@@ -5,7 +5,7 @@
     "singularName": "ai-action",
     "pluralName": "ai-actions",
     "displayName": "AI Action",
-    "description": "Actions proposed or taken by Fudge AI (P5). Outbound ones wait here with status pending_approval (the approval queue)."
+    "description": "Actions proposed or taken by Fudge Nexa (P5). Outbound ones wait here with status pending_approval (the approval queue)."
   },
   "options": {
     "draftAndPublish": false

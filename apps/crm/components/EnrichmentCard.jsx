@@ -12,7 +12,7 @@ import enrichmentService from '../lib/api/enrichmentService';
  */
 
 const ORDER = ['companyName', 'gstin', 'address', 'city', 'state', 'zipCode', 'website', 'linkedIn', 'employees', 'industry', 'description'];
-const SOURCE = { gstin: 'GST registry', website: 'Website', ai: 'Fudge AI', linkedin: 'LinkedIn', input: 'You' };
+const SOURCE = { gstin: 'GST registry', website: 'Website', ai: 'Fudge Nexa', linkedin: 'LinkedIn', input: 'You' };
 
 export default function EnrichmentCard({ lead, canEdit = true, onApplied }) {
   const leadId = lead?.id;

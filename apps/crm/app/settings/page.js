@@ -59,14 +59,14 @@ const SECTIONS = [
         },
       ]
     : []),
-  // P5: Fudge AI approval queue (SaaS only).
+  // P5: Fudge Nexa approval queue (SaaS only).
   ...(IS_SAAS_PLATFORM
     ? [
         {
           href: '/settings/ai-approvals',
           icon: Sparkles,
           title: 'AI approvals',
-          description: 'Emails Fudge AI drafted for your leads. Nothing is sent until someone on your team approves it.',
+          description: 'Emails Fudge Nexa drafted for your leads. Nothing is sent until someone on your team approves it.',
         },
       ]
     : []),

@@ -217,7 +217,7 @@ async function suggestTriage(strapi, scope, { taskIds, language } = {}, { client
     byTask.set(task.id, normalizeSuggestion(raw, { team, lists: lists.filter((l) => l.projectId === projectId), today }));
   }
   const suggestions = tasks.map(
-    (t) => byTask.get(t.id) || { taskId: t.id, priority: priorityOf(t.priority), assigneeId: null, taskListId: null, scheduledDate: null, reason: 'Fudge AI had no suggestion for this task.' },
+    (t) => byTask.get(t.id) || { taskId: t.id, priority: priorityOf(t.priority), assigneeId: null, taskListId: null, scheduledDate: null, reason: 'Fudge Nexa had no suggestion for this task.' },
   );
 
   return { suggestions, team: team.map(({ userId, name, jobRole, capacity, openHours }) => ({ userId, name, jobRole, capacity, openHours })), lists, model: out.model, creditsUsed: out.credits };

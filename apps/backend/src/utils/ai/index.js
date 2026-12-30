@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI in the backend (ticket P5). SaaS only, and only when AI_ENABLED=true.
+ * Fudge Nexa in the backend (ticket P5). SaaS only, and only when AI_ENABLED=true.
  *
  * What a feature endpoint needs:
  *
@@ -127,7 +127,7 @@ async function creditStatus(strapi, orgId) {
 
 function exhaustedMessage(status, app) {
   const appName = APP_LABEL[app] || 'your apps';
-  if (!status.allowance) return `Fudge AI is not included in your current plan. Upgrade ${appName} to Pro to use AI features.`;
+  if (!status.allowance) return `Fudge Nexa is not included in your current plan. Upgrade ${appName} to Pro to use AI features.`;
   return `Your organization has used all ${status.allowance} AI credits for this month. Credits reset on ${status.resetsOn}; upgrade ${appName} for more.`;
 }
 
@@ -222,7 +222,7 @@ function sendAiError(ctx, err) {
   }
   log.error(`[ai] unexpected error: ${err?.stack || err}`);
   ctx.status = 500;
-  ctx.body = { data: null, error: { status: 500, name: 'AiError', message: 'Something went wrong with Fudge AI.', details: { code: 'AI_ERROR' } } };
+  ctx.body = { data: null, error: { status: 500, name: 'AiError', message: 'Something went wrong with Fudge Nexa.', details: { code: 'AI_ERROR' } } };
   return ctx.body;
 }
 

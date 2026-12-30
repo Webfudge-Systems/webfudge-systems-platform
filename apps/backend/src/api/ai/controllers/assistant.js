@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI assistant (step 1, read only). Spec: docs/FUDGE_AI_ASSISTANT_SPEC.md
+ * Fudge Nexa assistant (step 1, read only). Spec: docs/FUDGE_AI_ASSISTANT_SPEC.md
  *   POST   /api/ai/assistant/chat                 { conversationId?, message, language? }
  *   GET    /api/ai/assistant/conversations        the user's chats
  *   GET    /api/ai/assistant/conversations/:id    one chat (owner only)

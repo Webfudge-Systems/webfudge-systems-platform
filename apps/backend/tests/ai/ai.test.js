@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI foundation (P5) against a real Strapi on a throwaway SQLite database, with a mocked
+ * Fudge Nexa foundation (P5) against a real Strapi on a throwaway SQLite database, with a mocked
  * model provider (no API key needed).   npm run test:ai   (from apps/backend)
  *
  * Covers: lead scoring through the package with credit metering, stored score + reasons, audit row
@@ -185,8 +185,8 @@ test('the AI action is in the audit log with the AI as actor, on the lead timeli
   });
   const aiRow = rows.find((r) => r.meta?.actorType === 'ai');
   assert.ok(aiRow, 'audit row written');
-  assert.match(aiRow.summary, /^Fudge AI: Scored lead "Acme Steel" at 75\/100/);
-  assert.equal(aiRow.meta.actorLabel, 'Fudge AI');
+  assert.match(aiRow.summary, /^Fudge Nexa: Scored lead "Acme Steel" at 75\/100/);
+  assert.equal(aiRow.meta.actorLabel, 'Fudge Nexa');
   assert.equal(aiRow.meta.onBehalfOfUserId, ids.userA);
   assert.equal(aiRow.meta.aiActionId, ids.scoreActionId);
   assert.equal(aiRow.actor.id, ids.userA);

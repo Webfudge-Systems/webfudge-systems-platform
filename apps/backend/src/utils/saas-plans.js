@@ -51,7 +51,7 @@ const FEATURES = {
 
 /**
  * Default limits per app and plan code. null = no limit.
- * aiCreditsMonthly is the monthly Fudge AI credit allowance (metered in utils/ai, ticket P5).
+ * aiCreditsMonthly is the monthly Fudge Nexa credit allowance (metered in utils/ai, ticket P5).
  * leadCreditsMonthly is the monthly number of contacts Find leads may find (utils/prospecting/credits.js).
  */
 const PLAN_LIMITS = {

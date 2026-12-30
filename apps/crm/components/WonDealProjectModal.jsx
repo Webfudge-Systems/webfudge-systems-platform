@@ -27,7 +27,7 @@ const selectCls =
 /**
  * Won deal → delivery project (G23): optional Work template (phases + tasks), start date and draft invoice plan.
  * Calls onCreateProject({ templateKey, startDate, invoicePlan }).
- * SaaS (W16): "Plan with Fudge AI" saves the deal as won (onSkipProject) and opens the AI project
+ * SaaS (W16): "Plan with Fudge Nexa" saves the deal as won (onSkipProject) and opens the AI project
  * planner in Work for this deal, where the plan drafted from the deal and its proposals is edited
  * before the delivery project is created.
  */
@@ -93,7 +93,7 @@ export default function WonDealProjectModal({ open, dealName, dealId = null, bus
                 placeholder="Blank project"
                 disabled={busy}
                 options={[
-                  ...(IS_SAAS_PLATFORM && dealId ? [{ value: AI_PLAN, label: 'Plan with Fudge AI (from the deal and its SOW)' }] : []),
+                  ...(IS_SAAS_PLATFORM && dealId ? [{ value: AI_PLAN, label: 'Plan with Fudge Nexa (from the deal and its SOW)' }] : []),
                   ...templates.map((t) => ({ value: t.key, label: `${t.name} (${t.taskCount} tasks)` })),
                 ]}
               />

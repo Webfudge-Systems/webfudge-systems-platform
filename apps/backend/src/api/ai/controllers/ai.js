@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI (P5) endpoints:
+ * Fudge Nexa (P5) endpoints:
  *   GET  /api/ai/usage                 credits this month (Accounts → Apps & billing)
  *   GET  /api/ai/actions?status=       approval queue (default pending_approval) and AI action history
  *   POST /api/ai/actions/:id/approve   execute a queued outbound action as the approver
