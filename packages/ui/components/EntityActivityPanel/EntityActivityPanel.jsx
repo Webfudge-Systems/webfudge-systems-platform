@@ -624,6 +624,9 @@ export function EntityActivityPanel({
             loading={crmTimelineLoading}
             error={crmTimelineError}
             entityHrefForRow={entityHrefForRow}
+            filters
+            groupByDay
+            collapseAfter={12}
           />
         </div>
       )}
