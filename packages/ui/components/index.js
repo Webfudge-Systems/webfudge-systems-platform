@@ -116,7 +116,7 @@ export { FileField } from './FileField';
 export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps, useSaasFeatureOffered } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';
 export { AiApprovalQueue } from './AiApprovalQueue';
-export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, useHomeMode, useAssistantUsage, ASSISTANT_NAME } from './FudgeAssistant';
+export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, useHomeMode, useAssistantUsage, ASSISTANT_NAME, NexaOrb } from './FudgeAssistant';
 export { WorkspaceProfileView } from './WorkspaceProfileView';
 export {
   entityInfoLabelClass,
