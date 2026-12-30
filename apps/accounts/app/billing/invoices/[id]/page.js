@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Printer } from 'lucide-react'
 import { Alert, Button, LoadingBlock, PageFrame } from '../../../../components/saas/console'
-import { PLAN_LABEL } from '../../../../components/saas/appStatus'
+import { PLAN_LABEL, TOP_UP_LABEL } from '../../../../components/saas/appStatus'
 import { api, APP_META, formatDate, formatINR } from '../../../../lib/saas'
 
 export default function InvoicePage() {
@@ -85,9 +85,9 @@ export default function InvoicePage() {
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">{invoice.kind === 'wallet_topup' ? 'Date' : 'Service period'}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">{TOP_UP_LABEL[invoice.kind] ? 'Date' : 'Service period'}</p>
             <p className="mt-2 text-sm">
-              {invoice.kind === 'wallet_topup' ? formatDate(invoice.paidAt) : `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
+              {TOP_UP_LABEL[invoice.kind] ? formatDate(invoice.paidAt) : `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
             </p>
             {invoice.razorpayPaymentId && <p className="mt-2 text-sm text-ink-2">Payment ref. {invoice.razorpayPaymentId}</p>}
           </div>
@@ -103,7 +103,7 @@ export default function InvoicePage() {
           <tbody>
             <tr className="border-t border-line">
               <td className="py-3">
-                <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {invoice.kind === 'wallet_topup' ? 'WhatsApp wallet top-up' : `${PLAN_LABEL[invoice.planCode]} plan`}
+                <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {TOP_UP_LABEL[invoice.kind] || `${PLAN_LABEL[invoice.planCode]} plan`}
                 <span className="block text-[13px] text-ink-2">{invoice.description}
                   {invoice.seller.sac ? ` · SAC ${invoice.seller.sac}` : ''}</span>
               </td>

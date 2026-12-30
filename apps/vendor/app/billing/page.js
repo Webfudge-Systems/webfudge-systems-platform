@@ -47,10 +47,10 @@ const COLUMNS = [
     render: (_, p) => (
       <div className="whitespace-nowrap">
         <p className="text-sm text-ink">
-          {planLabel(p.planCode)} · {cycleLabel(p.billingCycle)}
+          {p.planCode ? `${planLabel(p.planCode)} · ${cycleLabel(p.billingCycle)}` : PAYMENT_KIND[p.kind] || p.kind}
         </p>
         <p className="text-xs text-ink-2">
-          {PAYMENT_KIND[p.kind] || p.kind} · {p.users} seat{p.users === 1 ? '' : 's'}
+          {p.planCode ? `${PAYMENT_KIND[p.kind] || p.kind} · ${p.users} seat${p.users === 1 ? '' : 's'}` : 'One-time payment'}
         </p>
       </div>
     ),

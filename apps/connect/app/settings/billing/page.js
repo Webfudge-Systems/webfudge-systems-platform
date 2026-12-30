@@ -7,7 +7,7 @@ import { getAppUrl } from '@webfudge/utils'
 import { api, API_BASE, authHeaders } from '../../../lib/api'
 import { connectCan } from '../../../lib/roles'
 import { useConnectRole } from '../../../lib/useConnectRole'
-import { payWithRazorpay } from '../../../lib/razorpay'
+import { payWithRazorpay } from '@webfudge/ui/utils/razorpay.js'
 
 const card = 'rounded-card bg-white p-5 shadow-card'
 const inr = (paise, d = 2) => `₹${((paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d })}`

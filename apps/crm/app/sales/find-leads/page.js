@@ -8,6 +8,7 @@ import {
   Select, Skeleton, Spinner, Table, TableCellTitleSubtitle, TableRowActionMenuPortal, TableSkeleton, refreshSaasAccess, usePlanFeature,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
+import BuyCreditsModal from '../../../components/BuyCreditsModal';
 import prospectingService from '../../../lib/api/prospectingService';
 import { canWriteCRM } from '../../../lib/rbac';
 
@@ -59,6 +60,8 @@ function FindLeads() {
   const [notice, setNotice] = useState(null);
   const [menu, setMenu] = useState(null);
   const [removing, setRemoving] = useState(null);
+  const [shop, setShop] = useState({ packs: [], testPayments: false });
+  const [buying, setBuying] = useState(false);
 
   const fail = (e) => setNotice({ tone: 'error', text: failText(e) });
 
@@ -70,17 +73,26 @@ function FindLeads() {
     setPicked([]);
   }, []);
 
+  const loadStatus = useCallback(async () => {
+    const s = await prospectingService.status();
+    setOptions({ states: s.states || [], sizes: s.sizes || [] });
+    setCredits(s.credits);
+    setShop({ packs: s.packs || [], testPayments: Boolean(s.testPayments) });
+  }, []);
+
   useEffect(() => {
-    Promise.all([prospectingService.status(), loadSaved()])
-      .then(([s]) => {
-        setOptions({ states: s.states || [], sizes: s.sizes || [] });
-        setCredits(s.credits);
-      })
+    Promise.all([loadStatus(), loadSaved()])
       .catch((e) => {
         setRows([]);
         fail(e);
       });
-  }, [loadSaved]);
+  }, [loadStatus, loadSaved]);
+
+  async function bought(pack, invoiceNumber) {
+    setBuying(false);
+    setNotice({ tone: 'success', text: `${pack.credits} lead credits added. Invoice ${invoiceNumber}.` });
+    await loadStatus().catch(fail);
+  }
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -250,9 +262,13 @@ function FindLeads() {
               <SegmentedControl aria-label="What to search" options={MODES} value={mode} onChange={setMode} />
               {!credits && !rows ? <Skeleton className="h-3 w-64 max-w-full" /> : null}
               {credits ? (
-                <p className="text-sm text-ink-2">
-                  <span className="font-semibold tabular-nums text-ink">{credits.remaining}</span> of {credits.allowance} lead credits left. They reset on {day(credits.resetsOn)}.
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-ink-2">
+                    <span className="font-semibold tabular-nums text-ink">{credits.remaining}</span> of {credits.allowance} lead credits left. They reset on {day(credits.resetsOn)}.
+                    {credits.bought ? <> Plus <span className="font-semibold tabular-nums text-ink">{credits.bought}</span> bought.</> : null}
+                  </p>
+                  {shop.packs.length ? <Button type="button" size="sm" variant="secondary" onClick={() => setBuying(true)}>Buy credits</Button> : null}
+                </div>
               ) : null}
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] xl:items-end">
@@ -264,7 +280,7 @@ function FindLeads() {
               ) : <span className="hidden xl:block" />}
               <Button type="submit" loading={busy === 'search'} disabled={Boolean(busy)}>Search</Button>
             </div>
-            <p className="text-xs text-ink-2">Searching does not use credits{credits ? ` (${PLURAL(credits.searchesRemaining, 'search', 'searches')} left this month)` : ''}. One lead credit is used only when we find a named person with a confirmed email.</p>
+            <p className="text-xs text-ink-2">Searching does not use credits{credits ? ` (${PLURAL(credits.searchesRemaining, 'search', 'searches')} left)` : ''}. One lead credit is used only when we find a named person with a confirmed email.</p>
           </form>
         </Card>
       ) : null}
@@ -304,6 +320,8 @@ function FindLeads() {
           <Button variant="ghost" size="sm" className="w-full !justify-start" onClick={() => dismiss(menu.row)}>Hide company</Button>
         </TableRowActionMenuPortal>
       ) : null}
+
+      <BuyCreditsModal open={buying} onClose={() => setBuying(false)} packs={shop.packs} testPayments={shop.testPayments} onBought={bought} />
 
       <Modal isOpen={Boolean(removing)} onClose={() => setRemoving(null)} title={`Remove ${removing?.personName || ''}?`} size="sm">
         <p className="text-sm text-ink-2">

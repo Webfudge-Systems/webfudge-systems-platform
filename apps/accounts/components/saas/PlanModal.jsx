@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Minus, Plus, ShieldCheck } from 'lucide-react'
 import { Alert, Button, Modal, Spinner } from './console'
 import { api, APP_META, formatDate, formatINR, SUPPORT_EMAIL } from '../../lib/saas'
-import { payWithRazorpay } from './razorpay'
+import { payWithRazorpay } from '@webfudge/ui/utils/razorpay.js'
 
 const KIND_LABEL = {
   new: 'New plan, starting today',

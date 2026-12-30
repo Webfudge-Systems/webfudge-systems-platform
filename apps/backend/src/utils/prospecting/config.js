@@ -28,6 +28,7 @@ const UID = {
 const MAX_COST = { companies: 30000, places: 20000, person: 20000, email: 30000 };
 const LOOKUPS_PER_CREDIT = 3; // misses cost us money too, so lookups are capped as well as credits
 const SEARCHES_PER_CREDIT = 2;
+const BOUGHT_LOOKUPS_PER_CREDIT = 10; // bought credits never reset, so they allow more misses
 const RETENTION_DAYS = 90;
 const PAGE_SIZE = 25;
 
@@ -57,4 +58,4 @@ class ProspectingError extends Error {
   }
 }
 
-module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, isProspectSource, providerMode, isEnabled, totalLimitMicro, ProspectingError };
+module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, BOUGHT_LOOKUPS_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, isProspectSource, providerMode, isEnabled, totalLimitMicro, ProspectingError };

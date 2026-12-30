@@ -22,3 +22,6 @@ export function appMeta(app) {
   if (app.cancelAtPeriodEnd) return `${app.users} users · ends ${formatDate(app.endsAt)}`
   return `${app.users} users · paid until ${formatDate(app.endsAt)}`
 }
+
+/** One-time payments that are not for a plan. */
+export const TOP_UP_LABEL = { wallet_topup: 'WhatsApp wallet top-up', lead_credits: 'Lead credits' }

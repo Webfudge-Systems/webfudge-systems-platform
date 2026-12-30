@@ -170,10 +170,24 @@ These need a person to confirm, and could change the design:
 4. **Treg itself.** It is in early access with no uptime promise, and hosts in the USA. The single provider
    file limits how much we would have to change to leave it.
 
+## Buying extra credits
+
+Organization admins on a paid plan can buy packs from the Find leads page. Packs and prices (before GST) are in
+`utils/prospecting/packs.js`: 50 credits for Rs 499 and 200 for Rs 1,499.
+
+- Bought credits do not expire and are used after the monthly ones. Each also brings 2 searches and up to 10 lookups.
+  They need an active paid plan to be used.
+- A purchase is a `billing-payment` row (kind `lead_credits`), so the GST invoice, `POST /billing/verify` and the
+  Razorpay webhook are the ones plans use. Credits are added in the same transaction that marks the row paid, once.
+- Packs are hidden when Razorpay is not set up, on Free and trial plans, and when the platform spending limit
+  (`PROSPECTING_TOTAL_LIMIT_USD`) has less than $0.02 left per credit sold. Raise the limit as sales grow, and keep
+  the Treg balance topped up: the code cannot see that balance.
+- Refunds are manual: refund in Razorpay, then lower `bought` on the organization's `org:<id>:bought` meter row.
+
 ## Not in this version
 
 Automatic emails or WhatsApp to found leads, scheduled searches, personal mobile numbers, LinkedIn scraping,
-buying extra credits, and AI ranking of prospects.
+and AI ranking of prospects.
 
 ## Decisions needed
 

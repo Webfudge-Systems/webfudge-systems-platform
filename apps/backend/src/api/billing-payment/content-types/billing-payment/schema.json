@@ -50,7 +50,8 @@
         "new",
         "renewal",
         "seats",
-        "wallet_topup"
+        "wallet_topup",
+        "lead_credits"
       ],
       "default": "new"
     },
