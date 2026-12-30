@@ -61,13 +61,18 @@ function dealSignals(deal, ctx = {}) {
 
   const reasons = [];
   let risk = 0;
+  let momentumRisk = 0; // how much of the risk is about contact going quiet or tone turning
+  const MOMENTUM = new Set(['silent', 'quiet', 'no_activity', 'sentiment']);
   const add = (code, points, text) => {
     risk += points;
+    if (MOMENTUM.has(code)) momentumRisk += points;
     reasons.push({ code, text });
   };
 
-  if (daysSilent != null && daysSilent >= 14) add('silent', POINTS.silent, `Gone silent: no activity for ${daysSilent} days`);
-  else if (daysSilent != null && daysSilent >= 7) add('quiet', POINTS.quiet, `Quiet: no activity for ${daysSilent} days`);
+  // A deal with nothing logged is not healthy: it used to score 100 because nothing was "silent" yet.
+  if (daysSilent == null) add('no_activity', POINTS.silent, 'No activity logged yet');
+  else if (daysSilent >= 14) add('silent', POINTS.silent, `Gone silent: no activity for ${daysSilent} days`);
+  else if (daysSilent >= 7) add('quiet', POINTS.quiet, `Quiet: no activity for ${daysSilent} days`);
 
   const avg = (ctx.avgStageDays || {})[deal.stage] || DEFAULT_STAGE_DAYS;
   if (daysInStage != null && daysInStage > avg * 1.5) add('stalled', POINTS.stalled, `Stalled: in ${deal.stage} for ${daysInStage} days (usually ${avg})`);
@@ -83,7 +88,10 @@ function dealSignals(deal, ctx = {}) {
 
   const health = Math.max(0, 100 - risk);
   const level = risk >= 40 ? 'high' : risk >= 20 ? 'medium' : 'low';
-  return { health, risk, level, reasons, ...base };
+  // Two sub-scores for the deal score card: Momentum (is the customer engaged) and Readiness (is the deal on schedule).
+  const momentum = Math.max(0, round(100 - (momentumRisk / 40) * 100));
+  const readiness = Math.max(0, round(100 - ((risk - momentumRisk) / 60) * 100));
+  return { health, risk, level, momentum, readiness, reasons, ...base };
 }
 
 /** A plain "what to say" line from the top reason, used when AI is off or fails. */
