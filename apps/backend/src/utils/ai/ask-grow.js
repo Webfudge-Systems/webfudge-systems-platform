@@ -371,7 +371,7 @@ async function draftMessage(strapi, ctx, { recordType, recordId, kind, instructi
   const out = await generateObject(ai.clientFor(strapi, ctx), {
     ...renderTemplate(
       'grow.draft_message',
-      { kind: k, recordType: rec.label, facts: recordFacts(entry, rec.fields), brandTone: tone.tone, senderName: personName(u), instructions: String(instructions || '').slice(0, 400) },
+      { kind: k, recordType: rec.label, facts: recordFacts(entry, rec.fields), brandTone: tone.tone, senderName: personName(u), instructions: String(instructions || '').slice(0, 600) },
       { language }
     ),
     feature: 'grow.draft',

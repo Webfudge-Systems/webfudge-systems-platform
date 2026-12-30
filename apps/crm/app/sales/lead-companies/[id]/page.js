@@ -1455,7 +1455,7 @@ export default function LeadCompanyDetailPage() {
         showProfile
       >
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <DraftWithAiButton recordType="lead" recordId={id} defaultTo={lead?.email} />
+          <DraftWithAiButton recordType="lead" recordId={id} defaultTo={lead?.email} recipient={lead?.companyName} />
           {isAlreadyConverted ? (
             lead?.convertedAccount?.id ? (
               <Link
