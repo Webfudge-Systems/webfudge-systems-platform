@@ -43,7 +43,8 @@ import CRMPageHeader from '../../../../components/CRMPageHeader';
 import contactService from '../../../../lib/api/contactService';
 import { fetchActivityTimeline, fetchContactComments, addContactComment } from '../../../../lib/api/crmActivityService';
 import CallPanel from '../../../../components/CallPanel'; // G17
-import LeadScoreBadge from '../../../../components/leads/LeadScoreBadge';
+import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
+import leadCompanyService from '../../../../lib/api/leadCompanyService';
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
 import { canEditCRMRecord, canManageCRM } from '../../../../lib/rbac';
 import { fetchChatMentionUsers } from '../../../../lib/chatMentionUsers';
@@ -387,6 +388,25 @@ export default function ContactDetailPage() {
   const isLinkedClientAccount = Boolean(
     contact?.clientAccount && typeof contact.clientAccount === 'object' && clientAccountId
   );
+  const [scoreLead, setScoreLead] = useState(null);
+  useEffect(() => {
+    if (!isLinkedLeadCompany || !leadCompanyId) {
+      setScoreLead(null);
+      return undefined;
+    }
+    let cancelled = false;
+    leadCompanyService
+      .getOne(leadCompanyId)
+      .then((res) => {
+        if (!cancelled) setScoreLead(res?.data || null);
+      })
+      .catch(() => {
+        if (!cancelled) setScoreLead(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLinkedLeadCompany, leadCompanyId]);
   const companyStatusLabel = isLinkedClientAccount || isLeadConvertedToClient ? 'Client' : isLinkedLeadCompany ? 'Lead' : null;
 
   const linkedinHref = useMemo(
@@ -1015,19 +1035,12 @@ export default function ContactDetailPage() {
                   </div>
                 </Card>
 
-                <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
+                {scoreLead ? (
+                  <LeadScoreCard lead={scoreLead} onUpdated={(patch) => setScoreLead((prev) => (prev ? { ...prev, ...patch } : prev))} />
+                ) : null}
 
-                  <div className="mb-5 rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
-                    <p className="text-xs font-medium text-ink-2">Company lead score</p>
-                    <div className="mt-1.5">
-                      {contact?.leadCompany && typeof contact.leadCompany === 'object' && contact.leadCompany.aiScore != null ? (
-                        <LeadScoreBadge lead={contact.leadCompany} />
-                      ) : (
-                        <span className="text-sm font-semibold text-ink-3">Not scored yet</span>
-                      )}
-                    </div>
-                  </div>
+                <Card variant="elevated" className="rounded-card">
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
 
                   <div className="space-y-5">
                     <div>
