@@ -2,7 +2,7 @@
 
 /**
  * G20 Ask Grow + Draft anything (SaaS).
- *   POST /ask-grow/query { question, language? }  → { filter, chips, explanation, rows, total, ids, ignored }  (Fudge AI, metered)
+ *   POST /ask-grow/query { question, language? }  → { filter, chips, explanation, rows, total, ids, ignored }  (Fudge Nexa, metered)
  *   POST /ask-grow/run   { filter }                → same without AI (the leads list re-applies a saved filter)
  *   POST /ask-grow/draft { recordType: lead|deal|contact, recordId, kind: email|followup|proposal_intro, instructions?, language? }
  *   GET|PUT /ask-grow/brand-tone { tone, signature }  org brand tone used by drafts (PUT needs CRM settings manage)

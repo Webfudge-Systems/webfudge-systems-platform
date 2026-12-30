@@ -1,5 +1,5 @@
 /**
- * Smart triage + meeting → tasks (W20). Backend: /api/smart-triage/* (SaaS + Fudge AI only).
+ * Smart triage + meeting → tasks (W20). Backend: /api/smart-triage/* (SaaS + Fudge Nexa only).
  */
 import strapiClient from '../strapiClient'
 
@@ -16,9 +16,9 @@ const smartTriageService = {
 /** Human message for AI errors (AI off / not configured) that are not plan limits. */
 export function aiErrorMessage(e) {
   const code = e?.details?.code
-  if (code === 'AI_DISABLED') return 'Fudge AI is not switched on for this workspace yet.'
-  if (code === 'AI_NOT_CONFIGURED') return 'Fudge AI is not configured on this server (no AI provider key). Ask your admin to add one.'
-  return e?.message || 'Fudge AI could not finish this request.'
+  if (code === 'AI_DISABLED') return 'Fudge Nexa is not switched on for this workspace yet.'
+  if (code === 'AI_NOT_CONFIGURED') return 'Fudge Nexa is not configured on this server (no AI provider key). Ask your admin to add one.'
+  return e?.message || 'Fudge Nexa could not finish this request.'
 }
 
 export default smartTriageService

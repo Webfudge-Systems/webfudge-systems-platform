@@ -5,7 +5,7 @@
  *
  *   GET  /risk-radar/projects/:id          → radar for one project (deterministic, no credits)
  *   GET  /risk-radar/portfolio             → one line per visible active project, riskiest first
- *   POST /risk-radar/projects/:id/explain  → Fudge AI explanation + recommended actions (metered)
+ *   POST /risk-radar/projects/:id/explain  → Fudge Nexa explanation + recommended actions (metered)
  *
  * The radar itself is computed in utils/risk-radar.js from sprint velocity (W7), dependency chains
  * (W2), workload/capacity (W6), due dates and overdue tasks. Only the explanation uses AI.
@@ -112,7 +112,7 @@ module.exports = {
     return ctx.body;
   },
 
-  /** Fudge AI reads the radar and explains it in plain words with what to do next. Read-only: nothing is changed. */
+  /** Fudge Nexa reads the radar and explains it in plain words with what to do next. Read-only: nothing is changed. */
   async explain(ctx) {
     if (!(await gate(ctx))) return ctx.body;
     if (!ai.requireAiEnabled(ctx)) return ctx.body;

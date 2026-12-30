@@ -27,7 +27,7 @@ function register(r, strapi) {
         const task = await strapi.entityService.create(TASK_UID, {
           data: {
             name: String(it.title).slice(0, 140),
-            description: `Follow-up from your ${input.sourceType === 'meeting' ? 'meeting' : 'call'}${input.sourceLabel ? ` with ${input.sourceLabel}` : ''}. Suggested by Fudge AI.`,
+            description: `Follow-up from your ${input.sourceType === 'meeting' ? 'meeting' : 'call'}${input.sourceLabel ? ` with ${input.sourceLabel}` : ''}. Suggested by Fudge Nexa.`,
             status: 'SCHEDULED',
             priority: 'medium',
             scheduledDate: due,

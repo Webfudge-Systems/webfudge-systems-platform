@@ -1,6 +1,6 @@
 'use strict';
 
-// Fudge AI assistant. Auth, org and the AI_ENABLED / SaaS gate are checked in the controller.
+// Fudge Nexa assistant. Auth, org and the AI_ENABLED / SaaS gate are checked in the controller.
 const route = (method, path, handler) => ({
   method,
   path,

@@ -10,7 +10,7 @@ import taskListService from '../../lib/api/taskListService';
 
 /**
  * Smart triage + meeting → tasks (W20).
- *  - Triage: unassigned open tasks (incl. intake / portal requests). Fudge AI suggests priority,
+ *  - Triage: unassigned open tasks (incl. intake / portal requests). Fudge Nexa suggests priority,
  *    assignee (skills + W6 workload), list and due date; accept per row or in bulk, edit first if needed.
  *  - Meeting → tasks: paste notes or a transcript, review the extracted action items, create the tasks.
  */
@@ -78,7 +78,7 @@ function TriageTab({ language }) {
     if (!pick.length) return;
     setBusy('suggest');
     setError(null);
-    setNotice(ids.length > maxPerRun ? `Fudge AI triages up to ${maxPerRun} tasks at a time. The first ${maxPerRun} were sent.` : '');
+    setNotice(ids.length > maxPerRun ? `Fudge Nexa triages up to ${maxPerRun} tasks at a time. The first ${maxPerRun} were sent.` : '');
     try {
       const res = await smartTriageService.suggest(pick, language);
       const d = res?.data || {};
@@ -390,7 +390,7 @@ function MeetingTab({ language }) {
         <ErrorBox error={error} />
         {notice && <div className="rounded-lg border border-sage bg-sage px-3 py-2 text-sm text-sage-ink">{notice}</div>}
         {items === null ? (
-          <Card className="p-10 text-center text-sm text-ink-2">Pick a meeting, paste its notes and Fudge AI lists the action items here for you to review.</Card>
+          <Card className="p-10 text-center text-sm text-ink-2">Pick a meeting, paste its notes and Fudge Nexa lists the action items here for you to review.</Card>
         ) : !items.length ? (
           <Card className="p-10 text-center text-sm text-ink-2">No action items found in these notes.</Card>
         ) : (
@@ -470,14 +470,14 @@ export default function SmartTriagePage() {
   if (!IS_SAAS_PLATFORM) {
     return (
       <div className="p-6">
-        <Card className="p-10 text-center text-sm text-ink-2">Smart triage is part of Fudge AI in the SaaS edition.</Card>
+        <Card className="p-10 text-center text-sm text-ink-2">Smart triage is part of Fudge Nexa in the SaaS edition.</Card>
       </div>
     );
   }
 
   return (
     <div className="space-y-4 p-4 md:p-6">
-      <PMPageHeader title="Smart triage" subtitle="Fudge AI suggests owners, priorities and dates for new work, and turns meeting notes into tasks."
+      <PMPageHeader title="Smart triage" subtitle="Fudge Nexa suggests owners, priorities and dates for new work, and turns meeting notes into tasks."
         breadcrumb={[
           { label: 'Dashboard', href: '/' },
           { label: 'Smart triage', href: '/triage' },

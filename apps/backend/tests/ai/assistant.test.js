@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI assistant, step 1 (read-only chat) against a real Strapi on a throwaway SQLite database
+ * Fudge Nexa assistant, step 1 (read-only chat) against a real Strapi on a throwaway SQLite database
  * with scripted mock models.   npm run test:ai   (from apps/backend)
  *
  * Covers: tool lists filtered by subscription and role, a full tool round trip with audit and usage

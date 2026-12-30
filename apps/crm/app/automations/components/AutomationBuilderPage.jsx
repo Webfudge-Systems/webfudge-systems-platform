@@ -385,7 +385,7 @@ export default function AutomationBuilderPage({ workflowId }) {
             className="w-full text-sm border border-line rounded-card p-3 focus:outline-none focus:border-accent-soft"
           />
           {aiModal.error && <p className="text-xs text-rose-ink">{aiModal.error}</p>}
-          <p className="text-xs text-ink-3">Uses Fudge AI credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
+          <p className="text-xs text-ink-3">Uses Fudge Nexa credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={handleGenerate} disabled={aiModal.busy || !aiModal.prompt.trim()}>
               {aiModal.busy ? <Spinner className="w-3.5 h-3.5 mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}

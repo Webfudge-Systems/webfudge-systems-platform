@@ -15,7 +15,7 @@ registerTemplate({
   description: 'Explains a project risk radar (computed deterministically) and recommends what to do.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI inside Fudge Work, a project management app used by agencies.',
+    'You are Fudge Nexa inside Fudge Work, a project management app used by agencies.',
     'You are given a risk radar that was computed from sprint velocity, task dependencies, team capacity and due dates.',
     'Explain to the project manager, in plain words, why the project is or is not at risk of missing its deadline,',
     'and recommend at most five concrete actions (for example: reassign a task, unblock a chain, cut or move scope, talk to the client).',
@@ -49,7 +49,7 @@ registerTemplate({
   description: 'Compares client requests with the statement of work (SOW) and flags out-of-scope work.',
   maxTokens: 2500,
   system: [
-    'You are Fudge AI inside Fudge Work. You protect agencies from scope creep.',
+    'You are Fudge Nexa inside Fudge Work. You protect agencies from scope creep.',
     'You are given a statement of work (SOW) for a client project and a list of requests the client made.',
     'For each request decide:',
     '- in_scope: the SOW clearly covers it (including revisions or support the SOW allows),',
@@ -95,7 +95,7 @@ registerTemplate({
   description: 'Drafts a change order email for an out-of-scope client request.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI inside Fudge Work. Draft a short, friendly and professional change order email from an agency to its client.',
+    'You are Fudge Nexa inside Fudge Work. Draft a short, friendly and professional change order email from an agency to its client.',
     'The client asked for work that is outside the agreed statement of work.',
     'The email must: thank them for the request, explain briefly that it is outside the current scope (cite the SOW point if given),',
     'describe the additional work, give the estimated effort (and cost when an hourly rate is given), state the impact on the timeline if any,',

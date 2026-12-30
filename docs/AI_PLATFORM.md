@@ -1,4 +1,4 @@
-# Fudge AI platform (P5)
+# Fudge Nexa platform (P5)
 
 The foundation every AI feature in Grow, Work and Connect builds on. SaaS only: on the Internal
 deployment, and on SaaS until `AI_ENABLED=true`, every AI endpoint answers `403 AI_DISABLED`.
@@ -31,7 +31,7 @@ In `packages/ai/src/templates/<app>.js` (`grow`, `work` or `connect`):
 registerTemplate({
   key: 'grow.deal_risk',
   task: 'classify',            // routes to the cheap tier; 'draft' / 'reason' / 'summarize' → strong
-  system: 'You are Fudge AI ... (stable text: it is prompt-cached)',
+  system: 'You are Fudge Nexa ... (stable text: it is prompt-cached)',
   schema: { type: 'object', properties: { risk: { type: 'string', enum: ['low', 'medium', 'high'] }, why: { type: 'string', maxLength: 300 } }, required: ['risk', 'why'], additionalProperties: false },
   user: ({ deal }) => `Deal:\n${JSON.stringify(deal)}`,   // per-record data goes here, not in system
 });
@@ -100,7 +100,7 @@ What you get:
 - **Permission** is checked as the acting user (their org role and module permissions), at propose
   time and again for whoever approves or undoes.
 - **Audit**: a row in the org activity feed (Accounts → Audit logs, and the record's timeline) with
-  `meta.actorType = 'ai'`, `meta.actorLabel = 'Fudge AI'` and the human as `actor`.
+  `meta.actorType = 'ai'`, `meta.actorLabel = 'Fudge Nexa'` and the human as `actor`.
 - **Undo**: `POST /api/ai/actions/:id/undo` when the action defines `undo`.
 - **Outbound** (`outbound: true`): the action is stored as `pending_approval` and shows in the
   approval queue. It runs only after `POST /api/ai/actions/:id/approve` (re-checked as the approver;
@@ -239,7 +239,7 @@ All of these stay configurable.
 
 - Engine (pure, tested): `apps/backend/src/utils/deal-health.js`. Signals: days silent, time in stage vs the org's
   average (from stage changes in the CRM activity log), overdue deal tasks, close date passed, plus competitor and
-  negative tone found by Fudge AI in recent notes. Forecast = won so far + open pipeline × historical stage win
+  negative tone found by Fudge Nexa in recent notes. Forecast = won so far + open pipeline × historical stage win
   rates, 80% range from Σ value²·p(1−p).
 - Loader + cron: `utils/deal-health-loader.js`; cron `dealCallLists` 08:00 IST (`DEAL_CALL_LIST_CRON=off` to stop)
   stores each rep's list in `api::crm-call-list` and sends a notification. AI results are cached on `deal.aiHealth`.

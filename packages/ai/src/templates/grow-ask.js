@@ -16,7 +16,7 @@ registerTemplate({
   description: 'Turns a plain-language question about leads into one whitelisted lead filter.',
   maxTokens: 600,
   system: [
-    'You are Fudge AI inside Fudge Grow, a CRM. Turn the user question into ONE filter over the leads list.',
+    'You are Fudge Nexa inside Fudge Grow, a CRM. Turn the user question into ONE filter over the leads list.',
     'Fields (all optional, combined with AND):',
     '- city: city / area name. - source: lead source code (META_ADS, GOOGLE_ADS, WEBSITE, REFERRAL, SOCIAL_MEDIA, EMAIL_CAMPAIGN, COLD_CALL, TRADE_SHOW, PARTNER, INDIAMART, JUSTDIAL, OTHER). "Meta", "Facebook" or "Instagram" = META_ADS.',
     '- status: pipeline status code (NEW, CONTACTED, QUALIFIED, LOST, CONVERTED or an org status given below).',
@@ -68,7 +68,7 @@ registerTemplate({
   description: 'Drafts an email / follow-up / proposal intro from a CRM record in the org brand tone. Returned to the user, never sent.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI, writing on behalf of a salesperson using Fudge Grow.',
+    'You are Fudge Nexa, writing on behalf of a salesperson using Fudge Grow.',
     'Write in the brand tone given. Be specific to the record facts. Body under 160 words.',
     'Never promise prices, discounts or dates that are not in the facts. No placeholders like [Name].',
   ].join('\n'),

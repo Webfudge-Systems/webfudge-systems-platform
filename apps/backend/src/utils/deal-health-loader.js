@@ -2,7 +2,7 @@
 
 /**
  * G19 loader: reads deals, the CRM activity log and tasks for one org, runs the pure engine in
- * ./deal-health.js, asks Fudge AI (when on) for competitor/tone mentions + "what to say", and stores
+ * ./deal-health.js, asks Fudge Nexa (when on) for competitor/tone mentions + "what to say", and stores
  * each rep's daily call list in api::crm-call-list. Used by the API and the morning cron.
  */
 
@@ -101,7 +101,7 @@ function cachedAi(deals) {
 }
 
 /**
- * Fudge AI pass over the given deals (metered to the org). Stores the result on deal.aiHealth.
+ * Fudge Nexa pass over the given deals (metered to the org). Stores the result on deal.aiHealth.
  * Returns the number of deals analysed; 0 when AI is off. Errors (credits exhausted, provider down)
  * are swallowed by the cron caller so the deterministic list is still built.
  */

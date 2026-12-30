@@ -6,7 +6,7 @@
  * GET  /my-day?date=YYYY-MM-DD&tzOffset=-330   → saved plan for that day (generated on first open)
  * POST /my-day/plan { date, tzOffset, overrides?, reset? } → re-plan with the deterministic scheduler
  *      overrides: { order: [taskId], excluded: [taskId], pinned: [{ taskId, start }], workStart, workEnd }
- * POST /my-day/ask { question, language?, history? } → Ask Work (Fudge AI; read-only tools, PM RBAC)
+ * POST /my-day/ask { question, language?, history? } → Ask Work (Fudge Nexa; read-only tools, PM RBAC)
  *
  * Inputs: the user's open tasks (due date, priority, estimate, W2 dependsOn), their meetings that day,
  * and their daily capacity (W6 weeklyCapacityHours / 5, default 8 h).

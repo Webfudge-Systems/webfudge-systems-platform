@@ -3,7 +3,7 @@
 /**
  * Fudge Grow AI auto-capture (ticket G10), on the P5 AI foundation.
  *
- * After a conversation (comment, call / meeting notes, email) on a lead or deal, Fudge AI proposes
+ * After a conversation (comment, call / meeting notes, email) on a lead or deal, Fudge Nexa proposes
  * budget, timeline, requirement, next step and stage. Suggestions live on the record (`aiCapture`
  * JSON) until a rep accepts (optionally edited) or dismisses each one. With the org setting
  * `ai_auto_capture.autoApply` they are applied right away. Every apply runs as the agent action
@@ -251,7 +251,7 @@ function registerCaptureActions(r, strapi) {
         const task = await strapi.entityService.create(TASK_UID, {
           data: {
             name: values.nextStep.title,
-            description: values.nextStep.evidence ? `From the conversation: "${values.nextStep.evidence}"` : 'Suggested by Fudge AI from the conversation.',
+            description: values.nextStep.evidence ? `From the conversation: "${values.nextStep.evidence}"` : 'Suggested by Fudge Nexa from the conversation.',
             status: 'SCHEDULED',
             priority: 'medium',
             scheduledDate: toDateTime(due),

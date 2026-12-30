@@ -9,7 +9,7 @@
  *
  * It adds no messaging of its own. It reuses: Connect's outbound queue (C5 window, C20 consent), templates (C7), the C14
  * handler convention + knowledge base, C9 lead link / timeline, G8 conversation resolution, G11 scoring, G14 slot maths and
- * meeting creation (utils/booking.js), Fudge AI credits (feature grow.sdr). A person taking over stops it
+ * meeting creation (utils/booking.js), Fudge Nexa credits (feature grow.sdr). A person taking over stops it
  * (conversation.metadata.automation.handler != 'sdr', or any human reply). Every query carries the organization id.
  *
  * Run state lives in api::crm-sdr.crm-sdr-run (one active run per lead). The model never writes outbound text on its

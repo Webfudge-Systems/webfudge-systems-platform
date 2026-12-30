@@ -5,7 +5,7 @@
     "singularName": "ai-message",
     "pluralName": "ai-messages",
     "displayName": "AI Message",
-    "description": "One message of a Fudge AI assistant chat. Tool results are never stored, only which tools were used."
+    "description": "One message of a Fudge Nexa assistant chat. Tool results are never stored, only which tools were used."
   },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},

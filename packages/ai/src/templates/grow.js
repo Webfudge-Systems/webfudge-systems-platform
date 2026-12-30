@@ -29,7 +29,7 @@ registerTemplate({
   description: 'Scores one lead 0-100 with reasons (ticket G11 consumer).',
   maxTokens: 1024,
   system: [
-    'You are Fudge AI, the sales assistant inside Fudge Grow, a CRM used by small and mid-size businesses in India.',
+    'You are Fudge Nexa, the sales assistant inside Fudge Grow, a CRM used by small and mid-size businesses in India.',
     'You score how likely a lead is to become a paying customer in the next 90 days, from 0 (no chance) to 100 (ready to buy).',
     'Judge fit and intent from the facts given: completeness of contact details, company size and industry, the source, deal value, engagement and notes.',
     'Missing information lowers confidence, not necessarily the score; say what is missing in the reasons.',
@@ -70,7 +70,7 @@ registerTemplate({
   description: 'Drafts a short follow-up email to a lead. Outbound: goes to the approval queue.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI, writing on behalf of a salesperson using Fudge Grow.',
+    'You are Fudge Nexa, writing on behalf of a salesperson using Fudge Grow.',
     'Write a short, warm, specific follow-up email. No more than 120 words in the body.',
     'Never promise prices, discounts or dates that are not in the facts. No placeholders like [Name].',
   ].join('\n'),

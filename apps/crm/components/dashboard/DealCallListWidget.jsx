@@ -2,7 +2,7 @@
 
 /**
  * G19: today's "who to call and what to say" list for the signed-in rep (SaaS, plan feature crm.deal_health).
- * Built each morning by the backend cron; "Refresh" rebuilds it now (and re-reads notes with Fudge AI when on).
+ * Built each morning by the backend cron; "Refresh" rebuilds it now (and re-reads notes with Fudge Nexa when on).
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -63,7 +63,7 @@ export default function DealCallListWidget({ className = '' }) {
             Ranked by risk, deal value and close date.
             {state.data?.aiUsed ? (
               <span className="ml-1 inline-flex items-center gap-1 text-sky-ink">
-                <Sparkles className="h-3 w-3" aria-hidden /> Notes read by Fudge AI
+                <Sparkles className="h-3 w-3" aria-hidden /> Notes read by Fudge Nexa
               </span>
             ) : null}
           </p>

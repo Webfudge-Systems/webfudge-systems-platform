@@ -18,7 +18,7 @@ class AiError extends Error {
 
 /** AI is switched off (Internal mode, AI_ENABLED not "true", or no provider key). */
 class AiDisabledError extends AiError {
-  constructor(message = 'Fudge AI is not switched on for this workspace.', details = {}) {
+  constructor(message = 'Fudge Nexa is not switched on for this workspace.', details = {}) {
     super(message, { code: 'AI_DISABLED', status: 403, details });
   }
 }
@@ -73,7 +73,7 @@ class AiPermissionError extends AiError {
 
 /** A per-user usage window (day / week) is used up. details: { window, kind, limit, used, resetsAt }. */
 class AiRateLimitedError extends AiError {
-  constructor(message = 'You have reached your Fudge AI limit for now. Please try again later.', details = {}) {
+  constructor(message = 'You have reached your Fudge Nexa limit for now. Please try again later.', details = {}) {
     super(message, { code: 'AI_RATE_LIMITED', status: 429, details });
   }
 }

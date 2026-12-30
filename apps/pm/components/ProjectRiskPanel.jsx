@@ -2,7 +2,7 @@
 
 /**
  * Project → Risk & scope tab: risk radar (W19). Deterministic forecast from sprint velocity (W7),
- * dependency chains (W2), capacity (W6) and due dates; Fudge AI only explains it on request.
+ * dependency chains (W2), capacity (W6) and due dates; Fudge Nexa only explains it on request.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -89,7 +89,7 @@ export default function ProjectRiskPanel({ projectId, onTasksChanged }) {
     } catch (e) {
       const p = planErrorDetails(e);
       if (p) setUpgrade(p);
-      else setError(e?.message || 'Fudge AI could not explain the radar');
+      else setError(e?.message || 'Fudge Nexa could not explain the radar');
     } finally {
       setBusy(null);
     }
@@ -123,7 +123,7 @@ export default function ProjectRiskPanel({ projectId, onTasksChanged }) {
           {meta.aiEnabled ? (
             <button type="button" className={btnPrimary} onClick={runExplain} disabled={busy === 'explain'}>
               {busy === 'explain' ? <Spinner className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
-              Explain with Fudge AI
+              Explain with Fudge Nexa
             </button>
           ) : null}
           <button type="button" className={btnGhost} onClick={load} aria-label="Refresh the risk radar">

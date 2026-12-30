@@ -7,7 +7,7 @@ import PMPageHeader from '../../components/PMPageHeader';
 import strapiClient from '../../lib/strapiClient';
 
 /**
- * W17 Status Reporter (SaaS). Every Friday Fudge AI drafts a weekly update per active project from
+ * W17 Status Reporter (SaaS). Every Friday Fudge Nexa drafts a weekly update per active project from
  * real task activity: a client version and an internal version. Review, edit and send each in one click.
  */
 
@@ -51,9 +51,9 @@ function ErrorNotice({ error, onClose }) {
   const code = error?.details?.code;
   const message =
     code === 'AI_DISABLED'
-      ? 'Fudge AI is not switched on for this workspace yet.'
+      ? 'Fudge Nexa is not switched on for this workspace yet.'
       : code === 'AI_NOT_CONFIGURED'
-        ? 'Fudge AI is not configured on this server yet (no AI provider key). Ask your admin.'
+        ? 'Fudge Nexa is not configured on this server yet (no AI provider key). Ask your admin.'
         : error?.message || 'Something went wrong.';
   return (
     <div role="alert" className="flex items-start gap-2 rounded-card border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">
@@ -217,7 +217,7 @@ function ReportCard({ report, channels, open, onToggle, onChanged }) {
           </div>
           <VersionEditor key={`${report.id}-${audience}`} report={report} audience={audience} channels={channels} onChanged={onChanged} />
           <p className="mt-4 text-xs text-ink-3">
-            Written by Fudge AI{report.model ? ` (${report.model})` : ''} {report.generatedAt ? `on ${fmtWhen(report.generatedAt)}` : ''} · {report.creditsUsed} AI credit{report.creditsUsed === 1 ? '' : 's'}
+            Written by Fudge Nexa{report.model ? ` (${report.model})` : ''} {report.generatedAt ? `on ${fmtWhen(report.generatedAt)}` : ''} · {report.creditsUsed} AI credit{report.creditsUsed === 1 ? '' : 's'}
           </p>
         </div>
       )}
@@ -362,7 +362,7 @@ function WeeklyUpdates() {
 export default function WeeklyUpdatesPage() {
   return (
     <div className="space-y-6 p-4 md:p-6">
-      <PMPageHeader title="Weekly updates" subtitle="Fudge AI writes each project's weekly update from real task activity. Review it, then send the client and team versions in one click." />
+      <PMPageHeader title="Weekly updates" subtitle="Fudge Nexa writes each project's weekly update from real task activity. Review it, then send the client and team versions in one click." />
       {IS_SAAS_PLATFORM ? (
         <PlanGate feature={FEATURE}>
           <WeeklyUpdates />

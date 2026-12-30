@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * @webfudge/ai — Fudge AI foundation. SERVER-SIDE ONLY: never import this from a Next.js app
+ * @webfudge/ai — Fudge Nexa foundation. SERVER-SIDE ONLY: never import this from a Next.js app
  * (it reads provider keys from the environment). Browser code calls the backend /api/ai/* and
  * feature endpoints instead. See docs/AI_PLATFORM.md.
  */

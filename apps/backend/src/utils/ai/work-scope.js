@@ -105,7 +105,7 @@ async function loadSow(strapi, orgId, projectId) {
     const bytes = await readFileBytes(strapi, file);
     return { kind: 'text', text: bytes.toString('utf8'), label: name, row };
   }
-  throw scopeError(`Fudge AI can read SOWs as PDF or text files. "${name}" is neither: upload a PDF or paste the text.`, 'AI_SCOPE_SOW_UNREADABLE');
+  throw scopeError(`Fudge Nexa can read SOWs as PDF or text files. "${name}" is neither: upload a PDF or paste the text.`, 'AI_SCOPE_SOW_UNREADABLE');
 }
 
 // ---------- requests ----------
@@ -238,7 +238,7 @@ async function checkProjectScope(strapi, ctx, projectId, { taskId, force, langua
   const checked = [];
   let drafted = 0;
   for (const req of requests) {
-    const v = verdicts.get(req.sourceKey) || { verdict: 'unclear', confidence: 'low', reason: 'Fudge AI did not return a verdict for this request.', sowReference: '', estimateHours: 0 };
+    const v = verdicts.get(req.sourceKey) || { verdict: 'unclear', confidence: 'low', reason: 'Fudge Nexa did not return a verdict for this request.', sowReference: '', estimateHours: 0 };
     // A re-check replaces the earlier verdict for the same source (only possible with force).
     const old = await strapi.entityService.findMany(CHECK_UID, { filters: { organization: orgId, project: project.id, sourceKey: req.sourceKey }, fields: ['id'], limit: 5 });
     for (const o of old) await strapi.entityService.delete(CHECK_UID, o.id);

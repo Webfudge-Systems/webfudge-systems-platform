@@ -2,7 +2,7 @@
 
 /**
  * Project → Risk & scope tab: scope-creep watcher (W19). The SOW is pasted text or a project file;
- * Fudge AI compares client requests (client portal requests and comments) with it, flags out-of-scope
+ * Fudge Nexa compares client requests (client portal requests and comments) with it, flags out-of-scope
  * work and drafts a change order that waits in the AI approval queue until someone approves it.
  */
 
@@ -99,7 +99,7 @@ function SowEditor({ projectId, sow, onSaved }) {
       ) : (
         <p className="text-sm text-ink-2">No files on this project yet. Upload the SOW in the Files tab (PDF or text), then pick it here.</p>
       )}
-      {mode === 'file' ? <p className="text-xs text-ink-2">Fudge AI reads PDF and text files. For Word files, paste the text instead.</p> : null}
+      {mode === 'file' ? <p className="text-xs text-ink-2">Fudge Nexa reads PDF and text files. For Word files, paste the text instead.</p> : null}
       {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
       <button type="button" className={btnPrimary} onClick={save} disabled={saving || (mode === 'text' ? !text.trim() : !fileId)}>
         {saving ? <Spinner className="h-3.5 w-3.5" /> : null}
@@ -215,7 +215,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
       );
       await load();
     } catch (e) {
-      fail(e, 'Fudge AI could not check the requests');
+      fail(e, 'Fudge Nexa could not check the requests');
     } finally {
       setBusy(null);
     }
@@ -275,7 +275,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
           <h2 id="scope-watch-title" className="text-base font-semibold text-ink">
             Scope-creep watcher
           </h2>
-          <p className="mt-0.5 text-sm text-ink-2">Fudge AI compares client requests with the statement of work and drafts a change order for anything outside it. Nothing is sent until someone approves.</p>
+          <p className="mt-0.5 text-sm text-ink-2">Fudge Nexa compares client requests with the statement of work and drafts a change order for anything outside it. Nothing is sent until someone approves.</p>
         </div>
         {meta.aiEnabled && canEdit && sow.configured ? (
           <button type="button" className={btnPrimary} onClick={runCheck} disabled={busy === 'check'}>
@@ -285,7 +285,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
         ) : null}
       </div>
 
-      {!meta.aiEnabled ? <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink-2">Fudge AI is not switched on for this workspace yet, so requests cannot be checked.</p> : null}
+      {!meta.aiEnabled ? <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink-2">Fudge Nexa is not switched on for this workspace yet, so requests cannot be checked.</p> : null}
       {error ? <p className="mt-3 rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error}</p> : null}
       {notice ? <p className="mt-3 rounded-lg bg-sage px-3 py-2 text-sm text-sage-ink">{notice}</p> : null}
 
@@ -300,7 +300,7 @@ export default function ProjectScopeWatchPanel({ projectId }) {
           ) : sow.file?.missing ? (
             'The SOW file was removed from the project. Pick another file or paste the text.'
           ) : (
-            'No statement of work yet. Add it so Fudge AI can tell what is in scope.'
+            'No statement of work yet. Add it so Fudge Nexa can tell what is in scope.'
           )}
         </p>
         {canEdit ? (

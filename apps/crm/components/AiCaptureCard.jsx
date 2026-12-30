@@ -6,7 +6,7 @@ import { Card, IS_SAAS_PLATFORM, UpgradePrompt, planErrorDetails } from '@webfud
 import strapiClient from '../lib/strapiClient';
 
 /**
- * Fudge AI auto-capture (G10): budget, timeline, requirement, next step and stage proposed from the
+ * Fudge Nexa auto-capture (G10): budget, timeline, requirement, next step and stage proposed from the
  * record's conversations. Accept (optionally edited) or dismiss each one; applied ones can be undone.
  * SaaS only. subjectType: 'lead_company' | 'deal'.
  */
@@ -154,7 +154,7 @@ export default function AiCaptureCard({ subjectType, subjectId, canEdit = true, 
 
       {visible.length === 0 ? (
         <p className="mt-3 text-sm text-ink-2">
-          {data.capture ? 'Nothing new to suggest.' : 'After you add a comment or meeting notes, Fudge AI suggests budget, timeline and the next step here.'}
+          {data.capture ? 'Nothing new to suggest.' : 'After you add a comment or meeting notes, Fudge Nexa suggests budget, timeline and the next step here.'}
           {data.settings?.autoApply ? ' Suggestions are applied automatically for your organization.' : ''}
         </p>
       ) : (

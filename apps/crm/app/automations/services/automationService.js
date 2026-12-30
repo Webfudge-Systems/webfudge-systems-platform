@@ -59,7 +59,7 @@ export async function retryRun(runId) {
   return unwrap(await strapiClient.post(`/workflows/runs/${runId}/retry`, {}));
 }
 
-/** AI draft (Fudge AI credits): returns { name, graph: { nodes, edges } } for the user to review. Nothing is saved. */
+/** AI draft (Fudge Nexa credits): returns { name, graph: { nodes, edges } } for the user to review. Nothing is saved. */
 export async function generateWorkflowFromPrompt(prompt) {
   return unwrap(await strapiClient.post('/workflows/generate', { prompt }));
 }

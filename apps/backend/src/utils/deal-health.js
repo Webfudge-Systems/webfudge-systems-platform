@@ -5,7 +5,7 @@
  *
  * Health replaces the old probability-only "deal health" chip: risk points come from deterministic
  * signals (days silent, time in stage vs the org's average, overdue tasks, close date passed) plus
- * the competitor / sentiment mentions that Fudge AI finds in recent notes (passed in as `mentions`).
+ * the competitor / sentiment mentions that Fudge Nexa finds in recent notes (passed in as `mentions`).
  * The forecast is a weighted pipeline using stage win rates from the org's own closed deals, with an
  * 80% range from the variance of each deal's win/lose outcome. AI never touches the numbers.
  */

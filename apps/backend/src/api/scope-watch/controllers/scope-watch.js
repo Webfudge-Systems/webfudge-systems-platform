@@ -5,7 +5,7 @@
  *
  *   GET  /scope-watch/projects/:id          → SOW source, checks (with change-order status), unchecked count
  *   PUT  /scope-watch/projects/:id/sow      { sowText?, sowAttachmentId? } → set the SOW (project editors)
- *   POST /scope-watch/projects/:id/check    { taskId?, force?, language? } → Fudge AI checks client requests
+ *   POST /scope-watch/projects/:id/check    { taskId?, force?, language? } → Fudge Nexa checks client requests
  *   POST /scope-watch/checks/:checkId/dismiss → hide a flag (project editors)
  *   GET  /scope-watch/portfolio             → open out-of-scope flags per visible project
  *

@@ -132,7 +132,7 @@ function createAudit(strapi) {
         summary,
         meta: {
           actorType: 'ai',
-          actorLabel: 'Fudge AI',
+          actorLabel: 'Fudge Nexa',
           onBehalfOfUserId: actor?.id ?? null,
           aiActionId: record.id,
           actionKey: record.actionKey,

@@ -15,7 +15,7 @@ const FEATURE_LABEL = {
 }
 
 /**
- * Fudge AI credits for this month (P5): used / included, when they reset, and what used them.
+ * Fudge Nexa credits for this month (P5): used / included, when they reset, and what used them.
  * Renders nothing when AI is switched off for this deployment.
  */
 export default function AiCreditsCard({ orgId }) {
@@ -41,7 +41,7 @@ export default function AiCreditsCard({ orgId }) {
   const included = Object.entries(usage.byApp || {}).filter(([, a]) => a.credits > 0)
 
   return (
-    <Card title="AI credits" subtitle={`This month’s Fudge AI usage. Credits reset on ${formatDate(usage.resetsOn)}.`}>
+    <Card title="AI credits" subtitle={`This month’s Fudge Nexa usage. Credits reset on ${formatDate(usage.resetsOn)}.`}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-card bg-[#FFF1E8] text-[#F5630F]">
@@ -67,7 +67,7 @@ export default function AiCreditsCard({ orgId }) {
       </div>
 
       {usage.allowance === 0 ? (
-        <p className="mt-3 text-sm text-ink-2">Your current plans don’t include AI credits. Choose Pro or Business for an app to use Fudge AI.</p>
+        <p className="mt-3 text-sm text-ink-2">Your current plans don’t include AI credits. Choose Pro or Business for an app to use Fudge Nexa.</p>
       ) : usage.remaining === 0 ? (
         <p className="mt-3 text-sm text-rose-ink">All credits are used. AI features pause until {formatDate(usage.resetsOn)} — upgrade a plan for more.</p>
       ) : null}

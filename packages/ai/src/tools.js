@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Tool-use loop (Fudge AI assistant). Lets a model call server-side tools, feeds the results back
+ * Tool-use loop (Fudge Nexa assistant). Lets a model call server-side tools, feeds the results back
  * and repeats until it answers in text or the step limit is reached.
  *
  *   const out = await runToolLoop(client, {

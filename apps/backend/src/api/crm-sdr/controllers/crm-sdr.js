@@ -88,7 +88,7 @@ module.exports = {
     if (!lead) return ctx.notFound('Lead not found');
     const out = await sdr.trigger({ orgId: ctx.state.orgId, leadCompanyId: id, manual: true });
     if (out.skipped) {
-      const msg = { disabled: 'Turn the AI SDR on in settings first.', no_phone: 'This lead has no phone number.', no_connect: 'Add Fudge Connect to message on WhatsApp.', no_channel: 'Connect a WhatsApp number in Fudge Connect first.', prospect: 'This lead was found by Find leads and has not contacted you, so the AI SDR cannot message them.', already_started: 'The AI SDR is already working on this lead.', ai_unavailable: 'Fudge AI is not available.' }[out.skipped] || `Could not start (${out.skipped}).`;
+      const msg = { disabled: 'Turn the AI SDR on in settings first.', no_phone: 'This lead has no phone number.', no_connect: 'Add Fudge Connect to message on WhatsApp.', no_channel: 'Connect a WhatsApp number in Fudge Connect first.', prospect: 'This lead was found by Find leads and has not contacted you, so the AI SDR cannot message them.', already_started: 'The AI SDR is already working on this lead.', ai_unavailable: 'Fudge Nexa is not available.' }[out.skipped] || `Could not start (${out.skipped}).`;
       return fail(ctx, Object.assign(new Error(msg), { status: 409, code: out.skipped }));
     }
     ctx.status = 201;

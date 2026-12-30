@@ -7,7 +7,7 @@ import { Button } from '../Button'
 import { Badge } from '../Badge'
 
 /**
- * Fudge AI confirm card (assistant step 2). Shows what the assistant WANTS to create. Nothing exists
+ * Fudge Nexa confirm card (assistant step 2). Shows what the assistant WANTS to create. Nothing exists
  * until the person clicks Confirm; the card only ever acts on a click, never on mount.
  *
  * proposal: { proposalId, expiresAt, preview: { title, summary, fields: [{label,value}], warnings } }

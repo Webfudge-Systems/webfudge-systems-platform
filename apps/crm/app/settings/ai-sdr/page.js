@@ -66,7 +66,7 @@ function SdrSettings() {
 
   return (
     <div className="space-y-6">
-      {!meta.aiEnabled && <p className="rounded-card bg-sand-soft p-3 text-sm text-amber-900">Fudge AI is not switched on for this workspace, so the AI SDR cannot run yet.</p>}
+      {!meta.aiEnabled && <p className="rounded-card bg-sand-soft p-3 text-sm text-amber-900">Fudge Nexa is not switched on for this workspace, so the AI SDR cannot run yet.</p>}
 
       {ov && (
         <Card variant="elevated" className="rounded-card p-4">

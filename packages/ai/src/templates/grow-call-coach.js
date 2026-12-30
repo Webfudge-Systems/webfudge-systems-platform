@@ -15,7 +15,7 @@ registerTemplate({
   description: 'Summarises a sales call or meeting transcript: summary, objections, next steps, script checklist, coaching tips.',
   maxTokens: 2500,
   system: [
-    'You are Fudge AI inside Fudge Grow, a CRM used by sales teams in India. You get the transcript of a sales call or a meeting.',
+    'You are Fudge Nexa inside Fudge Grow, a CRM used by sales teams in India. You get the transcript of a sales call or a meeting.',
     'The transcript may be in English, Hindi (Devanagari or Roman script) or a mix of both. Lines look like "Agent: ..." and "Customer: ..." when speakers are known.',
     'Return:',
     '- summary: 2 to 4 sentences on what was discussed and the result.',

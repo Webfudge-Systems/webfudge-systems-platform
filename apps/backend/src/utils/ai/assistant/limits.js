@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Fudge AI limits per user, counted in tokens like Claude or ChatGPT (not messages): a short "hi"
+ * Fudge Nexa limits per user, counted in tokens like Claude or ChatGPT (not messages): a short "hi"
  * costs a few hundred tokens, a question that reads three apps costs thousands. Windows follow
  * AI_CREDIT_TIMEZONE (default Asia/Kolkata): a day resets at local midnight, a week on Monday 00:00.
  * Tokens are summed from ai-usage rows (input + output + cache writes) of every AI feature the
@@ -103,7 +103,7 @@ async function userStatus(strapi, { userId, now = new Date(), env = process.env 
 
 function limitError(window, bucket, resetsAt) {
   const when = window === 'day' ? 'today' : 'this week';
-  return new AiRateLimitedError(`You have used all your Fudge AI usage for ${when}. It resets on ${new Date(resetsAt).toLocaleString('en-IN', { timeZone: timeZone(), dateStyle: 'medium', timeStyle: 'short' })}.`, {
+  return new AiRateLimitedError(`You have used all your Fudge Nexa usage for ${when}. It resets on ${new Date(resetsAt).toLocaleString('en-IN', { timeZone: timeZone(), dateStyle: 'medium', timeStyle: 'short' })}.`, {
     window,
     kind: 'tokens',
     limit: bucket.limit,
