@@ -218,7 +218,6 @@ export default function NewCatalogueQuotePage() {
         title={editing ? `Edit quote ${editing.proposalNumber || ""}`.trim() : "New quote from catalogue"}
         subtitle="Pick products, set quantities and discounts; GST is worked out per line"
         breadcrumb={[
-          { label: 'Clients', href: '/clients' },
           { label: 'Proposals', href: '/clients/proposals' },
           { label: 'New quote', href: '/clients/proposals/quote/new' },
         ]}
@@ -297,7 +296,7 @@ export default function NewCatalogueQuotePage() {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-ink">Items</h2>
               {!products.length ? (
-                <a href="/settings/products" className="text-sm font-medium text-accent hover:text-accent">
+                <a href="/products" className="text-sm font-medium text-accent hover:text-accent">
                   Add products to the catalogue →
                 </a>
               ) : null}

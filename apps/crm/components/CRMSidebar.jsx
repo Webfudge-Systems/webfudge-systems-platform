@@ -3,7 +3,17 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { ListSkeleton, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, useSaasFeatureOffered } from '@webfudge/ui'
+import {
+  IS_SAAS_PLATFORM,
+  ListSkeleton,
+  SidebarBrandHeader,
+  SidebarGroupLabel,
+  SidebarNavRow,
+  SidebarSectionPanel,
+  SidebarShell,
+  useSaasFeatureOffered,
+  visibleNavItems,
+} from '@webfudge/ui'
 import { isHiddenInSaas } from '../lib/saasHiddenRoutes'
 import {
   LayoutDashboard,
@@ -29,9 +39,10 @@ import {
   Activity,
   CalendarDays,
   Search,
+  Package,
 } from 'lucide-react'
 import { fetchGlobalActivityFeed } from '../lib/api/crmActivityService'
-import { canReadCRM, canManageCRM } from '../lib/rbac'
+import { canReadCRM, canManageCRM, PRODUCT_MODULES } from '../lib/rbac'
 import { CRM_SITE } from '../lib/site'
 
 function formatRelativeTime(dateString) {
@@ -71,48 +82,19 @@ function activityIconFor(row) {
 
 const comingSoonHref = (feature) => `/coming-soon?feature=${encodeURIComponent(feature)}`
 
+/** `module` may be a list: any one of them opens the page. */
+const canSeeItem = (item) =>
+  !isHiddenInSaas(item.href) &&
+  (!item.module || [].concat(item.module).some((m) => canReadCRM(m) || (m === 'settings' && canManageCRM(m))))
+
 const SIDEBAR_ACTIVITY_LIMIT = 10
 
 export default function CRMSidebar({ collapsed = false, onToggle }) {
-  const [subSidebarOpen, setSubSidebarOpen] = useState(false)
-  const [currentSection, setCurrentSection] = useState(null)
+  const [openGroupId, setOpenGroupId] = useState(null)
   const [feedItems, setFeedItems] = useState([])
   const [loadingFeed, setLoadingFeed] = useState(true)
   const pathname = usePathname()
   const router = useRouter()
-
-  const isActive = (href) => {
-    if (!href || href === '/') return pathname === '/'
-    return pathname.startsWith(href)
-  }
-
-  const isSalesActive = () => pathname.startsWith('/sales/')
-  /** Proposals / tasks live under /clients/* URLs but belong to Workspace in the nav. */
-  const isWorkspaceClientRoute = () =>
-    pathname.startsWith('/clients/proposals') || pathname.startsWith('/clients/tasks')
-  const isWorkspaceActive = () =>
-    pathname.startsWith('/workspace') ||
-    pathname.startsWith('/calendar') ||
-    pathname.startsWith('/meetings') ||
-    pathname.startsWith('/threads') ||
-    pathname.startsWith('/activities') ||
-    isWorkspaceClientRoute()
-  const isClientsActive = () => pathname.startsWith('/clients/') && !isWorkspaceClientRoute()
-  const isAnalyticsActive = () => pathname.startsWith('/analytics')
-
-  const handleTopLevelClick = (sectionId) => {
-    setCurrentSection(sectionId)
-    setSubSidebarOpen(true)
-  }
-
-  const closeSubSidebar = () => {
-    setSubSidebarOpen(false)
-    setCurrentSection(null)
-  }
-
-  const handleNavigate = () => {
-    closeSubSidebar()
-  }
 
   const loadFeed = useCallback(async () => {
     try {
@@ -137,212 +119,107 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
     if (href) router.push(href)
   }
 
-  const mainNavigationItems = [
-    {
-      id: 'dashboard',
-      module: 'dashboard',
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      href: '/',
-      hasSubNav: false,
-    },
-    {
-      id: 'sales',
-      label: 'Sales',
-      icon: DollarSign,
-      hasSubNav: true,
-    },
-    {
-      id: 'workspace',
-      label: 'Workspace',
-      icon: FolderKanban,
-      hasSubNav: true,
-    },
-    {
-      id: 'clients',
-      label: 'Clients',
-      icon: Building2,
-      hasSubNav: true,
-    },
-  ]
-
   const findLeadsOffered = useSaasFeatureOffered('crm.prospecting')
-  const navigationData = [
-    {
-      id: 'sales',
-      label: 'Sales',
-      children: [
-        {
-          id: 'lead-companies',
-          module: 'leads',
-          label: 'Lead Companies',
-          icon: Users,
-          href: '/sales/lead-companies',
-        },
-        // Only while the backend has it switched on (SaaS); the page asks Free plans to upgrade
-        ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && findLeadsOffered
-          ? [{ id: 'find-leads', module: 'leads', label: 'Find leads', icon: Search, href: '/sales/find-leads' }]
-          : []),
-        {
-          id: 'contacts',
-          module: 'contacts',
-          label: 'Contacts',
-          icon: UserCheck,
-          href: '/sales/contacts',
-        },
-        {
-          id: 'opportunities',
-          module: 'deals',
-          label: 'Deals',
-          icon: Briefcase,
-          href: '/sales/deals',
-        },
-        {
-          id: 'pipeline',
-          module: 'deals',
-          label: 'Pipeline Board',
-          icon: BarChart3,
-          href: '/sales/deals/pipeline',
-        },
-        // G14: cadences (SaaS only)
-        ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas'
-          ? [{ id: 'cadences', module: 'leads', label: 'Cadences', icon: GitBranch, href: '/sales/cadences' }]
-          : []),
-      ],
-    },
-    {
-      id: 'workspace',
-      label: 'Workspace',
-      children: [
-        {
-          id: 'threads',
-          module: 'leads',
-          label: 'Threads',
-          icon: MessageSquare,
-          href: '/threads',
-        },
-        {
-          id: 'activity-log',
-          module: 'dashboard',
-          label: 'Activity log',
-          icon: Activity,
-          href: '/activities',
-        },
-        {
-          id: 'proposals',
-          module: 'proposals',
-          label: 'Proposals',
-          icon: FileText,
-          href: '/clients/proposals',
-        },
-        {
-          id: 'tasks',
-          module: 'client_projects',
-          label: 'Tasks',
-          icon: CheckSquare,
-          href: '/clients/tasks',
-        },
-        {
-          id: 'meetings',
-          module: 'meetings',
-          label: 'Meetings',
-          icon: Calendar,
-          href: '/meetings',
-        },
-        {
-          id: 'calendar',
-          module: 'calendar',
-          label: 'Calendar',
-          icon: CalendarDays,
-          href: '/calendar',
-        },
-        {
-          id: 'documents',
-          label: 'Documents',
-          icon: FileStack,
-          href: comingSoonHref('Documents'),
-        },
-      ],
-    },
-    {
-      id: 'clients',
-      label: 'Clients',
-      children: [
-        {
-          id: 'client-accounts',
-          module: 'client_accounts',
-          label: 'Client Accounts',
-          icon: Building2,
-          href: '/clients/accounts',
-        },
-        {
-          id: 'invoices',
-          module: 'client_invoices',
-          label: 'Invoices',
-          icon: Receipt,
-          href: '/clients/invoices',
-        },
-        {
-          id: 'projects',
-          module: 'client_projects',
-          label: 'Projects',
-          icon: FolderOpen,
-          href: '/clients/projects',
-        },
-      ],
-    },
-    {
-      id: 'analytics',
-      label: 'Analytics',
-      children: [
-        {
-          id: 'analytics-home',
-          module: 'analytics',
-          label: 'Overview',
-          icon: BarChart3,
-          href: '/analytics',
-        },
-        {
-          id: 'reports',
-          module: 'analytics',
-          label: 'Reports & Forecasts',
-          icon: BarChart3,
-          href: comingSoonHref('Analytics'),
-        },
-        // G24: ad attribution (SaaS only)
-        ...(process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas'
-          ? [{ id: 'ad-attribution', module: 'analytics', label: 'Ad attribution', icon: BarChart3, href: '/analytics/ad-attribution' }]
-          : []),
-      ],
-    },
-  ]
 
-  const visibleNavigationData = navigationData
-    .map((section) => ({
-      ...section,
-      children: (section.children || []).filter(
-        (item) => (!item.module || canReadCRM(item.module)) && !isHiddenInSaas(item.href)
-      ),
-    }))
-    .filter((section) => section.children.length > 0)
-  const visibleMainNavigationItems = mainNavigationItems.filter((item) => {
-    if (item.module) return canReadCRM(item.module)
-    if (!item.hasSubNav) return true
-    return visibleNavigationData.some((section) => section.id === item.id)
-  })
-  const canReadAnalytics = canReadCRM('analytics') && !isHiddenInSaas('/analytics')
-  const showAutomations = process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' // P6 engine is SaaS-only
-  // Settings link follows the SaaS hide list too (/settings is hidden on SaaS until enabled there).
-  const canOpenSettings = (canReadCRM('settings') || canManageCRM('settings')) && !isHiddenInSaas('/settings')
-  const isSettingsActive = () => pathname.startsWith('/settings')
-
-  const renderNavRow = ({ key, label, Icon, active, onClick, href, chevron }) => (
-    <SidebarNavRow key={key} label={label} icon={Icon} active={active} onClick={onClick} href={href} chevron={chevron} collapsed={collapsed} />
+  // Groups are named after what is in them; a page people open on its own gets its own row.
+  const mainItems = visibleNavItems(
+    [
+      { id: 'dashboard', module: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/' },
+      {
+        id: 'sales',
+        label: 'Sales',
+        icon: DollarSign,
+        children: [
+          { id: 'lead-companies', module: 'leads', label: 'Lead Companies', icon: Users, href: '/sales/lead-companies' },
+          // Only while the backend has it switched on (SaaS); the page asks Free plans to upgrade
+          ...(IS_SAAS_PLATFORM && findLeadsOffered
+            ? [{ id: 'find-leads', module: 'leads', label: 'Find leads', icon: Search, href: '/sales/find-leads' }]
+            : []),
+          { id: 'contacts', module: 'contacts', label: 'Contacts', icon: UserCheck, href: '/sales/contacts' },
+          { id: 'opportunities', module: 'deals', label: 'Deals', icon: Briefcase, href: '/sales/deals' },
+          { id: 'pipeline', module: 'deals', label: 'Pipeline Board', icon: BarChart3, href: '/sales/deals/pipeline' },
+          // G14: cadences (SaaS only)
+          ...(IS_SAAS_PLATFORM ? [{ id: 'cadences', module: 'leads', label: 'Cadences', icon: GitBranch, href: '/sales/cadences' }] : []),
+        ],
+      },
+      { id: 'clients', module: 'client_accounts', label: 'Clients', icon: Building2, href: '/clients/accounts' },
+      {
+        id: 'billing',
+        label: 'Quotes & invoices',
+        icon: Receipt,
+        children: [
+          { id: 'proposals', module: 'proposals', label: 'Proposals & quotes', icon: FileText, href: '/clients/proposals' },
+          { id: 'invoices', module: 'client_invoices', label: 'Invoices', icon: Receipt, href: '/clients/invoices' },
+          { id: 'products', module: PRODUCT_MODULES, label: 'Products & prices', icon: Package, href: '/products' },
+        ],
+      },
+      {
+        id: 'delivery',
+        label: 'Tasks & projects',
+        icon: FolderKanban,
+        children: [
+          { id: 'tasks', module: 'client_projects', label: 'Tasks', icon: CheckSquare, href: '/clients/tasks' },
+          { id: 'projects', module: 'client_projects', label: 'Projects', icon: FolderOpen, href: '/clients/projects' },
+          { id: 'documents', label: 'Documents', icon: FileStack, href: comingSoonHref('Documents') },
+        ],
+      },
+      {
+        id: 'schedule',
+        label: 'Schedule',
+        icon: CalendarDays,
+        children: [
+          { id: 'meetings', module: 'meetings', label: 'Meetings', icon: Calendar, href: '/meetings' },
+          { id: 'calendar', module: 'calendar', label: 'Calendar', icon: CalendarDays, href: '/calendar' },
+        ],
+      },
+      { id: 'threads', module: 'leads', label: 'Threads', icon: MessageSquare, href: '/threads' },
+      // The workflow engine is SaaS-only
+      ...(IS_SAAS_PLATFORM ? [{ id: 'automation', label: 'Automation', icon: GitBranch, href: '/automations' }] : []),
+    ],
+    canSeeItem
+  )
+  const systemItems = visibleNavItems(
+    [
+      {
+        id: 'analytics',
+        label: 'Analytics',
+        icon: BarChart3,
+        children: [
+          { id: 'analytics-home', module: 'analytics', label: 'Overview', icon: BarChart3, href: '/analytics' },
+          { id: 'reports', module: 'analytics', label: 'Reports & Forecasts', icon: BarChart3, href: comingSoonHref('Analytics') },
+          // G24: ad attribution (SaaS only)
+          ...(IS_SAAS_PLATFORM
+            ? [{ id: 'ad-attribution', module: 'analytics', label: 'Ad attribution', icon: BarChart3, href: '/analytics/ad-attribution' }]
+            : []),
+          { id: 'activity-log', module: 'dashboard', label: 'Activity log', icon: Activity, href: '/activities' },
+        ],
+      },
+      { id: 'settings', module: 'settings', label: 'Settings', icon: SettingsIcon, href: '/settings' },
+    ],
+    canSeeItem
   )
 
-  const groupLabel = (text) => <SidebarGroupLabel collapsed={collapsed}>{text}</SidebarGroupLabel>
+  const allItems = [...mainItems, ...systemItems]
+  // The closest page wins, so /sales/deals/pipeline marks Pipeline Board and not Deals as well.
+  const activeHref = allItems
+    .flatMap((item) => (item.children || [item]).map((page) => page.href))
+    .filter((href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0]
+  const isItemActive = (item) => (item.children ? item.children.some(isItemActive) : item.href === activeHref)
+  const openGroup = allItems.find((item) => item.children && item.id === openGroupId)
 
-  const openSection = visibleNavigationData.find((section) => section.id === currentSection)
+  const renderRow = (item) => (
+    <SidebarNavRow
+      key={item.id}
+      label={item.label}
+      icon={item.icon}
+      href={item.href}
+      onClick={item.children ? () => setOpenGroupId(item.id) : undefined}
+      chevron={Boolean(item.children)}
+      active={isItemActive(item)}
+      collapsed={collapsed}
+    />
+  )
 
   return (
     <>
@@ -351,56 +228,13 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
           <nav className={`flex flex-col gap-0.5 pt-3 ${collapsed ? 'items-center' : ''}`}>
-            {visibleMainNavigationItems.map((item) => {
-              const sectionActive =
-                (item.id === 'sales' && isSalesActive()) ||
-                (item.id === 'workspace' && isWorkspaceActive()) ||
-                (item.id === 'clients' && isClientsActive())
-              const linkActive = item.href ? isActive(item.href) : false
-              const active = item.hasSubNav ? sectionActive : linkActive
-              return renderNavRow({
-                key: item.id,
-                label: item.label,
-                Icon: item.icon,
-                active,
-                chevron: item.hasSubNav,
-                href: item.hasSubNav ? undefined : item.href,
-                onClick: () => handleTopLevelClick(item.id),
-              })
-            })}
-            {renderNavRow({
-              key: 'automation',
-              label: 'Automation',
-              Icon: GitBranch,
-              active: pathname.startsWith('/automations'),
-              href: '/automations',
-            })}
+            {mainItems.map(renderRow)}
           </nav>
 
-          {(canReadAnalytics || canOpenSettings) && (
+          {systemItems.length > 0 && (
             <>
-              {groupLabel('System')}
-              <nav className={`flex flex-col gap-0.5 ${collapsed ? 'items-center pt-3' : ''}`}>
-                {canReadAnalytics
-                  ? renderNavRow({
-                      key: 'analytics',
-                      label: 'Analytics',
-                      Icon: BarChart3,
-                      active: isAnalyticsActive(),
-                      chevron: true,
-                      onClick: () => handleTopLevelClick('analytics'),
-                    })
-                  : null}
-                {canOpenSettings
-                  ? renderNavRow({
-                      key: 'settings',
-                      label: 'Settings',
-                      Icon: SettingsIcon,
-                      active: isSettingsActive(),
-                      href: '/settings',
-                    })
-                  : null}
-              </nav>
+              <SidebarGroupLabel collapsed={collapsed}>System</SidebarGroupLabel>
+              <nav className={`flex flex-col gap-0.5 ${collapsed ? 'items-center pt-3' : ''}`}>{systemItems.map(renderRow)}</nav>
             </>
           )}
 
@@ -467,12 +301,12 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
       </SidebarShell>
 
       <SidebarSectionPanel
-        isOpen={subSidebarOpen && Boolean(openSection)}
-        onClose={closeSubSidebar}
-        title={openSection?.label}
-        items={(openSection?.children || []).filter((item) => item.href)}
-        isActive={(item) => isActive(item.href)}
-        onNavigate={handleNavigate}
+        isOpen={Boolean(openGroup)}
+        onClose={() => setOpenGroupId(null)}
+        title={openGroup?.label}
+        items={openGroup?.children}
+        isActive={isItemActive}
+        onNavigate={() => setOpenGroupId(null)}
       />
     </>
   )

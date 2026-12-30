@@ -304,7 +304,6 @@ export default function InvoiceDetailPage() {
           subtitle={`${invoice.documentType || 'INVOICE'} · ${invoice.billToCompany || invoice.billToName || ''}`}
           breadcrumb={[
             { label: 'Dashboard', href: '/' },
-            { label: 'Clients', href: '/clients' },
             { label: 'Invoices', href: '/clients/invoices' },
             { label: invoice.invoiceNumber || 'Detail', href: `/clients/invoices/${id}` },
           ]}

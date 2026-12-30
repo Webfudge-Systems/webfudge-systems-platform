@@ -122,6 +122,7 @@ export {
   SidebarGroupLabel,
   SidebarBrandHeader,
   SidebarSectionPanel,
+  visibleNavItems,
   SIDEBAR_CLASS,
   SidebarShell,
   SaasAccessGate,

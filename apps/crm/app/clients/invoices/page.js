@@ -398,7 +398,6 @@ export default function InvoicesPage() {
         subtitle="Create and manage client invoices"
         breadcrumb={[
           { label: 'Dashboard', href: '/' },
-          { label: 'Clients', href: '/clients' },
           { label: 'Invoices', href: '/clients/invoices' },
         ]}
         showActions={true}

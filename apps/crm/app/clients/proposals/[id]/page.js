@@ -383,7 +383,6 @@ export default function ProposalDetailPage() {
           subtitle={`${proposal.proposalNumber || ''} · ${proposal.documentType || 'PROPOSAL'}`}
           breadcrumb={[
             { label: 'Dashboard', href: '/' },
-            { label: 'Clients', href: '/clients' },
             { label: 'Proposals', href: '/clients/proposals' },
             { label: proposal.proposalNumber || 'Detail', href: `/clients/proposals/${id}` },
           ]}

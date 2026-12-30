@@ -728,7 +728,6 @@ export default function ClientsProjectsPage() {
         title="Projects"
         subtitle="Delivery projects for client work"
         breadcrumb={[
-          { label: 'Clients', href: '/clients' },
           { label: 'Projects', href: '/clients/projects' },
         ]}
         showActions

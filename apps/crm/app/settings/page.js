@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, ChevronRight, ExternalLink, GitBranch, Inbox, ListChecks, Megaphone, MessageSquare, Package, Phone, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck } from 'lucide-react';
+import { Bell, ChevronRight, ExternalLink, GitBranch, Inbox, ListChecks, Megaphone, MessageSquare, Phone, ShieldCheck, SlidersHorizontal, Sparkles, UserCheck } from 'lucide-react';
 import { Card, IS_SAAS_PLATFORM } from '@webfudge/ui';
 import { getAppUrl } from '@webfudge/utils';
 import CRMPageHeader from '../../components/CRMPageHeader';
@@ -136,12 +136,6 @@ const SECTIONS = [
         },
       ]
     : []),
-  {
-    href: '/settings/products',
-    icon: Package,
-    title: 'Products & price books',
-    description: 'Your catalogue with HSN/SAC and GST rates, plus price books, used to build quotes that convert to GST invoices.',
-  },
   {
     href: '/settings/notifications',
     icon: Bell,

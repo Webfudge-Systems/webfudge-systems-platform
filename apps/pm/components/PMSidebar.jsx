@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, ListSkeleton } from '@webfudge/ui'
+import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, ListSkeleton, visibleNavItems } from '@webfudge/ui'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -122,12 +122,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     if (item.id === 'clients') return canReadClientAccounts()
     return canReadPM(item.module)
   }
-  const visibleNavigationItems = mainNavigationItems.flatMap((item) => {
-    if (!item.children) return canSeeItem(item) ? [item] : []
-    const children = item.children.filter(canSeeItem)
-    // A group of one is just an extra click: show the page itself.
-    return children.length > 1 ? [{ ...item, children }] : children
-  })
+  const visibleNavigationItems = visibleNavItems(mainNavigationItems, canSeeItem)
   const isItemActive = (item) =>
     item.children ? item.children.some(isItemActive) : isActive(item.activePrefix || item.href)
   const openGroup = visibleNavigationItems.find((item) => item.children && item.id === openGroupId)

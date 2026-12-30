@@ -727,7 +727,6 @@ export default function NewInvoicePage() {
           subtitle="Create a professional invoice for your client"
           breadcrumb={[
             { label: 'Dashboard', href: '/' },
-            { label: 'Clients', href: '/clients' },
             { label: 'Invoices', href: '/clients/invoices' },
             { label: 'New Invoice', href: '/clients/invoices/new' },
           ]}

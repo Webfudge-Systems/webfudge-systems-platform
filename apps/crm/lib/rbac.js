@@ -17,6 +17,9 @@ export const CRM_ROUTE_MODULES = [
   { prefix: '/book/', module: 'dashboard' }, // G14 public booking pages (rendered outside the app shell)
 ]
 
+/** Any of these opens the product catalogue, as in the API: it is what quotes and invoices are built from. */
+export const PRODUCT_MODULES = ['proposals', 'client_invoices', 'settings']
+
 export function canReadCRM(moduleKey) {
   return authService.canRead('crm', moduleKey)
 }
@@ -103,5 +106,6 @@ export function crmModuleForPath(pathname = '/') {
 export function canReadCurrentCRMPath(pathname = '/') {
   // Own profile is available to any authenticated workspace user.
   if (pathname === '/profile' || pathname.startsWith('/profile/')) return true
+  if (pathname === '/products') return PRODUCT_MODULES.some(canReadCRM)
   return canReadCRM(crmModuleForPath(pathname))
 }

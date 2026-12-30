@@ -72,6 +72,18 @@ export function SidebarNavRow({ label, icon: Icon, leading = null, href, active 
   )
 }
 
+/**
+ * The rows a person can open. A group (item with `children`) keeps only its visible pages; with one page left it
+ * becomes that page, because a group of one is just an extra click, and with none it disappears.
+ */
+export function visibleNavItems(items, canSee) {
+  return items.flatMap((item) => {
+    if (!item.children) return canSee(item) ? [item] : []
+    const children = item.children.filter(canSee)
+    return children.length > 1 ? [{ ...item, children }] : children
+  })
+}
+
 /** A small group heading. Hidden in the collapsed rail. `action` is an optional control on the right (e.g. a + button). */
 export function SidebarGroupLabel({ children, action = null, collapsed = false }) {
   if (collapsed) return null
