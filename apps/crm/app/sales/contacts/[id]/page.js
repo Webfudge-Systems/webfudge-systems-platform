@@ -31,6 +31,7 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
+  SegmentedControl,
   IS_SAAS_PLATFORM,
   Input,
   Textarea,
@@ -43,7 +44,8 @@ import CRMPageHeader from '../../../../components/CRMPageHeader';
 import contactService from '../../../../lib/api/contactService';
 import { fetchActivityTimeline, fetchContactComments, addContactComment } from '../../../../lib/api/crmActivityService';
 import CallPanel from '../../../../components/CallPanel'; // G17
-import LeadScoreBadge from '../../../../components/leads/LeadScoreBadge';
+import LeadScoreCard from '../../../../components/leads/LeadScoreCard';
+import leadCompanyService from '../../../../lib/api/leadCompanyService';
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
 import { canEditCRMRecord, canManageCRM } from '../../../../lib/rbac';
 import { fetchChatMentionUsers } from '../../../../lib/chatMentionUsers';
@@ -387,6 +389,48 @@ export default function ContactDetailPage() {
   const isLinkedClientAccount = Boolean(
     contact?.clientAccount && typeof contact.clientAccount === 'object' && clientAccountId
   );
+  const [scoreLead, setScoreLead] = useState(null);
+  useEffect(() => {
+    if (!isLinkedLeadCompany || !leadCompanyId) {
+      setScoreLead(null);
+      return undefined;
+    }
+    let cancelled = false;
+    leadCompanyService
+      .getOne(leadCompanyId)
+      .then((res) => {
+        if (!cancelled) setScoreLead(res?.data || null);
+      })
+      .catch(() => {
+        if (!cancelled) setScoreLead(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLinkedLeadCompany, leadCompanyId]);
+  const contactLabel = [contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact';
+  const [commTab, setCommTab] = useState('calls');
+  const companyRecord = isLinkedClientAccount ? contact?.clientAccount : scoreLead || contact?.leadCompany;
+  const companyLogoUrl = (() => {
+    const l = companyRecord && typeof companyRecord === 'object' ? companyRecord.logo : null;
+    const u = typeof l === 'string' ? l : l?.url;
+    return u || null;
+  })();
+  const companyFacts = (() => {
+    const c = companyRecord && typeof companyRecord === 'object' ? companyRecord : null;
+    if (!c) return [];
+    const site = (c.website || '').trim();
+    const place = [c.city, c.state, c.country].filter(Boolean).join(', ');
+    const email = (c.companyEmail || c.email || '').trim();
+    const phone = (c.phone || '').trim();
+    return [
+      site && { label: 'Website', value: site.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: /^https?:/.test(site) ? site : `https://${site}` },
+      place && { label: 'Location', value: place },
+      c.companySize && { label: 'Company size', value: String(c.companySize) },
+      email && { label: 'Email', value: email, href: `mailto:${email}` },
+      phone && { label: 'Phone', value: phone, href: `tel:${phone.replace(/\s+/g, '')}` },
+    ].filter(Boolean);
+  })();
   const companyStatusLabel = isLinkedClientAccount || isLeadConvertedToClient ? 'Client' : isLinkedLeadCompany ? 'Lead' : null;
 
   const linkedinHref = useMemo(
@@ -822,79 +866,92 @@ export default function ContactDetailPage() {
                   }}
                 />
 
-                <Card
-                  variant="outlined"
-                  className="rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
-                >
-                  <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
-                    Company Information
-                  </h2>
+                <Card variant="elevated" className="rounded-card">
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Company</h2>
 
-                  <div className="mt-5 flex gap-3.5 sm:gap-4">
+                  <div className="flex items-center gap-4">
                     <div
-                      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-0 shadow-sm ring-1 ring-black/5"
+                      className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-card bg-accent-soft text-2xl font-semibold text-accent"
                       aria-hidden
                     >
-                      <Building2 className="h-12 w-12 text-white" strokeWidth={1.25} />
+                      {companyLogoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={companyLogoUrl} alt="" className="h-full w-full object-contain bg-white" />
+                      ) : companyDisplayName && companyDisplayName !== '—' ? (
+                        companyDisplayName.trim().charAt(0).toUpperCase()
+                      ) : (
+                        <Building2 className="h-7 w-7" strokeWidth={1.5} />
+                      )}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-4">
-                      <div>
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <p className="text-lg font-bold leading-tight text-ink sm:text-xl">
-                            {companyDisplayName}
-                          </p>
-                          {companyStatusLabel ? (
-                            <span className="text-sm font-normal text-ink-3">{companyStatusLabel}</span>
-                          ) : null}
-                        </div>
-                        <div className="mt-3">
-                          <p className="text-xs font-medium text-ink-2">Industry</p>
-                          <p className="mt-1 text-base font-normal text-ink">{companyIndustry}</p>
-                        </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-lg font-semibold leading-tight text-ink">{companyDisplayName}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        {companyStatusLabel ? (
+                          <Badge variant={companyStatusLabel === 'Client' ? 'success' : 'orange'} size="sm">
+                            {companyStatusLabel}
+                          </Badge>
+                        ) : null}
+                        {companyIndustry && companyIndustry !== '—' ? (
+                          <span className="text-sm text-ink-2">{companyIndustry}</span>
+                        ) : null}
                       </div>
                     </div>
                   </div>
 
+                  {companyFacts.length > 0 ? (
+                    <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">
+                      {companyFacts.map(({ label, value, href }) => (
+                        <div key={label} className="min-w-0">
+                          <dt className="text-xs font-medium text-ink-2">{label}</dt>
+                          <dd className="mt-0.5 truncate text-sm font-medium text-ink">
+                            {href ? (
+                              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="text-accent hover:underline">
+                                {value}
+                              </a>
+                            ) : (
+                              value
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+
                   <div className="mt-5 border-t border-line pt-4">
                     {isLinkedClientAccount ? (
-                      <Link href={`/clients/accounts/${clientAccountId}`} className="inline-flex">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="gap-2 rounded-lg px-4 py-2 font-semibold shadow-sm hover:shadow"
-                        >
-                          <Eye className="h-4 w-4 shrink-0" strokeWidth={2} />
-                          View Client Account
-                        </Button>
-                      </Link>
+                      <Button as="a" href={`/clients/accounts/${clientAccountId}`} variant="outline" size="sm" rounded="pill">
+                        <Eye className="mr-1.5 h-4 w-4" aria-hidden /> View client account
+                      </Button>
                     ) : leadCompanyId ? (
-                      <Link href={`/sales/lead-companies/${leadCompanyId}`} className="inline-flex">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="gap-2 rounded-lg px-4 py-2 font-semibold shadow-sm hover:shadow"
-                        >
-                          <Eye className="h-4 w-4 shrink-0" strokeWidth={2} />
-                          {isLeadConvertedToClient ? 'View Source Lead Company' : 'View Lead Company'}
-                        </Button>
-                      </Link>
+                      <Button as="a" href={`/sales/lead-companies/${leadCompanyId}`} variant="outline" size="sm" rounded="pill">
+                        <Eye className="mr-1.5 h-4 w-4" aria-hidden />
+                        {isLeadConvertedToClient ? 'View source lead company' : 'View lead company'}
+                      </Button>
                     ) : canEditContact ? (
-                      <Link href={`/sales/contacts/${id}/edit`} className="inline-flex">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="gap-2 rounded-lg px-4 py-2 font-semibold shadow-sm hover:shadow"
-                        >
-                          <Building2 className="h-4 w-4 shrink-0" strokeWidth={2} />
-                          Add company / link lead
-                        </Button>
-                      </Link>
+                      <Button as="a" href={`/sales/contacts/${id}/edit`} variant="outline" size="sm" rounded="pill">
+                        <Building2 className="mr-1.5 h-4 w-4" aria-hidden /> Add company or link a lead
+                      </Button>
                     ) : null}
                   </div>
                 </Card>
+
+                <SegmentedControl
+                  aria-label="Communication"
+                  className="bg-white p-1.5 shadow-card"
+                  pillClassName="bg-ink"
+                  value={commTab}
+                  onChange={setCommTab}
+                  options={[
+                    { value: 'calls', label: 'Calls' },
+                    { value: 'whatsapp', label: 'WhatsApp' },
+                  ]}
+                />
+                {commTab === 'calls' && (
+                  <CallPanel contactId={contact?.id ?? id} canEdit={canEditContact} doNotCall={contact?.doNotCall} label={contactLabel} />
+                )}
+                {commTab === 'whatsapp' && (
+                  <WhatsAppPanel contactId={contact?.id ?? id} canEdit={canEditContact} label={contactLabel} onOpen={() => setDetailTab('whatsapp')} />
+                )}
 
                 <Card variant="elevated" className="rounded-xl">
                   <h2 className="mb-2 text-xl font-semibold text-ink">Address information</h2>
@@ -1015,19 +1072,12 @@ export default function ContactDetailPage() {
                   </div>
                 </Card>
 
-                <Card variant="elevated" className="rounded-xl">
-                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
+                {scoreLead ? (
+                  <LeadScoreCard lead={scoreLead} onUpdated={(patch) => setScoreLead((prev) => (prev ? { ...prev, ...patch } : prev))} />
+                ) : null}
 
-                  <div className="mb-5 rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
-                    <p className="text-xs font-medium text-ink-2">Company lead score</p>
-                    <div className="mt-1.5">
-                      {contact?.leadCompany && typeof contact.leadCompany === 'object' && contact.leadCompany.aiScore != null ? (
-                        <LeadScoreBadge lead={contact.leadCompany} />
-                      ) : (
-                        <span className="text-sm font-semibold text-ink-3">Not scored yet</span>
-                      )}
-                    </div>
-                  </div>
+                <Card variant="elevated" className="rounded-card">
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
 
                   <div className="space-y-5">
                     <div>
@@ -1225,10 +1275,6 @@ export default function ContactDetailPage() {
 
               {/* Right: Activity + Chat panel */}
               <div className="lg:col-span-3">
-                <div className="mb-6">
-                  <CallPanel contactId={contact?.id ?? id} canEdit={canEditContact} doNotCall={contact?.doNotCall} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} />
-                  <WhatsAppPanel contactId={contact?.id ?? id} canEdit={canEditContact} label={[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'this contact'} onOpen={() => setDetailTab('whatsapp')} />
-                </div>
                 <EntityActivityPanel
                   entityType="contact"
                   entityId={id}

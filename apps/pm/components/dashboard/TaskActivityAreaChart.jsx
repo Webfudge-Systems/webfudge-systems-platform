@@ -17,9 +17,8 @@ export default function TaskActivityAreaChart({ tasks = [], days = 7, className 
 
   return (
     <div className={className}>
-      <p className="mb-1 text-xs font-medium text-ink-2">Activity, last {days} days</p>
       {hasActivity ? (
-        <HatchedBarChart data={data} height={180} />
+        <HatchedBarChart data={data} fill formatValue={(v) => (Number.isInteger(v) ? String(v) : '')} />
       ) : (
         <p className="rounded-ctl bg-canvas px-3 py-6 text-center text-xs text-ink-3">
           No task activity in the last {days} days.

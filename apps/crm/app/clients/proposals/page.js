@@ -452,7 +452,6 @@ export default function ProposalsPage() {
         subtitle="Create and manage proposals for clients"
         breadcrumb={[
           { label: 'Dashboard', href: '/' },
-          { label: 'Clients', href: '/clients' },
           { label: 'Proposals', href: '/clients/proposals' },
         ]}
         showActions={true}

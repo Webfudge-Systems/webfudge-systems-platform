@@ -10,7 +10,6 @@ export default function ClientsProjectsBoardPage() {
         title="Project board"
         subtitle="Kanban-style project board"
         breadcrumb={[
-          { label: 'Clients', href: '/clients' },
           { label: 'Projects', href: '/clients/projects' },
           { label: 'Board', href: '/clients/projects/board' },
         ]}

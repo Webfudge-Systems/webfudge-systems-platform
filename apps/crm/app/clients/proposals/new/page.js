@@ -1021,7 +1021,6 @@ export default function NewProposalPage() {
           }
           breadcrumb={[
             { label: 'Dashboard', href: '/' },
-            { label: 'Clients', href: '/clients' },
             { label: 'Proposals', href: '/clients/proposals' },
             { label: 'New Proposal', href: '/clients/proposals/new' },
           ]}

@@ -611,7 +611,6 @@ export default function ThreadsPage() {
         title="Threads"
         subtitle="All active comment threads across your CRM"
         breadcrumb={[
-          { label: 'Workspace', href: '/workspace' },
           { label: 'Threads', href: '/threads' },
         ]}
         actions={

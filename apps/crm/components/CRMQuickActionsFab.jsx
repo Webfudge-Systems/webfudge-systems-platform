@@ -8,6 +8,7 @@ import {
   FileText,
   Calendar,
   CheckSquare,
+  Receipt,
 } from 'lucide-react'
 import { QuickActionsFab, IS_SAAS_PLATFORM } from '@webfudge/ui'
 import { canWriteCRM } from '../lib/rbac'
@@ -48,6 +49,15 @@ const ACTION_ITEMS = [
     module: 'proposals',
     icon: FileText,
     href: '/clients/proposals/new',
+    color: 'text-sky-ink',
+    bgColor: 'bg-sky-soft',
+    borderColor: 'border-sky-soft',
+  },
+  {
+    label: 'New Quote',
+    module: 'proposals',
+    icon: Receipt,
+    href: '/clients/proposals/quote/new',
     color: 'text-sky-ink',
     bgColor: 'bg-sky-soft',
     borderColor: 'border-sky-soft',

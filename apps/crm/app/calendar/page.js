@@ -152,7 +152,6 @@ export default function WorkspaceCalendarPage() {
         title="Calendar"
         subtitle="Meetings, scheduled tasks, and project timelines — same schedule in CRM and PM"
         breadcrumb={[
-          { label: 'Workspace', href: '/workspace' },
           { label: 'Calendar', href: '/calendar' },
         ]}
       />

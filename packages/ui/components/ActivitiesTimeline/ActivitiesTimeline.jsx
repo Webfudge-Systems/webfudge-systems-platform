@@ -3,7 +3,7 @@
 import { clsx } from 'clsx';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ExternalLink } from 'lucide-react';
+import { Activity, ExternalLink, Mail, MessageSquare, Pencil, Phone, Plus, X } from 'lucide-react';
 import { EmptyState } from '../EmptyState';
 import { ListSkeleton } from '../../feedback';
 
@@ -52,16 +52,15 @@ function actorLabel(actor) {
   return actor.id != null ? `User ${actor.id}` : null;
 }
 
-/** Badge styles aligned with CRM reference: CREATE green, COMMENT blue, UPDATE neutral/sky, DELETE red */
-function actionStyles(action) {
-  const a = (action || 'update').toString().toLowerCase();
-  if (a === 'create') return 'bg-emerald-50 text-emerald-800 ring-emerald-200/80';
-  if (a === 'delete') return 'bg-red-50 text-red-800 ring-red-200/80';
-  if (a === 'comment') return 'bg-blue-50 text-blue-800 ring-blue-200/80';
-  if (a === 'email') return 'bg-violet-50 text-violet-800 ring-violet-200/80';
-  if (a === 'call') return 'bg-sky-50 text-sky-800 ring-sky-200/80';
-  return 'bg-slate-100 text-slate-800 ring-slate-200/90';
-}
+/** One icon and tone per kind of activity. `rich` kinds are things a person did (bigger icon); the rest are quiet system rows. */
+const KINDS = {
+  comment: { icon: MessageSquare, tone: 'bg-sky-soft text-sky-ink', rich: true },
+  email: { icon: Mail, tone: 'bg-accent-soft text-accent', rich: true },
+  call: { icon: Phone, tone: 'bg-sage text-sage-ink', rich: true },
+  create: { icon: Plus, tone: 'bg-canvas text-ink-2' },
+  update: { icon: Pencil, tone: 'bg-canvas text-ink-2' },
+  delete: { icon: X, tone: 'bg-rose-soft text-rose-ink' },
+};
 
 /** Normalize Strapi meta (object or occasional JSON string). */
 function parseMeta(meta) {
@@ -76,13 +75,8 @@ function parseMeta(meta) {
   return typeof meta === 'object' ? meta : null;
 }
 
-function actionLabel(action) {
-  const a = (action || 'update').toString().toLowerCase();
-  return a.toUpperCase();
-}
-
 /**
- * Vertical CRM-style activity timeline (orange spine + typed badges + optional field diff blocks).
+ * Activity timeline: icon per kind on a quiet spine, comment bubbles, compact field changes, day groups.
  *
  * @param {{
  *   items: object[],
@@ -195,11 +189,8 @@ export function ActivitiesTimeline({
   return (
     <div className={filters || collapseAfter ? className : undefined}>
     {filterBar}
-    <ul className={`relative pl-2 ${filters || collapseAfter ? '' : className}`.trim()} aria-label="Activity timeline">
-      <div
-        className="absolute left-[15px] top-2 bottom-2 w-px bg-orange-400"
-        aria-hidden
-      />
+    <ul className={`relative ${filters || collapseAfter ? '' : className}`.trim()} aria-label="Activity timeline">
+      <div className="absolute bottom-3 left-[15px] top-3 w-px bg-line" aria-hidden />
       {items_.map((row, i) => {
         const day = groupByDay ? dayLabel(row.createdAt) : null;
         const showDay = groupByDay && day !== lastDay;
@@ -207,98 +198,87 @@ export function ActivitiesTimeline({
         const who = actorLabel(row.actor);
         const when = formatWhen(row.createdAt);
         const summary = row.summary || 'Activity';
-        const act = (row.action || 'update').toString();
+        const act = actionOf(row);
+        const kind = KINDS[act] || KINDS.update;
+        const Icon = kind.icon;
         const meta = parseMeta(row.meta);
         const changes = Array.isArray(meta?.changes) ? meta.changes : [];
+        const comment = typeof meta?.comment === 'string' ? meta.comment.trim() : '';
+        const rich = Boolean(kind.rich);
         const isSelected =
           selectedItemId != null && row.id != null && String(row.id) === String(selectedItemId);
-        const entryBody = (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${actionStyles(act)}`}
-              >
-                {actionLabel(act)}
-              </span>
-              {when ? (
-                <span className="text-xs font-medium text-gray-400 tabular-nums">{when}</span>
+        const href = typeof entityHrefForRow === 'function' ? entityHrefForRow(row) : null;
+        const body = (
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              {who ? (
+                <span
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold uppercase text-accent"
+                  aria-hidden
+                >
+                  {who.charAt(0)}
+                </span>
+              ) : null}
+              <span className={clsx('min-w-0 break-words', rich ? 'font-medium text-ink' : 'text-ink-2')}>{summary}</span>
+              {when ? <span className="shrink-0 text-xs tabular-nums text-ink-3">· {when}</span> : null}
+              {href ? (
+                <Link
+                  href={href}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Open
+                  <ExternalLink className="h-3 w-3 opacity-70" aria-hidden />
+                </Link>
               ) : null}
             </div>
-            <p className="mt-2 text-sm font-semibold leading-snug text-gray-900">{summary}</p>
-            {typeof entityHrefForRow === 'function'
-              ? (() => {
-                  const href = entityHrefForRow(row);
-                  if (!href) return null;
-                  return (
-                    <p className="mt-1.5">
-                      <Link
-                        href={href}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-primary hover:underline"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Open record
-                        <ExternalLink className="h-3 w-3 opacity-70" aria-hidden />
-                      </Link>
-                    </p>
-                  );
-                })()
-              : null}
+            {comment ? (
+              <div className="mt-2 whitespace-pre-wrap break-words rounded-card bg-white px-4 py-3 text-sm text-ink shadow-card ring-1 ring-line">
+                {comment}
+              </div>
+            ) : null}
             {changes.length > 0 ? (
-              <ul
-                className="mt-3 space-y-2.5 rounded-xl border border-gray-100 bg-gray-50/95 px-3 py-3 ring-1 ring-gray-100/80"
-                aria-label="Field changes"
-              >
+              <ul className="mt-2 space-y-1.5 rounded-card bg-canvas px-3.5 py-3" aria-label="Field changes">
                 {changes.map((c) => (
-                  <li key={c.key} className="text-xs">
-                    <div className="font-medium text-gray-500">{c.label}</div>
-                    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="max-w-full break-words rounded-lg bg-white px-2 py-1 text-gray-600 shadow-sm ring-1 ring-gray-200/70">
-                        {c.before}
-                      </span>
-                      <span className="shrink-0 font-medium text-gray-400" aria-hidden>
-                        →
-                      </span>
-                      <span className="max-w-full break-words rounded-lg bg-emerald-50 px-2 py-1 font-medium text-emerald-900 shadow-sm ring-1 ring-emerald-200/70">
-                        {c.after}
-                      </span>
-                    </div>
+                  <li key={c.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    <span className="font-medium text-ink-2">{c.label}</span>
+                    <span className="max-w-full break-words rounded-full bg-white px-2 py-0.5 text-ink-2 ring-1 ring-line">{c.before}</span>
+                    <span className="text-ink-3" aria-hidden>→</span>
+                    <span className="max-w-full break-words rounded-full bg-sage px-2 py-0.5 font-medium text-sage-ink">{c.after}</span>
                   </li>
                 ))}
               </ul>
             ) : null}
-            {who ? <p className="mt-2 text-xs text-gray-500">By {who}</p> : null}
-          </>
+          </div>
         );
         return (
-          <li key={row.id ?? `a-${i}`} className="relative pb-8 last:pb-0">
-            {showDay ? <p className="mb-3 ml-7 text-xs font-semibold uppercase tracking-wide text-ink-3">{day}</p> : null}
-            <div className="relative flex gap-4">
-            <div
-              className="relative z-[1] mt-1.5 h-3 w-3 shrink-0 rounded-full bg-orange-500 shadow-sm ring-4 ring-white"
-              aria-hidden
-            />
-            {typeof onItemClick === 'function' ? (
-              <button
-                type="button"
+          <li key={row.id ?? `a-${i}`} className="relative pb-5 last:pb-0">
+            {showDay ? <p className="mb-3 ml-11 text-xs font-semibold uppercase tracking-wide text-ink-3">{day}</p> : null}
+            <div className="relative flex gap-3">
+              <span
                 className={clsx(
-                  'min-w-0 flex-1 rounded-xl pt-0.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2',
-                  'hover:bg-gray-50/95',
-                  isSelected && 'bg-orange-50/90 ring-1 ring-orange-200/90'
+                  'relative z-[1] flex shrink-0 items-center justify-center rounded-full ring-4 ring-white',
+                  rich ? 'h-8 w-8' : 'ml-1 h-6 w-6',
+                  kind.tone
                 )}
-                onClick={() => onItemClick(row)}
+                aria-hidden
               >
-                {entryBody}
-              </button>
-            ) : (
-              <div
-                className={clsx(
-                  'min-w-0 flex-1 pt-0.5',
-                  isSelected && 'rounded-xl bg-orange-50/90 ring-1 ring-orange-200/90'
-                )}
-              >
-                {entryBody}
-              </div>
-            )}
+                <Icon className={rich ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
+              </span>
+              {typeof onItemClick === 'function' ? (
+                <button
+                  type="button"
+                  className={clsx(
+                    'min-w-0 flex-1 rounded-card px-2 text-left outline-none transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent/25',
+                    isSelected && 'bg-accent-soft'
+                  )}
+                  onClick={() => onItemClick(row)}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={clsx('min-w-0 flex-1', isSelected && 'rounded-card bg-accent-soft px-2')}>{body}</div>
+              )}
             </div>
           </li>
         );

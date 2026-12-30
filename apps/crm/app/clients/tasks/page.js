@@ -1063,7 +1063,6 @@ export default function ClientsTasksPage() {
         title="Tasks"
         subtitle="Client delivery and follow-up tasks"
         breadcrumb={[
-          { label: 'Clients', href: '/clients' },
           { label: 'Tasks', href: '/clients/tasks' },
         ]}
         showActions

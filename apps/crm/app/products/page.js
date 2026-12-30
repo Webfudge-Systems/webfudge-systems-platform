@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { Button, Card, Select, SelectField, ListSkeleton } from '@webfudge/ui';
-import CRMPageHeader from '../../../components/CRMPageHeader';
-import productService from '../../../lib/api/productService';
-import { GST_RATES } from '../../../lib/gst';
-import { canManageCRM } from '../../../lib/rbac';
+import { Package, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { Button, Card, EmptyState, Select, SelectField, ListSkeleton } from '@webfudge/ui';
+import CRMPageHeader from '../../components/CRMPageHeader';
+import productService from '../../lib/api/productService';
+import { GST_RATES } from '../../lib/gst';
+import { canManageCRM, canWriteCRM } from '../../lib/rbac';
 
 const inputClass =
  'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
@@ -120,7 +120,7 @@ function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
   );
 }
 
-export default function ProductsSettingsPage() {
+export default function ProductsPage() {
   const canEdit = canManageCRM('settings');
   const [products, setProducts] = useState(null);
   const [books, setBooks] = useState([]);
@@ -175,40 +175,28 @@ export default function ProductsSettingsPage() {
   return (
     <div className="p-4 md:p-6 space-y-6">
       <CRMPageHeader
-        title="Products & price books"
-        subtitle="Your catalogue with HSN/SAC and GST, used to build quotes and invoices"
-        breadcrumb={[
-          { label: 'Settings', href: '/settings' },
-          { label: 'Products & price books', href: '/settings/products' },
-        ]}
+        title="Products & prices"
+        subtitle="What you sell, with GST and HSN/SAC. Quotes and invoices are built from this list."
+        breadcrumb={[{ label: 'Products & prices', href: '/products' }]}
+        actions={
+          canWriteCRM('proposals') ? (
+            <Button as="a" href="/clients/proposals/quote/new" variant="outline" rounded="pill">
+              New quote
+            </Button>
+          ) : null
+        }
       />
       {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
-      {!canEdit ? <Banner tone="error">Only CRM admins can change the catalogue. You can view it.</Banner> : null}
+      {!canEdit ? <p className="text-sm text-ink-2">You can view the catalogue. Only CRM admins can change it.</p> : null}
 
       {products === null ? (
         <ListSkeleton avatar={false} rows={5} card />
       ) : (
         <>
-          <Card className="space-y-3 border border-line p-5">
-            <h2 className="text-base font-semibold text-ink">Discount approval</h2>
-            <p className="text-sm text-ink-2">Quotes with a bigger discount than this need a CRM manager or admin to approve them before they can be sent. Leave blank for no limit. A product or price book can set its own limit.</p>
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="text-sm">
-                <span className="mb-1 block font-medium text-ink-2">Max discount %</span>
-                <input className={`${inputClass} w-32`} value={orgMax} onChange={(e) => setOrgMax(e.target.value)} inputMode="decimal" disabled={!canEdit} placeholder="No limit" />
-              </label>
-              {canEdit ? (
-                <Button onClick={() => run(() => productService.updateQuotePolicy(orgMax.trim() === '' ? null : Number(orgMax)), 'Discount limit saved.')} disabled={busy}>
-                  Save limit
-                </Button>
-              ) : null}
-            </div>
-          </Card>
-
           <Card className="space-y-4 border border-line p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-semibold text-ink">Catalogue ({products.length})</h2>
-              {canEdit && !adding ? (
+              {canEdit && !adding && products.length ? (
                 <Button onClick={() => setAdding(true)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden />
                   New product
@@ -299,8 +287,20 @@ export default function ProductsSettingsPage() {
                   </tbody>
                 </table>
               </div>
-            ) : (
-              <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-ink-2">No products yet. Add the services and products you quote for.</p>
+            ) : adding ? null : (
+              <EmptyState
+                icon={Package}
+                title="No products yet"
+                description={canEdit ? 'Add the services and products you quote for.' : 'A CRM admin can add the services and products you quote for.'}
+                action={
+                  canEdit ? (
+                    <Button rounded="pill" onClick={() => setAdding(true)}>
+                      New product
+                    </Button>
+                  ) : null
+                }
+                className="py-8"
+              />
             )}
           </Card>
 
@@ -406,6 +406,22 @@ export default function ProductsSettingsPage() {
                 ) : null}
               </div>
             ) : null}
+          </Card>
+
+          <Card className="space-y-3 border border-line p-5">
+            <h2 className="text-base font-semibold text-ink">Discount approval</h2>
+            <p className="text-sm text-ink-2">Quotes with a bigger discount than this need a CRM manager or admin to approve them before they can be sent. Leave blank for no limit. A product or price book can set its own limit.</p>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-ink-2">Max discount %</span>
+                <input className={`${inputClass} w-32`} value={orgMax} onChange={(e) => setOrgMax(e.target.value)} inputMode="decimal" disabled={!canEdit} placeholder="No limit" />
+              </label>
+              {canEdit ? (
+                <Button variant="outline" onClick={() => run(() => productService.updateQuotePolicy(orgMax.trim() === '' ? null : Number(orgMax)), 'Discount limit saved.')} disabled={busy}>
+                  Save limit
+                </Button>
+              ) : null}
+            </div>
           </Card>
         </>
       )}

@@ -204,7 +204,8 @@ export default function DashboardPage() {
   const modeToggle = <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
 
   return (
-    <div className="space-y-4 p-4 pb-24 md:p-6 md:pb-24">
+    // The dashboard scrolls, so it leaves room under the + button; the Nexa box fills the screen with even padding.
+    <div className={`space-y-4 p-4 md:p-6 ${mode === 'ai' ? '' : 'pb-24 md:pb-24'}`}>
       <PMPageHeader
         title={getGreeting()}
         breadcrumb={[]}
@@ -216,7 +217,7 @@ export default function DashboardPage() {
       {mode === 'ai' ? (
         <FudgeAssistantPage app="pm" />
       ) : loading ? (
-        <DashboardPageSkeleton />
+        <DashboardPageSkeleton rowClassName={DASHBOARD_MAIN_ROW_CLASS} />
       ) : (
       <>
       <div className="space-y-4">
@@ -254,7 +255,7 @@ export default function DashboardPage() {
 
       {/* Task overview, team workload, projects overview — content-sized, no min-height stretch */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <TaskOverviewWidget stats={stats} tasks={majorTasks} />
+        <TaskOverviewWidget tasks={majorTasks} />
         <TeamWorkloadWidget people={people} tasks={majorTasks} />
         <ProjectsOverviewWidget projects={projects} canViewProjects={canViewProjects} />
       </div>

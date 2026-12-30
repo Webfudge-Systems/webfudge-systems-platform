@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarShell, ListSkeleton } from '@webfudge/ui'
+import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, ListSkeleton, visibleNavItems } from '@webfudge/ui'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -40,6 +40,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
   const [projects, setProjects] = useState([])
   const [loadingProjects, setLoadingProjects] = useState(true)
   const [showAllProjects, setShowAllProjects] = useState(false)
+  const [openGroupId, setOpenGroupId] = useState(null)
   const ws = useWorkspaces()
   const activeWorkspaceId = ws.activeId
 
@@ -74,83 +75,35 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     }
   }, [activeWorkspaceId, ws.ready])
 
+  // Daily pages stay one click away; planning and client pages open from a group, as in Grow.
   const mainNavigationItems = [
+    { id: 'dashboard', module: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/' },
+    { id: 'my-tasks', module: 'my_tasks', label: 'My Tasks', icon: CheckSquare, href: '/my-tasks' },
+    { id: 'inbox', module: 'inbox', label: 'Inbox', icon: Inbox, href: '/inbox', badge: inboxCount },
+    { id: 'timesheets', module: 'tasks', label: 'Timesheets', icon: Clock, href: '/timesheets' },
     {
-      id: 'dashboard',
-      module: 'dashboard',
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      href: '/',
-    },
-    {
-      id: 'my-tasks',
-      module: 'my_tasks',
-      label: 'My Tasks',
-      icon: CheckSquare,
-      href: '/my-tasks',
-    },
-    {
-      id: 'capacity',
-      module: 'tasks',
-      label: 'Capacity',
+      id: 'planning',
+      label: 'Planning',
       icon: Gauge,
-      href: '/capacity',
+      children: [
+        { id: 'capacity', module: 'tasks', label: 'Capacity', icon: Gauge, href: '/capacity' },
+        // W20: Fudge Nexa, SaaS only
+        { id: 'triage', module: 'tasks', label: 'Smart triage', icon: Sparkles, href: '/triage', saasOnly: true },
+        { id: 'goals', module: 'projects', label: 'Goals', icon: Target, href: '/goals' },
+      ],
     },
     {
-      id: 'triage',
-      module: 'tasks',
-      label: 'Smart triage',
-      icon: Sparkles,
-      href: '/triage',
-      saasOnly: true, // W20: Fudge Nexa, SaaS only
-    },
-    {
-      id: 'inbox',
-      module: 'inbox',
-      label: 'Inbox',
-      icon: Inbox,
-      href: '/inbox',
-      badge: inboxCount,
-    },
-    {
-      id: 'timesheets',
-      module: 'tasks',
-      label: 'Timesheets',
-      icon: Clock,
-      href: '/timesheets',
-    },
-    {
-      id: 'retainers',
-      module: 'projects',
-      label: 'Retainers',
-      icon: Repeat,
-      href: '/retainers',
-    },
-    // W17 Status Reporter (SaaS only): AI weekly project updates
-    ...(IS_SAAS_PLATFORM
-      ? [{ id: 'weekly-updates', module: 'projects', label: 'Weekly updates', icon: Megaphone, href: '/weekly-updates' }]
-      : []),
-    {
-      id: 'goals',
-      module: 'projects',
-      label: 'Goals',
-      icon: Target,
-      href: '/goals',
-    },
-    {
-      id: 'clients',
-      module: 'client_accounts',
+      id: 'clients-group',
       label: 'Clients',
       icon: Building2,
-      href: '/clients/accounts',
+      children: [
+        { id: 'clients', module: 'client_accounts', label: 'Client accounts', icon: Building2, href: '/clients/accounts', activePrefix: '/clients' },
+        { id: 'retainers', module: 'projects', label: 'Retainers', icon: Repeat, href: '/retainers' },
+        // W17 Status Reporter (SaaS only): AI weekly project updates
+        { id: 'weekly-updates', module: 'projects', label: 'Weekly updates', icon: Megaphone, href: '/weekly-updates', saasOnly: true },
+      ],
     },
-    {
-      id: 'reports',
-      module: 'analytics',
-      label: 'Portfolio',
-      icon: PieChart,
-      href: '/analytics',
-    },
+    { id: 'reports', module: 'analytics', label: 'Portfolio', icon: PieChart, href: '/analytics' },
   ]
 
   const pmTools = [
@@ -163,12 +116,16 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     { label: 'Calendar', module: 'calendar', icon: Calendar, href: '/calendar' },
   ]
 
-  const visibleNavigationItems = mainNavigationItems.filter((item) => {
+  const canSeeItem = (item) => {
     if (isHiddenInSaas(item.href)) return false
     if (item.saasOnly && !IS_SAAS_PLATFORM) return false
     if (item.id === 'clients') return canReadClientAccounts()
     return canReadPM(item.module)
-  })
+  }
+  const visibleNavigationItems = visibleNavItems(mainNavigationItems, canSeeItem)
+  const isItemActive = (item) =>
+    item.children ? item.children.some(isItemActive) : isActive(item.activePrefix || item.href)
+  const openGroup = visibleNavigationItems.find((item) => item.children && item.id === openGroupId)
   const visiblePmTools = pmTools.filter(
     (item) => (!item.module || canReadPM(item.module)) && !isHiddenInSaas(item.href)
   )
@@ -216,111 +173,113 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
   )
 
   return (
-    <SidebarShell collapsed={collapsed}>
-      <SidebarBrandHeader logoPath={PM_SITE.logoPath} productName={PM_SITE.name} companyName={PM_SITE.brandName} onToggle={onToggle} collapsed={collapsed} />
+    <>
+      <SidebarShell collapsed={collapsed}>
+        <SidebarBrandHeader logoPath={PM_SITE.logoPath} productName={PM_SITE.name} companyName={PM_SITE.brandName} onToggle={onToggle} collapsed={collapsed} />
 
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-4">
-        {groupLabel('Navigate')}
-        <nav className="space-y-0.5">
-          {visibleNavigationItems.map((item) => {
-            const active = item.href
-              ? item.id === 'clients'
-                ? pathname.startsWith('/clients')
-                : item.href.startsWith('/coming-soon')
-                  ? pathname === '/coming-soon' &&
-                    searchParams.get('feature') === item.href.split('feature=')[1]?.split('&')[0]
-                  : isActive(item.href.split('?')[0])
-              : false
-            return (
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-4">
+          {groupLabel('Navigate')}
+          <nav className="space-y-0.5">
+            {visibleNavigationItems.map((item) => (
               <SidebarNavRow
                 key={item.id}
                 label={item.label}
                 icon={item.icon}
-                href={item.href || '/'}
-                active={active}
+                href={item.href}
+                onClick={item.children ? () => setOpenGroupId(item.id) : undefined}
+                chevron={Boolean(item.children)}
+                active={isItemActive(item)}
                 badge={item.badge > 0 ? item.badge : 0}
                 collapsed={collapsed}
               />
-            )
-          })}
-        </nav>
+            ))}
+          </nav>
 
-        {!collapsed && canReadProjects && (
-          <>
-            {groupLabel(
-              'Projects',
-              canCreateProjects ? (
-                <button
-                  type="button"
-                  onClick={() => router.push('/projects/add')}
-                  className="grid h-6 w-6 place-items-center rounded-full text-ink-2 transition-colors hover:bg-canvas hover:text-ink"
-                  title="New project"
-                  aria-label="New project"
-                >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-                </button>
-              ) : null
-            )}
-            <div className="px-1 pb-2">
-              <WorkspaceSwitcher ws={ws} />
-            </div>
-            {loadingProjects ? (
-              <ListSkeleton rows={3} className="px-2" />
-            ) : projects.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-ink-3">No projects yet</p>
-            ) : (
-              <div className="space-y-0.5">
-                {displayedProjects.map((project) => {
-                  const slugPath = project.slug || project.id
-                  const routeActive = pathname.startsWith(`/projects/${slugPath}`)
-                  const health = getProjectHealthStyles(project)
-                  return (
-                    <SidebarNavRow
-                      key={project.id}
-                      label={project.name}
-                      title={`${health.label} · ${project.progress ?? 0}% complete`}
-                      active={routeActive}
-                      onClick={() => router.push(`/projects/${slugPath}`)}
-                      leading={
-                        <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent">
-                          {(project.name || 'P').charAt(0).toUpperCase()}
-                        </span>
-                      }
-                    />
-                  )
-                })}
-                {projects.length > 4 && (
+          {!collapsed && canReadProjects && (
+            <>
+              {groupLabel(
+                'Projects',
+                canCreateProjects ? (
                   <button
                     type="button"
-                    onClick={() => setShowAllProjects(!showAllProjects)}
-                    className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-xs font-medium text-ink-3 transition-colors hover:bg-canvas/70 hover:text-ink"
+                    onClick={() => router.push('/projects/add')}
+                    className="grid h-6 w-6 place-items-center rounded-full text-ink-2 transition-colors hover:bg-canvas hover:text-ink"
+                    title="New project"
+                    aria-label="New project"
                   >
-                    {showAllProjects ? 'Show less' : 'Show more'}
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                   </button>
-                )}
-                <Link
-                  href="/projects"
-                  className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-canvas/70"
-                >
-                  All projects
-                  <ChevronRight className="ml-auto h-3.5 w-3.5" />
-                </Link>
+                ) : null
+              )}
+              <div className="px-1 pb-2">
+                <WorkspaceSwitcher ws={ws} />
               </div>
-            )}
-          </>
-        )}
+              {loadingProjects ? (
+                <ListSkeleton rows={3} className="px-2" />
+              ) : projects.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-ink-3">No projects yet</p>
+              ) : (
+                <div className="space-y-0.5">
+                  {displayedProjects.map((project) => {
+                    const slugPath = project.slug || project.id
+                    const routeActive = pathname.startsWith(`/projects/${slugPath}`)
+                    const health = getProjectHealthStyles(project)
+                    return (
+                      <SidebarNavRow
+                        key={project.id}
+                        label={project.name}
+                        title={`${health.label} · ${project.progress ?? 0}% complete`}
+                        active={routeActive}
+                        onClick={() => router.push(`/projects/${slugPath}`)}
+                        leading={
+                          <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent">
+                            {(project.name || 'P').charAt(0).toUpperCase()}
+                          </span>
+                        }
+                      />
+                    )
+                  })}
+                  {projects.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllProjects(!showAllProjects)}
+                      className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-xs font-medium text-ink-3 transition-colors hover:bg-canvas/70 hover:text-ink"
+                    >
+                      {showAllProjects ? 'Show less' : 'Show more'}
+                    </button>
+                  )}
+                  <Link
+                    href="/projects"
+                    className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-xs font-medium text-accent transition-colors hover:bg-canvas/70"
+                  >
+                    All projects
+                    <ChevronRight className="ml-auto h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
 
-        {!collapsed && (
-          <>
-            {groupLabel('Tools')}
-            <div className="space-y-0.5">
-              {visiblePmTools.map((item, index) => (
-                <SidebarNavRow key={index} label={item.label} icon={item.icon} href={item.href} active={isPmToolActive(item)} />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </SidebarShell>
+          {!collapsed && (
+            <>
+              {groupLabel('Tools')}
+              <div className="space-y-0.5">
+                {visiblePmTools.map((item, index) => (
+                  <SidebarNavRow key={index} label={item.label} icon={item.icon} href={item.href} active={isPmToolActive(item)} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </SidebarShell>
+      <SidebarSectionPanel
+        isOpen={Boolean(openGroup)}
+        onClose={() => setOpenGroupId(null)}
+        title={openGroup?.label}
+        items={openGroup?.children}
+        isActive={isItemActive}
+        onNavigate={() => setOpenGroupId(null)}
+      />
+    </>
   )
 }

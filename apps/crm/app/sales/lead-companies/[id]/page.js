@@ -1943,6 +1943,8 @@ export default function LeadCompanyDetailPage() {
                 </Card>
                 <SegmentedControl
                   aria-label="Communication"
+                  className="bg-white p-1.5 shadow-card"
+                  pillClassName="bg-ink"
                   value={commTab}
                   onChange={setCommTab}
                   options={[
@@ -2500,8 +2502,9 @@ export default function LeadCompanyDetailPage() {
               <Modal.Footer>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   rounded="pill"
+                  className="bg-rose-soft text-rose-ink hover:bg-rose-soft hover:text-rose-ink sm:mr-auto"
                   disabled={converting}
                   onClick={() => { setConvertModalOpen(false); setConvertError(''); }}
                 >

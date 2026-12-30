@@ -111,7 +111,7 @@ export { MeetingsEmbedList } from './MeetingsEmbedList';
 export { TableSortDropdown } from './TableSortDropdown';
 export { AccessDeniedPanel } from './AccessDeniedPanel';
 export { WorkspaceLayoutContent } from './WorkspaceLayoutContent';
-export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS } from './SidebarNav';
+export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS, visibleNavItems } from './SidebarNav';
 export { FileField } from './FileField';
 export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps, useSaasFeatureOffered } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';

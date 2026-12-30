@@ -11,6 +11,7 @@ const nextConfig = {
   transpilePackages: ['@webfudge/ui', '@webfudge/auth', '@webfudge/utils'],
   async redirects() {
     return [
+      { source: '/settings/products', destination: '/products', permanent: false },
       { source: '/communication', destination: '/workspace', permanent: false },
       { source: '/delivery', destination: '/clients/tasks', permanent: false },
       { source: '/delivery/tasks', destination: '/clients/tasks', permanent: false },

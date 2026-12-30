@@ -240,7 +240,7 @@ export default function DraftWithAiButton({ recordType, recordId, defaultTo = ''
           </div>
 
           <Modal.Footer>
-            <Button variant="outline" rounded="pill" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="ghost" rounded="pill" className="bg-rose-soft text-rose-ink hover:bg-rose-soft hover:text-rose-ink sm:mr-auto" onClick={() => setOpen(false)}>Cancel</Button>
             {draft ? (
               <>
                 <Button variant="outline" rounded="pill" onClick={copy}>
