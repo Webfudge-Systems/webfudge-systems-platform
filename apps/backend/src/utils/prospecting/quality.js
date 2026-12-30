@@ -5,6 +5,7 @@
 const { normalizeEmail, normalizePhone, companyKey } = require('../crm-dedupe');
 const { domainOf } = require('../enrichment/website');
 const { sizeBand } = require('../enrichment/linkedin');
+const { cityNames, wordForms, fundingRange } = require('./filters');
 
 const str = (v, max = 255) => (v == null || typeof v === 'object' ? '' : String(v).replace(/\s+/g, ' ').trim().slice(0, max));
 const first = (...vals) => vals.map((v) => str(v, 600)).find(Boolean) || '';
@@ -22,9 +23,11 @@ function companyDomain(website) {
 
 const sameDomain = (a, b) => Boolean(a && b && (underHost(a, b) || underHost(b, a)));
 
+const whole = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : null);
+
 const IN = new Set(['in', 'ind', 'india']);
 
-/** One provider row (LeadOcean, AI Ark, or a flat shape) → our company fields, or null when unusable. */
+/** One provider row (LeadOcean, AI Ark, Dropleads, or a flat shape) → our company fields, or null when unusable. */
 function normalizeCompany(row = {}) {
   const c = row.company_data || row;
   const s = c.summary && typeof c.summary === 'object' ? c.summary : {};
@@ -33,7 +36,7 @@ function normalizeCompany(row = {}) {
   if (!name) return null;
   const country = lower(addr.country_code || addr.country || c.country);
   if (country && !IN.has(country)) return null;
-  const website = first(c.company_web_address?.url, c.link?.website, c.website, c.company_domain, c.link?.domain, c.domain, c.url);
+  const website = first(c.company_web_address?.url, c.link?.website, c.website, c.websiteUrl, c.company_domain, c.link?.domain, c.domain, c.url);
   const industry = first(c.company_industries?.[0]?.name3, s.industry, Array.isArray(c.industry) ? c.industry[0] : c.industry);
   const staff = c.company_employees || {};
   return {
@@ -46,10 +49,12 @@ function normalizeCompany(row = {}) {
     state: first(addr.state, addr.region, c.state).slice(0, 100) || null,
     address: first(addr.raw_address, addr.address).slice(0, 300) || null,
     industry: industry.slice(0, 120) || null,
-    employees: sizeBand(staff.number_of_employees_code || staff.number_of_employees || s.staff?.total || c.employee_count),
+    employees: sizeBand(staff.number_of_employees_code || staff.number_of_employees || s.staff?.total || c.employee_count || c.employees),
     description: first(c.company_description, s.overview, s.description, c.description).slice(0, 400) || null,
-    linkedIn: first(c.company_social_links?.linkedin?.url, c.link?.linkedin, c.linkedin_url).slice(0, 250) || null,
+    linkedIn: first(c.company_social_links?.linkedin?.url, c.link?.linkedin, c.linkedin_url, c.linkedinUrl).slice(0, 250) || null,
     placeId: null,
+    totalFunding: whole(c.totalFunding),
+    foundedYear: whole(c.foundedYear),
   };
 }
 
@@ -88,14 +93,28 @@ function dedupeKey(c) {
   return `n:${companyKey(c.name) || lower(c.name)}|${lower(c.city)}`;
 }
 
+/** Funding, year, city and left-out words are checked again here: the source has ignored filters without saying so. */
+function matchesDetailed(row, c, { funding, foundedFrom, foundedTo, exclude, city }) {
+  const money = fundingRange(funding);
+  if (money && !(c.totalFunding >= money.min && c.totalFunding <= (money.max || Infinity))) return false;
+  if (foundedFrom && !(c.foundedYear >= foundedFrom)) return false;
+  if (foundedTo && !(c.foundedYear && c.foundedYear <= foundedTo)) return false;
+  if (city && c.city && !cityNames(city).some((n) => lower(c.city).includes(lower(n)))) return false;
+  if (!exclude?.length) return true;
+  const banned = new Set(exclude.flatMap(wordForms));
+  return ![c.industry, ...String(row.keywords || '').split(',')].some((t) => banned.has(lower(t)));
+}
+
 /** Drops unusable rows, rows in another state, and repeats (for places also listings that share one phone number). */
-function cleanResults(rows, { mode, state }) {
+function cleanResults(rows, filters) {
+  const { mode, state } = filters;
   const seen = new Set();
   const out = [];
   for (const row of Array.isArray(rows) ? rows : []) {
     const c = mode === 'places' ? normalizePlace(row) : normalizeCompany(row);
     if (!c) continue;
     if (state && c.state && lower(c.state) !== lower(state) && c.state.length > 3) continue; // "MH" style codes are kept
+    if (filters.detailed && !matchesDetailed(row, c, filters)) continue;
     const key = dedupeKey(c);
     const phoneKey = mode === 'places' && c.phone ? `t:${c.phone}` : key;
     if (seen.has(key) || seen.has(phoneKey)) continue;

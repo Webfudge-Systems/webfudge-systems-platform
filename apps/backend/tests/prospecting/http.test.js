@@ -86,7 +86,7 @@ globalThis.fetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
   calls.push({ id, body, headers: opts.headers });
   const r = await treg[id](body);
-  return new Response(JSON.stringify({ output: r.output, _treg: r.treg || {} }), { status: r.status || 200, headers: { 'x-treg-cost-micro': String(r.cost ?? 0) } });
+  return new Response(JSON.stringify(r.raw || { output: r.output, _treg: r.treg || {} }), { status: r.status || 200, headers: { 'x-treg-cost-micro': String(r.cost ?? 0) } });
 };
 
 before(async () => {
@@ -467,4 +467,36 @@ test('mock mode answers without the network', async () => {
   for (const p of r.body.data.prospects) assert.equal((await contact('B', p.id)).status, 200);
   assert.equal(calls.length, 0);
   delete process.env.PROSPECTING_PROVIDER;
+});
+
+test('funding, word and year filters use the detailed source, page by page, and keep what it says', async () => {
+  reset();
+  const row = (name, domain, over = {}) => ({ name, domain, industry: 'automotive', keywords: 'electric vehicle', employees: 230, foundedYear: 2017, totalFunding: '8622109209', city: 'Pune', state: 'Maharashtra', country: 'India', ...over });
+  let rows = [row('Big Volt', 'bigvolt.in'), row('Unfunded', 'unfunded.in', { totalFunding: null })];
+  treg['dropleads.companies.search'] = (b) => ({ cost: 27000, raw: { success: true, data: { companies: rows }, pagination: { page: b.pagination.page, totalPages: 2 } } });
+  const before = await credits('D');
+  const r = await search('D', { what: 'EV companies', city: 'Pune', size: '11-500', funding: 'any', foundedFrom: 2015, include: 'battery', exclude: 'finance' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const [sent] = calls;
+  assert.equal(sent.id, 'dropleads.companies.search');
+  assert.equal(sent.headers['X-Treg-Route-Max-Cost'], '0.03');
+  assert.deepEqual(sent.body.pagination, { page: 1, limit: 15 });
+  assert.deepEqual([sent.body.filters.cities, sent.body.filters.fundingRange, sent.body.filters.customEmployeeRange, sent.body.filters.foundedYear], [{ include: ['Pune'] }, { min: 1 }, { min: 11, max: 500 }, { min: 2015 }]);
+  assert.ok(sent.body.filters.keywords.includes('electric vehicle') && sent.body.filters.keywords.includes('battery'));
+  assert.deepEqual(sent.body.filters.keywordsExclude, ['finance']);
+  assert.deepEqual(r.body.data.prospects.map((p) => [p.name, p.totalFunding, p.foundedYear, p.provider]), [['Big Volt', 8622109209, 2017, 'dropleads']]);
+  assert.deepEqual([r.body.data.hasMore, r.body.data.credits.remaining, r.body.data.credits.searchesRemaining], [true, before.remaining, before.searchesRemaining - 1]);
+
+  rows = [row('Big Volt', 'bigvolt.in', { totalFunding: '9000000000' })];
+  const next = await api('POST', '/crm-prospecting/search', { ...as('D'), body: { searchId: r.body.data.searchId } });
+  assert.equal(calls[1].body.pagination.page, 2);
+  assert.deepEqual([next.body.data.hasMore, next.body.data.prospects[0].id, next.body.data.prospects[0].totalFunding], [false, r.body.data.prospects[0].id, 9000000000]);
+
+  await search('D', { size: '51-200' });
+  assert.equal(calls[2].id, 'treg.companies.search', 'a plain search keeps the cheaper source');
+  const left = (await credits('D')).searchesRemaining;
+  treg['dropleads.companies.search'] = () => ({ cost: 0, raw: { success: false } });
+  assert.equal((await search('D', { funding: 'any' })).status, 502);
+  assert.equal((await credits('D')).searchesRemaining, left, 'a failed search is given back');
+  assert.equal((await search('D', { foundedFrom: 3000 })).status, 400);
 });

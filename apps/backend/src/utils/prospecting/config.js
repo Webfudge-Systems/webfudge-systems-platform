@@ -31,6 +31,7 @@ const SEARCHES_PER_CREDIT = 2;
 const BOUGHT_LOOKUPS_PER_CREDIT = 10; // bought credits never reset, so they allow more misses
 const RETENTION_DAYS = 90;
 const PAGE_SIZE = 25;
+const DETAILED_PAGE_SIZE = 15; // the detailed source costs $0.0018 a company: 15 stay under MAX_COST.companies
 
 const isProspectSource = (source) => String(source || '').trim().toUpperCase() === SOURCE;
 
@@ -58,4 +59,4 @@ class ProspectingError extends Error {
   }
 }
 
-module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, BOUGHT_LOOKUPS_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, isProspectSource, providerMode, isEnabled, totalLimitMicro, ProspectingError };
+module.exports = { SOURCE, SOURCE_LABEL, FEATURE, UID, MAX_COST, LOOKUPS_PER_CREDIT, SEARCHES_PER_CREDIT, BOUGHT_LOOKUPS_PER_CREDIT, RETENTION_DAYS, PAGE_SIZE, DETAILED_PAGE_SIZE, isProspectSource, providerMode, isEnabled, totalLimitMicro, ProspectingError };

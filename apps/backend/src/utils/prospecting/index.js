@@ -9,9 +9,8 @@ const crypto = require('node:crypto');
 const C = require('./config');
 const Q = require('./quality');
 const credits = require('./credits');
+const { STATE_NAMES, SIZES, FUNDING, cleanFilters } = require('./filters');
 const { getProvider } = require('./provider');
-const { STATES } = require('../enrichment/gstin');
-const { SIZE_BANDS } = require('../enrichment/linkedin');
 const { domainOf } = require('../enrichment/website');
 const { normalizePhone } = require('../crm-dedupe');
 
@@ -19,9 +18,7 @@ const { UID, ProspectingError } = C;
 const LEAD_UID = 'api::lead-company.lead-company';
 const STALE_MS = 5 * 60000;
 const q = (uid) => strapi.db.query(uid);
-const text = (v, max) => String(v ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const intId = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
-const STATE_NAMES = [...new Set(Object.values(STATES))].sort();
 
 // ---------- removed people ----------
 const hash = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
@@ -38,9 +35,10 @@ async function isSuppressed(person) {
 
 // ---------- reading ----------
 function view(p, leadId) {
-  const { id, kind, name, website, domain, phone, city, state, address, industry, employees, description, linkedIn, status, personName, personTitle, personLinkedIn, email, provider, contactCheckedAt, leadCompanyId } = p;
+  const { id, kind, name, website, domain, phone, city, state, address, industry, employees, description, linkedIn, status, personName, personTitle, personLinkedIn, email, provider, contactCheckedAt, leadCompanyId, foundedYear } = p;
   return {
-    id, kind, name, website, phone, city, state, address, industry, employees, description, linkedIn, status, personName, personTitle, personLinkedIn, email, provider, contactCheckedAt,
+    id, kind, name, website, phone, city, state, address, industry, employees, description, linkedIn, status, personName, personTitle, personLinkedIn, email, provider, contactCheckedAt, foundedYear,
+    totalFunding: Number(p.totalFunding) || null, // the database hands big numbers back as text
     leadCompanyId: leadCompanyId || leadId || null,
     canFindContact: status === 'found' && Boolean(domain),
     canAdd: !['added', 'looking'].includes(status) && Boolean(email || phone),
@@ -85,18 +83,6 @@ async function loadProspect(orgId, id) {
 }
 
 // ---------- search ----------
-function cleanFilters(input = {}) {
-  const mode = input.mode === 'places' ? 'places' : 'companies';
-  const what = text(input.what, 80);
-  const city = text(input.city, 60);
-  const state = STATE_NAMES.find((s) => s.toLowerCase() === text(input.state, 60).toLowerCase()) || '';
-  if (what.length < 2) throw new ProspectingError('Say what kind of company to look for.', 'BAD_FILTERS');
-  if (!city && !state) throw new ProspectingError('Pick a state or enter a city.', 'BAD_FILTERS');
-  const size = SIZE_BANDS.includes(input.size) ? input.size : '';
-  const [min, max] = size ? size.split('-').map((n) => parseInt(n, 10)) : [];
-  return { mode, what, city: city || undefined, state: state || undefined, size: size || undefined, employeesMin: min, employeesMax: max };
-}
-
 async function search(orgId, { userId, input = {} }) {
   const provider = getProvider();
   let filters;
@@ -132,7 +118,11 @@ async function search(orgId, { userId, input = {} }) {
         row = await q(UID.prospect).findOne({ where: { orgKey } }); // found by a colleague's search at the same moment
         if (!row) throw e;
       }
-    } else await q(UID.prospect).update({ where: { id: row.id }, data: { lastFoundAt: now } });
+    } else {
+      const fresh = { lastFoundAt: now };
+      for (const f of ['totalFunding', 'foundedYear']) if (company[f]) fresh[f] = company[f];
+      row = (await q(UID.prospect).update({ where: { id: row.id }, data: fresh })) || row;
+    }
     if (row.status !== 'dismissed') rows.push(row);
   }
   const saved = await q(UID.search).create({ data: { filters, cursor: r.cursor || null, resultCount: rows.length, user: userId, organization: orgId } });
@@ -245,7 +235,7 @@ async function removePerson(orgId, { userId, id, reason }) {
     const or = [{ domain: p.domain, personName: { $eqi: p.personName } }, ...(p.email ? [{ email: p.email }] : [])];
     const same = await q(UID.prospect).findMany({ where: { $or: or }, select: ['id', 'status'], limit: 1000 });
     for (const s of same) await q(UID.prospect).update({ where: { id: s.id }, data: { ...clear, ...(s.status === 'added' || s.status === 'dismissed' ? {} : { status: 'no_contact' }) } });
-  } else await q(UID.prospect).update({ where: { id: p.id }, data: { ...clear, removedReason: 'wrong_person', ...(p.status === 'added' ? {} : { status: 'no_contact' }) } });
+  } else row = await q(UID.prospect).update({ where: { id: p.id }, data: { ...clear, removedReason: 'wrong_person', ...(p.status === 'added' ? {} : { status: 'no_contact' }) } });
   const [prospect] = await present(orgId, [await loadProspect(orgId, p.id)]);
   return { prospect };
 }
@@ -261,4 +251,4 @@ async function cleanup(now = new Date()) {
   return { stale, deleted: count, cleared: old.count };
 }
 
-module.exports = { STATE_NAMES, SIZE_BANDS, cleanFilters, listProspects, search, findContact, addToCrm, dismiss, removePerson, cleanup, status: credits.status };
+module.exports = { STATE_NAMES, SIZES, FUNDING: FUNDING.map(({ value, label }) => ({ value, label })), listProspects, search, findContact, addToCrm, dismiss, removePerson, cleanup, status: credits.status };

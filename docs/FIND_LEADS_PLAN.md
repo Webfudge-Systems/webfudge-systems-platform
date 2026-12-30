@@ -170,6 +170,23 @@ These need a person to confirm, and could change the design:
 4. **Treg itself.** It is in early access with no uptime promise, and hosts in the USA. The single provider
    file limits how much we would have to change to leave it.
 
+## Search filters
+
+"More filters" on company searches: funding, founding years, words to also match and words to leave out. Rules are in
+`utils/prospecting/filters.js`.
+
+- Any of these filters sends the search to Dropleads, called through Treg with the same token, because the routed
+  company search has no such filters. A plain search keeps the cheaper source.
+- Dropleads costs $0.0018 a company, so these searches return 15 at a time ($0.027, under the $0.03 limit per search).
+  They count as one search, like any other. They stop after 45 seconds.
+- Extra words widen a search: the source returns companies matching any of the words. It matches exact tags and one
+  spelling per city, so we also send common word forms ("interior designers" and "interior design") and city names
+  ("Bangalore" and "Bengaluru").
+- "Funded" means the source lists money raised at any time, including loans, in US dollars. It does not mean recently
+  funded. Funding, year, city and left-out words are checked again in `quality.js`.
+- Possible next step: "funded recently" from CompanyEnrich, about $0.10 for 10 companies, so it would need to cost
+  lead credits.
+
 ## Buying extra credits
 
 Organization admins on a paid plan can buy packs from the Find leads page. Packs and prices (before GST) are in

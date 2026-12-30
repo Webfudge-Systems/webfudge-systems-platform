@@ -3,9 +3,9 @@
 /**
  * Find leads (Fudge Grow, SaaS only). Logic in utils/prospecting.
  *
- * GET  /crm-prospecting/status                         { enabled, states, sizes, credits?, packs? }
+ * GET  /crm-prospecting/status                         { enabled, states, sizes, funding, credits?, packs? }
  * GET  /crm-prospecting/prospects?page=                saved companies, newest first
- * POST /crm-prospecting/search                         { mode, what, city, state, size } or { searchId } for more results
+ * POST /crm-prospecting/search                         { mode, what, city, state, size, funding, include, exclude, foundedFrom, foundedTo } or { searchId } for more results
  * POST /crm-prospecting/prospects/:id/contact          one lookup; uses a lead credit only when a contact is found
  * POST /crm-prospecting/credits/checkout               { pack } → Razorpay order (admins); confirm with POST /billing/verify
  * POST /crm-prospecting/prospects/add                  { ids } → CRM leads
@@ -71,7 +71,8 @@ module.exports = {
       data: {
         enabled: true,
         states: P.STATE_NAMES,
-        sizes: P.SIZE_BANDS,
+        sizes: P.SIZES,
+        funding: P.FUNDING,
         credits: allowed ? await P.status(orgId) : null,
         packs: allowed && (await isOrgAdmin(ctx, orgId)) ? await packs.availablePacks(orgId) : [],
         testPayments: razorpay.isTestMode(),
