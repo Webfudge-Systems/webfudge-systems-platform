@@ -165,15 +165,19 @@ export function CardSkeleton({ lines = 3, className }) {
   )
 }
 
-/** Card with a title and an empty body, for dashboard panels. */
-export function WidgetCardSkeleton({ className = '', minHeight = 'min-h-[280px]' }) {
+/** Card with a title and a plain body, for dashboard panels. Pass `children` to outline the real body instead. */
+export function WidgetCardSkeleton({ className = '', minHeight = 'min-h-[280px]', children }) {
   return (
     <div className={clsx('flex flex-col rounded-card bg-white p-6 shadow-card', className)} aria-hidden="true">
       <Skeleton className="h-4 w-36" />
       <Skeleton className="mt-2.5 h-2.5 w-52 max-w-full" />
-      <div className={clsx('mt-6 flex flex-1 flex-col justify-end', minHeight)}>
-        <Skeleton className="w-full flex-1 rounded-ctl" />
-      </div>
+      {children ? (
+        <div className="mt-6 flex min-h-0 flex-1 flex-col">{children}</div>
+      ) : (
+        <div className={clsx('mt-6 flex flex-1 flex-col justify-end', minHeight)}>
+          <Skeleton className="w-full flex-1 rounded-ctl" />
+        </div>
+      )}
     </div>
   )
 }

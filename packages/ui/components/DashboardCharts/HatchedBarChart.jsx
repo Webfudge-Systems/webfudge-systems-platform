@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CHART } from './chartTokens'
 
 /**
@@ -11,6 +11,7 @@ import { CHART } from './chartTokens'
  * @param {(v:number)=>string} [formatValue] - label inside the tooltip and Y ticks
  * @param {number} [height]
  * @param {number} [defaultActiveIndex] - defaults to the tallest bar
+ * @param {boolean} [fill] - take the whole size of a positioned parent (drawn 1:1, so text keeps its size)
  * Each datum may carry `tip` (string) to override the tooltip text.
  */
 export default function HatchedBarChart({
@@ -18,6 +19,7 @@ export default function HatchedBarChart({
   formatValue = (v) => String(v),
   height = 230,
   defaultActiveIndex,
+  fill = false,
   className = '',
 }) {
   const uid = useId().replace(/:/g, '')
@@ -28,8 +30,23 @@ export default function HatchedBarChart({
   const [hover, setHover] = useState(null)
   const active = hover ?? defaultActiveIndex ?? peak
 
-  const W = 560
-  const H = height
+  const svgRef = useRef(null)
+  const [size, setSize] = useState(null)
+  useLayoutEffect(() => {
+    const el = svgRef.current
+    if (!fill || !el) return undefined
+    const measure = () => {
+      const { clientWidth: w, clientHeight: h } = el.parentElement
+      if (w && h) setSize({ w, h })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el.parentElement)
+    return () => observer.disconnect()
+  }, [fill])
+
+  const W = size?.w ?? 560
+  const H = size?.h ?? height
   const left = 40
   const bottom = 28
   const top = 34
@@ -43,7 +60,13 @@ export default function HatchedBarChart({
   const barW = Math.min(34, slot * 0.6)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" className={`block ${className}`} role="img">
+    <svg
+      ref={svgRef}
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      className={`block ${fill ? 'absolute inset-0 h-full' : ''} ${className}`}
+      role="img"
+    >
       <defs>
         <pattern
           id={`hatch-${uid}`}
