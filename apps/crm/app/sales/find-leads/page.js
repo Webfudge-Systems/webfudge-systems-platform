@@ -2,18 +2,27 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, SlidersHorizontal } from 'lucide-react';
 import {
   Badge, Button, Card, Checkbox, EmptyState, FormSkeleton, InlineNotice, Input, Modal, Pagination, PlanGate, SegmentedControl,
   Select, Skeleton, Spinner, Table, TableCellTitleSubtitle, TableRowActionMenuPortal, TableSkeleton, refreshSaasAccess, usePlanFeature,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
+import BuyCreditsModal from '../../../components/BuyCreditsModal';
 import prospectingService from '../../../lib/api/prospectingService';
 import { canWriteCRM } from '../../../lib/rbac';
 
 const BREADCRUMB = [{ label: 'Sales', href: '/sales' }, { label: 'Find leads', href: '/sales/find-leads' }];
 const MODES = [{ value: 'companies', label: 'Companies' }, { value: 'places', label: 'Local businesses' }];
 const EMPTY = { what: '', city: '', state: '', size: '' };
+const NO_EXTRAS = { funding: '', foundedFrom: '', foundedTo: '', include: '', exclude: '' };
+const THIS_YEAR = new Date().getFullYear();
+const QUICK_PICKS = [
+  { label: 'Funded startups', set: { funding: 'any', foundedFrom: String(THIS_YEAR - 10), size: '11-500' } },
+  { label: 'Funded mid-size companies', set: { funding: 'any', size: '201-500' } },
+  { label: 'New companies', set: { foundedFrom: String(THIS_YEAR - 3) } },
+];
+const usd = (n) => `$${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n)}`;
 const PLURAL = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const day = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
 const host = (url) => String(url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '');
@@ -47,7 +56,9 @@ function FindLeads() {
   const canWrite = canWriteCRM('leads');
   const [mode, setMode] = useState('companies');
   const [form, setForm] = useState(EMPTY);
-  const [options, setOptions] = useState({ states: [], sizes: [] });
+  const [extras, setExtras] = useState(NO_EXTRAS);
+  const [showExtras, setShowExtras] = useState(false);
+  const [options, setOptions] = useState({ states: [], sizes: [], funding: [] });
   const [credits, setCredits] = useState(null);
   const [rows, setRows] = useState(null);
   const [paging, setPaging] = useState({ page: 1, total: 0, pageSize: 25 });
@@ -59,6 +70,8 @@ function FindLeads() {
   const [notice, setNotice] = useState(null);
   const [menu, setMenu] = useState(null);
   const [removing, setRemoving] = useState(null);
+  const [shop, setShop] = useState({ packs: [], testPayments: false });
+  const [buying, setBuying] = useState(false);
 
   const fail = (e) => setNotice({ tone: 'error', text: failText(e) });
 
@@ -70,32 +83,56 @@ function FindLeads() {
     setPicked([]);
   }, []);
 
+  const loadStatus = useCallback(async () => {
+    const s = await prospectingService.status();
+    setOptions({ states: s.states || [], sizes: s.sizes || [], funding: s.funding || [] });
+    setCredits(s.credits);
+    setShop({ packs: s.packs || [], testPayments: Boolean(s.testPayments) });
+  }, []);
+
   useEffect(() => {
-    Promise.all([prospectingService.status(), loadSaved()])
-      .then(([s]) => {
-        setOptions({ states: s.states || [], sizes: s.sizes || [] });
-        setCredits(s.credits);
-      })
+    Promise.all([loadStatus(), loadSaved()])
       .catch((e) => {
         setRows([]);
         fail(e);
       });
-  }, [loadSaved]);
+  }, [loadStatus, loadSaved]);
+
+  async function bought(pack, invoiceNumber) {
+    setBuying(false);
+    setNotice({ tone: 'success', text: `${pack.credits} lead credits added. Invoice ${invoiceNumber}.` });
+    await loadStatus().catch(fail);
+  }
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
+  const setExtra = (key) => (value) => setExtras((f) => ({ ...f, [key]: value }));
+  const companies = mode === 'companies';
+  const extraCount = companies ? Object.values(extras).filter((v) => v.trim()).length : 0;
+
+  function quickPick({ set: { size, ...rest } }) {
+    setExtras((old) => ({ ...NO_EXTRAS, include: old.include, exclude: old.exclude, ...rest }));
+    setForm((f) => ({ ...f, size: size || '' }));
+    setShowExtras(true);
+  }
+
+  function clearExtras() {
+    setExtras(NO_EXTRAS);
+    setForm((f) => ({ ...f, size: '' }));
+  }
 
   async function runSearch(event) {
     event.preventDefault();
     setNotice(null);
-    if (form.what.trim().length < 2) return setNotice({ tone: 'error', text: 'Say what kind of company to look for.' });
+    if (form.what.trim().length < 2 && !(companies && (extras.funding || extras.include.trim()))) return setNotice({ tone: 'error', text: 'Say what kind of company to look for.' });
     if (!form.city.trim() && !form.state) return setNotice({ tone: 'error', text: 'Pick a state or enter a city.' });
     setBusy('search');
     try {
-      const data = await prospectingService.search({ mode, ...form, size: mode === 'companies' ? form.size : '' });
+      const data = await prospectingService.search({ mode, ...form, ...(companies ? extras : { size: '' }) });
       setRows(data.prospects);
       setCredits(data.credits);
       setPicked([]);
-      setResult({ label: `${form.what.trim()} in ${[form.city.trim(), form.state].filter(Boolean).join(', ')}`, searchId: data.searchId, hasMore: data.hasMore });
+      const kind = form.what.trim() || (companies && extras.include.trim()) || 'funded companies';
+      setResult({ label: `${kind} in ${[form.city.trim(), form.state].filter(Boolean).join(', ')}`, searchId: data.searchId, hasMore: data.hasMore });
     } catch (e) {
       fail(e);
     } finally {
@@ -187,6 +224,8 @@ function FindLeads() {
   const allPicked = addable.length > 0 && addable.every((r) => picked.includes(r.id));
   const toggle = (id, on) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
   const hasSizes = list.some((r) => r.employees);
+  const hasYears = list.some((r) => r.foundedYear);
+  const hasFunding = list.some((r) => r.totalFunding);
 
   const columns = [
     ...(canWrite
@@ -213,6 +252,8 @@ function FindLeads() {
     ...(list.some((r) => r.phone) ? [{ key: 'phone', label: 'Phone', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.phone || '—'}</span> }] : []),
     { key: 'city', label: 'Location', render: (_, r) => <span className="text-sm">{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span> },
     ...(hasSizes ? [{ key: 'employees', label: 'Employees', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.employees || '—'}</span> }] : []),
+    ...(hasYears ? [{ key: 'foundedYear', label: 'Founded', render: (_, r) => <span className="text-sm tabular-nums">{r.foundedYear || '—'}</span> }] : []),
+    ...(hasFunding ? [{ key: 'totalFunding', label: 'Total raised', render: (_, r) => <span className="whitespace-nowrap text-sm tabular-nums">{r.totalFunding ? usd(r.totalFunding) : '—'}</span> }] : []),
     { key: 'contact', label: 'Contact', render: (_, r) => <Contact row={r} busy={looking.includes(r.id)} canWrite={canWrite} onFind={findContact} /> },
     {
       key: 'actions',
@@ -250,21 +291,47 @@ function FindLeads() {
               <SegmentedControl aria-label="What to search" options={MODES} value={mode} onChange={setMode} />
               {!credits && !rows ? <Skeleton className="h-3 w-64 max-w-full" /> : null}
               {credits ? (
-                <p className="text-sm text-ink-2">
-                  <span className="font-semibold tabular-nums text-ink">{credits.remaining}</span> of {credits.allowance} lead credits left. They reset on {day(credits.resetsOn)}.
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-ink-2">
+                    <span className="font-semibold tabular-nums text-ink">{credits.remaining}</span> of {credits.allowance} lead credits left. They reset on {day(credits.resetsOn)}.
+                    {credits.bought ? <> Plus <span className="font-semibold tabular-nums text-ink">{credits.bought}</span> bought.</> : null}
+                  </p>
+                  {shop.packs.length ? <Button type="button" size="sm" variant="secondary" onClick={() => setBuying(true)}>Buy credits</Button> : null}
+                </div>
               ) : null}
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] xl:items-end">
               <Input label="Type of business" placeholder={mode === 'places' ? 'packers and movers' : 'interior design'} value={form.what} maxLength={80} onChange={(e) => set('what')(e.target.value)} />
               <Input label="City" placeholder="Pune" value={form.city} maxLength={60} onChange={(e) => set('city')(e.target.value)} />
               <Select label="State" placeholder="Any state" allowEmpty options={options.states.map((s) => ({ value: s, label: s }))} value={form.state} onChange={set('state')} />
-              {mode === 'companies' ? (
+              {companies ? (
                 <Select label="Employees" placeholder="Any size" allowEmpty options={options.sizes.map((s) => ({ value: s, label: s }))} value={form.size} onChange={set('size')} />
               ) : <span className="hidden xl:block" />}
               <Button type="submit" loading={busy === 'search'} disabled={Boolean(busy)}>Search</Button>
             </div>
-            <p className="text-xs text-ink-2">Searching does not use credits{credits ? ` (${PLURAL(credits.searchesRemaining, 'search', 'searches')} left this month)` : ''}. One lead credit is used only when we find a named person with a confirmed email.</p>
+            {companies ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" variant="ghost" aria-expanded={showExtras} aria-controls="more-filters" onClick={() => setShowExtras((v) => !v)}>
+                  <SlidersHorizontal className="mr-1.5 h-4 w-4" aria-hidden />
+                  {showExtras ? 'Fewer filters' : 'More filters'}{extraCount ? ` (${extraCount})` : ''}
+                </Button>
+                {QUICK_PICKS.map((p) => <Button key={p.label} type="button" size="sm" variant="secondary" onClick={() => quickPick(p)}>{p.label}</Button>)}
+                {extraCount ? <Button type="button" size="sm" variant="ghost" onClick={clearExtras}>Clear filters</Button> : null}
+              </div>
+            ) : null}
+            {companies && showExtras ? (
+              <div id="more-filters" className="space-y-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.2fr_0.7fr_0.7fr_1.5fr_1.5fr]">
+                  <Select label="Funding" placeholder="Funded or not" allowEmpty options={options.funding} value={extras.funding} onChange={setExtra('funding')} />
+                  <Input label="Founded from" type="number" min={1800} max={THIS_YEAR} placeholder="2015" value={extras.foundedFrom} onChange={(e) => setExtra('foundedFrom')(e.target.value)} />
+                  <Input label="Founded to" type="number" min={1800} max={THIS_YEAR} placeholder={String(THIS_YEAR)} value={extras.foundedTo} onChange={(e) => setExtra('foundedTo')(e.target.value)} />
+                  <Input label="Also match these words" placeholder="battery, charging station" value={extras.include} maxLength={200} onChange={(e) => setExtra('include')(e.target.value)} />
+                  <Input label="Leave out these words" placeholder="finance, logistics" value={extras.exclude} maxLength={200} onChange={(e) => setExtra('exclude')(e.target.value)} />
+                </div>
+                <p className="text-xs text-ink-2">Separate words with commas, up to 5. Funding is everything raised so far, including loans, and may be out of date. These searches can take up to 45 seconds.</p>
+              </div>
+            ) : null}
+            <p className="text-xs text-ink-2">Searching does not use credits{credits ? ` (${PLURAL(credits.searchesRemaining, 'search', 'searches')} left)` : ''}. One lead credit is used only when we find a named person with a confirmed email.</p>
           </form>
         </Card>
       ) : null}
@@ -304,6 +371,8 @@ function FindLeads() {
           <Button variant="ghost" size="sm" className="w-full !justify-start" onClick={() => dismiss(menu.row)}>Hide company</Button>
         </TableRowActionMenuPortal>
       ) : null}
+
+      <BuyCreditsModal open={buying} onClose={() => setBuying(false)} packs={shop.packs} testPayments={shop.testPayments} onBought={bought} />
 
       <Modal isOpen={Boolean(removing)} onClose={() => setRemoving(null)} title={`Remove ${removing?.personName || ''}?`} size="sm">
         <p className="text-sm text-ink-2">

@@ -17,6 +17,13 @@ const prospectingService = {
   async findContact(id) {
     return unwrap(await strapiClient.post(`/crm-prospecting/prospects/${id}/contact`, {}));
   },
+  /** Starts a Razorpay order for a pack; pass it to payWithRazorpay, then confirm its response. */
+  async buyCredits(pack) {
+    return unwrap(await strapiClient.post('/crm-prospecting/credits/checkout', { pack }));
+  },
+  async confirmPayment(response) {
+    return strapiClient.post('/billing/verify', response);
+  },
   async add(ids) {
     return unwrap(await strapiClient.post('/crm-prospecting/prospects/add', { ids }));
   },

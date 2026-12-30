@@ -66,3 +66,34 @@ test('workflows for "any new lead" do not run for found leads; one that names th
   assert.equal(matchesTrigger('lead.created', { source: 'PROSPECTING' }, payload), true);
   assert.equal(matchesTrigger('lead.created', {}, { lead: { source: 'WEBSITE' } }), true);
 });
+
+const F = require('../../src/utils/prospecting/filters');
+
+test('filters: only known values pass, and a funded search needs no business type', () => {
+  const now = new Date('2026-12-30');
+  const clean = (o) => F.cleanFilters({ what: 'saas', state: 'maharashtra', ...o }, now);
+  assert.equal(clean({}).detailed, undefined, 'a plain search keeps the cheaper source');
+  assert.equal(clean({ funding: 'free money' }).detailed, undefined);
+  const f = clean({ funding: '1m_10m', size: '11-500', include: 'Battery, battery , x,charging', exclude: ['Finance', '<b>'], foundedFrom: '2015' });
+  assert.deepEqual([f.detailed, f.state, f.include, f.exclude, f.foundedFrom, f.employeesMin, f.employeesMax], [true, 'Maharashtra', ['battery', 'charging'], ['finance'], 2015, 11, 500]);
+  assert.equal(clean({ include: 'aa,bb,cc,dd,ee,ff' }).include.length, 5);
+  assert.equal(clean({ what: '', funding: 'any' }).what, '');
+  for (const bad of [{ what: '' }, { what: '', exclude: 'x1' }, { state: '', funding: 'any' }, { foundedFrom: 'soon' }, { foundedFrom: 2030 }, { foundedFrom: 2020, foundedTo: 2010 }]) assert.throws(() => clean(bad), { code: 'BAD_FILTERS' }, JSON.stringify(bad));
+  assert.equal(clean({ mode: 'places', funding: 'any', foundedFrom: 'soon' }).detailed, undefined, 'local businesses have no such filters');
+});
+
+test('filters: city spellings and word forms the source needs', () => {
+  assert.deepEqual(F.cityNames('bangalore'), ['Bengaluru', 'Bangalore']);
+  assert.deepEqual(F.cityNames('Pune'), ['Pune']);
+  assert.ok(F.wordForms('Interior Designers').includes('interior design'));
+  assert.ok(F.wordForms('EV companies').includes('electric vehicle'));
+  assert.deepEqual(F.wordForms('business'), ['business']);
+});
+
+test('detailed rows: mapped, and re-checked against every filter', () => {
+  const r = (over) => ({ name: 'Volt', domain: 'volt.in', websiteUrl: 'http://www.volt.in', industry: 'automotive', keywords: 'electric vehicle, battery', employees: 250, foundedYear: 2020, totalFunding: '25902392', city: 'Bengaluru', state: 'Karnataka', country: 'India', phone: "'+91 98765 43210", ...over });
+  const f = { mode: 'companies', detailed: true, funding: '10m_50m', foundedFrom: 2015, exclude: ['finance'], city: 'Bangalore' };
+  const [ok] = Q.cleanResults([r()], f);
+  assert.deepEqual([ok.domain, ok.employees, ok.totalFunding, ok.foundedYear, ok.phone], ['volt.in', '201-500', 25902392, 2020, '+919876543210']);
+  for (const bad of [{ totalFunding: null }, { totalFunding: '900' }, { foundedYear: 1990 }, { foundedYear: null }, { keywords: 'loans, Finance' }, { industry: 'finance' }, { city: 'Mysuru' }, { country: 'United States' }]) assert.equal(Q.cleanResults([r(bad)], f).length, 0, JSON.stringify(bad));
+});

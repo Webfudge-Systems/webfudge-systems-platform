@@ -204,7 +204,7 @@ export default function OrganizationDetailPage() {
       label: 'Type',
       render: (v, p) => (
         <span className="text-ink-2">
-          {PAYMENT_KIND[v] || v} · {cycleLabel(p.billingCycle)} · {p.users} seats
+          {PAYMENT_KIND[v] || v}{p.planCode ? ` · ${cycleLabel(p.billingCycle)} · ${p.users} seats` : ''}
         </span>
       ),
     },

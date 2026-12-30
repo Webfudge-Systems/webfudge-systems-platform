@@ -64,7 +64,8 @@ async function loadSubscription(orgId, appId) {
 
 async function lastPaidPayment(subId) {
   const [payment] = await strapi.entityService.findMany(PAY_UID, {
-    filters: { subscription: subId, status: 'paid' },
+    // Top-ups are not plan payments and must not count as credit when a plan changes.
+    filters: { subscription: subId, status: 'paid', kind: { $notIn: ['wallet_topup', 'lead_credits'] } },
     sort: { paidAt: 'desc' },
     limit: 1,
   });
@@ -144,6 +145,11 @@ async function applyPaidPayment(paymentId, razorpayPaymentId) {
     const res = await require('../../../utils/connect-wallet-topup').applyTopupPayment(payment.id, razorpayPaymentId);
     return res?.payment || payment;
   }
+  if (payment.kind === 'lead_credits') {
+    const res = await require('../../../utils/prospecting/packs').applyPayment(payment, razorpayPaymentId);
+    if (res.added) await sendReceipt(payment, res.payment);
+    return res.payment;
+  }
   if (payment.status === 'paid') return payment;
 
   const paidAt = new Date();
@@ -176,7 +182,12 @@ async function applyPaidPayment(paymentId, razorpayPaymentId) {
   data.nextBillingDate = data.currentPeriodEnd || sub.currentPeriodEnd;
   await strapi.entityService.update(SUB_UID, sub.id, { data });
   invalidateOrgAccess(relationId(payment.organization));
+  await sendReceipt(payment, updated);
+  return updated;
+}
 
+/** `payment` with its relations, `updated` with the invoice number. */
+async function sendReceipt(payment, updated) {
   const to = payment.createdByUser?.email;
   if (to) {
     await sendMail({
@@ -190,7 +201,6 @@ async function applyPaidPayment(paymentId, razorpayPaymentId) {
       }),
     });
   }
-  return updated;
 }
 
 async function findPaymentByOrder(orderId) {
@@ -338,7 +348,9 @@ module.exports = {
       if (event.event === 'order.paid' || event.event === 'payment.captured') {
         await applyPaidPayment(payment.id, paymentEntity?.id);
       } else if (event.event === 'payment.failed' && payment.status === 'created') {
-        await strapi.entityService.update(PAY_UID, payment.id, {
+        // Conditional: a late "failed" event must not undo a retry that was paid in the meantime.
+        await strapi.db.query(PAY_UID).updateMany({
+          where: { id: payment.id, status: 'created' },
           data: { status: 'failed', razorpayPaymentId: paymentEntity?.id, meta: { ...payment.meta, error: paymentEntity?.error_description || 'Payment failed' } },
         });
       }

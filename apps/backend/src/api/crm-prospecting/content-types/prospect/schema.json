@@ -61,6 +61,12 @@
     "placeId": {
       "type": "string"
     },
+    "totalFunding": {
+      "type": "biginteger"
+    },
+    "foundedYear": {
+      "type": "integer"
+    },
     "status": {
       "type": "enumeration",
       "enum": [

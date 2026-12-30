@@ -5,7 +5,7 @@
     "singularName": "lead-credit-meter",
     "pluralName": "lead-credit-meters",
     "displayName": "Lead Credit Meter",
-    "description": "Find leads: monthly counters per organization, and total spending for the platform"
+    "description": "Find leads: monthly and bought credit counters per organization, and total spending for the platform"
   },
   "options": {
     "draftAndPublish": false
@@ -34,6 +34,10 @@
       "default": 0
     },
     "costMicro": {
+      "type": "integer",
+      "default": 0
+    },
+    "bought": {
       "type": "integer",
       "default": 0
     },

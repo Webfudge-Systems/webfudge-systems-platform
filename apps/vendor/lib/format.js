@@ -88,7 +88,7 @@ export const PAYMENT_STATUS = {
   created: { label: 'Pending', className: 'bg-gray-100 text-gray-600 border-gray-200' },
 }
 
-export const PAYMENT_KIND = { new: 'New plan', renewal: 'Renewal', seats: 'Added seats' }
+export const PAYMENT_KIND = { new: 'New plan', renewal: 'Renewal', seats: 'Added seats', wallet_topup: 'Wallet top-up', lead_credits: 'Lead credits' }
 
 const INDUSTRY = {
   technology: 'Technology',

@@ -30,7 +30,7 @@ Object.assign(process.env, {
   TREG_TOKEN: 'test-token',
   STRAPI_TELEMETRY_DISABLED: 'true',
   });
-for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_EMBEDDINGS_PROVIDER', 'PROSPECTING_TOTAL_LIMIT_USD', 'PROSPECTING_ENABLED', 'PROSPECTING_PROVIDER']) delete process.env[k];
+for (const k of ['RESEND_API_KEY', 'REDIS_URL', 'ANTHROPIC_API_KEY', 'AI_EMBEDDINGS_PROVIDER', 'PROSPECTING_TOTAL_LIMIT_USD', 'PROSPECTING_ENABLED', 'PROSPECTING_PROVIDER', 'RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) delete process.env[k];
 
 let app;
 let base;
@@ -86,7 +86,7 @@ globalThis.fetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
   calls.push({ id, body, headers: opts.headers });
   const r = await treg[id](body);
-  return new Response(JSON.stringify({ output: r.output, _treg: r.treg || {} }), { status: r.status || 200, headers: { 'x-treg-cost-micro': String(r.cost ?? 0) } });
+  return new Response(JSON.stringify(r.raw || { output: r.output, _treg: r.treg || {} }), { status: r.status || 200, headers: { 'x-treg-cost-micro': String(r.cost ?? 0) } });
 };
 
 before(async () => {
@@ -361,6 +361,104 @@ test('a dismissed company stays hidden; cleanup deletes old rows, keeps added on
   assert.deepEqual([kept.leadCompanyId > 0, kept.personName, kept.email], [true, null, null]);
 });
 
+const RZ = { RAZORPAY_KEY_ID: 'rzp_test_x', RAZORPAY_KEY_SECRET: 'mock_secret', RAZORPAY_WEBHOOK_SECRET: 'mock_whsec' };
+const hmac = (secret, s) => crypto.createHmac('sha256', secret).update(s).digest('hex');
+const buy = (key, pack = 'leads_50', extra = {}) => api('POST', '/crm-prospecting/credits/checkout', { ...as(key), body: { pack, ...extra } });
+const verify = (key, orderId, pay, signature = hmac('mock_secret', `${orderId}|${pay}`)) =>
+  api('POST', '/billing/verify', { ...as(key), body: { razorpay_order_id: orderId, razorpay_payment_id: pay, razorpay_signature: signature } });
+const hook = (event, orderId, pay) => {
+  const raw = JSON.stringify({ event, payload: { payment: { entity: { id: pay, order_id: orderId, error_description: 'Declined' } } } });
+  return fetch(`${base}/api/billing/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': hmac('mock_whsec', raw) }, body: raw });
+};
+const payment = (orderId) => db('api::billing-payment.billing-payment').findOne({ where: { razorpayOrderId: orderId } });
+
+test('buying credits: who can buy, server-side prices, and each payment counts once', async () => {
+  reset();
+  const packs = async (key) => (await api('GET', '/crm-prospecting/status', as(key))).body.data.packs;
+  assert.deepEqual(await packs('D'), [], 'nothing on sale until Razorpay is set up');
+  assert.equal((await buy('D')).status, 409);
+
+  Object.assign(process.env, RZ);
+  const rz = require('../../src/utils/razorpay');
+  const orders = [];
+  rz.createOrder = async (o) => { orders.push(o); return { id: `order_${orders.length}` }; };
+  assert.deepEqual((await packs('D')).map((p) => [p.id, p.credits, p.price, p.tax, p.total]), [['leads_50', 50, 499, 89.82, 588.82], ['leads_200', 200, 1499, 269.82, 1768.82]]);
+
+  const { addMember } = require('../../src/utils/saas-org');
+  await addMember(app, { orgId: ids.orgD, userId: ids.userC, role: 'Member' });
+  const member = { token: ids.jwtC, org: ids.orgD };
+  assert.deepEqual((await api('GET', '/crm-prospecting/status', member)).body.data?.packs ?? [], []);
+  assert.equal((await api('POST', '/crm-prospecting/credits/checkout', { ...member, body: { pack: 'leads_50' } })).status, 403);
+  assert.equal((await buy('C')).status, 402, 'Free plan');
+  const sub = await db('api::subscription.subscription').findOne({ where: { organization: ids.orgD } });
+  const access = require('../../src/utils/saas-access');
+  await db('api::subscription.subscription').update({ where: { id: sub.id }, data: { status: 'trial', planCode: 'trial', trialEndsAt: new Date(Date.now() + 864e5) } });
+  access.invalidateOrgAccess(ids.orgD);
+  assert.deepEqual(await packs('D'), [], 'trial');
+  await db('api::subscription.subscription').update({ where: { id: sub.id }, data: { status: 'active', planCode: 'standard' } });
+  access.invalidateOrgAccess(ids.orgD);
+  process.env.PROSPECTING_TOTAL_LIMIT_USD = '1.5';
+  assert.deepEqual((await packs('D')).map((p) => p.id), ['leads_50'], 'no pack we may not be able to deliver');
+  delete process.env.PROSPECTING_TOTAL_LIMIT_USD;
+  assert.equal((await buy('D', 'leads_9999')).status, 409);
+  assert.equal(orders.length, 0);
+
+  const o = await buy('D', 'leads_50', { price: 1, credits: 9999, amount: 100 });
+  assert.equal(o.status, 200, JSON.stringify(o.body));
+  assert.equal(orders[0].amount, 58882, 'the price comes from the server');
+  const { orderId } = o.body.data;
+  assert.equal((await verify('D', orderId, 'pay_1', 'nope')).status, 400);
+  assert.equal((await credits('D')).bought, 0);
+
+  const all = await Promise.all([verify('D', orderId, 'pay_1'), hook('order.paid', orderId, 'pay_1'), hook('payment.captured', orderId, 'pay_1'), verify('D', orderId, 'pay_1')]);
+  assert.deepEqual(all.map((r) => r.status), [200, 200, 200, 200]);
+  assert.equal((await credits('D')).bought, 50, 'once, however many confirmations arrive');
+  await hook('payment.failed', orderId, 'pay_0');
+  await hook('order.paid', orderId, 'pay_1');
+  assert.equal((await credits('D')).bought, 50, 'a late failure does not reopen it');
+  const row = await payment(orderId);
+  assert.equal(row.status, 'paid');
+  assert.match(row.invoiceNumber, /^WF-\d{4}-\d{6}$/);
+  const invoice = (await api('GET', `/billing/invoices/${row.id}`, as('D'))).body.invoice;
+  assert.deepEqual([invoice.kind, invoice.description, invoice.amountTotal], ['lead_credits', '50 lead credits', 588.82]);
+  assert.equal((await db('api::subscription.subscription').findOne({ where: { id: sub.id } })).planCode, 'standard', 'the plan is untouched');
+
+  const retry = (await buy('D')).body.data.orderId;
+  await hook('payment.failed', retry, 'pay_2');
+  assert.deepEqual([(await payment(retry)).status, (await payment(retry)).meta.error, (await payment(retry)).meta.credits], ['failed', 'Declined', 50]);
+  await hook('order.paid', retry, 'pay_3');
+  assert.equal((await credits('D')).bought, 100, 'a second try on the same order still counts');
+  assert.equal((await credits('A')).bought, 0, 'other organizations get nothing');
+});
+
+test('bought credits are used after the monthly ones, come back on a miss, and stay next month', async () => {
+  reset();
+  // Someone who did not opt out in an earlier test.
+  const ravi = () => { treg['treg.people.search'] = (b) => ({ cost: 2000, output: { people: [person(b.company_domain, { name: 'Ravi Iyer', profile_url: 'https://www.linkedin.com/in/ravi' })] } }); };
+  ravi();
+  const p = await found('D', [['Bought', 'bought.in'], ['Missed', 'missed.in'], ['Pair', 'pair.in'], ['Pair2', 'pair2.in'], ['Later', 'later.in']]);
+  const month = await db(METER).findOne({ where: { key: { $startsWith: `org:${ids.orgD}:2` } } });
+  const own = await db(METER).findOne({ where: { key: `org:${ids.orgD}:bought` } });
+  await db(METER).update({ where: { id: month.id }, data: { used: 49 } });
+  assert.equal((await contact('D', p.Later.id)).status, 200);
+  assert.deepEqual([(await credits('D')).remaining, (await credits('D')).bought], [0, 100], 'the last monthly credit goes first');
+  assert.equal((await contact('D', p.Bought.id)).status, 200);
+  assert.equal((await credits('D')).bought, 99);
+  treg['treg.people.search'] = () => ({ cost: 2000, output: { people: [] } });
+  assert.equal((await contact('D', p.Missed.id)).body.data.prospect.status, 'no_contact');
+  assert.equal((await credits('D')).bought, 99);
+  ravi();
+  await db(METER).update({ where: { id: own.id }, data: { used: 99 } });
+  const last = await Promise.all([contact('D', p.Pair.id), contact('D', p.Pair2.id)]);
+  assert.deepEqual(last.map((r) => r.status).sort(), [200, 402], 'the last bought credit cannot be used twice');
+  await db(METER).update({ where: { id: month.id }, data: { searches: 100 } });
+  assert.equal((await search('D')).status, 200, 'bought credits bring extra searches');
+  await db(METER).update({ where: { id: own.id }, data: { used: 40 } });
+  await db(METER).update({ where: { id: month.id }, data: { key: `org:${ids.orgD}:past` } });
+  const next = await credits('D');
+  assert.deepEqual([next.remaining, next.bought], [50, 60]);
+});
+
 test('mock mode answers without the network', async () => {
   reset();
   process.env.PROSPECTING_PROVIDER = 'mock';
@@ -369,4 +467,36 @@ test('mock mode answers without the network', async () => {
   for (const p of r.body.data.prospects) assert.equal((await contact('B', p.id)).status, 200);
   assert.equal(calls.length, 0);
   delete process.env.PROSPECTING_PROVIDER;
+});
+
+test('funding, word and year filters use the detailed source, page by page, and keep what it says', async () => {
+  reset();
+  const row = (name, domain, over = {}) => ({ name, domain, industry: 'automotive', keywords: 'electric vehicle', employees: 230, foundedYear: 2017, totalFunding: '8622109209', city: 'Pune', state: 'Maharashtra', country: 'India', ...over });
+  let rows = [row('Big Volt', 'bigvolt.in'), row('Unfunded', 'unfunded.in', { totalFunding: null })];
+  treg['dropleads.companies.search'] = (b) => ({ cost: 27000, raw: { success: true, data: { companies: rows }, pagination: { page: b.pagination.page, totalPages: 2 } } });
+  const before = await credits('D');
+  const r = await search('D', { what: 'EV companies', city: 'Pune', size: '11-500', funding: 'any', foundedFrom: 2015, include: 'battery', exclude: 'finance' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const [sent] = calls;
+  assert.equal(sent.id, 'dropleads.companies.search');
+  assert.equal(sent.headers['X-Treg-Route-Max-Cost'], '0.03');
+  assert.deepEqual(sent.body.pagination, { page: 1, limit: 15 });
+  assert.deepEqual([sent.body.filters.cities, sent.body.filters.fundingRange, sent.body.filters.customEmployeeRange, sent.body.filters.foundedYear], [{ include: ['Pune'] }, { min: 1 }, { min: 11, max: 500 }, { min: 2015 }]);
+  assert.ok(sent.body.filters.keywords.includes('electric vehicle') && sent.body.filters.keywords.includes('battery'));
+  assert.deepEqual(sent.body.filters.keywordsExclude, ['finance']);
+  assert.deepEqual(r.body.data.prospects.map((p) => [p.name, p.totalFunding, p.foundedYear, p.provider]), [['Big Volt', 8622109209, 2017, 'dropleads']]);
+  assert.deepEqual([r.body.data.hasMore, r.body.data.credits.remaining, r.body.data.credits.searchesRemaining], [true, before.remaining, before.searchesRemaining - 1]);
+
+  rows = [row('Big Volt', 'bigvolt.in', { totalFunding: '9000000000' })];
+  const next = await api('POST', '/crm-prospecting/search', { ...as('D'), body: { searchId: r.body.data.searchId } });
+  assert.equal(calls[1].body.pagination.page, 2);
+  assert.deepEqual([next.body.data.hasMore, next.body.data.prospects[0].id, next.body.data.prospects[0].totalFunding], [false, r.body.data.prospects[0].id, 9000000000]);
+
+  await search('D', { size: '51-200' });
+  assert.equal(calls[2].id, 'treg.companies.search', 'a plain search keeps the cheaper source');
+  const left = (await credits('D')).searchesRemaining;
+  treg['dropleads.companies.search'] = () => ({ cost: 0, raw: { success: false } });
+  assert.equal((await search('D', { funding: 'any' })).status, 502);
+  assert.equal((await credits('D')).searchesRemaining, left, 'a failed search is given back');
+  assert.equal((await search('D', { foundedFrom: 3000 })).status, 400);
 });

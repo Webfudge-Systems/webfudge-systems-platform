@@ -6,22 +6,24 @@
  * Mock mode answers from made-up companies and never touches the network.
  */
 
-const { MAX_COST, PAGE_SIZE, providerMode, ProspectingError } = require('./config');
+const { MAX_COST, PAGE_SIZE, DETAILED_PAGE_SIZE, providerMode, ProspectingError } = require('./config');
+const { cityNames, wordForms, fundingRange } = require('./filters');
 
 const BASE = 'https://treg.to/call/';
 const TIMEOUT_MS = 60000;
+const DETAILED_TIMEOUT_MS = 45000; // usually 2 seconds, sometimes over a minute: nobody waits that long
 const TITLES = ['Founder', 'Co-Founder', 'Owner', 'CEO', 'Managing Director', 'Director', 'Partner', 'Head'];
 
 const unavailable = (costMicro) => Object.assign(new ProspectingError('The lead data service did not answer. Try again in a few minutes.', 'PROVIDER_UNAVAILABLE', 502), { costMicro });
 
-async function treg(id, body, { orgId, maxMicro, key, headers = {} }, deps = {}) {
+async function treg(id, body, { orgId, maxMicro, key, headers = {}, timeoutMs = TIMEOUT_MS }, deps = {}) {
   const doFetch = deps.fetch || fetch;
   let res;
   let json;
   try {
     res = await doFetch(BASE + id, {
       method: 'POST',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         'Content-Type': 'application/json',
         'X-Treg-Token': process.env.TREG_TOKEN,
@@ -44,11 +46,41 @@ async function treg(id, body, { orgId, maxMicro, key, headers = {} }, deps = {})
     // 4xx from Treg is a refusal before spending unless it says otherwise.
     throw unavailable(Number.isFinite(charged) ? charged : res.status < 500 ? 0 : maxMicro);
   }
-  return { output: json?.output || {}, treg: json?._treg || {}, costMicro: Number.isFinite(charged) ? Math.max(0, Math.ceil(charged)) : maxMicro };
+  return { raw: json, output: json?.output || {}, treg: json?._treg || {}, costMicro: Number.isFinite(charged) ? Math.max(0, Math.ceil(charged)) : maxMicro };
+}
+
+const range = (min, max) => (min || max ? { ...(min ? { min } : {}), ...(max ? { max } : {}) } : undefined);
+
+/**
+ * Funding, keyword and founding-year searches: Dropleads, called directly because Treg's routed search has no such
+ * filters. Keywords match any of the words. Places must be { include: [...] }: a plain list is silently ignored.
+ */
+async function searchDetailed(f, ctx, deps) {
+  const page = Number(f.cursor) || 1;
+  const words = [...(f.what ? [f.what] : []), ...(f.include || [])];
+  const funding = fundingRange(f.funding);
+  const filters = {
+    countries: { include: ['India'] },
+    states: f.state ? { include: [f.state] } : undefined,
+    cities: f.city ? { include: cityNames(f.city) } : undefined,
+    keywords: words.length ? [...new Set(words.flatMap(wordForms))] : undefined,
+    keywordsExclude: f.exclude?.length ? [...new Set(f.exclude.flatMap(wordForms))] : undefined,
+    customEmployeeRange: range(f.employeesMin, f.employeesMax),
+    fundingRange: funding && range(funding.min, funding.max),
+    foundedYear: range(f.foundedFrom, f.foundedTo),
+  };
+  const body = { filters, pagination: { page, limit: DETAILED_PAGE_SIZE } };
+  const r = await treg('dropleads.companies.search', body, { ...ctx, maxMicro: MAX_COST.companies, timeoutMs: DETAILED_TIMEOUT_MS }, deps);
+  const rows = r.raw?.data?.companies;
+  if (!Array.isArray(rows)) throw unavailable(r.costMicro);
+  const more = page < Number(r.raw.pagination?.totalPages || 0);
+  return { ...r, treg: { provider: 'dropleads' }, rows, cursor: more ? String(page + 1) : null };
 }
 
 const live = {
-  async searchCompanies({ what, city, state, employeesMin, employeesMax, cursor }, ctx, deps) {
+  async searchCompanies(filters, ctx, deps) {
+    if (filters.detailed) return searchDetailed(filters, ctx, deps);
+    const { what, city, state, employeesMin, employeesMax, cursor } = filters;
     const body = { keywords: [what], country: 'IN', state, city, employees_min: employeesMin, employees_max: employeesMax, limit: PAGE_SIZE, cursor };
     const r = await treg('treg.companies.search', body, { ...ctx, maxMicro: MAX_COST.companies, headers: { 'X-Treg-Route-Prefer': 'leadocean', 'X-Treg-Route-Strict-Filters': '1' } }, deps);
     return { ...r, rows: r.output.companies || [], cursor: r.output.next_cursor || null };
@@ -73,7 +105,8 @@ const NAMES = ['Asterline', 'Bluepeak', 'Corvanta', 'Deltabrook', 'Evermark', 'F
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const title = (s) => String(s).replace(/\b[a-z]/g, (c) => c.toUpperCase());
 const mock = {
-  async searchCompanies({ what, city, state, cursor }) {
+  async searchCompanies({ what: kind, include, city, state, cursor, detailed, funding, foundedFrom, foundedTo }) {
+    const what = kind || include?.[0] || 'ventures';
     const n = cursor ? 4 : 0;
     const rows = NAMES.slice(n, n + 4).map((name, i) => ({
       company_data: {
@@ -82,6 +115,7 @@ const mock = {
         company_employees: { number_of_employees_code: ['11-50', '51-200'][i % 2] },
         company_industries: [{ name3: title(what) }],
         company_primary_address: { city: city || 'Pune', state: state || 'Maharashtra', country_code: 'IN' },
+        ...(detailed ? { totalFunding: String((fundingRange(funding)?.min || 1) + 4e5 * (i + 1)), foundedYear: foundedTo || foundedFrom || 2019 } : {}),
       },
     }));
     return { rows, treg: {}, cursor: cursor ? null : 'more', costMicro: 4000 };
