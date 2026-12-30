@@ -43,6 +43,7 @@ import CRMPageHeader from '../../../../components/CRMPageHeader';
 import contactService from '../../../../lib/api/contactService';
 import { fetchActivityTimeline, fetchContactComments, addContactComment } from '../../../../lib/api/crmActivityService';
 import CallPanel from '../../../../components/CallPanel'; // G17
+import LeadScoreBadge from '../../../../components/leads/LeadScoreBadge';
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
 import { canEditCRMRecord, canManageCRM } from '../../../../lib/rbac';
 import { fetchChatMentionUsers } from '../../../../lib/chatMentionUsers';
@@ -310,44 +311,6 @@ export default function ContactDetailPage() {
 
   const activitiesCount = crmTimelineTotal;
 
-  const healthPercent = useMemo(() => {
-    if (!contact) return 0;
-    const h = contact.healthScore ?? contact.score ?? 0;
-    const n = Number(h);
-    if (Number.isNaN(n)) return 0;
-    return Math.min(100, Math.max(0, n));
-  }, [contact]);
-
-  const healthVisual = useMemo(() => {
-    const p = healthPercent;
-    if (p >= 80)
-      return {
-        barClass: 'bg-emerald-500',
-        accentClass: 'text-sage-ink',
-        chipClass: 'bg-sage text-sage-ink ring-sage',
-        summary: 'Strong engagement',
-      };
-    if (p >= 60)
-      return {
-        barClass: 'bg-lime-500',
-        accentClass: 'text-lime-700',
-        chipClass: 'bg-lime-50 text-lime-900 ring-lime-200',
-        summary: 'On track',
-      };
-    if (p >= 40)
-      return {
-        barClass: 'bg-amber-500',
-        accentClass: 'text-sand-ink',
-        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
-        summary: 'Needs attention',
-      };
-    return {
-      barClass: 'bg-red-500',
-      accentClass: 'text-rose-ink',
-      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
-      summary: 'At risk',
-    };
-  }, [healthPercent]);
 
   const lastActivityDisplay = useMemo(() => {
     if (!contact) return '—';
@@ -1053,57 +1016,20 @@ export default function ContactDetailPage() {
                 </Card>
 
                 <Card variant="elevated" className="rounded-xl">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-ink">Contact health</h2>
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${healthVisual.chipClass}`}
-                    >
-                      {healthVisual.summary}
-                    </span>
-                  </div>
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
 
-                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-                      <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
-                          Health score
-                        </p>
-                        <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${healthVisual.accentClass}`}
-                        >
-                          <span className="text-3xl font-bold tabular-nums leading-none">
-                            {healthPercent}%
-                          </span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
-                            Score
-                          </span>
-                        </div>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
-                          Health score
-                        </p>
-                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
-                          Derived from the health score stored on this contact.
-                        </p>
-                        <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
-                          role="progressbar"
-                          aria-valuenow={healthPercent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label="Health score"
-                        >
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ease-out ${healthVisual.barClass}`}
-                            style={{ width: `${healthPercent}%` }}
-                          />
-                        </div>
-                      </div>
+                  <div className="mb-5 rounded-lg border border-line bg-white px-3.5 py-3 shadow-sm">
+                    <p className="text-xs font-medium text-ink-2">Company lead score</p>
+                    <div className="mt-1.5">
+                      {contact?.leadCompany && typeof contact.leadCompany === 'object' && contact.leadCompany.aiScore != null ? (
+                        <LeadScoreBadge lead={contact.leadCompany} />
+                      ) : (
+                        <span className="text-sm font-semibold text-ink-3">Not scored yet</span>
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-5 space-y-5">
+                  <div className="space-y-5">
                     <div>
                       <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
                         <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
