@@ -61,9 +61,9 @@ function errorView(err) {
   const plan = planErrorDetails(err)
   if (plan) return { plan }
   const code = err?.details?.code
-  if (code === 'AI_DISABLED') return { message: 'Fudge AI is not switched on for this workspace yet.' }
-  if (code === 'AI_NOT_CONFIGURED') return { message: 'Fudge AI is not set up on this server yet (no AI provider key). Ask your administrator.' }
-  if (code === 'AI_TIMEOUT') return { message: 'Fudge AI took too long to answer. Try again, or shorten the brief.' }
+  if (code === 'AI_DISABLED') return { message: 'Fudge Nexa is not switched on for this workspace yet.' }
+  if (code === 'AI_NOT_CONFIGURED') return { message: 'Fudge Nexa is not set up on this server yet (no AI provider key). Ask your administrator.' }
+  if (code === 'AI_TIMEOUT') return { message: 'Fudge Nexa took too long to answer. Try again, or shorten the brief.' }
   return { message: err?.message || 'Something went wrong. Please try again.' }
 }
 
@@ -309,7 +309,7 @@ export default function AiProjectPlannerPage() {
   const header = (
     <PMPageHeader
       title="Plan a project with AI"
-      subtitle={dealId ? 'Fudge AI drafted a delivery plan from the won deal and its proposal. Edit it, then create the project.' : 'Paste a brief or upload the SOW. Fudge AI proposes phases, tasks, owners and estimates; you edit before anything is created.'}
+      subtitle={dealId ? 'Fudge Nexa drafted a delivery plan from the won deal and its proposal. Edit it, then create the project.' : 'Paste a brief or upload the SOW. Fudge Nexa proposes phases, tasks, owners and estimates; you edit before anything is created.'}
       showProfile
       breadcrumb={[
         { label: 'Dashboard', href: '/' },
@@ -441,7 +441,7 @@ export default function AiProjectPlannerPage() {
           <div className="flex items-center gap-3 py-6" role="status" aria-live="polite">
             <Spinner className="h-6 w-6 text-accent" />
             <div>
-              <p className="text-sm font-semibold text-ink">Fudge AI is reading the scope and drafting the plan…</p>
+              <p className="text-sm font-semibold text-ink">Fudge Nexa is reading the scope and drafting the plan…</p>
               <p className="text-xs text-ink-2">A full plan can take up to a minute.</p>
             </div>
           </div>

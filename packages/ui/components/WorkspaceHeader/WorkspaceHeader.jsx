@@ -252,7 +252,8 @@ export function WorkspaceHeader({
   const titleLoading = typeof title === 'string' && /^loading(…|\.\.\.)?$/i.test(title.trim())
 
   return (
-    <Card data-stage-skip variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 md:-mx-6 md:-mt-6 md:!px-6 ${breadcrumbItems.length === 0 && !subtitle && !showBack ? '!py-2' : '!py-3'}`}>
+    <Card data-stage-skip variant="ghost" className={`relative z-[40] -mx-4 -mt-4 mb-4 !rounded-none !border-b !border-line !bg-white !px-4 !py-3 md:-mx-6 md:-mt-6 md:!px-6 md:flex md:min-h-[6.75rem] md:flex-col md:justify-center`}>
+      {/* One fixed minimum height so the top bar does not jump between Dashboard, lists and forms. */}
       <div className="flex items-center justify-between">
         <div className="flex-1">
           {showBack || breadcrumbItems.length > 0 ? (

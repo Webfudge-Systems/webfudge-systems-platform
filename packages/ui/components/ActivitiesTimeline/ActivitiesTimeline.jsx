@@ -1,6 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Activity, ExternalLink } from 'lucide-react';
 import { EmptyState } from '../EmptyState';
@@ -20,6 +21,26 @@ function formatWhen(iso) {
   if (diffHour < 24) return `${diffHour}h ago`;
   if (diffDay < 7) return `${diffDay}d ago`;
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'notes', label: 'Notes', actions: ['comment'] },
+  { key: 'calls', label: 'Calls', actions: ['call'] },
+  { key: 'emails', label: 'Emails', actions: ['email'] },
+  { key: 'changes', label: 'Changes', actions: ['create', 'update', 'delete'] },
+];
+const SYSTEM_ACTIONS = new Set(['create', 'update', 'delete']);
+const actionOf = (row) => (row.action || 'update').toString().toLowerCase();
+
+function dayLabel(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Earlier';
+  const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(new Date()) - start(d)) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function actorLabel(actor) {
@@ -81,7 +102,32 @@ export function ActivitiesTimeline({
   entityHrefForRow,
   onItemClick,
   selectedItemId = null,
+  filters = false,
+  groupByDay = false,
+  collapseAfter = 0,
 }) {
+  const [filter, setFilter] = useState('all');
+  const [showSystem, setShowSystem] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+
+  const counts = useMemo(() => {
+    const c = { all: items?.length || 0 };
+    for (const f of FILTERS.slice(1)) c[f.key] = (items || []).filter((r) => f.actions.includes(actionOf(r))).length;
+    return c;
+  }, [items]);
+
+  const visibleItems = useMemo(() => {
+    let list = items || [];
+    if (filters) {
+      const active = FILTERS.find((f) => f.key === filter);
+      if (active?.actions) list = list.filter((r) => active.actions.includes(actionOf(r)));
+      if (!showSystem) list = list.filter((r) => !SYSTEM_ACTIONS.has(actionOf(r)));
+    }
+    return list;
+  }, [items, filters, filter, showSystem]);
+
+  const shownItems = collapseAfter > 0 && !expanded ? visibleItems.slice(0, collapseAfter) : visibleItems;
+
   if (loading) {
     return (
       <ListSkeleton rows={5} className="p-4" label="Loading activities" />
@@ -109,13 +155,55 @@ export function ActivitiesTimeline({
     );
   }
 
+  const filterBar = filters ? (
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter activity">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            role="tab"
+            aria-selected={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            className={clsx(
+              'rounded-full px-3 py-1 text-xs font-medium transition-colors',
+              filter === f.key ? 'bg-accent text-white' : 'bg-canvas text-ink-2 hover:text-ink'
+            )}
+          >
+            {f.label} <span className="tabular-nums opacity-80">{counts[f.key]}</span>
+          </button>
+        ))}
+      </div>
+      <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-ink-2">
+        <input type="checkbox" checked={showSystem} onChange={(e) => setShowSystem(e.target.checked)} />
+        Show system changes
+      </label>
+    </div>
+  ) : null;
+
+  if (filters && !visibleItems.length) {
+    return (
+      <div className={className}>
+        {filterBar}
+        <EmptyState icon={Activity} title="Nothing matches this filter" description="Try another filter or show system changes." />
+      </div>
+    );
+  }
+
+  const items_ = shownItems;
+  let lastDay = null;
   return (
-    <ul className={`relative pl-2 ${className}`.trim()} aria-label="Activity timeline">
+    <div className={filters || collapseAfter ? className : undefined}>
+    {filterBar}
+    <ul className={`relative pl-2 ${filters || collapseAfter ? '' : className}`.trim()} aria-label="Activity timeline">
       <div
         className="absolute left-[15px] top-2 bottom-2 w-px bg-orange-400"
         aria-hidden
       />
-      {items.map((row, i) => {
+      {items_.map((row, i) => {
+        const day = groupByDay ? dayLabel(row.createdAt) : null;
+        const showDay = groupByDay && day !== lastDay;
+        lastDay = day;
         const who = actorLabel(row.actor);
         const when = formatWhen(row.createdAt);
         const summary = row.summary || 'Activity';
@@ -182,7 +270,9 @@ export function ActivitiesTimeline({
           </>
         );
         return (
-          <li key={row.id ?? `a-${i}`} className="relative flex gap-4 pb-8 last:pb-0">
+          <li key={row.id ?? `a-${i}`} className="relative pb-8 last:pb-0">
+            {showDay ? <p className="mb-3 ml-7 text-xs font-semibold uppercase tracking-wide text-ink-3">{day}</p> : null}
+            <div className="relative flex gap-4">
             <div
               className="relative z-[1] mt-1.5 h-3 w-3 shrink-0 rounded-full bg-orange-500 shadow-sm ring-4 ring-white"
               aria-hidden
@@ -209,9 +299,20 @@ export function ActivitiesTimeline({
                 {entryBody}
               </div>
             )}
+            </div>
           </li>
         );
       })}
     </ul>
+    {collapseAfter > 0 && visibleItems.length > collapseAfter ? (
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="mt-3 text-xs font-medium text-accent hover:underline"
+      >
+        {expanded ? 'Show fewer' : `Show ${visibleItems.length - collapseAfter} older`}
+      </button>
+    ) : null}
+    </div>
   );
 }

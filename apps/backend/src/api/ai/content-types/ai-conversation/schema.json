@@ -5,7 +5,7 @@
     "singularName": "ai-conversation",
     "pluralName": "ai-conversations",
     "displayName": "AI Conversation",
-    "description": "One Fudge AI assistant chat. Private to its user; kept until the user deletes it."
+    "description": "One Fudge Nexa assistant chat. Private to its user; kept until the user deletes it."
   },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},

@@ -170,7 +170,7 @@ export default function NewClientAccountPage() {
       try {
         setPrefillLoading(true);
         const res = await leadCompanyService.getOne(fromLeadId, {
-          populate: ['contacts', 'assignedTo'],
+          populate: ['contacts', 'assignedTo', 'organization'],
         });
         const lead = res?.data ?? res;
         if (cancelled || !lead) return;
@@ -547,7 +547,7 @@ export default function NewClientAccountPage() {
   if (!canCreateClientAccounts) {
     return (
       <div className="min-h-screen">
-        <div className="p-4 space-y-6">
+        <div className="p-4 md:p-6 space-y-6">
           <CRMPageHeader
             title="View-only access"
             subtitle="Members can read client accounts, but cannot create or update them."
@@ -623,7 +623,7 @@ export default function NewClientAccountPage() {
         </div>
       </Modal>
 
-      <div className="p-4 space-y-6">
+      <div className="p-4 md:p-6 space-y-6">
         <CRMPageHeader
           title={fromLeadId ? 'Convert Lead to Client' : 'Add New Client Account'}
           subtitle={

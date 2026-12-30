@@ -5,7 +5,7 @@
     "singularName": "status-report",
     "pluralName": "status-reports",
     "displayName": "Status Report",
-    "description": "Weekly project update written by Fudge AI from task activity, with a client and an internal version (W17)"
+    "description": "Weekly project update written by Fudge Nexa from task activity, with a client and an internal version (W17)"
   },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},

@@ -252,7 +252,7 @@ export default {
    * POST /lead-companies/:id/convert
    * Returns { data: { leadCompany, clientAccount } }
    */
-  /** G11: recalculate the lead score now (rules + Fudge AI when available). */
+  /** G11: recalculate the lead score now (rules + Fudge Nexa when available). */
   async rescore(id, { ai } = {}) {
     const response = await strapiClient.post(`${ENDPOINT}/${id}/rescore`, ai === false ? { ai: false } : {});
     return response?.data ?? response;

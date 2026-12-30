@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * W17 Status Reporter (SaaS, Fudge Work): Fudge AI writes each project's weekly update from real
+ * W17 Status Reporter (SaaS, Fudge Work): Fudge Nexa writes each project's weekly update from real
  * task activity, in two versions (internal for the team, client for the client's contacts).
  *
  * Flow

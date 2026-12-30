@@ -358,7 +358,7 @@ async function generatePlan(strapi, ctx, { brief, document, dealId, startDate, l
   });
 
   const plan = normalizePlan(out.object);
-  if (!plan.phases.length) throw new AiError('Fudge AI could not build a plan from that. Add more detail about the scope and try again.', { code: 'AI_INVALID_OUTPUT', status: 502 });
+  if (!plan.phases.length) throw new AiError('Fudge Nexa could not build a plan from that. Add more detail about the scope and try again.', { code: 'AI_INVALID_OUTPUT', status: 502 });
   if (!plan.projectName && dealCtx) plan.projectName = str(dealCtx.deal.name, 120);
 
   return {

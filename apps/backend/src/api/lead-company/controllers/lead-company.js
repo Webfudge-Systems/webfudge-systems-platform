@@ -270,6 +270,8 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
     const { id } = ctx.params;
     const pop = sanitizePopulate(ctx.query?.populate);
+    // The org check below needs the organization relation, whatever the caller asked to populate.
+    if (!pop.includes('organization')) pop.push('organization');
     let entry = await strapi.entityService.findOne(UID, id, {
       populate: pop,
     });
@@ -615,7 +617,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
   },
   /**
    * POST /lead-companies/:id/ai-score  { language?: 'en' | 'hi' | 'mr' }
-   * Fudge AI lead score (P5 first consumer; UI in G11). SaaS + AI_ENABLED only, metered in credits.
+   * Fudge Nexa lead score (P5 first consumer; UI in G11). SaaS + AI_ENABLED only, metered in credits.
    */
   async aiScore(ctx) {
     const ai = require('../../../utils/ai');
@@ -649,7 +651,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
   /**
    * POST /lead-companies/:id/rescore  { ai?: boolean }
-   * G11: recalculates the lead score now. Rules always; Fudge AI layer when enabled, configured and
+   * G11: recalculates the lead score now. Rules always; Fudge Nexa layer when enabled, configured and
    * the org has credits (falls back to rule reasons otherwise). Works on Internal too (rules only).
    */
   async rescore(ctx) {

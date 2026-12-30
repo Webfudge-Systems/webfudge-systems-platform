@@ -78,7 +78,7 @@ test('a permitted non-outbound action executes, is audited with the AI as actor,
   assert.equal(record.subjectType, 'lead_company');
   assert.equal(auditLog.length, 1);
   assert.equal(auditLog[0].event, 'executed');
-  assert.match(auditLog[0].summary, /^Fudge AI: Scored lead 1 at 88/);
+  assert.match(auditLog[0].summary, /^Fudge Nexa: Scored lead 1 at 88/);
   assert.equal(auditLog[0].actor, writer);
 
   const undone = await runner.undo(record.id, { actor: writer, orgId: 1 });

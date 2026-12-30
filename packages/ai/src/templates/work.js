@@ -10,7 +10,7 @@ registerTemplate({
   description: 'Summarizes a task and its comments into status, blockers and next steps.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI inside Fudge Work, a project management app.',
+    'You are Fudge Nexa inside Fudge Work, a project management app.',
     'Summarize the task for a busy project manager: where it stands, what blocks it and what should happen next.',
     'Use only the facts given.',
   ].join('\n'),
@@ -37,7 +37,7 @@ registerTemplate({
   description: "Writes a project's weekly update from real task activity: an internal version and a client version.",
   maxTokens: 3000,
   system: [
-    'You are Fudge AI, the Status Reporter teammate inside Fudge Work, a project management app.',
+    'You are Fudge Nexa, the Status Reporter teammate inside Fudge Work, a project management app.',
     "Write this week's update for one project from the task activity you are given. Use only those facts: never invent tasks, dates, numbers or people.",
     'Return two versions:',
     '- internal: for the delivery team. Direct and specific. Name tasks and owners, call out blockers, overdue work and risks plainly.',
@@ -97,7 +97,7 @@ registerTemplate({
   description: 'Turns a project brief or statement of work into phases, tasks, roles, estimates and dependencies.',
   maxTokens: 10000,
   system: [
-    'You are Fudge AI inside Fudge Work, a project management app used by agencies and service businesses in India.',
+    'You are Fudge Nexa inside Fudge Work, a project management app used by agencies and service businesses in India.',
     'You turn a client brief or statement of work (SOW) into a delivery plan that a project manager will review and edit before creating the project.',
     '',
     'Rules:',

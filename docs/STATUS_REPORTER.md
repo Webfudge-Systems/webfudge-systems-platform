@@ -1,6 +1,6 @@
 # Status Reporter (W17, SaaS · Fudge Work)
 
-Fudge AI writes each project's weekly update from real task activity, in two versions: an internal
+Fudge Nexa writes each project's weekly update from real task activity, in two versions: an internal
 one for the delivery team and a client one for the client's contacts. Nothing is sent until a person
 approves it; approving is one click.
 
@@ -24,7 +24,7 @@ Built on the P5 AI foundation (`docs/AI_PLATFORM.md`).
    Weekly updates page). Editing the draft updates the queued action, so the approver always sends
    exactly what they see.
 5. **Approve and send** (`POST /api/status-reports/:id/send`) or Approve in the AI queue runs the
-   action as the approver: permission re-checked, audit row with Fudge AI as actor, one email per
+   action as the approver: permission re-checked, audit row with Fudge Nexa as actor, one email per
    recipient.
 
 Weeks run Monday 00:00 IST to the time the draft is written; reports are keyed by ISO week

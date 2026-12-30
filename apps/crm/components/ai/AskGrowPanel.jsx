@@ -7,7 +7,7 @@ import askGrowService, { leadsHrefForFilter } from '../../lib/api/askGrowService
 
 /**
  * G20 Ask Grow inside Cmd+K: "Pune leads from Meta last week with score > 70 that nobody called".
- * Fudge AI turns the question into a whitelisted lead filter; the backend runs it with the user's
+ * Fudge Nexa turns the question into a whitelisted lead filter; the backend runs it with the user's
  * CRM permissions. Ctrl/Cmd+Enter asks. Results open the leads list with the filter applied.
  */
 export default function AskGrowPanel({ question, onNavigate }) {
@@ -22,7 +22,7 @@ export default function AskGrowPanel({ question, onNavigate }) {
       const data = await askGrowService.query(question);
       setState({ status: 'done', data });
     } catch (err) {
-      setState({ status: 'error', plan: planErrorDetails(err), message: err?.message || 'Fudge AI could not answer that.' });
+      setState({ status: 'error', plan: planErrorDetails(err), message: err?.message || 'Fudge Nexa could not answer that.' });
     }
   }, [question, state.status]);
 
@@ -47,7 +47,7 @@ export default function AskGrowPanel({ question, onNavigate }) {
       >
         <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-sm text-ink">
-          Ask Fudge AI: <span className="font-medium">“{question}”</span>
+          Ask Fudge Nexa: <span className="font-medium">“{question}”</span>
         </span>
         <kbd className="rounded-md border border-line bg-white px-1.5 py-0.5 font-sans text-[11px] text-ink-2">Ctrl ↵</kbd>
       </button>

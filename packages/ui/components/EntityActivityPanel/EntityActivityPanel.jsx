@@ -345,6 +345,7 @@ function PinnedMessageBanner({ message, onDismiss }) {
  *  - uploadFilesFn?: async (File[]) => attachment[] — enables chat file attach
  *  - apiBase?: string — resolve relative media URLs (S3/CDN or Strapi)
  *  - chatFooterBadgeText?: string — optional hint under empty chat (e.g. PM projects)
+ *  - hideChat?: boolean — hide the Chats sub-tab and the Open Chats link (timeline only)
  *  - defaultSubTab?: 'activity' | 'chat' — which sub-tab opens first (e.g. task Comments tab → chat)
  *  - className?: string — merged onto root card
  *  - minHeightPx / maxHeightPx?: number — panel height bounds (default 520 / 720)
@@ -370,6 +371,7 @@ export function EntityActivityPanel({
   fetchMentionUsers,
   composerAvatarFallback = 'Y',
   defaultSubTab = 'activity',
+  hideChat = false,
   className = '',
   minHeightPx = 520,
   maxHeightPx = 720,
@@ -559,13 +561,15 @@ export function EntityActivityPanel({
             label="Activity"
             badge={timelineCount || undefined}
           />
-          <PanelTabBtn
-            active={panelTab === 'chat'}
-            onClick={() => setPanelTab('chat')}
-            icon={MessageSquare}
-            label="Chats"
-            badge={chatMessages.length || undefined}
-          />
+          {!hideChat && (
+            <PanelTabBtn
+              active={panelTab === 'chat'}
+              onClick={() => setPanelTab('chat')}
+              icon={MessageSquare}
+              label="Chats"
+              badge={chatMessages.length || undefined}
+            />
+          )}
         </div>
         <div className="flex items-center gap-1">
           {panelTab === 'chat' && (
@@ -605,19 +609,24 @@ export function EntityActivityPanel({
                 ({timelineCount} event{timelineCount !== 1 ? 's' : ''})
               </span>
             </div>
-            <button
-              type="button"
-              className="text-xs text-orange-500 hover:text-orange-700 font-medium transition-colors"
-              onClick={() => setPanelTab('chat')}
-            >
-              Open Chats →
-            </button>
+            {!hideChat && (
+              <button
+                type="button"
+                className="text-xs text-orange-500 hover:text-orange-700 font-medium transition-colors"
+                onClick={() => setPanelTab('chat')}
+              >
+                Open Chats →
+              </button>
+            )}
           </div>
           <ActivitiesTimeline
             items={crmTimeline}
             loading={crmTimelineLoading}
             error={crmTimelineError}
             entityHrefForRow={entityHrefForRow}
+            filters
+            groupByDay
+            collapseAfter={12}
           />
         </div>
       )}

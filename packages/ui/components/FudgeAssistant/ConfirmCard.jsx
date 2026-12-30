@@ -7,7 +7,7 @@ import { Button } from '../Button'
 import { Badge } from '../Badge'
 
 /**
- * Fudge AI confirm card (assistant step 2). Shows what the assistant WANTS to create. Nothing exists
+ * Fudge Nexa confirm card (assistant step 2). Shows what the assistant WANTS to create. Nothing exists
  * until the person clicks Confirm; the card only ever acts on a click, never on mount.
  *
  * proposal: { proposalId, expiresAt, preview: { title, summary, fields: [{label,value}], warnings } }
@@ -17,6 +17,8 @@ import { Badge } from '../Badge'
  */
 const LIVE_STATE = { executed: 'done', rejected: 'cancelled', undone: 'undone', failed: 'failed', executing: 'confirming' }
 const initialState = (p) => (p?.status === 'already_confirmed' ? 'done' : LIVE_STATE[p?.live?.status] || 'ready')
+/** Where a proposal stands before anyone clicks: 'ready' means it is waiting for the person. */
+export const proposalState = (p) => (initialState(p) === 'ready' && p?.expiresAt && Date.parse(p.expiresAt) < Date.now() ? 'expired' : initialState(p))
 const recordHref = (r) => (r?.url ? (r.app ? `${getAppUrl(r.app)}${r.url}` : r.url) : null)
 
 export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1000, onStateChange, className }) {
@@ -36,6 +38,10 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
   const expired = state === 'ready' && proposal?.expiresAt && Date.parse(proposal.expiresAt) < now
   const effective = expired ? 'expired' : state
   const canUndo = effective === 'done' && (!executedAt || Date.now() - executedAt < undoWindowMs)
+
+  useEffect(() => {
+    if (expired) onStateChange?.('expired')
+  }, [expired]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const move = (next) => {
     setState(next)

@@ -172,7 +172,7 @@ async function balancesFor(v, employeeId) {
   return balances(v.orgId, id);
 }
 
-/** Checks a leave request without saving it. Shared by the form preview, the API and Fudge AI. */
+/** Checks a leave request without saving it. Shared by the form preview, the API and Fudge Nexa. */
 async function planLeave(orgId, employeeId, input) {
   const fromDate = C.day()(input.fromDate, 'fromDate');
   const toDate = C.day()(input.toDate || input.fromDate, 'toDate');

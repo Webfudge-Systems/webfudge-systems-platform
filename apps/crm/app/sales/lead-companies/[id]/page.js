@@ -14,6 +14,7 @@ import {
   Users,
   Briefcase,
   CheckCircle2,
+  UserCheck,
   User,
   Activity,
   FileText,
@@ -36,6 +37,8 @@ import {
   Badge,
   Avatar,
   TabsWithActions,
+  SegmentedControl,
+  IS_SAAS_PLATFORM,
   EmptyState,
   Table,
   Input,
@@ -300,6 +303,7 @@ export default function LeadCompanyDetailPage() {
   const [linkedContacts, setLinkedContacts] = useState([]);
   const [contactsLoading, setContactsLoading] = useState(true);
   const [detailTab, setDetailTab] = useState('overview');
+  const [commTab, setCommTab] = useState('email');
   const [editingCompanyInfo, setEditingCompanyInfo] = useState(false);
   const [companyInfoDraft, setCompanyInfoDraft] = useState(null);
   const [savingCompanyInfo, setSavingCompanyInfo] = useState(false);
@@ -363,6 +367,36 @@ export default function LeadCompanyDetailPage() {
       setConverting(false);
     }
   }, [canEditLeadCompany, id, converting, router]);
+
+  // Converts straight away using the lead's saved details. Missing required fields send the user to the prefilled form instead.
+  const handleConvertNow = useCallback(async () => {
+    if (!id || converting) return;
+    if (!canEditLeadCompany) {
+      setConvertError('You can only convert lead companies assigned to you.');
+      return;
+    }
+    const missing = [
+      !lead?.companyName && 'Company name',
+      !lead?.industry && 'Industry',
+      !lead?.email && 'Company email',
+    ].filter(Boolean);
+    if (missing.length) {
+      setConvertError(`Add ${missing.join(', ')} first. "Add details first" opens the form with this lead filled in.`);
+      return;
+    }
+    setConverting(true);
+    setConvertError('');
+    try {
+      const res = await leadCompanyService.convertToClient(id);
+      const accountId = res?.data?.clientAccount?.id;
+      setConvertModalOpen(false);
+      router.push(accountId ? `/clients/accounts/${accountId}` : '/clients/accounts');
+    } catch (err) {
+      setConvertError(err?.message || 'Could not convert this lead. Try again, or add details first.');
+    } finally {
+      setConverting(false);
+    }
+  }, [canEditLeadCompany, id, converting, lead, router]);
 
   const loadLinkedContacts = useCallback(
     async (showLoadingSpinner = false) => {
@@ -598,45 +632,6 @@ export default function LeadCompanyDetailPage() {
     const parts = [lead.city, lead.state, lead.country].filter(Boolean);
     return parts.length ? parts.join(', ') : '';
   }, [lead]);
-
-  const healthPercent = useMemo(() => {
-    if (!lead) return 0;
-    const h = lead.healthScore ?? lead.score ?? 0;
-    const n = Number(h);
-    if (Number.isNaN(n)) return 0;
-    return Math.min(100, Math.max(0, n));
-  }, [lead]);
-
-  const healthVisual = useMemo(() => {
-    const p = healthPercent;
-    if (p >= 80)
-      return {
-        barClass: 'bg-emerald-500',
-        accentClass: 'text-sage-ink',
-        chipClass: 'bg-sage text-sage-ink ring-sage',
-        summary: 'Strong engagement',
-      };
-    if (p >= 60)
-      return {
-        barClass: 'bg-lime-500',
-        accentClass: 'text-lime-700',
-        chipClass: 'bg-lime-50 text-lime-900 ring-lime-200',
-        summary: 'On track',
-      };
-    if (p >= 40)
-      return {
-        barClass: 'bg-amber-500',
-        accentClass: 'text-sand-ink',
-        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
-        summary: 'Needs attention',
-      };
-    return {
-      barClass: 'bg-red-500',
-      accentClass: 'text-rose-ink',
-      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
-      summary: 'At risk',
-    };
-  }, [healthPercent]);
 
   const activityCount = crmTimelineTotal;
 
@@ -1440,6 +1435,7 @@ export default function LeadCompanyDetailPage() {
     { key: 'overview', label: 'Overview' },
     { key: 'contacts', label: 'Contacts', badge: contactsCount || undefined },
     { key: 'activities', label: 'Activities' },
+    ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
     { key: 'deals', label: 'Deals', badge: linkedDeals.length || undefined },
     { key: 'proposals', label: 'Proposals', badge: linkedProposals.length || undefined },
     { key: 'meetings', label: 'Meetings', badge: meetingsCount || undefined },
@@ -1459,7 +1455,7 @@ export default function LeadCompanyDetailPage() {
         showProfile
       >
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <DraftWithAiButton recordType="lead" recordId={id} defaultTo={lead?.email} />
+          <DraftWithAiButton recordType="lead" recordId={id} defaultTo={lead?.email} recipient={lead?.companyName} />
           {isAlreadyConverted ? (
             lead?.convertedAccount?.id ? (
               <Link
@@ -1522,6 +1518,8 @@ export default function LeadCompanyDetailPage() {
             activeTab={detailTab}
             onTabChange={setDetailTab}
           />
+
+          {detailTab === 'whatsapp' && <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />}
 
           {detailTab === 'overview' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1813,39 +1811,6 @@ export default function LeadCompanyDetailPage() {
                   excludeId={lead?.id}
                   allowMerge={canManageCRM('leads')}
                 />
-                <EnrichmentCard
-                  lead={lead}
-                  canEdit={canEditLeadCompany}
-                  onApplied={async () => {
-                    const r = await leadCompanyService.getOne(id);
-                    if (r?.data) setLead(r.data);
-                  }}
-                />
-                <AiCaptureCard
-                  subjectType="lead_company"
-                  subjectId={lead?.id}
-                  canEdit={canEditLeadCompany}
-                  onApplied={async () => {
-                    const r = await leadCompanyService.getOne(id);
-                    if (r?.data) setLead(r.data);
-                  }}
-                />
-                <CustomFieldsCard
-                  entity="lead"
-                  values={lead?.customFields}
-                  canEdit={canEditLeadCompany}
-                  onSave={async (customFields) => {
-                    const res = await leadCompanyService.update(id, { customFields });
-                    setLead((prev) => (prev ? { ...prev, customFields: res?.data?.customFields ?? customFields } : prev));
-                  }}
-                />
-                <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
-                <LeadSdrPanel leadId={lead?.id} canEdit={canEditLeadCompany} />
-                <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
-                <CalendarPanel leadId={lead?.id} />
-                <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
-                <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} />
-
                 <Card variant="elevated" className="rounded-xl">
                   <div className="mb-6">
                     <h2 className="text-xl font-semibold text-ink">Contact information</h2>
@@ -1976,6 +1941,34 @@ export default function LeadCompanyDetailPage() {
                     </>
                   )}
                 </Card>
+                <SegmentedControl
+                  aria-label="Communication"
+                  value={commTab}
+                  onChange={setCommTab}
+                  options={[
+                    { value: 'email', label: 'Email' },
+                    { value: 'calls', label: 'Calls' },
+                    { value: 'whatsapp', label: 'WhatsApp' },
+                  ]}
+                />
+                {commTab === 'email' && (
+                  <LeadEmailPanel leadId={lead?.id} defaultTo={lead?.email} canEdit={canEditLeadCompany} />
+                )}
+                {commTab === 'calls' && (
+                  <CallPanel leadId={lead?.id} canEdit={canEditLeadCompany} doNotCall={lead?.doNotCall} label={lead?.companyName || 'this lead'} />
+                )}
+                {commTab === 'whatsapp' && (
+                  <WhatsAppPanel leadId={lead?.id} canEdit={canEditLeadCompany} label={lead?.companyName || 'this lead'} onOpen={() => setDetailTab('whatsapp')} />
+                )}
+                <CustomFieldsCard
+                  entity="lead"
+                  values={lead?.customFields}
+                  canEdit={canEditLeadCompany}
+                  onSave={async (customFields) => {
+                    const res = await leadCompanyService.update(id, { customFields });
+                    setLead((prev) => (prev ? { ...prev, customFields: res?.data?.customFields ?? customFields } : prev));
+                  }}
+                />
               </div>
 
               <div className="space-y-4">
@@ -2014,57 +2007,8 @@ export default function LeadCompanyDetailPage() {
                 <LeadScoreCard lead={lead} onUpdated={(patch) => setLead((prev) => (prev ? { ...prev, ...patch } : prev))} />
 
                 <Card variant="elevated" className="rounded-xl">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-ink">Lead Health</h2>
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${healthVisual.chipClass}`}
-                    >
-                      {healthVisual.summary}
-                    </span>
-                  </div>
-
-                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-                      <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
-                          Health score
-                        </p>
-                        <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${healthVisual.accentClass}`}
-                        >
-                          <span className="text-3xl font-bold tabular-nums leading-none">
-                            {healthPercent}%
-                          </span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
-                            Score
-                          </span>
-                        </div>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
-                          Health score
-                        </p>
-                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
-                          Derived from the health score stored on this lead.
-                        </p>
-                        <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
-                          role="progressbar"
-                          aria-valuenow={healthPercent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label="Health score"
-                        >
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ease-out ${healthVisual.barClass}`}
-                            style={{ width: `${healthPercent}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 space-y-5">
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
+                  <div className="space-y-5">
                     <div>
                       <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
                         <Activity className="h-3.5 w-3.5 text-ink-3" aria-hidden />
@@ -2127,6 +2071,26 @@ export default function LeadCompanyDetailPage() {
                     </div>
                   </div>
                 </Card>
+                <AiCaptureCard
+                  subjectType="lead_company"
+                  subjectId={lead?.id}
+                  canEdit={canEditLeadCompany}
+                  onApplied={async () => {
+                    const r = await leadCompanyService.getOne(id);
+                    if (r?.data) setLead(r.data);
+                  }}
+                />
+                <EnrichmentCard
+                  lead={lead}
+                  canEdit={canEditLeadCompany}
+                  onApplied={async () => {
+                    const r = await leadCompanyService.getOne(id);
+                    if (r?.data) setLead(r.data);
+                  }}
+                />
+                <LeadCadencePanel leadId={lead?.id} canEdit={canEditLeadCompany} />
+                <CalendarPanel leadId={lead?.id} />
+                <LeadSdrPanel leadId={lead?.id} canEdit={canEditLeadCompany} />
               </div>
             </div>
           )}
@@ -2503,65 +2467,53 @@ export default function LeadCompanyDetailPage() {
           <Modal
             isOpen={convertModalOpen}
             onClose={() => { if (!converting) { setConvertModalOpen(false); setConvertError(''); } }}
-            title="Convert to Client Account"
+            title="Convert to client"
+            description={name}
+            icon={UserCheck}
             size="md"
             closeOnBackdrop={!converting}
           >
             <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-accent-soft bg-accent-soft p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                <p className="text-sm text-orange-900">
-                  <span className="font-semibold">You will continue on the Add Client page</span>
-                  {' '}with this lead&apos;s details filled in.
+              <div className="rounded-ctl bg-canvas p-4">
+                <p className="text-sm font-semibold text-ink">{name}</p>
+                <p className="mt-0.5 text-xs text-ink-2">
+                  {[lead?.industry, lead?.email].filter(Boolean).join(' · ') || 'No industry or email saved yet'}
                 </p>
               </div>
-              <p className="text-sm text-ink-2">
-                Convert{' '}
-                <span className="font-semibold text-ink">{name}</span> to a client account?
-              </p>
-              <div className="rounded-xl border border-accent-soft bg-accent-soft/60 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
-                  This will:
-                </p>
-                <ul className="space-y-1 text-sm text-orange-900">
-                  <li>• Open Add Client with company and contact details prefilled</li>
-                  <li>• Mark the lead as Converted when you save the client</li>
-                  <li>• Link contacts and keep deal/activity history</li>
-                  <li>• Enable client-specific features and billing</li>
+              <div>
+                <p className="mb-2 text-sm font-semibold text-ink">What happens next</p>
+                <ul className="space-y-2 text-sm text-ink-2">
+                  {[
+                    'Convert now creates the client from the saved details',
+                    'Add details first opens Add Client, filled in from this lead',
+                    'Contacts stay linked, and deal and activity history is kept',
+                    'The lead is marked Converted once the client exists',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sage-ink" aria-hidden />
+                      {line}
+                    </li>
+                  ))}
                 </ul>
               </div>
-              {convertError ? (
-                <p className="text-sm text-rose-ink text-center" role="alert">
-                  {convertError}
-                </p>
-              ) : null}
-              <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+              {convertError ? <Modal.Callout tone="danger">{convertError}</Modal.Callout> : null}
+              <Modal.Footer>
                 <Button
                   type="button"
-                  variant="muted"
+                  variant="outline"
+                  rounded="pill"
                   disabled={converting}
                   onClick={() => { setConvertModalOpen(false); setConvertError(''); }}
-                  className="w-full rounded-xl border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="button"
-                  disabled={converting}
-                  onClick={handleConvertToClient}
-                  rounded="default"
-                  className="w-full min-w-[10rem] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
-                >
-                  {converting ? (
- 'Opening…'
-                  ) : (
-                    <>
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
-                      Continue to Add Client
-                    </>
-                  )}
+                <Button type="button" variant="outline" rounded="pill" disabled={converting} onClick={handleConvertToClient}>
+                  Add details first
                 </Button>
-              </div>
+                <Button type="button" rounded="pill" loading={converting} onClick={handleConvertNow}>
+                  Convert now
+                </Button>
+              </Modal.Footer>
             </div>
           </Modal>
 

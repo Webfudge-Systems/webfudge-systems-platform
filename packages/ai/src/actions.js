@@ -115,7 +115,7 @@ function createActionRunner({ store, can, audit = async () => {}, logger = null 
 
     if (def.outbound || def.requiresApproval) {
       const record = await store.create({ ...base, status: STATUS.PENDING });
-      await safeAudit({ event: 'proposed', record, actor, summary: `Fudge AI drafted "${record.summary}" for approval` });
+      await safeAudit({ event: 'proposed', record, actor, summary: `Fudge Nexa drafted "${record.summary}" for approval` });
       return record;
     }
 
@@ -124,11 +124,11 @@ function createActionRunner({ store, can, audit = async () => {}, logger = null 
       outcome = await runExecute(def, base, actor);
     } catch (err) {
       const failed = await store.create({ ...base, status: STATUS.FAILED, error: String(err.message || err) });
-      await safeAudit({ event: 'failed', record: failed, actor, summary: `Fudge AI could not ${def.label || key}` });
+      await safeAudit({ event: 'failed', record: failed, actor, summary: `Fudge Nexa could not ${def.label || key}` });
       throw err;
     }
     const record = await store.create({ ...base, ...outcome, status: STATUS.EXECUTED, executedAt: new Date().toISOString() });
-    await safeAudit({ event: 'executed', record, actor, summary: `Fudge AI: ${record.summary}` });
+    await safeAudit({ event: 'executed', record, actor, summary: `Fudge Nexa: ${record.summary}` });
     return record;
   }
 

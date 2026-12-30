@@ -48,7 +48,7 @@ export default function DuplicateReportPage() {
   };
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 p-4 md:p-6">
       <CRMPageHeader title="Probable duplicates" subtitle="Scanned every night. Nothing is merged until you do it." />
       <div className="flex items-center justify-between">
         <p className="text-sm text-ink-2">

@@ -40,7 +40,7 @@ export default function HomePage() {
   const toggle = <HomeModeToggle mode={mode} onChange={setMode} available={aiAvailable} />
   if (mode === 'ai') {
     return (
-      <Page title={name ? `${greeting()}, ${name}` : greeting()} subtitle="Ask Fudge AI about your work." actions={toggle}>
+      <Page title={name ? `${greeting()}, ${name}` : greeting()} subtitle="Ask Fudge Nexa about your work." actions={toggle}>
         <FudgeAssistantPage app="connect" />
       </Page>
     )

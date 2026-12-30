@@ -39,6 +39,7 @@ import {
   Avatar,
   KPICard,
   TabsWithActions,
+  IS_SAAS_PLATFORM,
   EmptyState,
   Input,
   Select,
@@ -61,9 +62,7 @@ import pipelineService, { dealPipelineId, dealStageKey } from '../../../../lib/a
 import contactService from '../../../../lib/api/contactService';
 import taskService from '../../../../lib/api/taskService';
 import { fetchActivityTimeline, fetchDealComments, addDealComment } from '../../../../lib/api/crmActivityService';
-import CallPanel from '../../../../components/CallPanel'; // G17
 import WhatsAppPanel from '../../../../components/WhatsAppPanel'; // G8
-import CalendarPanel from '../../../../components/CalendarPanel'; // G9
 import { MeetingsEmbedList } from '@webfudge/ui';
 import meetingService from '../../../../lib/api/meetingService';
 import {
@@ -77,7 +76,7 @@ import { fetchChatMentionUsers } from '../../../../lib/chatMentionUsers';
 import { entityChatMediaProps, entityFilesPanelProps } from '../../../../lib/entityMedia';
 import CustomFieldsCard from '../../../../components/customFields/CustomFieldsCard';
 import AiCaptureCard from '../../../../components/AiCaptureCard'; // G10
-import DealHealthSignals from '../../../../components/deals/DealHealthSignals'; // G19
+import DealScoreCard from '../../../../components/deals/DealScoreCard'; // G19 + AI deal score
 
 const headerIconBtnClass =
  'rounded-xl border border-white/20 bg-white/10 p-2.5 text-brand-text-light shadow-card backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/20';
@@ -699,36 +698,6 @@ export default function DealDetailPage() {
   const dClose = daysToClose(deal?.expectedCloseDate);
 
   const [aiHealth, setAiHealth] = useState(null); // G19 (SaaS): signal-based health replaces the probability chip
-  const dealHealthVisual = useMemo(() => {
-    const p = aiHealth ? { high: 30, medium: 50, low: 90 }[aiHealth.level] ?? probability : probability;
-    if (p >= 80)
-      return {
-        barClass: 'bg-emerald-500',
-        accentClass: 'text-sage-ink',
-        chipClass: 'bg-sage text-sage-ink ring-sage',
-        summary: 'Strong outlook',
-      };
-    if (p >= 60)
-      return {
-        barClass: 'bg-lime-500',
-        accentClass: 'text-lime-700',
-        chipClass: 'bg-lime-50 text-lime-900 ring-lime-200',
-        summary: 'On track',
-      };
-    if (p >= 40)
-      return {
-        barClass: 'bg-amber-500',
-        accentClass: 'text-sand-ink',
-        chipClass: 'bg-sand-soft text-sand-ink ring-sand-soft',
-        summary: 'Needs attention',
-      };
-    return {
-      barClass: 'bg-red-500',
-      accentClass: 'text-rose-ink',
-      chipClass: 'bg-rose-soft text-rose-ink ring-rose-soft',
-      summary: 'At risk',
-    };
-  }, [probability, aiHealth]);
 
   const activityCount = crmTimeline.length;
 
@@ -1163,9 +1132,9 @@ export default function DealDetailPage() {
       { key: 'overview', label: 'Overview' },
       { key: 'contacts', label: 'Contacts', badge: dealLinkedContacts.length || undefined },
       { key: 'meetings', label: 'Meetings', badge: dealMeetingsCount || undefined },
-      { key: 'products', label: 'Products' },
       { key: 'documents', label: 'Documents' },
       { key: 'activities', label: 'Activities' },
+      ...(IS_SAAS_PLATFORM ? [{ key: 'whatsapp', label: 'WhatsApp' }] : []),
     ],
     [dealLinkedContacts.length, dealMeetingsCount]
   );
@@ -1293,6 +1262,8 @@ export default function DealDetailPage() {
           </div>
 
           <TabsWithActions variant="pill" tabs={detailTabs} activeTab={detailTab} onTabChange={setDetailTab} />
+
+          {detailTab === 'whatsapp' && <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />}
 
           {detailTab === 'overview' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -1748,7 +1719,14 @@ export default function DealDetailPage() {
                         ) : null}
                       </>
                     ) : (
-                      <p className="text-sm text-ink-2">No primary contact linked.</p>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-ink-2">No primary contact linked.</p>
+                        {canEditDeal ? (
+                          <Button variant="outline" size="sm" rounded="pill" onClick={openDealAddContactModal}>
+                            Link contact
+                          </Button>
+                        ) : null}
+                      </div>
                     )}
                   </Card>
                 </div>
@@ -1796,57 +1774,10 @@ export default function DealDetailPage() {
                   </div>
                 </Card>
 
+                <DealScoreCard dealId={id} onHealth={setAiHealth} />
+
                 <Card variant="elevated" className="rounded-xl">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-ink">Deal health</h2>
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${dealHealthVisual.chipClass}`}
-                    >
-                      {aiHealth?.label || dealHealthVisual.summary}
-                    </span>
-                  </div>
-
-                  <div className="rounded-card bg-white p-4 ring-1 ring-line">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-                      <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
-                        <p className="text-xs font-medium uppercase tracking-wide text-ink-2 sm:hidden">
-                          Win probability
-                        </p>
-                        <div
-                          className={`flex min-w-[5.5rem] flex-col items-center justify-center rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-line/80 ${dealHealthVisual.accentClass}`}
-                        >
-                          <span className="text-3xl font-bold tabular-nums leading-none">{probability}%</span>
-                          <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-3">
-                            Probability
-                          </span>
-                        </div>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="hidden text-xs font-medium uppercase tracking-wide text-ink-2 sm:block">
-                          Win probability
-                        </p>
-                        <p className="mt-0 text-sm text-ink-2 sm:mt-1">
-                          Based on the win probability set for this deal. Update it in deal details or the full edit
-                          page.
-                        </p>
-                        <div
-                          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/90 shadow-inner ring-1 ring-line/80"
-                          role="progressbar"
-                          aria-valuenow={probability}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label="Win probability"
-                        >
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ease-out ${dealHealthVisual.barClass}`}
-                            style={{ width: `${probability}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <DealHealthSignals dealId={id} onHealth={setAiHealth} />
+                  <h2 className="mb-4 text-xl font-semibold text-ink">Activity and record</h2>
                   <div className="mt-5 space-y-5">
                     <div>
                       <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-2">
@@ -1908,7 +1839,7 @@ export default function DealDetailPage() {
                     <div>
                       <h2 className="text-lg font-semibold text-ink">Next steps</h2>
                       <p className="mt-1 text-sm text-ink-2">
-                        Tasks linked to this deal and company when the deal was created.
+                        Tasks linked to this deal.
                       </p>
                     </div>
                     <Link
@@ -1923,8 +1854,9 @@ export default function DealDetailPage() {
                   ) : sortedDealTasks.length === 0 ? (
                     <EmptyState
                       icon={Clock}
-                      title="No tasks yet"
-                      description="Tasks are created automatically when a new deal is saved. Older deals may not have them—create tasks from My tasks if needed."
+                      title="No tasks for this deal"
+                      description="Add a task to plan the next step."
+                      action={<Button as="a" href="/clients/tasks" size="sm" rounded="pill">Add task</Button>}
                     />
                   ) : (
                     <ul className="divide-y divide-line" role="list">
@@ -2057,16 +1989,6 @@ export default function DealDetailPage() {
             </Card>
           )}
 
-          {detailTab === 'products' && (
-            <Card variant="elevated" className="rounded-xl p-10">
-              <EmptyState
-                icon={Briefcase}
-                title="Coming soon"
-                description="Product line items for this deal will be connected in a future update."
-              />
-            </Card>
-          )}
-
           {detailTab === 'documents' && (
             <EntityFilesPanel
               subjectType="deal"
@@ -2119,11 +2041,6 @@ export default function DealDetailPage() {
 
               {/* Right: Activity + Chat panel */}
               <div className="lg:col-span-3">
-                <div className="mb-6">
-                  <CallPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
-                  <WhatsAppPanel dealId={deal?.id ?? id} canEdit={canEditDeal} label={deal?.name || 'the customer'} />
-                  <CalendarPanel dealId={deal?.id ?? id} />
-                </div>
                 <EntityActivityPanel
                   entityType="deal"
                   entityId={deal?.id ?? id}
@@ -2141,6 +2058,7 @@ export default function DealDetailPage() {
                           addDealComment({ dealId: entityId, comment, attachments })
                       : null
                   }
+                  hideChat
                   fetchMentionUsers={fetchChatMentionUsers}
                   {...entityChatMediaProps}
                 />

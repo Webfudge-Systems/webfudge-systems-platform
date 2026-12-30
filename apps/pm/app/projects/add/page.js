@@ -258,7 +258,7 @@ export default function AddProjectPage() {
           >
             <Sparkles className="h-5 w-5 flex-shrink-0 text-orange-600" aria-hidden="true" />
             <span className="min-w-0 flex-1 text-sm text-gray-800">
-              <span className="font-semibold">Have a brief or SOW?</span> Plan with AI: Fudge AI proposes phases, tasks, owners and estimates for you to edit.
+              <span className="font-semibold">Have a brief or SOW?</span> Plan with AI: Fudge Nexa proposes phases, tasks, owners and estimates for you to edit.
             </span>
             <span className="text-sm font-semibold text-orange-700">Plan with AI →</span>
           </button>

@@ -1,5 +1,5 @@
 /** The assistant's name in the product. One constant: rename it here and every app follows. */
-export const ASSISTANT_NAME = 'Fudge AI'
+export const ASSISTANT_NAME = 'Fudge Nexa'
 
 /** Source chips: tool key -> label shown under an answer. The date tool is not worth showing. */
 export const SOURCE_LABELS = {

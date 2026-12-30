@@ -61,6 +61,7 @@ import {
   TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
+import enrichmentService from '../../../lib/api/enrichmentService';
 import SavedViewsMenu, { useSavedViews, useApplyDefaultView } from '../../../components/SavedViewsMenu';
 import { LeadsKanbanBoard } from '../../../components/LeadsKanbanBoard';
 import useLeadStatuses from '../../../lib/useLeadStatuses';
@@ -140,7 +141,6 @@ const DEFAULT_COLUMN_WIDTHS = {
   twitter: 120,
   score: 90,
   aiScore: 110,
-  healthScore: 100,
   notes: 180,
   organization: 160,
   actions: 220,
@@ -183,7 +183,6 @@ const TOGGLEABLE_COLUMNS = [
   { key: 'twitter', label: 'Twitter / X' },
   { key: 'score', label: 'Score' },
   { key: 'aiScore', label: 'AI score' },
-  { key: 'healthScore', label: 'Health score' },
   { key: 'notes', label: 'Notes' },
   { key: 'organization', label: 'Organization' },
 ];
@@ -821,6 +820,17 @@ export default function LeadCompaniesPage() {
     [handleLeadViewChange, initialFilters, setSortRules, applyColumnPreferences]
   );
   useApplyDefaultView(savedViews, applySavedView);
+  // Duplicates review lives in the toolbar and only appears when the nightly scan found groups.
+  const [duplicateGroups, setDuplicateGroups] = useState(0);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_PLATFORM_MODE !== 'saas') return;
+    enrichmentService.duplicates().then((r) => setDuplicateGroups(r?.groupCount || 0)).catch(() => {});
+  }, []);
+  const duplicatesButton = duplicateGroups > 0 ? (
+    <Button variant="outline" size="sm" rounded="pill" onClick={() => router.push('/sales/lead-companies/duplicates')}>
+      Duplicates ({duplicateGroups})
+    </Button>
+  ) : null;
   const savedViewsMenu = <SavedViewsMenu saved={savedViews} getConfig={getViewConfig} onApply={applySavedView} />;
 
   const leadsViewSwitcher = (
@@ -1325,14 +1335,6 @@ export default function LeadCompaniesPage() {
         render: (_, company) => <LeadScoreBadge lead={company} />,
       },
       {
-        key: 'healthScore',
-        visibilityKey: 'healthScore',
-        label: 'HEALTH',
-        render: (_, company) => (
-          <span className="text-sm text-ink tabular-nums">{company.healthScore != null ? company.healthScore : '—'}</span>
-        ),
-      },
-      {
         key: 'notes',
         visibilityKey: 'notes',
         label: 'NOTES',
@@ -1499,11 +1501,6 @@ export default function LeadCompaniesPage() {
         onImportClick={() => router.push('/sales/import?entity=lead')}
         onExportClick={() => console.log('Export clicked')}
       />
-      {process.env.NEXT_PUBLIC_PLATFORM_MODE === 'saas' && (
-        <button type="button" onClick={() => router.push('/sales/lead-companies/duplicates')} className="-mt-2 self-start text-sm font-medium text-accent hover:underline">
-          Review probable duplicates →
-        </button>
-      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1555,7 +1552,7 @@ export default function LeadCompaniesPage() {
           }))}
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          afterTabs={<div className="flex items-center gap-2">{leadsViewSwitcher}{savedViewsMenu}<AskGrowFilterBanner filter={askGrowFilter} /></div>}
+          afterTabs={<div className="flex items-center gap-2">{leadsViewSwitcher}{savedViewsMenu}{duplicatesButton}<AskGrowFilterBanner filter={askGrowFilter} /></div>}
           showSearch={true}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}

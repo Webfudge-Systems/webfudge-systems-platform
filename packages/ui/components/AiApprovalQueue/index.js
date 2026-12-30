@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Check, Mail, RefreshCw, Sparkles, X } from 'lucide-react'
 
 /**
- * Fudge AI approval queue (P5). Outbound messages the AI drafts (emails today; WhatsApp/SMS later)
+ * Fudge Nexa approval queue (P5). Outbound messages the AI drafts (emails today; WhatsApp/SMS later)
  * wait here until a person approves or rejects them. Used by Accounts and Fudge Grow.
  *
  *   <AiApprovalQueue request={(path, { method, body }) => fetchJson(path, ...)} app="crm" />
@@ -94,7 +94,7 @@ export function AiApprovalQueue({ request, app, className = '' }) {
   if (meta.enabled === false) {
     return (
       <div className={`rounded-2xl border border-line bg-white p-6 text-sm text-ink-2 ${className}`}>
-        Fudge AI is not switched on for this workspace yet.
+        Fudge Nexa is not switched on for this workspace yet.
       </div>
     )
   }
@@ -110,7 +110,7 @@ export function AiApprovalQueue({ request, app, className = '' }) {
             AI approval queue
           </h2>
           <p className="text-sm text-ink-2">
-            Messages Fudge AI drafted. Nothing is sent until someone approves it.
+            Messages Fudge Nexa drafted. Nothing is sent until someone approves it.
             {meta.canSeeAll === false ? ' You see the drafts made for you.' : ''}
           </p>
         </div>

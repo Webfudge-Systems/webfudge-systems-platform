@@ -87,7 +87,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
     const { id } = ctx.params;
     const entry = await strapi.entityService.findOne(UID, id, {
-      populate: sanitizePopulate(ctx.query?.populate),
+      populate: [...new Set([...sanitizePopulate(ctx.query?.populate), 'organization'])],
     });
     if (!entry) return ctx.notFound();
     if (orgIdFromRelation(entry.organization) !== ctx.state.orgId) {
@@ -129,12 +129,6 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
         forLog = await strapi.entityService.findOne(UID, forLog.id, {
           populate: ['leadCompany', 'clientAccount', 'contact', 'assignedTo'],
         });
-      }
-      try {
-        const { seedDealTasks } = require('../../../utils/deal-task-seed');
-        await seedDealTasks(strapi, forLog, ctx.state.orgId);
-      } catch (seedErr) {
-        strapi.log.warn('[deal.create] seedDealTasks:', seedErr?.message || seedErr);
       }
       await logCrmActivity(strapi, {
         organizationId: ctx.state.orgId,

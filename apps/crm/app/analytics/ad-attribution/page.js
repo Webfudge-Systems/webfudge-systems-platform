@@ -67,7 +67,7 @@ export default function AdAttributionPage() {
   const t = data?.totals;
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 p-4 md:p-6">
       <CRMPageHeader
         title="Ad attribution"
         subtitle="Ad spend per campaign and ad, against leads, qualified leads, sales and invoiced revenue"

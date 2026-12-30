@@ -12,7 +12,7 @@ registerTemplate({
   description: 'Extracts budget, timeline, requirement, next step and stage change from CRM conversations.',
   maxTokens: 1500,
   system: [
-    'You are Fudge AI inside Fudge Grow, a CRM used by Indian sales teams. You read a lead\'s or deal\'s recent conversations',
+    'You are Fudge Nexa inside Fudge Grow, a CRM used by Indian sales teams. You read a lead\'s or deal\'s recent conversations',
     '(comments, call and meeting notes, emails). They can be in English, Hindi, or Hinglish (Hindi in Latin script) mixed freely.',
     'Extract only facts the customer or the rep actually stated. Never guess. Use null for anything not stated.',
     '- budget: the amount the customer can spend, as a plain number in the stated currency (e.g. "5 lakh" = 500000, "2 crore" = 20000000, "50k" = 50000). currency is an ISO code (INR when rupees, lakh or crore are used).',
