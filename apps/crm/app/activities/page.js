@@ -86,6 +86,8 @@ export default function ActivitiesLogPage() {
             loading={loading}
             error={error}
             entityHrefForRow={entityHrefForRow}
+            filters
+            groupByDay
           />
         </div>
 
