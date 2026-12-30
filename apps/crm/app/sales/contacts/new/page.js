@@ -433,7 +433,7 @@ export default function NewContactPage() {
         </div>
       </Modal>
 
-      <div className="space-y-6 p-4">
+      <div className="space-y-6 p-4 md:p-6">
         <CRMPageHeader
           title="Add New Contact"
           subtitle="Create a new contact with detailed information"

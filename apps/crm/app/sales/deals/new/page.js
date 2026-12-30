@@ -325,7 +325,7 @@ export default function NewDealPage() {
   if (!canCreateDeals) {
     return (
       <div className="min-h-screen">
-        <div className="space-y-6 p-4">
+        <div className="space-y-6 p-4 md:p-6">
           <CRMPageHeader
             title="View-only access"
             subtitle="Members can read deals, but cannot create or update them."
@@ -386,7 +386,7 @@ export default function NewDealPage() {
         </div>
       </Modal>
 
-      <div className="space-y-6 p-4">
+      <div className="space-y-6 p-4 md:p-6">
         <CRMPageHeader
           title="Add New Deal"
           subtitle="Create a new deal and add it to your sales pipeline."
