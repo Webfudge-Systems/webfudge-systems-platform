@@ -1,14 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Sparkles } from 'lucide-react'
 import { IS_SAAS_PLATFORM } from '../SaasAccessGate'
 import { AssistantSurface } from './Surface'
+import { NexaOrb } from './NexaOrb'
 import { useAssistantChat } from './useAssistantChat'
 import { usePageChatActive, useAssistantUsage } from './presence'
 import { ASSISTANT_NAME } from './config'
 
 export { ASSISTANT_NAME } from './config'
+export { NexaOrb } from './NexaOrb'
 export { useAssistantUsage } from './presence'
 export { FudgeAssistantPage } from './FudgeAssistantPage'
 export { HomeModeToggle, useHomeMode } from './HomeModeToggle'
@@ -44,7 +45,7 @@ export function FudgeAssistant({ app = 'crm' }) {
           title={ASSISTANT_NAME}
           className="fixed right-0 top-1/2 z-[150] flex -translate-y-1/2 items-center gap-1.5 rounded-l-card bg-ink px-2.5 py-3 text-white shadow-card transition-colors hover:bg-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
-          <Sparkles className="h-4 w-4" />
+          <NexaOrb size="sm" animate={false} label={ASSISTANT_NAME} />
         </button>
       )}
       {open && (

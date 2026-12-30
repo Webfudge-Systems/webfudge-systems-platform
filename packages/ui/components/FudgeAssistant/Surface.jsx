@@ -2,13 +2,14 @@
 
 import { Spinner } from '../../feedback'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ChevronLeft, History, PenSquare, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, ChevronLeft, History, PenSquare, Sparkles, Trash2, X } from 'lucide-react'
 import { useAuth } from '@webfudge/auth'
 import { Button } from '../Button'
 import { Badge } from '../Badge'
 import { EmptyState } from '../EmptyState'
 import { Textarea } from '../Textarea'
-import { ConfirmCard } from './ConfirmCard'
+import { ConfirmCard, proposalState } from './ConfirmCard'
+import { NexaOrb } from './NexaOrb'
 import { confirmService } from './assistantApi'
 import { upgradeHref } from '../PlanGate'
 import { Markdown } from './Markdown'
@@ -28,7 +29,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-function Bubble({ message }) {
+function Bubble({ message, presence, onCardState }) {
   if (message.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -40,8 +41,9 @@ function Bubble({ message }) {
   return (
     <div className="max-w-full">
       <Markdown text={message.content} />
+      {presence}
       {(message.proposals || []).map((p) => (
-        <ConfirmCard key={p.proposalId} className="mt-2" proposal={p} service={confirmService} />
+        <ConfirmCard key={p.proposalId} className="mt-2" proposal={p} service={confirmService} onStateChange={(s) => onCardState(p.proposalId, s)} />
       ))}
       {used.length > 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
@@ -55,18 +57,42 @@ function Bubble({ message }) {
   )
 }
 
-function Thinking() {
+const PRESENCE_TEXT = { thinking: 'Thinking', working: 'Working on it', success: 'Done', stuck: 'Waiting for you', idle: '' }
+
+/** The orb in the conversation, with a word on what it is doing. */
+function Presence({ state, memory }) {
   return (
-    <div className="flex items-center gap-2 text-sm text-ink-3" role="status" aria-live="polite">
-      <Sparkles className="h-4 w-4 animate-pulse text-accent" />
-      <span>Thinking</span>
-      <span className="flex gap-0.5" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="h-1 w-1 animate-pulse rounded-full bg-ink-3" style={{ animationDelay: `${i * 200}ms` }} />
-        ))}
-      </span>
+    <div className="flex items-center gap-5 py-4 pl-3" role="status" aria-live="polite">
+      <NexaOrb state={state} size="md" memory={memory} />
+      <span className="text-sm text-ink-2">{PRESENCE_TEXT[state]}</span>
     </div>
   )
+}
+
+/** What the assistant is doing right now, for the orb. */
+function usePresence(chat) {
+  const [cards, setCards] = useState({})
+  const [done, setDone] = useState(false)
+  const wasSending = useRef(false)
+
+  useEffect(() => {
+    if (wasSending.current && !chat.sending && chat.messages[chat.messages.length - 1]?.role === 'assistant') setDone(true)
+    wasSending.current = chat.sending
+  }, [chat.sending, chat.messages])
+  useEffect(() => {
+    if (!done) return undefined
+    const id = setTimeout(() => setDone(false), 4000)
+    return () => clearTimeout(id)
+  }, [done])
+
+  const states = chat.messages.flatMap((m) => (m.proposals || []).map((p) => cards[p.proposalId] || proposalState(p)))
+  const running = states.some((s) => s === 'confirming' || s === 'cancelling' || s === 'undoing')
+  const state = chat.sending ? 'thinking' : running ? 'working' : states.includes('ready') ? 'stuck' : done ? 'success' : 'idle'
+  const onCardState = (id, next) => {
+    setCards((c) => ({ ...c, [id]: next }))
+    if (next === 'done') setDone(true)
+  }
+  return { state, onCardState }
 }
 
 function Composer({ chat, big }) {
@@ -74,10 +100,11 @@ function Composer({ chat, big }) {
   const disabled = sending || Boolean(blocked)
   const rows = Math.min(8, Math.max(big ? 2 : 1, input.split('\n').length))
   return (
-    <div className="flex items-end gap-2">
+    <div className={`rounded-card border border-line bg-white p-2 shadow-card transition-shadow focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10 ${big ? '' : 'flex items-end gap-2'}`}>
       <Textarea
         rows={rows}
         resize="none"
+        className="!border-0 !bg-transparent !px-2 !ring-0"
         value={input}
         maxLength={2000}
         placeholder={big ? `Ask ${ASSISTANT_NAME} anything about your work…` : `Ask ${ASSISTANT_NAME}…`}
@@ -91,19 +118,29 @@ function Composer({ chat, big }) {
         }}
         aria-label={`Message ${ASSISTANT_NAME}`}
       />
-      <Button onClick={() => send()} disabled={disabled || !input.trim()} aria-label="Send" className="!px-3">
-        <ArrowUp className="h-4 w-4" />
-      </Button>
+      <div className={big ? 'flex items-center justify-between gap-2 pl-2' : 'shrink-0'}>
+        {big && <span className="invisible truncate text-xs text-ink-3 sm:visible">Enter to send, Shift + Enter for a new line</span>}
+        <Button onClick={() => send()} disabled={disabled || !input.trim()} rounded="pill" aria-label="Send" className="!w-10 shrink-0 !px-0">
+          <ArrowUp className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   )
 }
 
-function Suggestions({ chat }) {
+function Suggestions({ chat, cards }) {
   if (!chat.suggestions.length) return null
   return (
-    <div className="mt-4 flex flex-col gap-2">
+    <div className={cards ? 'mt-4 grid gap-3 sm:grid-cols-3' : 'mt-4 flex flex-col gap-2'}>
       {chat.suggestions.map((s) => (
-        <button key={s} type="button" onClick={() => chat.send(s)} disabled={chat.sending || Boolean(chat.blocked)} className="rounded-card border border-line bg-white px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-canvas disabled:opacity-50">
+        <button
+          key={s}
+          type="button"
+          onClick={() => chat.send(s)}
+          disabled={chat.sending || Boolean(chat.blocked)}
+          className={`group rounded-card border border-line bg-white text-left text-sm text-ink transition hover:border-accent/40 hover:shadow-card disabled:opacity-50 ${cards ? 'flex items-end justify-between gap-3 p-3.5 sm:min-h-[104px] sm:flex-col sm:items-stretch sm:p-4' : 'px-3.5 py-2.5'}`}
+        >
+          {cards && <ArrowUpRight aria-hidden="true" className="order-last h-4 w-4 shrink-0 self-end text-ink-3 transition-colors group-hover:text-accent sm:order-none" />}
           {s}
         </button>
       ))}
@@ -162,6 +199,10 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
   const endRef = useRef(null)
   const usage = usageSummary(chat.meter)
   const firstName = user?.firstName || user?.attributes?.firstName || ''
+  const presence = usePresence(chat)
+  const orbMemory = useRef(null)
+  const welcome = isPage && view === 'chat' && hasAllowance && chat.messages.length === 0 && !chat.restoring
+  const lastIsReply = !chat.sending && chat.messages[chat.messages.length - 1]?.role === 'assistant'
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
@@ -180,11 +221,11 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
   }
 
   const header = (
-    <div className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-3">
+    <div className={`flex shrink-0 items-center gap-2.5 px-4 py-3 ${welcome ? '' : 'border-b border-line'}`}>
       {view === 'history' ? (
         <Button variant="ghost" size="sm" onClick={() => setView('chat')} aria-label="Back to chat"><ChevronLeft className="h-4 w-4" /></Button>
       ) : (
-        <Sparkles className="h-4 w-4 text-accent" />
+        <NexaOrb size="sm" animate={false} />
       )}
       <h2 className="flex-1 text-sm font-semibold text-ink">{view === 'history' ? 'Past chats' : ASSISTANT_NAME}</h2>
       {view === 'chat' && hasAllowance && (
@@ -226,20 +267,22 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
     )
   } else if (view === 'history') {
     body = <HistoryList chat={chat} onPick={pick} />
-  } else if (isPage && chat.messages.length === 0 && !chat.restoring) {
-    // Claude-style new chat: greeting, the composer in the middle, ideas underneath.
+  } else if (welcome) {
+    // New chat: the orb, a greeting, the composer, then ideas underneath.
     body = (
-      <div className="flex flex-1 flex-col items-center justify-center px-4 pb-10">
-        <div className="w-full max-w-2xl">
-          <div className="mb-5 flex items-center justify-center gap-3">
-            <Sparkles className="h-7 w-7 text-accent" />
-            <h1 className="text-3xl font-semibold text-ink">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <div className="flex flex-1 flex-col overflow-y-auto px-4 pb-8 sm:px-8">
+        <div className="m-auto w-full max-w-2xl">
+          <div className="mb-6 flex flex-col items-center pt-8 text-center sm:mb-8">
+            <NexaOrb size="lg" state={chat.sending ? 'thinking' : 'idle'} memory={orbMemory} />
+            <h1 className="mt-8 text-2xl font-semibold sm:text-3xl tracking-tight text-ink">
+              <span className="block text-accent">{greeting()}{firstName ? `, ${firstName}` : ''}</span>
+              How can I help you today?
+            </h1>
           </div>
-          <p className="mb-5 text-center text-sm text-ink-2">I'm {ASSISTANT_NAME}, an AI assistant for your workspace. Ask me what's going on across your apps.</p>
           {chat.blocked ? <div className="rounded-card border border-line bg-canvas p-3 text-sm text-ink-2">{chat.blocked.message}</div> : <Composer chat={chat} big />}
           {chat.notice && <p className="mt-2 text-sm text-rose-ink">{chat.notice}</p>}
-          <Suggestions chat={chat} />
-          {usage && <p className={`mt-4 text-center text-xs ${usage.high ? 'text-rose-ink' : 'text-ink-3'}`}>{usage.text}</p>}
+          <Suggestions chat={chat} cards />
+          {usage && <p className={`mt-6 text-center text-xs ${usage.high ? 'text-rose-ink' : 'text-ink-3'}`}>{usage.text}</p>}
         </div>
       </div>
     )
@@ -258,9 +301,16 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
               <p className="mt-4 text-xs text-ink-3">Chats are saved until you delete them.</p>
             </div>
           ) : (
-            chat.messages.map((m, i) => <Bubble key={i} message={m} />)
+            chat.messages.map((m, i) => (
+              <Bubble
+                key={i}
+                message={m}
+                onCardState={presence.onCardState}
+                presence={lastIsReply && i === chat.messages.length - 1 ? <Presence state={presence.state} memory={orbMemory} /> : null}
+              />
+            ))
           )}
-          {chat.sending && <Thinking />}
+          {chat.messages.length > 0 && !lastIsReply && <Presence state={presence.state} memory={orbMemory} />}
           <div ref={endRef} />
         </div>
       </div>
