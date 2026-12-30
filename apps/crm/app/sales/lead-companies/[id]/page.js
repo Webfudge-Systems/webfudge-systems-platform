@@ -365,6 +365,36 @@ export default function LeadCompanyDetailPage() {
     }
   }, [canEditLeadCompany, id, converting, router]);
 
+  // Converts straight away using the lead's saved details. Missing required fields send the user to the prefilled form instead.
+  const handleConvertNow = useCallback(async () => {
+    if (!id || converting) return;
+    if (!canEditLeadCompany) {
+      setConvertError('You can only convert lead companies assigned to you.');
+      return;
+    }
+    const missing = [
+      !lead?.companyName && 'Company name',
+      !lead?.industry && 'Industry',
+      !lead?.email && 'Company email',
+    ].filter(Boolean);
+    if (missing.length) {
+      setConvertError(`Add ${missing.join(', ')} first. "Add details first" opens the form with this lead filled in.`);
+      return;
+    }
+    setConverting(true);
+    setConvertError('');
+    try {
+      const res = await leadCompanyService.convertToClient(id);
+      const accountId = res?.data?.clientAccount?.id;
+      setConvertModalOpen(false);
+      router.push(accountId ? `/clients/accounts/${accountId}` : '/clients/accounts');
+    } catch (err) {
+      setConvertError(err?.message || 'Could not convert this lead. Try again, or add details first.');
+    } finally {
+      setConverting(false);
+    }
+  }, [canEditLeadCompany, id, converting, lead, router]);
+
   const loadLinkedContacts = useCallback(
     async (showLoadingSpinner = false) => {
       if (!id) return;
@@ -2512,13 +2542,6 @@ export default function LeadCompanyDetailPage() {
             closeOnBackdrop={!converting}
           >
             <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-accent-soft bg-accent-soft p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                <p className="text-sm text-orange-900">
-                  <span className="font-semibold">You will continue on the Add Client page</span>
-                  {' '}with this lead&apos;s details filled in.
-                </p>
-              </div>
               <p className="text-sm text-ink-2">
                 Convert{' '}
                 <span className="font-semibold text-ink">{name}</span> to a client account?
@@ -2528,8 +2551,8 @@ export default function LeadCompanyDetailPage() {
                   This will:
                 </p>
                 <ul className="space-y-1 text-sm text-orange-900">
-                  <li>• Open Add Client with company and contact details prefilled</li>
-                  <li>• Mark the lead as Converted when you save the client</li>
+                  <li>• Convert now creates the client from the saved details</li>
+                  <li>• Add details first opens Add Client, prefilled, and marks the lead Converted when you save</li>
                   <li>• Link contacts and keep deal/activity history</li>
                   <li>• Enable client-specific features and billing</li>
                 </ul>
@@ -2549,22 +2572,25 @@ export default function LeadCompanyDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="button"
-                  disabled={converting}
-                  onClick={handleConvertToClient}
-                  rounded="default"
-                  className="w-full min-w-[10rem] rounded-xl border-0 bg-accent py-2.5 font-semibold text-white shadow-card hover:opacity-95 disabled:opacity-60 sm:w-auto"
-                >
-                  {converting ? (
- 'Opening…'
-                  ) : (
-                    <>
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
-                      Continue to Add Client
-                    </>
-                  )}
-                </Button>
+                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    rounded="pill"
+                    disabled={converting}
+                    onClick={handleConvertToClient}
+                  >
+                    Add details first
+                  </Button>
+                  <Button
+                    type="button"
+                    rounded="pill"
+                    loading={converting}
+                    onClick={handleConvertNow}
+                  >
+                    Convert now
+                  </Button>
+                </div>
               </div>
             </div>
           </Modal>
