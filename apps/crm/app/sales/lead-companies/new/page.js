@@ -417,7 +417,7 @@ export default function AddLeadCompanyPage() {
         </div>
       </Modal>
 
-      <div className="p-4 space-y-6">
+      <div className="p-4 md:p-6 space-y-6">
       <CRMPageHeader
           title="Add New Lead Company"
           subtitle="Create a new lead company with contact information"
