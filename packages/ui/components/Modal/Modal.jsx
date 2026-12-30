@@ -267,12 +267,12 @@ function ModalView({
   )
 }
 
-/** Tinted action bar for the bottom of a modal body: secondary on the left of the primary, right-aligned. */
+/** Action row at the bottom of a modal body: plain, no tint, right-aligned. Add `sm:mr-auto` to a button to pin it to the far left. */
 function ModalFooter({ className, children }) {
   return (
     <div
       className={clsx(
-        '-mx-6 -mb-6 mt-6 flex flex-col-reverse gap-3 bg-canvas px-6 py-4 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto',
+        'mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto',
         className
       )}
     >

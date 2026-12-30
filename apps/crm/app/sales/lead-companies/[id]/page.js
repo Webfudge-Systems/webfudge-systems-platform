@@ -2500,8 +2500,9 @@ export default function LeadCompanyDetailPage() {
               <Modal.Footer>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   rounded="pill"
+                  className="bg-rose-soft text-rose-ink hover:bg-rose-soft hover:text-rose-ink sm:mr-auto"
                   disabled={converting}
                   onClick={() => { setConvertModalOpen(false); setConvertError(''); }}
                 >
