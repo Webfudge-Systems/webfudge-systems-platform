@@ -33,7 +33,7 @@ export function SegmentedControl({ options = [], value, onChange, size = 'md', c
             className={clsx(
               'relative inline-flex items-center gap-1.5 rounded-pill font-medium transition-colors',
               size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm',
-              active ? clsx('text-white', !pill.ready && 'bg-accent') : 'text-ink-2 hover:text-ink'
+              active ? clsx('text-white', !pill.ready && pillClassName) : 'text-ink-2 hover:text-ink'
             )}
           >
             {opt.label}
