@@ -49,7 +49,7 @@ function Contact({ row, busy, canWrite, onFind }) {
   if (row.canFindContact && canWrite) return <Button size="sm" variant="secondary" onClick={() => onFind(row)}>Find contact</Button>;
   if (row.status === 'no_contact') return <span className="text-sm text-ink-2">No contact found</span>;
   if (!row.website && row.status === 'found') return <span className="text-sm text-ink-2">No website</span>;
-  return <span className="text-sm text-ink-3">—</span>;
+  return <span className="text-sm text-ink-2">No contact found</span>;
 }
 
 function FindLeads() {
@@ -235,7 +235,7 @@ function FindLeads() {
           width: '48px',
           // Only companies with a phone number or a confirmed email can be added.
           render: (_, r) =>
-            r.canAdd ? <Checkbox aria-label={`Select ${r.name}`} checked={picked.includes(r.id)} disabled={picked.length >= 25 && !picked.includes(r.id)} onChange={(on) => toggle(r.id, on)} /> : null,
+            r.canAdd ? <Checkbox aria-label={`Select ${r.name}`} checked={picked.includes(r.id)} disabled={picked.length >= 25 && !picked.includes(r.id)} onChange={(on) => toggle(r.id, on)} /> : <Checkbox aria-label={`${r.name} cannot be added`} checked={false} disabled />,
         }]
       : []),
     {
@@ -250,7 +250,7 @@ function FindLeads() {
       ),
     },
     ...(list.some((r) => r.phone) ? [{ key: 'phone', label: 'Phone', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.phone || '—'}</span> }] : []),
-    { key: 'city', label: 'Location', render: (_, r) => <span className="text-sm">{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span> },
+    { key: 'city', label: 'Location', width: '180px', render: (_, r) => <span className="whitespace-nowrap text-sm">{[r.city, r.state].filter(Boolean).join(', ') || '—'}</span> },
     ...(hasSizes ? [{ key: 'employees', label: 'Employees', render: (_, r) => <span className="whitespace-nowrap text-sm">{r.employees || '—'}</span> }] : []),
     ...(hasYears ? [{ key: 'foundedYear', label: 'Founded', render: (_, r) => <span className="text-sm tabular-nums">{r.foundedYear || '—'}</span> }] : []),
     ...(hasFunding ? [{ key: 'totalFunding', label: 'Total raised', render: (_, r) => <span className="whitespace-nowrap text-sm tabular-nums">{r.totalFunding ? usd(r.totalFunding) : '—'}</span> }] : []),
@@ -338,9 +338,9 @@ function FindLeads() {
 
       {notice ? <InlineNotice tone={notice.tone}>{notice.text}</InlineNotice> : null}
 
-      <Card padding={false} className="overflow-hidden">
+      <Card padding={false} className="overflow-hidden rounded-card shadow-card">
         <div className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <h2 className="text-base font-semibold text-ink">{busy === 'search' ? 'Searching companies' : result ? `${PLURAL(list.length, 'company', 'companies')}: ${result.label}` : 'Saved companies'}</h2>
+          <h2 className="text-base font-semibold text-ink">{busy === 'search' ? 'Searching companies' : result ? `${PLURAL(list.length, 'company', 'companies')}: ${result.label}` : `Saved companies${paging.total ? ` (${paging.total})` : ''}`}</h2>
           <div className="flex items-center gap-2">
             {result ? <Button size="sm" variant="ghost" loading={busy === 'saved'} disabled={Boolean(busy)} onClick={() => showSaved()}>Show saved companies</Button> : null}
             {picked.length ? <Button size="sm" variant="secondary" loading={adding} disabled={waiting} onClick={addPicked}>{`Add ${picked.length} to CRM`}</Button> : null}
@@ -349,7 +349,7 @@ function FindLeads() {
         {waiting ? (
           <TableSkeleton label={busy === 'search' ? 'Searching companies' : 'Loading companies'} />
         ) : list.length ? (
-          <Table columns={columns} data={list} keyField="id" />
+          <Table columns={columns} data={list} keyField="id" variant="modern" />
         ) : (
           <EmptyState title={result ? 'No companies matched. Try a wider area or a simpler business type.' : 'Companies you find are saved here for 90 days.'} />
         )}
