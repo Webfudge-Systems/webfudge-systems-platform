@@ -83,7 +83,7 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     const pk = await resolveEntityPkForRouteParam(strapi, UID, ctx.params.id);
     if (pk == null) return ctx.notFound();
     const entry = await strapi.entityService.findOne(UID, pk, {
-      populate: sanitizePopulate(ctx.query?.populate),
+      populate: [...new Set([...sanitizePopulate(ctx.query?.populate), 'organization'])],
     });
     if (!entry) return ctx.notFound();
     if (orgIdFromRelation(entry.organization) !== ctx.state.orgId) {

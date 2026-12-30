@@ -170,7 +170,7 @@ export default function NewClientAccountPage() {
       try {
         setPrefillLoading(true);
         const res = await leadCompanyService.getOne(fromLeadId, {
-          populate: ['contacts', 'assignedTo'],
+          populate: ['contacts', 'assignedTo', 'organization'],
         });
         const lead = res?.data ?? res;
         if (cancelled || !lead) return;

@@ -270,6 +270,8 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
 
     const { id } = ctx.params;
     const pop = sanitizePopulate(ctx.query?.populate);
+    // The org check below needs the organization relation, whatever the caller asked to populate.
+    if (!pop.includes('organization')) pop.push('organization');
     let entry = await strapi.entityService.findOne(UID, id, {
       populate: pop,
     });
