@@ -12,7 +12,7 @@ import { Search, Plus, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'l
  *
  * Variants:
  * - glass | modern | default — toolbar + tabs (list pages)
- * - pill — white pill-shaped track, evenly spaced tabs; active = solid orange pill, inactive = text only (detail pages)
+ * - pill — white pill-shaped track, evenly spaced tabs; active = solid black pill, inactive = text only (detail pages)
  */
 export function TabsWithActions({
   tabs = [],
@@ -59,6 +59,9 @@ export function TabsWithActions({
   /** Rendered right after the tabs, left of search/actions. View switchers go here, as a `ViewToggleGroup`; works without tabs too. */
   afterTabs = null,
 
+  /** Labelled controls for the right side (a select, a checkbox, the page's main button). Wraps under the tabs when there is no room. */
+  actions = null,
+
   /** When false, only the action toolbar (search, add, filter, etc.) is rendered — no tab buttons. */
   showTabs = true,
 
@@ -98,7 +101,7 @@ export function TabsWithActions({
     default: 'flex items-center justify-between gap-3 bg-transparent border-b border-line pb-3',
   }
 
-  /** Light pill track — same as CRM/PM detail pages (white bar, orange active tab). */
+  /** Light pill track — same as CRM/PM detail pages (white bar, black active tab). */
   const lightPillTrackShell =
     'flex min-h-[48px] items-center gap-1 overflow-x-auto rounded-full bg-white px-1.5 py-1.5 shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
   const lightPillTrackStretchClass = `${lightPillTrackShell} min-w-0 flex-1`
@@ -155,6 +158,7 @@ export function TabsWithActions({
         key={tabId}
         type="button"
         data-active={activeTab === tabId}
+        aria-current={activeTab === tabId ? 'true' : undefined}
         onClick={() => handleTabClick(tabId)}
         className={tabButtonClass(tabId)}
       >
@@ -175,7 +179,7 @@ export function TabsWithActions({
         'relative',
         isPill
           ? pillTrackClass
-          : 'flex min-w-0 flex-1 items-center gap-2 overflow-x-auto'
+          : clsx('flex min-w-0 items-center gap-2 overflow-x-auto', actions ? 'max-w-full flex-auto' : 'flex-1')
       )}
     >
       <SlidingPill pill={pill} className="bg-ink" />
@@ -339,12 +343,14 @@ export function TabsWithActions({
       className={clsx(
         containerClasses[variant] || containerClasses.glass,
         toolbarOnly && 'ml-auto w-fit max-w-full',
+        actions && 'flex-wrap',
         className
       )}
       {...props}
     >
       {showTabNav ? tabRow : null}
-      {rightPanel}
+      {hasRightPanel || !actions ? rightPanel : null}
+      {actions ? <div className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-3">{actions}</div> : null}
     </div>
   )
 }

@@ -16,7 +16,7 @@ export default function ConversationList({ items, loading, activeId, onSelect, f
           <h2 className="text-base font-semibold">Conversations</h2>
           <span className={`text-[11px] ${status === 'live' ? 'text-sage-ink' : 'text-sand-ink'}`} role="status">{status === 'live' ? '● Live' : '● Reconnecting…'}</span>
         </div>
-        <SegmentedControl aria-label="Scope" size="sm" className="w-full justify-between [&>button]:flex-1 [&>button]:justify-center" value={filters.scope} onChange={(scope) => setFilters({ ...filters, scope })}
+        <SegmentedControl aria-label="Scope" className="w-full justify-between [&>button]:flex-1 [&>button]:justify-center" value={filters.scope} onChange={(scope) => setFilters({ ...filters, scope })}
           options={SCOPES.map(([value, label]) => ({ value, label, count: counts?.[value]?.unread || null }))} />
         <label className="relative block">
           <span className="sr-only">Search conversations</span>

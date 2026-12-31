@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { Button, Card, Select, ListSkeleton } from '@webfudge/ui';
+import { Button, Card, Select, ListSkeleton, TabsWithActions } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import customFieldService, { CUSTOM_FIELD_ENTITIES, CUSTOM_FIELD_TYPES } from '../../../lib/api/customFieldService';
 import { canManageCRM } from '../../../lib/rbac';
@@ -135,28 +135,17 @@ export default function CustomFieldsSettingsPage() {
       ) : null}
       {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Record type">
-        {CUSTOM_FIELD_ENTITIES.map((e) => {
-          const count = fields.filter((f) => f.entity === e.value).length;
-          return (
-            <button
-              key={e.value}
-              type="button"
-              role="tab"
-              aria-selected={e.value === entity}
-              onClick={() => {
-                setEntity(e.value);
-                setEditingId(null);
-              }}
-              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                e.value === entity ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink-2 hover:border-accent-soft'
-              }`}
-            >
-              {e.label} <span className="opacity-75">({count})</span>
-            </button>
-          );
-        })}
-      </div>
+      <TabsWithActions
+        variant="pill"
+        pillTrack="hug"
+        aria-label="Record type"
+        tabs={CUSTOM_FIELD_ENTITIES.map((e) => ({ key: e.value, label: e.label, badge: fields.filter((f) => f.entity === e.value).length }))}
+        activeTab={entity}
+        onTabChange={(value) => {
+          setEntity(value);
+          setEditingId(null);
+        }}
+      />
 
       {canEdit ? (
         <Card className="border border-line p-5">

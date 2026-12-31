@@ -116,11 +116,9 @@ export default function ReportTab({ isApprover }) {
             ]}
           />
           <SegmentedControl
-            size="sm"
             aria-label="Group by"
             value={groupBy}
             onChange={setGroupBy}
-            pillClassName="bg-ink"
             className="sm:ml-2"
             options={(isApprover ? ['client', 'project', 'person'] : ['client', 'project']).map((v) => ({ value: v, label: `By ${LABEL[v].toLowerCase()}` }))}
           />

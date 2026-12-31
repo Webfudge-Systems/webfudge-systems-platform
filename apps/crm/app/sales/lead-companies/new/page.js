@@ -480,6 +480,7 @@ export default function AddLeadCompanyPage() {
           <div className="flex justify-end">
             <SegmentedControl
               aria-label="Form detail"
+              className="bg-white shadow-card"
               value={mode}
               onChange={changeMode}
               options={[

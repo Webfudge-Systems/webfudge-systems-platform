@@ -319,7 +319,6 @@ export default function PmInboxThreadsTab() {
               </Button>
             </div>
             <SegmentedControl
-              size="sm"
               aria-label="Thread type"
               value={kind}
               onChange={setKind}

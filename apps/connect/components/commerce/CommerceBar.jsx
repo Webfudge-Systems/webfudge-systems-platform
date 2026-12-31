@@ -1,11 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Button, Input } from '@webfudge/ui'
+import { Button, Input, SegmentedControl } from '@webfudge/ui'
 import { ShoppingBag } from 'lucide-react'
 import * as api from '../../lib/commerceApi'
 
-const btn = 'rounded-ctl px-2.5 py-1 text-xs font-medium'
 
 /** Inbox thread actions for WhatsApp chats (C16): send products, build a cart, send the summary, request UPI payment. */
 export default function CommerceBar({ conv, refreshKey }) {
@@ -37,11 +36,16 @@ export default function CommerceBar({ conv, refreshKey }) {
       <Button onClick={() => setOpen(!open)} aria-expanded={open} variant="secondary" rounded="pill" size="sm"><ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />Products &amp; payment</Button>
       {open ? (
         <div className="mt-1.5 space-y-2 rounded-ctl border border-line p-3 text-xs">
-          <div className="flex gap-1" role="tablist" aria-label="Products and payment">
-            {[['products', 'Send products'], ['cart', 'Build cart'], ['orders', `Orders (${orders.length})`]].map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`${btn} ${tab === k ? 'bg-sage text-sage-ink' : 'text-ink-2 hover:bg-canvas'}`}>{l}</button>
-            ))}
-          </div>
+          <SegmentedControl
+            aria-label="Products and payment"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'products', label: 'Send products' },
+              { value: 'cart', label: 'Build cart' },
+              { value: 'orders', label: 'Orders', count: orders.length },
+            ]}
+          />
           {err ? <p role="alert" className="rounded bg-rose-soft px-2 py-1 text-rose-ink">{err}</p> : null}
           {note ? <p role="status" className="rounded bg-sage px-2 py-1 text-sage-ink">{note}</p> : null}
 

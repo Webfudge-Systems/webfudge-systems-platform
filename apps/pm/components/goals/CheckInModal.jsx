@@ -75,9 +75,7 @@ export default function CheckInModal({ kr, onClose, onSaved }) {
             <div>
               <p className="mb-1.5 text-xs font-medium text-ink-2">How does it look?</p>
               <SegmentedControl
-                size="sm"
                 aria-label="How does it look?"
-                pillClassName="bg-ink"
                 value={confidence}
                 onChange={setConfidence}
                 options={Object.entries(HEALTH).map(([v, h]) => ({ value: v, label: h.label }))}

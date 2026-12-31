@@ -13,6 +13,7 @@ import {
   Modal,
   FormSectionCard,
   Spinner,
+  SegmentedControl,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
 import proposalService from '../../../../lib/api/proposalService';
@@ -1032,32 +1033,15 @@ export default function NewProposalPage() {
         {/* Builder vs upload toggle */}
         <div className="rounded-2xl border border-line/80 bg-white p-4 shadow-sm">
           <p className="text-sm font-medium text-ink-2 mb-3">How would you like to add this proposal?</p>
-          <div className="inline-flex rounded-xl border border-line bg-white p-1 shadow-sm">
-            <button
-              type="button"
-              onClick={() => switchCreationMode('builder')}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
-                creationMode === 'builder'
-                  ? 'bg-accent text-white shadow-card'
-                  : 'text-ink-2 hover:bg-canvas'
-              }`}
-            >
-              <Hammer className="w-4 h-4" />
-              Build proposal
-            </button>
-            <button
-              type="button"
-              onClick={() => switchCreationMode('upload')}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
-                creationMode === 'upload'
-                  ? 'bg-accent text-white shadow-card'
-                  : 'text-ink-2 hover:bg-canvas'
-              }`}
-            >
-              <Upload className="w-4 h-4" />
-              Upload PDF
-            </button>
-          </div>
+          <SegmentedControl
+            aria-label="How to add this proposal"
+            value={creationMode}
+            onChange={switchCreationMode}
+            options={[
+              { value: 'builder', label: <><Hammer className="h-4 w-4" aria-hidden />Build proposal</> },
+              { value: 'upload', label: <><Upload className="h-4 w-4" aria-hidden />Upload PDF</> },
+            ]}
+          />
         </div>
 
         {/* Validation error banner */}

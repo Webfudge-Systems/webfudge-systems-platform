@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { SegmentedControl } from '@webfudge/ui'
 import { Check, Minus, Plus, ShieldCheck } from 'lucide-react'
 import { Alert, Button, Modal, Spinner } from './console'
 import { api, APP_META, formatDate, formatINR, SUPPORT_EMAIL } from '../../lib/saas'
@@ -104,16 +105,16 @@ export default function PlanModal({ open, onClose, orgId, app, plans, subscripti
 
   return (
     <Modal open={open} onClose={onClose} title={`Choose a plan for ${name}`} wide>
-      <div role="group" aria-label="Billing period" className="mb-5 inline-flex rounded-full bg-canvas p-1">
-        {[
-          ['monthly', 'Monthly'],
-          ['annual', 'Yearly · save 15%'],
-        ].map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={cycle === value} onClick={() => setCycle(value)} className={`min-h-[40px] rounded-full px-4 text-sm font-semibold ${cycle === value ? 'bg-accent text-white' : 'text-ink'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="Billing period"
+        className="mb-5"
+        value={cycle}
+        onChange={setCycle}
+        options={[
+          { value: 'monthly', label: 'Monthly' },
+          { value: 'annual', label: 'Yearly · save 15%' },
+        ]}
+      />
 
       <div role="radiogroup" aria-label="Plan" className="grid gap-3 sm:grid-cols-3">
         {paidPlans.map((p) => {

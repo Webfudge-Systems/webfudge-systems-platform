@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus, Target } from 'lucide-react'
-import { Button, Card, Checkbox, EmptyState, InlineNotice, SegmentedControl, Select, TableSkeleton } from '@webfudge/ui'
+import { Button, Card, Checkbox, EmptyState, InlineNotice, Select, TableSkeleton, TabsWithActions } from '@webfudge/ui'
 import PMPageHeader from '../../components/PMPageHeader'
 import CheckInModal from '../../components/goals/CheckInModal'
 import DeleteModal from '../../components/DeleteModal'
@@ -127,33 +127,28 @@ export default function GoalsPage() {
       <PMPageHeader title="Goals" subtitle="What the team is aiming for, and how close you are" showBack={false} hideBreadcrumb />
 
       {none ? null : (
-        <Card className="rounded-card !p-3 shadow-card">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <div className="max-w-full overflow-x-auto">
-              <SegmentedControl
-                size="sm"
-                aria-label="Objective status"
-                value={status}
-                onChange={setStatus}
-                pillClassName="bg-ink"
-                className="whitespace-nowrap"
-                options={STATUSES.map((s) => ({ ...s, count: rows ? inPeriod.filter((r) => r.status === s.value).length : undefined }))}
-              />
-            </div>
-            {periods.length ? (
-              <Select
-                aria-label="Period"
-                containerClassName="w-40"
-                value={period}
-                onChange={setPeriod}
-                placeholder="All periods"
-                options={periods.map((p) => ({ value: p, label: p }))}
-              />
-            ) : null}
-            <Checkbox label="Only mine" checked={mine} onChange={setMine} />
-            <div className="sm:ml-auto">{newButton}</div>
-          </div>
-        </Card>
+        <TabsWithActions
+          aria-label="Objective status"
+          activeTab={status}
+          onTabChange={setStatus}
+          tabs={STATUSES.map((s) => ({ key: s.value, label: s.label, badge: rows ? inPeriod.filter((r) => r.status === s.value).length : undefined }))}
+          actions={
+            <>
+              {periods.length ? (
+                <Select
+                  aria-label="Period"
+                  containerClassName="w-40"
+                  value={period}
+                  onChange={setPeriod}
+                  placeholder="All periods"
+                  options={periods.map((p) => ({ value: p, label: p }))}
+                />
+              ) : null}
+              <Checkbox label="Only mine" checked={mine} onChange={setMine} />
+              {newButton}
+            </>
+          }
+        />
       )}
 
       <LoadError message={error} onRetry={load} />

@@ -1944,7 +1944,7 @@ export default function LeadCompanyDetailPage() {
                 <SegmentedControl
                   aria-label="Communication"
                   className="bg-white p-1.5 shadow-card"
-                  pillClassName="bg-ink"
+                  size="md"
                   value={commTab}
                   onChange={setCommTab}
                   options={[

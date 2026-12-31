@@ -24,7 +24,9 @@ Pair this with `fudge-minimal-ui` (design tokens and look). This skill is about 
 | KPI tiles | `KPICard` (give it `onClick` when it opens something) |
 | Cards and sections | `Card`, `FormSectionCard` |
 | Lists and data | `Table` (variant `modernEmbedded`), `Pagination`, `FilterBar`, `TableColumnPicker`, `TableSortDropdown` |
-| Tabs and view switches | `TabsWithActions` (variant `pill`), `Tabs`, `SegmentedControl`, `ViewToggleGroup` |
+| Page tabs: change what the page shows, or split its main list by status | `TabsWithActions` (large, black; `variant="pill"` on detail pages, plus `pillTrack="hug"` for a few tabs; page controls go in `actions`) |
+| Small filter or option: narrows or adjusts what is there, beside other controls, in a card or form | `SegmentedControl` (small, black; keep the defaults) |
+| Layout switch: same data shown another way | `ViewToggleGroup` in `afterTabs` (icons, orange). Orange is only for this, time scale (Month/Week/Day) and main buttons |
 | Buttons | `Button` (variants primary, secondary, outline, ghost, muted, danger; `rounded="pill"`; `as="a"` for links) |
 | Fields | `Input`, `Textarea`, `SelectField`/`Select`, `Checkbox` (`Input` wraps in a div: use `containerClassName` for width) |
 | Status and labels | `Badge`, `WorkflowStatusBadge`, `ProgressBar`, `Avatar` |

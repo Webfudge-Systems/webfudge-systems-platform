@@ -187,8 +187,6 @@ export default function WorkspaceCalendarPage() {
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
               aria-label="Show on the calendar"
-              size="sm"
-              pillClassName="bg-ink"
               value={filter}
               onChange={setFilter}
               options={FILTERS.map((f) => ({ value: f.id, label: f.label, count: f.id === 'all' ? undefined : counts[f.id] ?? 0 }))}

@@ -261,24 +261,14 @@ export default function PipelinePage() {
       />
 
       {pipelines.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Pipelines">
-          {pipelines.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="tab"
-              aria-selected={p.id === pipelineId}
-              onClick={() => selectPipeline(p.id)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                p.id === pipelineId
-                  ? 'border-accent bg-accent text-white shadow-sm'
-                  : 'border-line bg-white text-ink-2 hover:border-accent-soft hover:text-accent'
-              }`}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
+        <TabsWithActions
+          variant="pill"
+          pillTrack="hug"
+          aria-label="Pipelines"
+          tabs={pipelines.map((p) => ({ key: p.id, label: p.name }))}
+          activeTab={pipelineId}
+          onTabChange={selectPipeline}
+        />
       ) : null}
 
       {moveError ? (
