@@ -109,6 +109,7 @@ export {
   ChatMessageAttachments,
   ChatMessageText,
   MentionComposer,
+  ThreadsInbox,
   UnifiedWorkspaceCalendar,
   calendarToolbarCss,
   // Cross-app shared components

@@ -132,6 +132,7 @@ export { EntityActivityPanel } from './EntityActivityPanel';
 export { EntityFilesPanel } from './EntityFilesPanel';
 export { ChatMessageAttachments } from './ChatMessageAttachments';
 export { ChatMessageText } from './ChatMessageText';
+export { ThreadsInbox } from './ThreadsInbox';
 export { MentionComposer } from './MentionComposer';
 
 // Workspace calendar (CRM + PM — meetings, tasks, project timelines)

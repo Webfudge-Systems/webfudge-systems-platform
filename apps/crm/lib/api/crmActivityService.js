@@ -42,16 +42,6 @@ export async function fetchCrmActivityFeed(opts = {}) {
 }
 
 /**
- * Fetch all comment-type activities org-wide for the Threads page.
- * Uses the feed endpoint with type=comment, fetching up to `limit` items.
- * @param {{ limit?: number, start?: number }} opts
- * @returns {Promise<{ data: object[], total: number, start: number, limit: number }>}
- */
-export async function fetchGlobalCommentsFeed({ limit = 100, start = 0 } = {}) {
-  return fetchGlobalActivityFeed({ limit, start, type: 'comment' });
-}
-
-/**
  * @param {{ contactId?: string|number, leadCompanyId?: string|number, dealId?: string|number, clientAccountId?: string|number, projectId?: string|number, limit?: number }} opts
  * @returns {Promise<{ data: object[], total: number }>}
  */
@@ -330,7 +320,6 @@ export default {
   CRM_SUBJECT_TYPES,
   fetchGlobalActivityFeed,
   fetchCrmActivityFeed,
-  fetchGlobalCommentsFeed,
   fetchActivityTimeline,
   fetchMeetingTimeline,
   fetchLeadCompanyComments,

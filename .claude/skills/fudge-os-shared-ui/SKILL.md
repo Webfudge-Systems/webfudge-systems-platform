@@ -34,6 +34,7 @@ Pair this with `fudge-minimal-ui` (design tokens and look). This skill is about 
 | Dialogs | `Modal` |
 | Empty and notices | `EmptyState` (one sentence, one button), `InlineNotice` |
 | Detail pages | `EntityDetailLayout`, `EntityActivityPanel`, `EntityFilesPanel` |
+| Team chat about records | `ThreadsInbox` (list, chat, details). Used by Grow Threads and Work Inbox; give it the app's record kinds |
 | Gating | `PlanGate`, `SaasAccessGate`, `AccessDeniedPanel` |
 
 Check `packages/ui/components/index.js` for anything newer before assuming a component is missing.
