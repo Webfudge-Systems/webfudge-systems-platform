@@ -15,7 +15,7 @@ const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
 const card = 'rounded-card border border-line bg-white p-4 shadow-card sm:p-5';
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50';
 
-export const MARGIN_STATUS = {
+const MARGIN_STATUS = {
   ok: { label: 'On target', cls: 'bg-sage text-sage-ink ring-accent', bar: 'bg-emerald-500' },
   near: { label: 'Close to target', cls: 'bg-sand-soft text-sand-ink ring-amber-200', bar: 'bg-amber-500' },
   below: { label: 'Below target', cls: 'bg-rose-soft text-rose-ink ring-red-200', bar: 'bg-red-500' },

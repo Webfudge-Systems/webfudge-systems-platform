@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { Button, Card, EmptyState, InlineNotice, SegmentedControl, Select, TableSkeleton } from '@webfudge/ui'
 import PMPageHeader from '../../components/PMPageHeader'
+import WeekNav from '../../components/WeekNav'
 import PlannerGrid from '../../components/capacity/PlannerGrid'
 import NeedsPlanning from '../../components/capacity/NeedsPlanning'
 import { AddTaskModal, PersonModal, TaskPlanModal } from '../../components/capacity/CapacityModals'
-import { addDays, dayLabel, dueDayInWeek, mondayOf, weekName } from '../../components/capacity/capacityUtils'
+import { dayLabel, dueDayInWeek, mondayOf, weekName } from '../../components/capacity/capacityUtils'
 import strapiClient from '../../lib/strapiClient'
 
 const isOver = (row) => row.cells.some((c) => c.state === 'over')
@@ -125,7 +126,6 @@ export default function CapacityPage() {
     [rows]
   )
   const tray = undated.length + unestimated.length > 0
-  const atThisWeek = weekStart === mondayOf()
 
   return (
     <div className="space-y-4 p-4 md:p-6">
@@ -138,34 +138,7 @@ export default function CapacityPage() {
 
       <Card className="rounded-card !p-3 shadow-card">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="!h-9 !w-9 !p-0"
-              onClick={() => setWeekStart((w) => addDays(w, -7))}
-              aria-label="Previous week"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="!h-9 !w-9 !p-0"
-              onClick={() => setWeekStart((w) => addDays(w, 7))}
-              aria-label="Next week"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-            <span className="ml-1 whitespace-nowrap text-sm font-semibold tabular-nums text-ink">
-              {dayLabel(weekStart)} – {dayLabel(addDays(weekStart, weeks * 7 - 1), { day: 'numeric', month: 'short', year: 'numeric' })}
-            </span>
-            {!atThisWeek ? (
-              <Button variant="muted" size="sm" rounded="pill" className="ml-2" onClick={() => setWeekStart(mondayOf())}>
-                This week
-              </Button>
-            ) : null}
-          </div>
+          <WeekNav weekStart={weekStart} weeks={weeks} onChange={setWeekStart} />
           {manager ? (
             <SegmentedControl
               size="sm"
@@ -252,7 +225,7 @@ export default function CapacityPage() {
           <TableSkeleton card rows={5} columns={weeks + 1} label="Loading capacity" />
         )
       ) : (
-        <div className={tray ? 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start' : ''}>
+        <div className={tray ? 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start' : ''}>
           <PlannerGrid
             rows={visible}
             weekStarts={plan.weekStarts}
