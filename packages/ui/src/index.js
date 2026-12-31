@@ -142,6 +142,7 @@ export {
   FudgeAssistant,
   FudgeAssistantPage,
   HomeModeToggle,
+  HomeViewSwitcher,
   useHomeMode,
   useAssistantUsage,
   ASSISTANT_NAME,

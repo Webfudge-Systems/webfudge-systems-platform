@@ -26,7 +26,8 @@ Pair this with `fudge-minimal-ui` (design tokens and look). This skill is about 
 | Lists and data | `Table` (variant `modernEmbedded`), `Pagination`, `FilterBar`, `TableColumnPicker`, `TableSortDropdown` |
 | Page tabs: change what the page shows, or split its main list by status | `TabsWithActions` (large, black; `variant="pill"` on detail pages, plus `pillTrack="hug"` for a few tabs; page controls go in `actions`) |
 | Small filter or option: narrows or adjusts what is there, beside other controls, in a card or form | `SegmentedControl` (small, black; keep the defaults) |
-| Layout switch: same data shown another way | `ViewToggleGroup` in `afterTabs` (icons, orange). Orange is only for this, time scale (Month/Week/Day) and main buttons |
+| Layout switch: same data shown another way | `ViewToggleGroup` in `afterTabs` (icons, orange). Orange is only for this, the home switch, time scale (Month/Week/Day) and main buttons |
+| Home switch: swaps the whole dashboard, in the home page header (Personal / Sales / Manager / AI, Dashboard / AI) | `HomeViewSwitcher`, or `HomeModeToggle` for just Dashboard / AI (orange, medium) |
 | Buttons | `Button` (variants primary, secondary, outline, ghost, muted, danger; `rounded="pill"`; `as="a"` for links) |
 | Fields | `Input`, `Textarea`, `SelectField`/`Select`, `Checkbox` (`Input` wraps in a div: use `containerClassName` for width) |
 | Status and labels | `Badge`, `WorkflowStatusBadge`, `ProgressBar`, `Avatar` |
