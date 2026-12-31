@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { clsx } from 'clsx'
+import { HomeViewSwitcher } from './HomeViewSwitcher'
 import { useAssistantUsage } from './presence'
 
 const KEY = 'fudge.home.mode'
@@ -28,30 +28,16 @@ export function useHomeMode() {
   return { mode: enabled ? mode : 'dashboard', setMode, available: enabled }
 }
 
+const HOME_MODES = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'ai', label: 'AI' },
+]
+
 /**
- * The Dashboard | AI switch for home headers, styled like the CRM view switcher. Renders nothing
- * when the assistant is not available (Internal, AI off).
+ * The Dashboard | AI switch for home headers. Renders nothing when the assistant is not available
+ * (Internal, AI off).
  */
-export function HomeModeToggle({ mode, onChange, available = true, className = '' }) {
+export function HomeModeToggle({ mode, onChange, available = true, className }) {
   if (!available) return null
-  const items = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'ai', label: 'AI' },
-  ]
-  return (
-    <div role="tablist" aria-label="Home view" className={clsx('inline-flex shrink-0 flex-nowrap items-center gap-0.5 rounded-pill border border-line bg-canvas p-1', className)}>
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={mode === item.id}
-          onClick={() => onChange(item.id)}
-          className={clsx('whitespace-nowrap rounded-pill px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200', mode === item.id ? 'bg-accent text-white' : 'text-ink-2 hover:bg-white hover:text-ink')}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
-  )
+  return <HomeViewSwitcher aria-label="Home view" views={HOME_MODES} activeId={mode} onChange={onChange} className={className} />
 }

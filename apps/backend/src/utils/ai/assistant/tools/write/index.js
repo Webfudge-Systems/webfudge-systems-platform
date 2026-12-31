@@ -20,6 +20,10 @@ const factories = [
   require('./work-create-task'),
   require('./invoice-create-draft'),
   require('./people-request-leave'),
+  ...require('./grow-records'),
+  ...require('./grow-automations'),
+  ...require('./work-records'),
+  ...require('./connect-chat'),
 ];
 
 const defs = new WeakMap();
@@ -33,10 +37,10 @@ function registerWriteActions(runner, strapi) {
     runner.define({
       key: tool.action,
       label: tool.label,
-      outbound: false, // nothing is ever sent to a customer
+      outbound: Boolean(tool.outbound), // true = the customer gets a message (chat replies)
       requiresApproval: true, // but a human confirms before it executes
       permission: (actor, input) => tool.canWrite(actor, input, actor.orgId),
-      describe: (input) => tool.label.replace(/^create/, 'Create') + (input?.name || input?.companyName || input?.billToName ? ` "${input.name || input.companyName || input.billToName}"` : ''),
+      describe: (input) => tool.label.replace(/^./, (c) => c.toUpperCase()) + (input?.name || input?.companyName || input?.billToName ? ` "${input.name || input.companyName || input.billToName}"` : ''),
       async execute(rawInput, { actor, orgId, record }) {
         const exp = record?.aiMeta?.expiresAt ? Date.parse(record.aiMeta.expiresAt) : null;
         if (exp && exp < Date.now()) throw new AiError('This suggestion expired before it was confirmed. Ask again to get a fresh one.', { code: 'AI_PROPOSAL_EXPIRED', status: 410 });
@@ -45,7 +49,7 @@ function registerWriteActions(runner, strapi) {
         const userId = record?.actorId ?? actor?.id;
         return tool.execute(input, { orgId, userId, actor: { ...actor, id: userId }, record });
       },
-      undo: (undoData, ctx) => tool.undo(undoData, ctx),
+      undo: tool.undo ? (undoData, ctx) => tool.undo(undoData, ctx) : undefined, // a sent message cannot be taken back
     });
   }
 }

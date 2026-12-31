@@ -17,7 +17,7 @@ const { ACTIVITY_UID } = require('../crm-activity-log');
 
 const ACTION_UID = 'api::ai.ai-action';
 const LEAD_UID = 'api::lead-company.lead-company';
-const KEY_APP = { grow: 'crm', work: 'pm', connect: 'connect', invoice: 'invoice' };
+const KEY_APP = { grow: 'crm', work: 'pm', connect: 'connect', invoice: 'invoice', people: 'people' };
 
 const relId = (v) => (v && typeof v === 'object' ? v.id ?? null : v ?? null);
 const toDate = (v) => (v ? new Date(v) : v);

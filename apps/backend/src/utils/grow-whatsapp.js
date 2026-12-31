@@ -21,7 +21,13 @@ const personName = (c) => [c?.firstName, c?.lastName].filter((x) => x && x !== '
 const PAGE = 50;
 
 /** Lead / contact / deal of this org (404 for another org's id) -> the contacts whose chats belong to it and the number to use. */
-async function resolve(orgId, { leadCompanyId, contactId, dealId }) {
+async function resolve(orgId, { leadCompanyId, contactId, dealId, phone: rawPhone }) {
+  if (rawPhone) { // a workflow can name a number instead of a record
+    const number = normalizePhone(rawPhone);
+    if (!number) throw fail(400, `Not a phone number: ${String(rawPhone).slice(0, 40)}`, 'BAD_PHONE');
+    const { contact } = await I.matchOrCreateContact({ orgId, channelType: 'whatsapp', externalContactId: number, profileName: number });
+    return { lead: null, deal: null, contacts: [contact], phone: number, label: personName(contact) || number };
+  }
   let lead = null;
   let deal = null;
   let contacts = [];
@@ -146,8 +152,10 @@ function cleanMedia(m) {
 /**
  * Reply from the record. Free-form text / attachment only inside the 24h window (C5 answers 422 otherwise),
  * a template any time. Opted-out contacts are refused by C20 (403). Someone else's claimed chat is 409 (C6).
+ * `automated` (workflows, P6): the chat is not claimed, the message is marked as sent by the system, and `templateId`
+ * is used on its own when the 24h window is closed.
  */
-async function send({ orgId, userId, role, target, type = 'text', body, template, media }) {
+async function send({ orgId, userId, role, target, type = 'text', body, template, media, automated = null, templateId = null }) {
   const access = await connectAccess(orgId);
   if (access === 'none') throw fail(409, 'Your organization has not added Fudge Connect yet', 'NO_CONNECT');
   if (access === 'locked' || access === 'read_only') throw fail(402, 'Fudge Connect is locked or read-only until you choose a plan', 'CONNECT_LOCKED');
@@ -159,6 +167,12 @@ async function send({ orgId, userId, role, target, type = 'text', body, template
     : kind === 'media' ? { type: 'media', media: cleanMedia(media), body: body ? String(body) : undefined }
       : { type: 'text', body: String(body ?? '') };
   const conv = await ensureConversation({ orgId, role, userId, resolved, channels });
+  if (automated) {
+    const open = providers.serviceWindow(conv).open;
+    const built = templateId && (!open || !String(body || '').trim()) ? await require('./connect-whatsapp/templates').buildMessage(orgId, templateId, conv) : message;
+    const msg = await I.queueOutboundMessage({ orgId, conversation: conv, userId: null, message: { ...built, sender: 'system', aiMeta: automated } });
+    return { messageId: msg.id, conversationId: conv.id, sentAs: built.type };
+  }
   const claim = await X.claimForReply({ orgId, conversationId: conv.id, userId, role });
   if (!claim.ok) throw fail(409, claim.message, 'CLAIMED', { assignee: claim.assignee });
   if (claim.claimed) conv.assignee = { id: userId };

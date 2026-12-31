@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { ShieldX } from 'lucide-react';
-import { IS_SAAS_PLATFORM, PlanGate, FudgeAssistantPage, useHomeMode } from '@webfudge/ui';
+import { IS_SAAS_PLATFORM, PlanGate, FudgeAssistantPage, HomeViewSwitcher, useHomeMode } from '@webfudge/ui';
 import DealCallListWidget from '../components/dashboard/DealCallListWidget';
 import RevenueForecastWidget from '../components/dashboard/RevenueForecastWidget';
 import CRMPageHeader from '../components/CRMPageHeader';
 import {
-  DashboardViewSwitcher,
   PersonalDashboardView,
   SalesDashboardView,
   ManagerDashboardView,
@@ -52,7 +51,7 @@ export default function DashboardPage() {
   const switcherViews = aiAvailable ? [...availableViews, { id: 'ai', label: 'AI', description: 'Ask Fudge Nexa about your work.' }] : availableViews;
   const viewSwitcher =
     switcherViews.length > 1 ? (
-      <DashboardViewSwitcher
+      <HomeViewSwitcher
         views={switcherViews}
         activeId={aiOn ? 'ai' : activeView}
         onChange={(id) => {

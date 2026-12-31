@@ -9,7 +9,7 @@
  * option id for buttons, branch id / 'else' for condition, 'error' for api_call).
  */
 
-const NODE_TYPES = ['start', 'message', 'buttons', 'question', 'condition', 'api_call', 'assign', 'create_lead_deal', 'delay', 'end'];
+const NODE_TYPES = ['start', 'message', 'buttons', 'question', 'condition', 'api_call', 'assign', 'ai_agent', 'create_lead_deal', 'delay', 'end'];
 const TRIGGER_TYPES = ['keyword', 'first_message', 'ad_click', 'outside_hours'];
 const UNAVAILABLE_TRIGGERS = ['ad_click']; // C17 (click-to-WhatsApp ads) is not built yet
 const VALIDATORS = ['text', 'number', 'phone', 'email', 'choice'];
@@ -291,6 +291,17 @@ async function advance({ graph, state, io, input = null, limits = LIMITS }) {
         await io.assign({ userId: c.userId || null, reason: 'flow' }, st);
         step(node, { event: 'assigned' });
         return end('handoff', 'assigned', node);
+      case 'ai_agent': { // the AI carries the chat from here; a person gets it when the AI cannot run
+        if (c.message) await io.send({ type: 'text', body: render(c.message, st.variables) });
+        const taken = await io.aiTakeOver({ goal: render(c.goal, st.variables) }, st);
+        if (taken?.ok === false) {
+          step(node, { event: 'ai_unavailable', error: String(taken.message || '').slice(0, 200) });
+          await io.assign({ userId: null, reason: 'ai_unavailable' }, st);
+          return end('handoff', 'ai_unavailable', node);
+        }
+        step(node, { event: 'ai_took_over' });
+        return end('handoff', 'ai_agent', node);
+      }
       case 'end':
         if (c.text) await io.send({ type: 'text', body: render(c.text, st.variables) });
         return end('completed', 'finished', node);

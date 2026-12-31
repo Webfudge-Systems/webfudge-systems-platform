@@ -116,7 +116,7 @@ export { FileField } from './FileField';
 export { SaasAccessGate, IS_SAAS_PLATFORM, useSaasApps, useSaasFeatureOffered } from './SaasAccessGate';
 export { PlanGate, UpgradePrompt, PlanLimitNotice, usePlan, usePlanFeature, planErrorDetails, refreshSaasAccess, upgradeHref } from './PlanGate';
 export { AiApprovalQueue } from './AiApprovalQueue';
-export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, useHomeMode, useAssistantUsage, ASSISTANT_NAME, NexaOrb } from './FudgeAssistant';
+export { FudgeAssistant, FudgeAssistantPage, HomeModeToggle, HomeViewSwitcher, useHomeMode, useAssistantUsage, ASSISTANT_NAME, NexaOrb } from './FudgeAssistant';
 export { WorkspaceProfileView } from './WorkspaceProfileView';
 export {
   entityInfoLabelClass,
@@ -132,6 +132,7 @@ export { EntityActivityPanel } from './EntityActivityPanel';
 export { EntityFilesPanel } from './EntityFilesPanel';
 export { ChatMessageAttachments } from './ChatMessageAttachments';
 export { ChatMessageText } from './ChatMessageText';
+export { ThreadsInbox } from './ThreadsInbox';
 export { MentionComposer } from './MentionComposer';
 
 // Workspace calendar (CRM + PM — meetings, tasks, project timelines)
@@ -170,3 +171,7 @@ export { QuickActionsFab } from './QuickActionsFab';
 
 // FUDGE AI ASSISTANT: confirm card for write tools (step 2)
 export { ConfirmCard, createConfirmService } from './FudgeAssistant/ConfirmCard';
+
+// FLOW CANVAS: shared by every flow builder (Grow automations, Connect chatbot flows)
+export { FlowCanvas, FlowStepList, FLOW_STEP_MIME, StepTile, layoutFlow, FLOW_NODE_WIDTH, useHistoryState, FlowBuilderFrame, FlowPanel, FlowField, InsertField, createGraphOps } from './FlowCanvas';
+export { Switch } from './Switch';

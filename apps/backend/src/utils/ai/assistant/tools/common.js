@@ -75,4 +75,13 @@ const RANGE_PROPS = {
   to: { type: 'string', maxLength: 10, description: 'End date YYYY-MM-DD, inclusive.' },
 };
 
-module.exports = { MAX_ROWS, DAY_MS, parseRange, rangeOut, userLabel, clampLimit, tally, topEntries, num, round2, RANGE_PROPS, windows, zoneParts };
+/** A wall-clock date and time ("2027-01-04", "15:30") in the org time zone, as a Date. */
+function zonedTime(date, time, timeZone) {
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const wanted = Date.UTC(y, m - 1, d, hh, mm);
+  const p = zoneParts(new Date(wanted), timeZone);
+  return new Date(wanted - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - wanted));
+}
+
+module.exports = { zonedTime, MAX_ROWS, DAY_MS, parseRange, rangeOut, userLabel, clampLimit, tally, topEntries, num, round2, RANGE_PROPS, windows, zoneParts };

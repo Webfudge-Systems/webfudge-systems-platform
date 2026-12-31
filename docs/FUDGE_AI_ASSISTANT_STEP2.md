@@ -4,6 +4,24 @@ Status: built on `claude/fudge-ai-assistant-step2-*`, waiting for step 1 (`feat/
 SaaS only, behind `AI_ENABLED`. Read `docs/FUDGE_AI_ASSISTANT_SPEC.md` (sections 5.1 and 11) and
 `docs/AI_PLATFORM.md` first.
 
+> **Step 3 (January 2027) widened this.** Nexa now also edits, adds in bulk, builds automations and answers
+> chats. The confirm flow below did not change; where the limits in section 1 differ, this list wins.
+>
+> | Area | Can propose |
+> |---|---|
+> | Grow | create or update a lead, contact, deal; up to 50 leads on one card; meetings; notes; create, change, switch on or off an automation |
+> | Work | a project with up to 30 tasks; several tasks; update a task |
+> | Connect | send a reply; let Nexa carry on a chat; assign, tag or close a chat |
+> | People | a leave request |
+> | Invoice | a draft invoice |
+>
+> - Only `connect.send_reply` and `connect.let_nexa_chat` leave the organization (`outbound: true`). They have no undo, and the card says Send or Start.
+> - Edits show old and new values and are put back by Undo, unless someone changed the record since.
+> - Still no deletes, no payments, and records Nexa adds do not trigger automations or outreach.
+> - Permissions, plan checks and rules come from the app's own controllers (`run-controller.js`), run as the asking user.
+> - Look-ups for all of this are in `tools/more.js`. Recruiting has no data model in Fudge People yet, so a hiring plan becomes a Work project.
+> - Tests: `tests/ai/nexa-actions.test.js`.
+
 ## 1. What it does
 
 The assistant can now **propose** four things. It never does them by itself.

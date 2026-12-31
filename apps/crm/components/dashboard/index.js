@@ -4,7 +4,6 @@ export { default as MyWorkWidget } from './MyWorkWidget';
 export { default as DashboardMyTasksWidget } from './DashboardMyTasksWidget';
 export { default as LeadSourcesWidget } from './LeadSourcesWidget';
 export { default as LeadsMeetingsWidget } from './LeadsMeetingsWidget';
-export { default as DashboardViewSwitcher } from './DashboardViewSwitcher';
 export { default as TeamPerformanceWidget } from './TeamPerformanceWidget';
 export { default as TeamMemberPerformanceModal } from './manager/TeamMemberPerformanceModal';
 export { default as TeamTaskDistributionWidget } from './manager/TeamTaskDistributionWidget';

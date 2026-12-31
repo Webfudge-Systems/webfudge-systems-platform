@@ -281,10 +281,11 @@ async function ingestInboundMessage({ org, channel, externalContactId, message =
     realtime.publish(orgId, newConversation ? { type: 'conversation.created', conversation: serializeConversation(full) } : { type: 'conversation.updated', conversation: serializeConversation(full) });
     realtime.publish(orgId, { type: 'message.created', conversationId: conv.id, message: serializeMessage({ ...msg, conversation: { id: conv.id } }) });
     require('./grow-sdr').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // G12 AI SDR (only acts when this chat has an active SDR run)
-    require('./connect-ai/agent').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C14 AI agent (fire and forget, checks automation.handler)
+    let flowRun = null;
+    try { flowRun = require('./connect-flows').schedule({ orgId, conversationId: conv.id, message: msg }); } catch { /* C13: flows never break ingestion */ }
+    require('./connect-ai/agent').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id, after: flowRun }); // C14 AI agent (fire and forget, checks automation.handler once the flow is done)
     require('./connect-ai/features').onInbound(strapi, { orgId, conversationId: conv.id, messageId: msg.id }); // C15 sentiment + alerts (free heuristic, fire and forget)
     require('./workflows').emit(strapi, 'message.received', { orgId, eventId: `message.received:${msg.id}`, payload: { message: { id: msg.id, conversationId: conv.id, channel: ch.type, text: msg.body || '', contactId: contact.id } } }); // P6
-    try { require('./connect-flows').schedule({ orgId, conversationId: conv.id, message: msg }); } catch { /* C13: flows never break ingestion */ }
     if (newConversation) require('./workflows').emit(strapi, 'conversation.created', { orgId, eventId: `conversation.created:${conv.id}`, payload: { conversation: { id: conv.id, channel: ch.type, contactId: contact.id } } }); // P6
     require('./connect-crm-sync').afterMessage({ orgId, conversationId: conv.id, direction: 'inbound' }); // C9: lead, timeline, score (non-blocking)
     return { duplicate: false, message: msg, conversation: full, contactCreated: created };

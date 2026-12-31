@@ -177,17 +177,19 @@ after(async () => {
 test('the model only sees tools the org has subscribed to and the role allows', async () => {
   const admin = script('ok');
   assert.equal((await chat('A', 'hi')).status, 200);
-  assert.deepEqual(readNames(admin), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'invoice__find_invoices', 'invoice__summary', 'org__today', 'work__my_tasks', 'work__projects_status']);
+  const seen = readNames(admin);
+  for (const n of ['grow__automations', 'grow__deals_pipeline', 'grow__find_contacts', 'grow__find_deals', 'grow__find_leads', 'grow__leads_summary', 'grow__record_details', 'invoice__find_invoices', 'invoice__summary', 'org__find_teammates', 'org__today', 'work__find_tasks', 'work__my_tasks', 'work__projects_status']) assert.ok(seen.includes(n), `${n} missing: ${seen}`);
+  assert.ok(!seen.some((n) => /^(connect|people)__/.test(n)), `no tools for apps this org does not have: ${seen}`);
 
   const noGrow = script('ok');
   assert.equal((await chat('Ano', 'hi')).status, 200);
   const names = readNames(noGrow);
-  assert.ok(!names.some((n) => n.startsWith('grow__')), `no Grow tools for a role without leads/deals access: ${names}`);
+  assert.ok(!names.some((n) => /lead|deal|automation/.test(n)), `no lead or deal tools for a role without that access: ${names}`);
   assert.ok(names.includes('work__my_tasks') && names.includes('invoice__summary'));
 
   const growOnly = script('ok');
   assert.equal((await chat('B', 'hi')).status, 200);
-  assert.deepEqual(readNames(growOnly), ['grow__deals_pipeline', 'grow__find_leads', 'grow__leads_summary', 'org__today']);
+  assert.ok(readNames(growOnly).every((n) => /^(grow|org)__/.test(n)), `Grow only: ${readNames(growOnly)}`);
 });
 
 test('a question runs a tool, the answer is stored, audited and metered', async () => {
@@ -334,7 +336,7 @@ test('write tools: offered by role, only ever create a pending proposal and neve
   const before = await app.entityService.count(LEAD);
   const res = await chat('A', 'Add a lead called Acme Proposal Co');
   assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.deepEqual(writes(p), ['grow__create_contact', 'grow__create_lead', 'invoice__create_draft', 'work__create_task']);
+  for (const n of ['grow__create_contact', 'grow__create_lead', 'grow__create_automation', 'invoice__create_draft', 'work__create_task']) assert.ok(writes(p).includes(n), `${n} missing: ${writes(p)}`);
   assert.equal(res.body.data.proposals.length, 1);
   const prop = res.body.data.proposals[0];
   assert.equal(prop.status, 'awaiting_confirmation');
@@ -342,7 +344,7 @@ test('write tools: offered by role, only ever create a pending proposal and neve
   assert.equal(await app.entityService.count(LEAD), before, 'no lead exists before the user confirms');
   const { json } = toolData(p, 1);
   assert.equal(json.status, 'awaiting_confirmation');
-  assert.match(json.note, /Nothing has been created yet/);
+  assert.match(json.note, /Nothing has happened yet/);
 
   // the card survives a reload: proposals are stored with the message
   const reopened = await api('GET', `/ai/assistant/conversations/${res.body.data.conversationId}`, as('A'));

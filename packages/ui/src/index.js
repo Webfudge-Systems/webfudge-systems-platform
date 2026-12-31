@@ -109,6 +109,7 @@ export {
   ChatMessageAttachments,
   ChatMessageText,
   MentionComposer,
+  ThreadsInbox,
   UnifiedWorkspaceCalendar,
   calendarToolbarCss,
   // Cross-app shared components
@@ -142,6 +143,7 @@ export {
   FudgeAssistant,
   FudgeAssistantPage,
   HomeModeToggle,
+  HomeViewSwitcher,
   useHomeMode,
   useAssistantUsage,
   ASSISTANT_NAME,
@@ -212,3 +214,8 @@ export { userSelectLabel, buildUserSelectOptions } from '../utils/userSelectOpti
 
 // THEME - Design tokens and configuration
 export { theme, colors, spacing, borderRadius, shadows, typography } from '../themes';
+
+// FLOW CANVAS: shared by every flow builder (Grow automations, Connect chatbot flows)
+export { FlowCanvas, FlowStepList, FLOW_STEP_MIME, StepTile, layoutFlow, FLOW_NODE_WIDTH, useHistoryState, FlowBuilderFrame, FlowPanel, FlowField, InsertField, createGraphOps } from '../components/FlowCanvas';
+export { Switch } from '../components/Switch';
+export { NexaOrb } from '../components/FudgeAssistant/NexaOrb';

@@ -19,6 +19,18 @@ export function formatMentionToken(user) {
   return `@[${label}](user:${id})`;
 }
 
+/** Turn typed `@Full Name` into mention tokens, longest names first so "Asha Rao" wins over "Asha". */
+export function encodeMentions(text, users) {
+  const labels = new Map();
+  for (const user of users || []) {
+    const label = mentionUserLabel(user);
+    if (user?.id != null && label && !labels.has(label)) labels.set(label, user);
+  }
+  if (!labels.size) return text;
+  const names = [...labels.keys()].sort((a, b) => b.length - a.length).map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return String(text ?? '').replace(new RegExp(`(^|[\\s(])@(${names.join('|')})(?![\\p{L}\\p{N}_])`, 'gu'), (_, before, label) => before + formatMentionToken(labels.get(label)));
+}
+
 export function trimTrailingPunctuation(url) {
   let trimmed = url;
   while (/[.,;:!?)}\]'"]$/.test(trimmed)) {

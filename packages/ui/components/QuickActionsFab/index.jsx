@@ -38,7 +38,8 @@ export function QuickActionsFab({ actions = [], menuWidth = 'w-52' }) {
   if (actions.length === 0) return null
 
   return (
-    <div ref={rootRef} className="fixed bottom-5 right-5 z-[200] flex flex-col items-end gap-2">
+    // A page that fills the window (chat) marks itself with data-fills-page: this would sit on its Send button.
+    <div ref={rootRef} className="[body:has([data-fills-page])_&]:hidden fixed bottom-5 right-5 z-[200] flex flex-col items-end gap-2">
       {open && (
         <div
           className={`fudge-pop origin-bottom-right ${menuWidth} max-h-[min(70vh,24rem)] overflow-hidden overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl`}

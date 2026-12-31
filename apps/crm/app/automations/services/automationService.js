@@ -59,9 +59,12 @@ export async function retryRun(runId) {
   return unwrap(await strapiClient.post(`/workflows/runs/${runId}/retry`, {}));
 }
 
-/** AI draft (Fudge Nexa credits): returns { name, graph: { nodes, edges } } for the user to review. Nothing is saved. */
-export async function generateWorkflowFromPrompt(prompt) {
-  return unwrap(await strapiClient.post('/workflows/generate', { prompt }));
+/**
+ * AI draft (Fudge Nexa credits): returns { name, graph: { nodes, edges } } for the user to review. Nothing is saved.
+ * Pass the current graph to have Nexa change it instead of starting over.
+ */
+export async function generateWorkflowFromPrompt(prompt, graph) {
+  return unwrap(await strapiClient.post('/workflows/generate', { prompt, ...(graph?.nodes?.length ? { nodes: graph.nodes, edges: graph.edges } : {}) }));
 }
 
 const automationService = {

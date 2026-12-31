@@ -36,10 +36,10 @@ export function ChatMessageAttachments({ attachments = [], apiBase = '' }) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block max-w-[240px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm hover:border-orange-200 transition-colors"
+              className="block max-w-[240px] overflow-hidden rounded-ctl border border-line bg-white hover:border-ink-3 transition-colors"
             >
               <img src={url} alt={name} className="max-h-40 w-full object-cover" />
-              <span className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-gray-600 truncate">
+              <span className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-ink-2 truncate">
                 <ImageIcon className="w-3 h-3 shrink-0" />
                 {name}
               </span>
@@ -54,11 +54,11 @@ export function ChatMessageAttachments({ attachments = [], apiBase = '' }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={!url ? (e) => e.preventDefault() : undefined}
-            className="inline-flex max-w-full items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-700 hover:border-orange-200 hover:bg-orange-50/50 transition-colors"
+            className="inline-flex max-w-full items-center gap-2 rounded-ctl border border-line bg-white px-2.5 py-1.5 text-xs text-ink hover:border-ink-3 transition-colors"
           >
-            <FileText className="w-3.5 h-3.5 shrink-0 text-gray-500" />
+            <FileText className="w-3.5 h-3.5 shrink-0 text-ink-2" />
             <span className="truncate font-medium">{name}</span>
-            {url ? <Download className="w-3 h-3 shrink-0 text-gray-400" /> : null}
+            {url ? <Download className="w-3 h-3 shrink-0 text-ink-3" /> : null}
           </a>
         );
       })}

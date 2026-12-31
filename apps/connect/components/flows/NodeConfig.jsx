@@ -1,239 +1,269 @@
 'use client'
 
-import { SelectField } from '@webfudge/ui'
 import { Plus, Trash2 } from 'lucide-react'
-import { NODE_META, TRIGGERS, uid } from './nodeMeta'
+import { Button, Checkbox, FlowField as F, FlowPanel, InlineNotice, Input, InsertField, SegmentedControl, Select } from '@webfudge/ui'
+import { NODE_META, TRIGGERS, uid, variablesOf } from './nodeMeta'
 
-const inputCls = 'w-full rounded-ctl border border-line bg-white px-3 py-2 text-[13px] text-ink hover:border-ink-3 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25'
+const opts = (rows) => rows.map(([value, label]) => ({ value, label: label || value }))
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const OPS = [['eq', 'is'], ['neq', 'is not'], ['contains', 'contains'], ['gt', '>'], ['gte', '>='], ['lt', '<'], ['lte', '<='], ['exists', 'is filled'], ['empty', 'is empty']]
+const OPS = opts([['eq', 'is'], ['neq', 'is not'], ['contains', 'contains'], ['gt', 'is more than'], ['gte', 'is at least'], ['lt', 'is less than'], ['lte', 'is at most'], ['exists', 'is filled in'], ['empty', 'is empty']])
+const ANSWERS = opts([['text', 'Any text'], ['number', 'A number'], ['phone', 'A phone number'], ['email', 'An email address'], ['choice', 'One of these choices']])
+const RECORDS = opts([['contact', 'Contact'], ['lead', 'Lead (once it exists)'], ['deal', 'Deal (once it exists)']])
+const CONTACT = opts([['firstName', 'First name'], ['lastName', 'Last name'], ['email', 'Email'], ['phone', 'Phone'], ['companyName', 'Company'], ['city', 'City']])
+const words = (k) => (k === 'fullName' ? 'Full name' : String(k).replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase()))
+const wordOnly = (v) => v.replace(/\W/g, '')
+const list = (v) => v.split(',').map((x) => x.trimStart()).filter((x, i, a) => x || i === a.length - 1)
 
-function F({ label, hint, children }) {
-  return (
-    <label className="mb-3 block">
-      <span className="mb-1 block text-xs font-medium text-ink-2">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-[11px] text-ink-2">{hint}</span>}
-    </label>
-  )
+function Remove({ label, onClick }) {
+  return <Button variant="ghost" size="sm" className="h-8 w-8 shrink-0 !p-0" aria-label={label} title={label} onClick={onClick}><Trash2 className="h-3.5 w-3.5" /></Button>
 }
+const Add = ({ children, onClick }) => <Button variant="ghost" size="sm" onClick={onClick}><Plus className="mr-1.5 h-3.5 w-3.5" /> {children}</Button>
 
-/** Variable references available in the flow, for hints. */
-export function variablesOf(graph) {
-  const out = new Set()
-  for (const n of graph.nodes) {
-    const c = n.config || {}
-    if (c.variable) out.add(c.variable)
-    if (c.saveAs) out.add(c.saveAs)
-  }
-  return [...out]
-}
-
-export function TriggerConfig({ flow, onChange }) {
+/** What starts the flow. Shown when the first card is selected. */
+export function TriggerConfig({ flow, onChange, onClose }) {
   const cfg = flow.triggerConfig || {}
   const hours = { enabled: true, timezone: 'Asia/Kolkata', days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00', ...(cfg.hours || {}) }
   const setCfg = (patch) => onChange({ triggerConfig: { ...cfg, ...patch } })
+  const setHours = (patch) => setCfg({ hours: { ...hours, ...patch } })
   return (
-    <div>
-      <F label="This flow starts on">
-        <SelectField className={inputCls} value={flow.triggerType} onChange={(e) => onChange({ triggerType: e.target.value, triggerConfig: {} })}>
-          {TRIGGERS.map((t) => <option key={t.value} value={t.value} disabled={t.unavailable}>{t.label}{t.unavailable ? ' (coming soon)' : ''}</option>)}
-        </SelectField>
-      </F>
-      {flow.triggerType === 'keyword' && (
+    <FlowPanel icon={NODE_META.start.icon} tint="accent" title="Start" subtitle={NODE_META.start.hint} onClose={onClose}>
+      <div className="fudge-fade space-y-5">
+        <F label="Starts when">
+          <Select value={flow.triggerType} options={TRIGGERS} allowEmpty={false} searchable={false} onChange={(v) => onChange({ triggerType: v, triggerConfig: {} })} />
+        </F>
+        {flow.triggerType === 'keyword' ? (
+          <>
+            <F label="Keywords" help="Separate them with commas.">
+              <Input aria-label="Keywords" placeholder="price, demo, book" value={(cfg.keywords || []).join(', ')} onChange={(e) => setCfg({ keywords: list(e.target.value) })} />
+            </F>
+            <F label="The message">
+              <SegmentedControl aria-label="How keywords match" value={cfg.match || 'contains'} onChange={(match) => setCfg({ match })} options={opts([['contains', 'Has the word'], ['exact', 'Is only the word']])} />
+            </F>
+          </>
+        ) : null}
+        {flow.triggerType === 'first_message' ? <p className="text-sm leading-relaxed text-ink-2">Runs once for each new contact. Flows that start on a keyword go first.</p> : null}
+        {flow.triggerType === 'outside_hours' ? (
+          <>
+            <Checkbox label="Use the website chat hours" checked={!cfg.hours} onChange={(on) => setCfg({ hours: on ? undefined : hours })} />
+            {cfg.hours ? (
+              <>
+                <F label="Open on">
+                  <div className="flex flex-wrap gap-1.5">
+                    {DAYS.map((d, i) => {
+                      const on = hours.days.includes(i)
+                      return <Button key={d} variant={on ? 'primary' : 'secondary'} size="sm" rounded="pill" aria-pressed={on} onClick={() => setHours({ days: on ? hours.days.filter((x) => x !== i) : [...hours.days, i] })}>{d}</Button>
+                    })}
+                  </div>
+                </F>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input type="time" label="From" value={hours.start} onChange={(e) => setHours({ start: e.target.value })} />
+                  <Input type="time" label="To" value={hours.end} onChange={(e) => setHours({ end: e.target.value })} />
+                </div>
+                <Input label="Time zone" value={hours.timezone} onChange={(e) => setHours({ timezone: e.target.value })} />
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+    </FlowPanel>
+  )
+}
+
+function Choices({ c, set }) {
+  const options = c.options || []
+  return (
+    <F label="Choices">
+      <div className="space-y-2">
+        {options.map((o, i) => (
+          <div key={o.id} className="flex items-center gap-1.5">
+            <Input containerClassName="min-w-0 flex-1" maxLength={24} value={o.title} aria-label={`Choice ${i + 1}`} onChange={(e) => set({ options: options.map((x) => (x.id === o.id ? { ...x, title: e.target.value } : x)) })} />
+            {options.length > 1 ? <Remove label="Remove choice" onClick={() => set({ options: options.filter((x) => x.id !== o.id) })} /> : null}
+          </div>
+        ))}
+        {options.length < 10 ? <Add onClick={() => set({ options: [...options, { id: uid('o'), title: `Option ${options.length + 1}` }] })}>Add a choice</Add> : null}
+      </div>
+    </F>
+  )
+}
+
+const BLANK_RULE = { kind: 'var', name: '', op: 'eq', value: '' }
+
+function Rule({ rule: r, answers, onChange, onRemove }) {
+  const upd = (patch) => onChange({ ...r, ...patch })
+  const what = r.kind === 'hours' ? 'hours' : r.kind === 'contact' ? `contact.${r.field || ''}` : r.name || ''
+  const known = [
+    ...answers.map((v) => ({ value: v, label: `Answer: ${v}` })),
+    ...CONTACT.map((f) => ({ value: `contact.${f.value}`, label: `Contact: ${f.label.toLowerCase()}` })),
+    { value: 'hours', label: 'Your business hours' },
+  ]
+  const options = what && what !== 'contact.' && !known.some((k) => k.value === what) ? [{ value: what, label: what }, ...known] : known
+  const pick = (v) => {
+    if (v === 'hours') onChange({ kind: 'hours', is: 'open' })
+    else if (v.startsWith('contact.')) onChange({ kind: 'contact', field: v.slice(8), op: r.op || 'eq', value: r.value ?? '' })
+    else onChange({ kind: 'var', name: v, op: r.op || 'eq', value: r.value ?? '' })
+  }
+  return (
+    <div className="space-y-2 rounded-ctl bg-white p-2.5">
+      <div className="flex items-center gap-1.5">
+        <div className="min-w-0 flex-1"><Select value={what} placeholder="Choose what to check" allowEmpty={false} options={options} onChange={pick} /></div>
+        {onRemove ? <Remove label="Remove check" onClick={onRemove} /> : null}
+      </div>
+      {r.kind === 'hours' ? (
+        <Select value={r.is || 'open'} allowEmpty={false} searchable={false} options={opts([['open', 'We are open'], ['closed', 'We are closed']])} onChange={(is) => upd({ is })} />
+      ) : (
         <>
-          <F label="Keywords" hint="Comma separated, for example: pricing, demo, book">
-            <input className={inputCls} value={(cfg.keywords || []).join(', ')} onChange={(e) => setCfg({ keywords: e.target.value.split(',').map((k) => k.trim()).filter(Boolean) })} />
-          </F>
-          <F label="Match">
-            <SelectField className={inputCls} value={cfg.match || 'contains'} onChange={(e) => setCfg({ match: e.target.value })}>
-              <option value="contains">Message contains the keyword</option>
-              <option value="exact">Message is exactly the keyword</option>
-            </SelectField>
-          </F>
-        </>
-      )}
-      {flow.triggerType === 'first_message' && <p className="text-xs text-ink-2">Starts when a new contact sends their first message. Keyword flows take priority.</p>}
-      {flow.triggerType === 'outside_hours' && (
-        <>
-          <p className="mb-2 text-xs text-ink-2">Starts when a message arrives outside these hours. Leave "use website chat hours" on to follow the chat widget settings.</p>
-          <label className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={!cfg.hours} onChange={(e) => setCfg({ hours: e.target.checked ? undefined : hours })} /> Use website chat hours</label>
-          {cfg.hours && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-1">
-                {DAYS.map((d, i) => (
-                  <button key={d} type="button" onClick={() => setCfg({ hours: { ...hours, days: hours.days.includes(i) ? hours.days.filter((x) => x !== i) : [...hours.days, i] } })}
-                    className={`rounded border px-1.5 py-0.5 text-[11px] ${hours.days.includes(i) ? 'border-accent-soft bg-sand-soft text-accent' : 'border-line'}`}>{d}</button>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <input type="time" className={inputCls} value={hours.start} onChange={(e) => setCfg({ hours: { ...hours, start: e.target.value } })} />
-                <input type="time" className={inputCls} value={hours.end} onChange={(e) => setCfg({ hours: { ...hours, end: e.target.value } })} />
-              </div>
-              <input className={inputCls} value={hours.timezone} onChange={(e) => setCfg({ hours: { ...hours, timezone: e.target.value } })} aria-label="Timezone" />
-            </div>
-          )}
+          <Select value={r.op || 'eq'} allowEmpty={false} searchable={false} options={OPS} onChange={(op) => upd({ op })} />
+          {['exists', 'empty'].includes(r.op) ? null : <Input aria-label="Value" placeholder="Value" value={r.value ?? ''} onChange={(e) => upd({ value: e.target.value })} />}
         </>
       )}
     </div>
   )
 }
 
-export default function NodeConfig({ node, graph, fields, agents, onChange, onDelete }) {
-  const c = node.config || {}
-  const set = (patch) => onChange({ ...c, ...patch })
-  const vars = variablesOf(graph)
-  const meta = NODE_META[node.type]
-  const fieldOptions = () => {
-    const ent = c.saveTo?.entity || 'contact'
-    const std = fields?.standard?.[ent] || []
-    const custom = fields?.custom?.[ent] || []
-    return (
-      <SelectField className={inputCls} value={c.saveTo?.field || ''} onChange={(e) => set({ saveTo: { entity: ent, field: e.target.value } })}>
-        <option value="">Do not save to Grow</option>
-        {std.map((f) => <option key={f} value={f}>{f === 'fullName' ? 'Full name' : f}</option>)}
-        {custom.map((f) => <option key={f.key} value={`custom:${f.key}`}>{f.label} (custom)</option>)}
-      </SelectField>
-    )
-  }
+function Branches({ c, set, answers }) {
+  const branches = c.branches || []
+  const upd = (i, patch) => set({ branches: branches.map((b, j) => (j === i ? { ...b, ...patch } : b)) })
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{meta?.label}</h3>
-        {node.type !== 'start' && <button onClick={onDelete} className="rounded p-1 text-rose-ink hover:bg-rose-soft" aria-label="Delete step"><Trash2 className="h-4 w-4" /></button>}
+    <div className="space-y-3">
+      {branches.map((b, i) => {
+        const rules = b.rules || []
+        return (
+          <div key={b.id} className="space-y-2 rounded-ctl bg-canvas p-3">
+            <div className="flex items-center gap-1.5">
+              <Input containerClassName="min-w-0 flex-1" value={b.label} aria-label="Path name" placeholder="Path name" onChange={(e) => upd(i, { label: e.target.value })} />
+              {branches.length > 1 ? <Remove label="Remove path" onClick={() => set({ branches: branches.filter((_, j) => j !== i) })} /> : null}
+            </div>
+            {rules.length > 1 ? <SegmentedControl aria-label="How the checks combine" value={b.match || 'all'} onChange={(match) => upd(i, { match })} options={opts([['all', 'All are true'], ['any', 'Any is true']])} /> : null}
+            {rules.map((r, ri) => (
+              <Rule key={ri} rule={r} answers={answers} onChange={(next) => upd(i, { rules: rules.map((x, j) => (j === ri ? next : x)) })} onRemove={rules.length > 1 ? () => upd(i, { rules: rules.filter((_, j) => j !== ri) }) : null} />
+            ))}
+            <Add onClick={() => upd(i, { rules: [...rules, BLANK_RULE] })}>Add a check</Add>
+          </div>
+        )
+      })}
+      <Add onClick={() => set({ branches: [...branches, { id: uid('b'), label: `Path ${branches.length + 1}`, match: 'all', rules: [BLANK_RULE] }] })}>Add a path</Add>
+      <p className="text-xs leading-relaxed text-ink-2">Paths are tried from the top. When none fits, the chat takes “Otherwise”.</p>
+    </div>
+  )
+}
+
+function SaveTo({ c, set, fields }) {
+  const entity = c.saveTo?.entity || 'contact'
+  const options = [
+    ...(fields?.standard?.[entity] || []).map((f) => ({ value: f, label: words(f) })),
+    ...(fields?.custom?.[entity] || []).map((f) => ({ value: `custom:${f.key}`, label: f.label })),
+  ]
+  return (
+    <F label="Also save it in Grow">
+      <div className="space-y-2">
+        <Select value={entity} options={RECORDS} allowEmpty={false} searchable={false} onChange={(v) => set({ saveTo: { entity: v, field: '' } })} />
+        <Select value={c.saveTo?.field || ''} options={options} placeholder="Do not save" onChange={(field) => set({ saveTo: { entity, field } })} />
       </div>
+    </F>
+  )
+}
 
-      {['message', 'end'].includes(node.type) && (
-        <F label={node.type === 'end' ? 'Closing message (optional)' : 'Message'} hint="Use {{name}} to insert an answer. Contact details: {{contact.firstName}}.">
-          <textarea className={inputCls} rows={4} maxLength={1000} value={c.text || ''} onChange={(e) => set({ text: e.target.value })} />
-        </F>
-      )}
+/** Settings of the selected step. Every change lands on the canvas as you type. */
+export default function NodeConfig({ node, graph, fields, agents, problem, onChange, onDelete, onClose }) {
+  const c = node.config || {}
+  const set = (patch) => onChange({ ...c, ...patch }, Object.keys(patch)[0])
+  const variables = variablesOf(graph)
+  const answers = variables.filter((v) => v.group === 'Answers').map((v) => v.value)
+  const meta = NODE_META[node.type] || {}
+  const text = (key, label, more) => (
+    <F label={label} help={more?.help}>
+      <InsertField multiline rows={more?.rows || 4} maxLength={1000} aria-label={label} placeholder={more?.placeholder} variables={variables} value={c[key] || ''} onChange={(v) => set({ [key]: v })} />
+    </F>
+  )
+  const line = (key, label, more = {}) => (
+    <F label={label} help={more.help}>
+      <Input aria-label={label} placeholder={more.placeholder} value={c[key] || ''} onChange={(e) => set({ [key]: more.word ? wordOnly(e.target.value) : e.target.value })} />
+    </F>
+  )
+  const body = {
+    message: () => text('text', 'Message'),
+    end: () => text('text', 'Closing message', { help: 'Optional.' }),
+    buttons: () => (
+      <>
+        {text('text', 'Message', { rows: 3 })}
+        <F label="Show as"><SegmentedControl aria-label="Show as" value={c.style || 'buttons'} onChange={(style) => set({ style })} options={opts([['buttons', 'Buttons'], ['list', 'List']])} /></F>
+        <Choices c={c} set={set} />
+        {line('variable', 'Remember the choice as', { word: true, placeholder: 'topic', help: 'One word. Optional.' })}
+      </>
+    ),
+    question: () => (
+      <>
+        {text('text', 'Question', { rows: 3 })}
+        {line('variable', 'Remember the answer as', { word: true, placeholder: 'email', help: 'One word. You can use it in later messages.' })}
+        <F label="Accept"><Select value={c.validate || 'text'} options={ANSWERS} allowEmpty={false} searchable={false} onChange={(validate) => set({ validate })} /></F>
+        {c.validate === 'choice' ? <F label="Choices" help="Separate them with commas."><Input aria-label="Choices" value={(c.choices || []).join(', ')} onChange={(e) => set({ choices: list(e.target.value) })} /></F> : null}
+        {c.validate && c.validate !== 'text' ? line('retryText', 'Say this when the answer does not fit', { placeholder: 'Please check that and try again.' }) : null}
+        <SaveTo c={c} set={set} fields={fields} />
+      </>
+    ),
+    condition: () => <Branches c={c} set={set} answers={answers} />,
+    ai_agent: () => (
+      <>
+        {text('goal', 'What Nexa should do', { rows: 5, help: 'Nexa answers from your knowledge base and passes the chat to a person when it is not sure.' })}
+        {text('message', 'Say this first', { rows: 2, help: 'Optional. Nexa writes everything after this.' })}
+      </>
+    ),
+    assign: () => (
+      <>
+        {text('message', 'Say this first', { rows: 2, help: 'Optional.' })}
+        <F label="Give the chat to"><Select value={c.userId || ''} placeholder="Whoever has the fewest chats" options={(agents || []).map((a) => ({ value: a.id, label: [a.firstName, a.lastName].filter(Boolean).join(' ') || a.username || a.email }))} onChange={(v) => set({ userId: v ? Number(v) : null })} /></F>
+      </>
+    ),
+    create_lead_deal: () => (
+      <>
+        <Checkbox label="Also create a deal" checked={c.createDeal !== false} onChange={(createDeal) => set({ createDeal })} />
+        {c.createDeal !== false ? (
+          <>
+            <F label="Deal name"><InsertField aria-label="Deal name" variables={variables} value={c.dealName || ''} onChange={(dealName) => set({ dealName })} /></F>
+            <F label="Deal value" help="Optional. A number, or an answer such as the budget."><InsertField aria-label="Deal value" variables={variables} value={c.dealValue || ''} onChange={(dealValue) => set({ dealValue })} /></F>
+          </>
+        ) : null}
+        <p className="text-xs leading-relaxed text-ink-2">Someone who is already in Grow is not added twice.</p>
+      </>
+    ),
+    delay: () => (
+      <F label="Wait for">
+        <div className="grid grid-cols-2 gap-2">
+          <Input type="number" min={1} aria-label="How long" value={c.duration || ''} onChange={(e) => set({ duration: Number(e.target.value) })} />
+          <Select value={c.unit || 'minutes'} options={opts([['minutes'], ['hours'], ['days']])} allowEmpty={false} searchable={false} onChange={(unit) => set({ unit })} />
+        </div>
+      </F>
+    ),
+    api_call: () => (
+      <>
+        <F label="Method"><Select value={c.method || 'GET'} options={opts([['GET'], ['POST'], ['PUT'], ['PATCH']])} allowEmpty={false} searchable={false} onChange={(method) => set({ method })} /></F>
+        <F label="Web address" help="A public https address."><InsertField aria-label="Web address" placeholder="https://" variables={variables} value={c.url || ''} onChange={(url) => set({ url })} /></F>
+        {line('headers', 'Headers', { placeholder: '{ "X-Key": "…" }', help: 'Optional, as JSON.' })}
+        {c.method && c.method !== 'GET' ? text('body', 'Body', { rows: 3, help: 'As JSON.' }) : null}
+        {line('saveAs', 'Remember the result as', { word: true, placeholder: 'result' })}
+        {line('responsePath', 'Part of the response to keep', { placeholder: 'order.state', help: 'Leave empty to keep all of it.' })}
+      </>
+    ),
+  }[node.type]
 
-      {node.type === 'buttons' && (
-        <>
-          <F label="Message"><textarea className={inputCls} rows={3} maxLength={1000} value={c.text || ''} onChange={(e) => set({ text: e.target.value })} /></F>
-          <F label="Show as">
-            <SelectField className={inputCls} value={c.style || 'buttons'} onChange={(e) => set({ style: e.target.value })}>
-              <option value="buttons">Buttons (up to 3)</option>
-              <option value="list">List</option>
-            </SelectField>
-          </F>
-          <F label="Save choice as variable (optional)"><input className={inputCls} value={c.variable || ''} onChange={(e) => set({ variable: e.target.value.replace(/\W/g, '') })} /></F>
-          <span className="mb-1 block text-xs font-medium">Options</span>
-          {(c.options || []).map((o, i) => (
-            <div key={o.id} className="mb-1.5 flex gap-1.5">
-              <input className={inputCls} maxLength={24} value={o.title} aria-label={`Option ${i + 1}`} onChange={(e) => set({ options: c.options.map((x) => (x.id === o.id ? { ...x, title: e.target.value } : x)) })} />
-              <button className="rounded p-1.5 text-ink-2 hover:bg-canvas" aria-label="Remove option" onClick={() => set({ options: c.options.filter((x) => x.id !== o.id) })}><Trash2 className="h-4 w-4" /></button>
-            </div>
-          ))}
-          {(c.options || []).length < 10 && <button className="mb-3 flex items-center gap-1 text-xs text-accent" onClick={() => set({ options: [...(c.options || []), { id: uid('o'), title: `Option ${(c.options || []).length + 1}` }] })}><Plus className="h-3.5 w-3.5" /> Add option</button>}
-        </>
-      )}
-
-      {node.type === 'question' && (
-        <>
-          <F label="Question"><textarea className={inputCls} rows={3} maxLength={1000} value={c.text || ''} onChange={(e) => set({ text: e.target.value })} /></F>
-          <F label="Store the answer as" hint="Used later as {{variable}}"><input className={inputCls} value={c.variable || ''} onChange={(e) => set({ variable: e.target.value.replace(/\W/g, '') })} /></F>
-          <F label="Accepted answer">
-            <SelectField className={inputCls} value={c.validate || 'text'} onChange={(e) => set({ validate: e.target.value })}>
-              <option value="text">Any text</option><option value="number">Number</option><option value="phone">Phone number</option><option value="email">Email address</option><option value="choice">One of the choices</option>
-            </SelectField>
-          </F>
-          {c.validate === 'choice' && <F label="Choices" hint="Comma separated"><input className={inputCls} value={(c.choices || []).join(', ')} onChange={(e) => set({ choices: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} /></F>}
-          <F label="Message when the answer is not valid (optional)"><input className={inputCls} value={c.retryText || ''} onChange={(e) => set({ retryText: e.target.value })} /></F>
-          <F label="Also save the answer to Grow">
-            <SelectField className={`${inputCls} mb-1.5`} aria-label="Grow record" value={c.saveTo?.entity || 'contact'} onChange={(e) => set({ saveTo: { entity: e.target.value, field: '' } })}>
-              <option value="contact">Contact</option><option value="lead">Lead (saved once the lead exists)</option><option value="deal">Deal (saved once the deal exists)</option>
-            </SelectField>
-            {fieldOptions()}
-          </F>
-        </>
-      )}
-
-      {node.type === 'condition' && (
-        <>
-          {(c.branches || []).map((b, bi) => (
-            <div key={b.id} className="mb-3 rounded-ctl bg-canvas p-2.5">
-              <div className="mb-1.5 flex gap-1.5">
-                <input className={inputCls} value={b.label} aria-label="Branch name" onChange={(e) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, label: e.target.value } : x)) })} />
-                <button className="rounded p-1.5 text-ink-2 hover:bg-canvas" aria-label="Remove branch" onClick={() => set({ branches: c.branches.filter((_, i) => i !== bi) })}><Trash2 className="h-4 w-4" /></button>
-              </div>
-              <SelectField className={`${inputCls} mb-1.5`} value={b.match || 'all'} onChange={(e) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, match: e.target.value } : x)) })}>
-                <option value="all">All rules match</option><option value="any">Any rule matches</option>
-              </SelectField>
-              {(b.rules || []).map((r, ri) => {
-                const upd = (patch) => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, rules: x.rules.map((y, j) => (j === ri ? { ...y, ...patch } : y)) } : x)) })
-                return (
-                  <div key={ri} className="mb-1.5 space-y-1 rounded-ctl bg-white p-2">
-                    <SelectField className={inputCls} value={r.kind || 'var'} onChange={(e) => upd({ kind: e.target.value })}>
-                      <option value="var">An answer</option><option value="contact">A contact field</option><option value="hours">Business hours</option>
-                    </SelectField>
-                    {r.kind === 'hours' ? (
-                      <SelectField className={inputCls} value={r.is || 'open'} onChange={(e) => upd({ is: e.target.value })}><option value="open">We are open</option><option value="closed">We are closed</option></SelectField>
-                    ) : (
-                      <>
-                        {r.kind === 'contact'
-                          ? <SelectField className={inputCls} value={r.field || ''} onChange={(e) => upd({ field: e.target.value })}><option value="">Field…</option>{['firstName', 'lastName', 'email', 'phone', 'companyName', 'city'].map((f) => <option key={f}>{f}</option>)}</SelectField>
-                          : <input className={inputCls} list="flow-vars" placeholder="variable" value={r.name || ''} onChange={(e) => upd({ name: e.target.value })} />}
-                        <SelectField className={inputCls} value={r.op || 'eq'} onChange={(e) => upd({ op: e.target.value })}>{OPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
-                        {!['exists', 'empty'].includes(r.op) && <input className={inputCls} placeholder="value" value={r.value ?? ''} onChange={(e) => upd({ value: e.target.value })} />}
-                      </>
-                    )}
-                  </div>
-                )
-              })}
-              <button className="flex items-center gap-1 text-xs text-accent" onClick={() => set({ branches: c.branches.map((x, i) => (i === bi ? { ...x, rules: [...(x.rules || []), { kind: 'var', name: '', op: 'eq', value: '' }] } : x)) })}><Plus className="h-3.5 w-3.5" /> Add rule</button>
-            </div>
-          ))}
-          <datalist id="flow-vars">{vars.map((v) => <option key={v} value={v} />)}</datalist>
-          <button className="mb-3 flex items-center gap-1 text-xs text-accent" onClick={() => set({ branches: [...(c.branches || []), { id: uid('b'), label: `Branch ${(c.branches || []).length + 1}`, match: 'all', rules: [{ kind: 'var', name: '', op: 'eq', value: '' }] }] })}><Plus className="h-3.5 w-3.5" /> Add branch</button>
-        </>
-      )}
-
-      {node.type === 'api_call' && (
-        <>
-          <F label="Method"><SelectField className={inputCls} value={c.method || 'GET'} onChange={(e) => set({ method: e.target.value })}>{['GET', 'POST', 'PUT', 'PATCH'].map((m) => <option key={m}>{m}</option>)}</SelectField></F>
-          <F label="Address" hint="Public https address only. Private networks are blocked. Answers can be used as {{order}}."><input className={inputCls} value={c.url || ''} onChange={(e) => set({ url: e.target.value })} /></F>
-          <F label="Headers (JSON, optional)" hint="Stored with the flow. Keep long-lived secrets out of flows where possible."><input className={inputCls} value={c.headers || ''} onChange={(e) => set({ headers: e.target.value })} /></F>
-          {c.method && c.method !== 'GET' && <F label="Body (JSON)"><textarea className={inputCls} rows={3} value={c.body || ''} onChange={(e) => set({ body: e.target.value })} /></F>}
-          <F label="Save response value as"><input className={inputCls} value={c.saveAs || ''} onChange={(e) => set({ saveAs: e.target.value.replace(/\W/g, '') })} /></F>
-          <F label="Path in the response" hint="For example status or order.state. Empty = the whole response."><input className={inputCls} value={c.responsePath || ''} onChange={(e) => set({ responsePath: e.target.value })} /></F>
-          <p className="text-[11px] text-ink-2">Times out after 5 seconds. Use the Error connection for failures.</p>
-        </>
-      )}
-
-      {node.type === 'assign' && (
-        <>
-          <F label="Message before handing over (optional)"><textarea className={inputCls} rows={2} value={c.message || ''} onChange={(e) => set({ message: e.target.value })} /></F>
-          <F label="Assign to">
-            <SelectField className={inputCls} value={c.userId || ''} onChange={(e) => set({ userId: e.target.value ? Number(e.target.value) : null })}>
-              <option value="">Least busy agent</option>
-              {(agents || []).map((a) => <option key={a.id} value={a.id}>{[a.firstName, a.lastName].filter(Boolean).join(' ') || a.username || a.email}</option>)}
-            </SelectField>
-          </F>
-          <p className="text-[11px] text-ink-2">The bot stops and the chat goes to the inbox.</p>
-        </>
-      )}
-
-      {node.type === 'create_lead_deal' && (
-        <>
-          <label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={c.createDeal !== false} onChange={(e) => set({ createDeal: e.target.checked })} /> Also create a deal</label>
-          {c.createDeal !== false && (
-            <>
-              <F label="Deal name"><input className={inputCls} value={c.dealName || ''} onChange={(e) => set({ dealName: e.target.value })} /></F>
-              <F label="Deal value (optional)" hint="A number or {{budget}}"><input className={inputCls} value={c.dealValue || ''} onChange={(e) => set({ dealValue: e.target.value })} /></F>
-            </>
-          )}
-          <p className="text-[11px] text-ink-2">Uses Grow duplicate checks, so the same person is not added twice. Needs Fudge Grow.</p>
-        </>
-      )}
-
-      {node.type === 'delay' && (
-        <div className="flex gap-2">
-          <F label="Wait"><input type="number" min="1" className={inputCls} value={c.duration || ''} onChange={(e) => set({ duration: Number(e.target.value) })} /></F>
-          <F label="Unit"><SelectField className={inputCls} value={c.unit || 'minutes'} onChange={(e) => set({ unit: e.target.value })}>{['minutes', 'hours', 'days'].map((u) => <option key={u}>{u}</option>)}</SelectField></F>
+  return (
+    <FlowPanel
+      icon={meta.icon}
+      tint={meta.tint}
+      title={meta.label || 'Unknown step'}
+      subtitle={meta.hint}
+      onClose={onClose}
+      footer={(
+        <div className="flex items-center justify-between">
+          <Button variant="ghost" size="sm" onClick={onDelete}><Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete step</Button>
+          <Button variant="secondary" size="sm" rounded="pill" onClick={onClose}>Done</Button>
         </div>
       )}
-    </div>
+    >
+      <div key={node.id} className="fudge-fade space-y-5">
+        {body?.()}
+        {problem ? <InlineNotice tone="warning">{problem}</InlineNotice> : null}
+      </div>
+    </FlowPanel>
   )
 }

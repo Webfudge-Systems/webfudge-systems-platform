@@ -6,7 +6,7 @@
  * Every write is scoped to ctx.orgId; ids coming from the canvas are re-checked against the org.
  */
 
-const { getChannel } = require('./channels');
+const channels = require('./channels');
 const { assertSafeUrl } = require('./ssrf');
 
 const fail = (code, message, retryable = false) => Object.assign(new Error(message), { code, retryable });
@@ -15,7 +15,8 @@ const toId = (v) => {
   return Number.isNaN(n) || n <= 0 ? null : n;
 };
 const str = (v, max = 2000) => String(v ?? '').trim().slice(0, max);
-const TABLE = { deal: 'api::deal.deal', lead: 'api::lead-company.lead-company', task: 'api::task.task' };
+const TABLE = { deal: 'api::deal.deal', lead: 'api::lead-company.lead-company', task: 'api::task.task', contact: 'api::contact.contact' };
+const LEAD_FIELDS = ['status', 'source', 'segment', 'city', 'nextConnectDate'];
 
 async function orgOwned(ctx, uid, id) {
   const row = id ? await ctx.strapi.entityService.findOne(uid, id, { populate: ['organization'] }) : null;
@@ -31,25 +32,40 @@ async function orgMemberId(ctx, userId) {
   return rows.length ? id : null;
 }
 
-/** Record the action is about: deal / lead / task from the event payload. */
+/** Record the action is about: deal / lead / task / contact from the event payload. */
 function subject(ctx, recordType) {
   const p = ctx.payload || {};
-  const key = recordType || (p.deal ? 'deal' : p.lead ? 'lead' : p.task ? 'task' : null);
+  const key = recordType || (p.deal ? 'deal' : p.lead ? 'lead' : p.task ? 'task' : p.contact ? 'contact' : null);
   const rec = key ? p[key] : null;
   return { key, id: toId(rec?.id), rec };
 }
 
-async function ownerEmail(ctx) {
+/** The record named in the step, or the one this event is about. */
+const typeOf = (ctx, cfg) => cfg.recordType || subject(ctx).key || 'deal';
+const conversationId = (ctx) => toId(ctx.payload?.conversation) || toId(ctx.payload?.message?.conversationId);
+
+/** Teammate who owns the record this run is about. */
+async function ownerId(ctx) {
   const p = ctx.payload || {};
-  const uid = toId((p.deal || p.lead || p.task || {}).assignedTo);
-  if (!uid || !(await orgMemberId(ctx, uid))) return null;
+  for (const rec of [p.deal, p.lead, p.task, p.contact]) {
+    const id = rec?.assignedTo && (await orgMemberId(ctx, rec.assignedTo));
+    if (id) return id;
+  }
+  return null;
+}
+
+async function ownerEmail(ctx) {
+  const uid = await ownerId(ctx);
+  if (!uid) return null;
   const u = await ctx.strapi.entityService.findOne('plugin::users-permissions.user', uid, { fields: ['email'] });
   return u?.email || null;
 }
 
 async function recipients(ctx, cfg) {
   const raw = ctx.render(cfg.to).trim();
-  const list = raw && raw !== 'owner' ? raw.split(/[,;\s]+/).filter(Boolean) : [await ownerEmail(ctx)].filter(Boolean);
+  const customer = ctx.payload?.contact?.email || ctx.payload?.lead?.email;
+  const list = raw === 'customer' ? [customer].filter(Boolean) : raw && raw !== 'owner' ? raw.split(/[,;\s]+/).filter(Boolean) : [await ownerEmail(ctx)].filter(Boolean);
+  if (raw === 'customer' && !list.length) throw fail('NO_RECIPIENT', 'This customer has no email address yet.');
   const bad = list.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   if (!list.length) throw fail('NO_RECIPIENT', 'No email recipient: set "To" or assign an owner to the record.');
   if (bad.length) throw fail('BAD_RECIPIENT', `Not an email address: ${bad[0]}`);
@@ -82,7 +98,7 @@ const ACTIONS = {
     async run(ctx, cfg) {
       const name = str(ctx.render(cfg.title), 200);
       if (!name) throw fail('INVALID_CONFIG', 'Task title is required.');
-      const assignee = cfg.assignedTo ? await orgMemberId(ctx, cfg.assignedTo) : await orgMemberId(ctx, (subject(ctx).rec || {}).assignedTo);
+      const assignee = cfg.assignedTo ? await orgMemberId(ctx, cfg.assignedTo) : await ownerId(ctx);
       const days = Math.min(Math.max(Number(cfg.dueInDays) || 0, 0), 365);
       const lead = subject(ctx, 'lead'); const deal = subject(ctx, 'deal');
       const task = await ctx.strapi.entityService.create(TABLE.task, {
@@ -124,23 +140,47 @@ const ACTIONS = {
       } else throw fail('INVALID_CONFIG', `Field "${cfg.field}" cannot be changed by a workflow.`);
       await ctx.strapi.entityService.update(TABLE.deal, id, { data });
       if (data.stage && data.stage !== deal.stage) {
-        await require('./index').emitEvent(ctx.strapi, 'deal.stage_changed', {
-          orgId: ctx.orgId, payload: { deal: { ...deal, ...data, id }, previous: { stage: deal.stage } },
-          eventId: `deal.stage_changed:${id}:${deal.stage}>${data.stage}:${ctx.run.id}`, chain: ctx.chain,
-        });
+        for (const event of ['deal.stage_changed', ...(data.stage === 'won' ? ['deal.won'] : [])]) {
+          await require('./index').emitEvent(ctx.strapi, event, {
+            orgId: ctx.orgId, payload: { deal: { ...deal, ...data, id }, previous: { stage: deal.stage } },
+            eventId: `${event}:${id}:${deal.stage}>${data.stage}:${ctx.run.id}`, chain: ctx.chain,
+          });
+        }
       }
       return { dealId: id, set: data };
+    },
+  },
+
+  action_update_lead: {
+    label: 'Update lead', requires: ['crm', 'leads', 'write'],
+    async describe(ctx, cfg) { return { wouldSet: { [cfg.field]: ctx.render(cfg.value) }, leadId: subject(ctx, 'lead').id }; },
+    async run(ctx, cfg) {
+      const { id } = subject(ctx, 'lead');
+      if (!(await orgOwned(ctx, TABLE.lead, id))) throw fail('NOT_FOUND', 'The lead for this event was not found in your organization.');
+      if (!LEAD_FIELDS.includes(cfg.field)) throw fail('INVALID_CONFIG', `Field "${cfg.field}" cannot be changed by a workflow.`);
+      let value = str(ctx.render(cfg.value), 255);
+      if (!value) throw fail('INVALID_CONFIG', 'Choose the new value.');
+      if (cfg.field === 'status') {
+        value = value.toUpperCase();
+        if (!(await require('../crm-pipeline').leadStatusKeys(ctx.strapi, ctx.orgId)).includes(value)) throw fail('INVALID_CONFIG', `Unknown lead status "${value}".`);
+      }
+      if (cfg.field === 'nextConnectDate') { // a number of days from now
+        if (!Number.isFinite(Number(value))) throw fail('INVALID_CONFIG', 'Next connect must be a number of days.');
+        value = new Date(Date.now() + Math.min(Math.max(Number(value), 0), 365) * 86400000).toISOString();
+      }
+      await ctx.strapi.entityService.update(TABLE.lead, id, { data: { [cfg.field]: value } });
+      return { leadId: id, set: { [cfg.field]: value } };
     },
   },
 
   action_assign_user: {
     label: 'Assign owner', requires: ['crm', 'leads', 'write'],
     async describe(ctx, cfg) {
-      return { wouldAssign: cfg.assignedTo === 'rules' ? 'by assignment rules' : cfg.assignedTo, recordType: cfg.recordType || 'deal', recordId: subject(ctx, cfg.recordType || 'deal').id };
+      return { wouldAssign: cfg.assignedTo === 'rules' ? 'by assignment rules' : cfg.assignedTo, recordType: typeOf(ctx, cfg), recordId: subject(ctx, typeOf(ctx, cfg)).id };
     },
     async run(ctx, cfg) {
-      const type = cfg.recordType || 'deal';
-      if (!TABLE[type]) throw fail('INVALID_CONFIG', 'Record type must be deal, lead or task.');
+      const type = typeOf(ctx, cfg);
+      if (!TABLE[type]) throw fail('INVALID_CONFIG', 'Record type must be deal, lead, contact or task.');
       const { id } = subject(ctx, type);
       const rec = await orgOwned(ctx, TABLE[type], id);
       if (!rec) throw fail('NOT_FOUND', `The ${type} for this event was not found in your organization.`);
@@ -157,9 +197,9 @@ const ACTIONS = {
 
   action_add_note: {
     label: 'Add note', requires: ['crm', 'leads', 'write'],
-    async describe(ctx, cfg) { return { wouldAddNote: ctx.render(cfg.content), on: cfg.recordType || 'deal' }; },
+    async describe(ctx, cfg) { return { wouldAddNote: ctx.render(cfg.content), on: typeOf(ctx, cfg) }; },
     async run(ctx, cfg) {
-      const type = cfg.recordType || 'deal';
+      const type = typeOf(ctx, cfg);
       const { id } = subject(ctx, type);
       if (!TABLE[type] || !(await orgOwned(ctx, TABLE[type], id))) throw fail('NOT_FOUND', `The ${type} for this event was not found in your organization.`);
       const content = str(ctx.render(cfg.content), 4000);
@@ -209,7 +249,7 @@ const ACTIONS = {
 
   action_enroll_cadence: {
     label: 'Enrol lead in cadence', requires: ['crm', 'leads', 'write'],
-    async describe(ctx, cfg) { return { wouldEnrol: subject(ctx, 'lead').id, cadenceId: cfg.cadenceId }; },
+    async describe(ctx, cfg) { return { wouldEnrol: subject(ctx, 'lead').rec?.companyName || subject(ctx, 'lead').id, cadenceId: cfg.cadenceId }; },
     async run(ctx, cfg) {
       const cadences = require('../cadences');
       const cadence = await ctx.strapi.entityService.findOne('api::crm-cadence.crm-cadence', toId(cfg.cadenceId), { populate: ['organization'] });
@@ -223,11 +263,59 @@ const ACTIONS = {
   action_send_whatsapp: {
     label: 'Send WhatsApp', requires: ['crm', 'leads', 'write'],
     async describe(ctx, cfg) {
-      const ch = getChannel('whatsapp');
-      return { channel: 'whatsapp', to: ctx.render(cfg.to), available: ch.available, note: ch.available ? undefined : ch.reason, wouldSend: ch.available };
+      const s = await channels.whatsappStatus(ctx.orgId);
+      return { channel: 'whatsapp', to: ctx.render(cfg.to), text: ctx.render(cfg.body), available: s.available, note: s.reason, wouldSend: s.available };
     },
     async run(ctx, cfg) {
-      return getChannel('whatsapp').send({ to: ctx.render(cfg.to), body: ctx.render(cfg.body) });
+      const to = ctx.render(cfg.to).trim();
+      const s = subject(ctx);
+      const ids = { deal: 'dealId', lead: 'leadCompanyId', contact: 'contactId' };
+      const target = to && to !== 'customer' ? { phone: to } : ctx.payload?.contact?.id ? { contactId: ctx.payload.contact.id } : { [ids[s.key]]: s.id };
+      return channels.sendWhatsapp({ orgId: ctx.orgId, userId: ctx.actor.userId, target, body: str(ctx.render(cfg.body), 4000), templateId: toId(cfg.templateId), meta: { workflowId: ctx.workflow.id, runId: ctx.run.id } });
+    },
+  },
+
+  action_reply_chat: {
+    label: 'Reply in the chat', requires: ['crm', 'leads', 'write'],
+    async describe(ctx, cfg) { return { wouldReply: ctx.render(cfg.body) }; },
+    async run(ctx, cfg) {
+      const body = str(ctx.render(cfg.body), 4000);
+      if (!body) throw fail('INVALID_CONFIG', 'Write the reply.');
+      return channels.reply({ orgId: ctx.orgId, conversationId: conversationId(ctx), body, meta: { workflowId: ctx.workflow.id, runId: ctx.run.id } });
+    },
+  },
+
+  action_ai_chat: {
+    label: 'Let Nexa take the chat', requires: ['crm', 'leads', 'write'],
+    async describe(ctx, cfg) {
+      const ready = await require('../connect-ai/agent').readiness(ctx.orgId);
+      return { wouldTakeOver: true, goal: ctx.render(cfg.goal), available: ready.ok, note: ready.message };
+    },
+    async run(ctx, cfg) {
+      const id = conversationId(ctx);
+      if (!id) throw fail('NOT_FOUND', 'This run has no chat to take over. Use it with a chat trigger.');
+      const out = await require('../connect-ai/agent').takeOver(ctx.orgId, id, { goal: ctx.render(cfg.goal), by: 'workflow' });
+      if (!out.ok) throw fail('AI_UNAVAILABLE', out.message);
+      return { conversationId: id };
+    },
+  },
+
+  action_notify: {
+    label: 'Notify a teammate', requires: ['crm', 'leads', 'read'],
+    async describe(ctx, cfg) { return { wouldNotify: cfg.assignedTo ? Number(cfg.assignedTo) : 'the owner', message: ctx.render(cfg.message) }; },
+    async run(ctx, cfg) {
+      const userId = cfg.assignedTo ? await orgMemberId(ctx, cfg.assignedTo) : (await ownerId(ctx)) || (await orgMemberId(ctx, ctx.actor.userId));
+      if (!userId) throw fail('NO_RECIPIENT', 'That person is not in your organization any more.');
+      const message = str(ctx.render(cfg.message), 500);
+      if (!message) throw fail('INVALID_CONFIG', 'Write the notification.');
+      const s = subject(ctx);
+      const href = { lead: '/sales/lead-companies/', deal: '/sales/deals/', contact: '/sales/contacts/' }[s.key];
+      const conv = conversationId(ctx);
+      await ctx.strapi.service('api::notification.notification').notify({
+        userIds: [userId], organizationId: ctx.orgId, type: 'info', title: ctx.workflow.name, message,
+        data: { kind: 'workflow', workflowId: ctx.workflow.id, ...(conv && !href ? { app: 'connect', link: `/inbox?c=${conv}` } : href && s.id ? { href: href + s.id } : {}) },
+      });
+      return { userId };
     },
   },
 

@@ -26,9 +26,11 @@ const TRIGGER_EVENT = {
   trigger_conversation_created: 'conversation.created',
   trigger_conversation_status_changed: 'conversation.status_changed',
   trigger_lead_linked: 'lead.linked',
+  trigger_sentiment_alert: 'conversation.sentiment_alert',
 };
 
 const any = (v) => v == null || v === '' || v === 'any';
+const words = (v) => (Array.isArray(v) ? v : String(v ?? '').split(/[,\n]+/)).map((s) => String(s).trim()).filter(Boolean);
 const eq = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase();
 
 /** Does the trigger node's config accept this event payload? */
@@ -50,10 +52,16 @@ function matchesTrigger(event, config = {}, payload = {}) {
     case 'task.overdue':
       return any(config.priority) || eq(payload.task?.priority, config.priority);
     case 'message.received':
-      return any(config.channel) || eq(payload.message?.channel, config.channel);
+      if (!any(config.channel) && !eq(payload.message?.channel, config.channel)) return false;
+      if (!words(config.keywords).length) return true;
+      return require('../connect-flows').keywordMatches({ keywords: words(config.keywords) }, payload.message?.text); // whole words, like the chatbot
+    case 'conversation.created':
+      return any(config.channel) || eq(payload.conversation?.channel, config.channel);
+    case 'conversation.status_changed':
+      return any(config.status) || eq(payload.conversation?.status, config.status);
     default:
       return Object.prototype.hasOwnProperty.call(EVENTS, event);
   }
 }
 
-module.exports = { EVENTS, TRIGGER_EVENT, matchesTrigger };
+module.exports = { EVENTS, TRIGGER_EVENT, matchesTrigger, words };

@@ -19,10 +19,15 @@ function mockConnectAgent(req) {
       if (!best || hit > best.hit) best = { ...s, hit };
     }
     const ok = best && qw.length && best.hit / qw.length >= 0.5;
+    // Take-over chats (kind) may talk without knowledge: greet, or ask one question back.
+    if (props.kind && !ok && !/\b(human|person|agent|refund|guarantee)\b/i.test(question)) {
+      return JSON.stringify({ kind: 'chat', answerable: true, confidence: 0.9, answer: /^\s*(hi|hello|hey|namaste)\b/i.test(question) ? 'Hi! Good to hear from you. What are you looking for today?' : 'Got it. Could you tell me a little more about what you need?', sourceIds: [], wantsBooking: false, lead: { name: '', phone: '', email: '', need: '' } });
+    }
     const phone = (question.match(/\+?\d[\d\s-]{8,14}\d/) || [''])[0];
     const email = (question.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [''])[0];
     const name = (question.match(/(?:my name is|i am|mera naam)\s+([A-Za-z]+(?: [A-Za-z]+)?)/i) || [])[1] || '';
     return JSON.stringify({
+      ...(props.kind ? { kind: 'answer' } : {}),
       answerable: Boolean(ok), confidence: ok ? 0.92 : 0.2,
       answer: ok ? (best.text.split('\nA: ')[1] || best.text).slice(0, 400) : '',
       sourceIds: ok ? [best.id] : [], wantsBooking: /\b(book|appointment|demo|schedule)\b/i.test(question),

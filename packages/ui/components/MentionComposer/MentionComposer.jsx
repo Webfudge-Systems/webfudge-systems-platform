@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Avatar } from '../Avatar';
 import {
   filterMentionUsers,
   formatMentionToken,
@@ -10,6 +11,9 @@ import {
 
 /**
  * Textarea composer with @mention autocomplete.
+ *
+ * `plainMentions` shows a picked person as `@Full Name` while typing, instead of the raw token.
+ * The caller then turns the text into tokens with `encodeMentions` before sending.
  */
 export function MentionComposer({
   value,
@@ -23,6 +27,7 @@ export function MentionComposer({
   textareaClassName = '',
   minHeightPx = 22,
   maxHeightPx = 120,
+  plainMentions = false,
 }) {
   const internalRef = useRef(null);
   const textareaRef = externalTextareaRef || internalRef;
@@ -41,7 +46,8 @@ export function MentionComposer({
   const syncMentionState = useCallback(
     (text, caret) => {
       const ctx = getMentionContext(text, caret);
-      if (!ctx || mentionUsers.length === 0) {
+      const picked = plainMentions && ctx && mentionUsers.some((u) => ctx.query.startsWith(`${mentionUserLabel(u)} `));
+      if (!ctx || picked || mentionUsers.length === 0) {
         setMentionOpen(false);
         setMentionStart(-1);
         setMentionQuery('');
@@ -52,8 +58,13 @@ export function MentionComposer({
       setMentionQuery(ctx.query);
       setHighlightIndex(0);
     },
-    [mentionUsers.length],
+    [mentionUsers, plainMentions],
   );
+
+  // Sending clears the text; shrink the box back with it.
+  useLayoutEffect(() => {
+    if (!value && textareaRef.current) textareaRef.current.style.height = 'auto';
+  }, [value, textareaRef]);
 
   useEffect(() => {
     if (!mentionOpen) return;
@@ -72,7 +83,7 @@ export function MentionComposer({
       const el = textareaRef.current;
       if (!el || mentionStart < 0) return;
       const caret = el.selectionStart ?? value.length;
-      const token = formatMentionToken(user);
+      const token = plainMentions ? `@${mentionUserLabel(user)}` : formatMentionToken(user);
       const next = `${value.slice(0, mentionStart)}${token} ${value.slice(caret)}`;
       onChange(next);
       closeMention();
@@ -82,7 +93,7 @@ export function MentionComposer({
         el.setSelectionRange(pos, pos);
       });
     },
-    [closeMention, mentionStart, onChange, textareaRef, value],
+    [closeMention, mentionStart, onChange, plainMentions, textareaRef, value],
   );
 
   const handleChange = (e) => {
@@ -128,18 +139,19 @@ export function MentionComposer({
     onKeyDown?.(e);
   };
 
-  const showDropdown = mentionOpen && mentionUsers.length > 0;
+  // Once a space is typed and nobody matches, it was not a mention.
+  const showDropdown = mentionOpen && mentionUsers.length > 0 && (options.length > 0 || !/\s/.test(mentionQuery));
 
   return (
     <div className={`relative flex-1 min-w-0 ${className}`}>
       {showDropdown ? (
         <div
           ref={listRef}
-          className="absolute bottom-full left-0 right-0 z-20 mb-2 max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
+          className="absolute bottom-full left-0 right-0 z-20 mb-2 max-h-48 overflow-y-auto rounded-ctl border border-line bg-white p-1 shadow-[0_16px_48px_rgba(21,20,15,0.14)]"
           role="listbox"
         >
           {options.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-gray-500">No matching people</p>
+            <p className="px-3 py-2 text-xs text-ink-2">No matching people</p>
           ) : (
             options.map((user, index) => {
               const label = mentionUserLabel(user);
@@ -151,20 +163,18 @@ export function MentionComposer({
                   role="option"
                   aria-selected={active}
                   data-mention-active={active ? 'true' : 'false'}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
-                    active ? 'bg-orange-50 text-orange-900' : 'text-gray-800 hover:bg-gray-50'
+                  className={`flex w-full items-center gap-2.5 rounded-ctl px-2.5 py-1.5 text-left text-sm text-ink transition-colors ${
+                    active ? 'bg-canvas' : 'hover:bg-canvas/60'
                   }`}
                   onMouseDown={(ev) => {
                     ev.preventDefault();
                     insertMention(user);
                   }}
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    {label.slice(0, 2).toUpperCase()}
-                  </span>
+                  <Avatar size="sm" fallback={label.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()} />
                   <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
                   {user.email ? (
-                    <span className="hidden truncate text-xs text-gray-400 sm:block max-w-[140px]">
+                    <span className="hidden truncate text-xs text-ink-3 sm:block max-w-[140px]">
                       {user.email}
                     </span>
                   ) : null}

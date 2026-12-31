@@ -3,23 +3,23 @@ import { clsx } from 'clsx';
 const statusConfig = {
   draft: {
     label: 'Draft',
-    classes: 'bg-gray-100 text-gray-600 border border-gray-200',
-    dot: 'bg-gray-400',
+    classes: 'bg-canvas text-ink-2',
+    dot: 'bg-ink-3',
   },
   active: {
     label: 'Active',
-    classes: 'bg-green-50 text-green-700 border border-green-200',
-    dot: 'bg-green-500',
+    classes: 'bg-sage text-sage-ink',
+    dot: 'bg-sage-ink',
   },
   paused: {
     label: 'Paused',
-    classes: 'bg-amber-50 text-amber-700 border border-amber-200',
-    dot: 'bg-amber-500',
+    classes: 'bg-sand-soft text-sand-ink',
+    dot: 'bg-sand-ink',
   },
   error: {
     label: 'Error',
-    classes: 'bg-red-50 text-red-700 border border-red-200',
-    dot: 'bg-red-500',
+    classes: 'bg-rose-soft text-rose-ink',
+    dot: 'bg-rose-ink',
   },
 };
 

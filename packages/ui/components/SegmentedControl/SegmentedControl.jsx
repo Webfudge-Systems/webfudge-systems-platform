@@ -10,6 +10,7 @@ import { SlidingPill } from './SlidingPill'
  * - changes what the page shows -> `TabsWithActions` (large, black)
  * - narrows or adjusts what is already there -> this
  * - same data in another layout -> `ViewToggleGroup` (icons, orange)
+ * - swaps the whole home dashboard, in the page header -> `HomeViewSwitcher` (orange)
  *
  * Leave `pillClassName` alone unless this switches layout or time scale (then `bg-accent`).
  *

@@ -7,14 +7,23 @@ import { Button } from '../Button'
 import { Badge } from '../Badge'
 
 /**
- * Fudge Nexa confirm card (assistant step 2). Shows what the assistant WANTS to create. Nothing exists
+ * Fudge Nexa confirm card (assistant step 2). Shows what the assistant WANTS to do. Nothing happens
  * until the person clicks Confirm; the card only ever acts on a click, never on mount.
  *
- * proposal: { proposalId, expiresAt, preview: { title, summary, fields: [{label,value}], warnings } }
+ * proposal: { proposalId, expiresAt, preview: { title, summary, fields: [{label,value}], warnings,
+ *           verb?: 'create' | 'update' | 'add' | 'send' | 'start', undoable?: false when it cannot be taken back } }
  * service:  { confirm(id), cancel(id), undo(id) }  each resolves the updated action
  *           ({ status, result, executedAt }) or rejects with an Error that has .message / .status
  * undoWindowMs: how long Undo stays offered after confirming (backend default 24 h)
  */
+/** verb -> [button, while it runs, done, did not work] */
+const WORDS = {
+  create: ['Confirm', 'Creating', 'Created', 'Not created'],
+  update: ['Confirm', 'Updating', 'Updated', 'Not updated'],
+  add: ['Add', 'Adding', 'Added', 'Not added'],
+  send: ['Send', 'Sending', 'Sent', 'Not sent'],
+  start: ['Start', 'Starting', 'Started', 'Not started'],
+}
 const LIVE_STATE = { executed: 'done', rejected: 'cancelled', undone: 'undone', failed: 'failed', executing: 'confirming' }
 const initialState = (p) => (p?.status === 'already_confirmed' ? 'done' : LIVE_STATE[p?.live?.status] || 'ready')
 /** Where a proposal stands before anyone clicks: 'ready' means it is waiting for the person. */
@@ -35,9 +44,10 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
   }, [state])
 
   const preview = proposal?.preview || {}
+  const [goWord, busyWord, doneWord, failedWord] = WORDS[preview.verb] || WORDS.create
   const expired = state === 'ready' && proposal?.expiresAt && Date.parse(proposal.expiresAt) < now
   const effective = expired ? 'expired' : state
-  const canUndo = effective === 'done' && (!executedAt || Date.now() - executedAt < undoWindowMs)
+  const canUndo = effective === 'done' && preview.undoable !== false && (!executedAt || Date.now() - executedAt < undoWindowMs)
 
   useEffect(() => {
     if (expired) onStateChange?.('expired')
@@ -58,6 +68,8 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
         setExecutedAt(out?.executedAt ? Date.parse(out.executedAt) : Date.now())
       }
       move(next)
+      // Lists that are open behind the panel can listen for this and load again.
+      if (action !== 'cancel') window.dispatchEvent(new CustomEvent('fudge:nexa-change', { detail: { tool: proposal.tool } }))
     } catch (err) {
       setError(err?.message || 'Something went wrong. Nothing was changed.')
       // A failed confirm leaves the proposal pending (unless it expired or was already decided).
@@ -68,13 +80,13 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
   const busy = state === 'confirming' || state === 'cancelling' || state === 'undoing'
   const badge = {
     ready: ['Waiting for you', 'pending'],
-    confirming: ['Creating', 'pending'],
+    confirming: [busyWord, 'pending'],
     cancelling: ['Cancelling', 'pending'],
     undoing: ['Undoing', 'pending'],
-    done: ['Created', 'success'],
+    done: [doneWord, 'success'],
     cancelled: ['Cancelled', 'default'],
     expired: ['Expired', 'default'],
-    failed: ['Not created', 'danger'],
+    failed: [failedWord, 'danger'],
     undone: ['Undone', 'default'],
   }[effective] || ['', 'default']
 
@@ -90,10 +102,10 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
 
       {Array.isArray(preview.fields) && preview.fields.length > 0 && (
         <dl className="mt-3 divide-y divide-line rounded-card bg-canvas px-3">
-          {preview.fields.map((f) => (
-            <div key={f.label} className="flex items-baseline justify-between gap-4 py-2 text-sm">
-              <dt className="shrink-0 text-ink-2">{f.label}</dt>
-              <dd className="min-w-0 break-words text-right text-ink">{String(f.value)}</dd>
+          {preview.fields.map((f, i) => (
+            <div key={`${i}-${f.label}`} className="flex items-baseline justify-between gap-4 py-2 text-sm">
+              <dt className="min-w-0 max-w-[55%] text-ink-2">{f.label}</dt>
+              <dd className="min-w-0 whitespace-pre-line break-words text-right text-ink">{String(f.value)}</dd>
             </div>
           ))}
         </dl>
@@ -115,7 +127,7 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
             Cancel
           </Button>
           <Button loading={state === 'confirming'} size="sm" rounded="pill" disabled={busy} onClick={() => run('confirm', 'done')}>
-            {state === 'confirming' ? 'Creating…' : 'Confirm'}
+            {goWord}
           </Button>
         </div>
       )}
@@ -133,7 +145,7 @@ export function ConfirmCard({ proposal, service, undoWindowMs = 24 * 60 * 60 * 1
           </span>
           {canUndo && (
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => run('undo', 'undone')}>
-              {state === 'undoing' ? 'Undoing…' : 'Undo'}
+              Undo
             </Button>
           )}
         </div>

@@ -303,7 +303,7 @@ export function WorkspaceHeader({
         </div>
 
         {(children || showSearch || (showActions && hasDefaultActionButtons) || actions) && (
-          <div className="flex items-center gap-4 ml-4">
+          <div className="flex shrink-0 items-center gap-4 ml-4">
             {showSearch && (
               <div className="relative hidden md:block">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-3" />
@@ -379,9 +379,9 @@ export function WorkspaceHeader({
         )}
 
         {showProfile && (
-          <div className="flex items-center gap-3 ml-4">
+          <div className="flex min-w-0 items-center gap-3 ml-4">
             {headerExtras}
-            <div className="relative" ref={notificationDropdownRef}>
+            <div className="relative shrink-0" ref={notificationDropdownRef}>
               <button
                 onClick={() => setShowNotificationDropdown(!showNotificationDropdown)}
                 className="group relative p-2.5 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200"
@@ -485,22 +485,23 @@ export function WorkspaceHeader({
               )}
             </div>
 
-            <div className="relative">
+            {/* When the row is full, the name and email give way first; the avatar and the actions stay whole. */}
+            <div className="relative min-w-0">
               <div
-                className="relative"
+                className="relative min-w-0"
                 onMouseEnter={openProfileDropdown}
                 onMouseLeave={scheduleCloseProfileDropdown}
               >
-                <button className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200">
-                  <div className="flex items-center gap-3">
+                <button className="flex w-full min-w-[5rem] items-center gap-3 p-1.5 pr-3 rounded-full bg-white hover:bg-canvas-2 transition-colors duration-200">
+                  <div className="flex min-w-0 items-center gap-3">
                     <Avatar
                       fallback={resolveUserInitials(user)}
                       alt={resolveUserDisplayName(user)}
                       size="md"
-                      className={premiumAvatarClass}
+                      className={`shrink-0 ${premiumAvatarClass}`}
                     />
-                    <div className="text-left hidden lg:block">
-                      <p className="text-sm font-semibold text-brand-foreground">
+                    <div className="hidden min-w-0 text-left lg:block">
+                      <p className="truncate text-sm font-semibold text-brand-foreground">
                         {resolveUserDisplayName(user)}
                       </p>
                       <p className="max-w-[11rem] truncate text-xs text-brand-text-light">
@@ -509,7 +510,7 @@ export function WorkspaceHeader({
                     </div>
                   </div>
                   <ChevronDown
-                    className={`w-4 h-4 text-brand-text-light transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`}
+                    className={`w-4 h-4 shrink-0 text-brand-text-light transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {showProfileDropdown && (

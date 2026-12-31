@@ -13,6 +13,7 @@ export { NexaOrb } from './NexaOrb'
 export { useAssistantUsage } from './presence'
 export { FudgeAssistantPage } from './FudgeAssistantPage'
 export { HomeModeToggle, useHomeMode } from './HomeModeToggle'
+export { HomeViewSwitcher } from './HomeViewSwitcher'
 
 /**
  * Fudge Nexa side panel + launcher, mounted once by WorkspaceLayoutContent so every app gets it.
