@@ -1,122 +1,50 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Package, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { Button, Card, EmptyState, Select, SelectField, ListSkeleton } from '@webfudge/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Copy, MoreHorizontal, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  Badge, Button, Card, EmptyState, InlineNotice, Modal, Pagination, SegmentedControl, StepTile, Switch, Table, TableResultsCount, TableRowActionMenuPortal, TableSkeleton,
+  TabsWithActions,
+} from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import productService from '../../lib/api/productService';
-import { GST_RATES } from '../../lib/gst';
 import { canManageCRM, canWriteCRM } from '../../lib/rbac';
+import { bundleTotal, isBundle, kindOf, lookOf, money, perUnit, STARTERS, withGst } from './components/catalogue';
+import DiscountRule from './components/DiscountRule';
+import PriceBooks from './components/PriceBooks';
+import ProductModal from './components/ProductModal';
 
-const inputClass =
- 'w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas';
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
-const EMPTY = { name: '', kind: 'service', hsnSac: '', unit: 'Nos', unitPrice: '', gstRate: 18, sku: '', description: '' };
+const PER_PAGE = 25;
+const KINDS = {
+  all: { label: 'All', test: () => true },
+  service: { label: 'Services', test: (p) => p.kind !== 'product' && !isBundle(p) },
+  product: { label: 'Products', test: (p) => p.kind === 'product' && !isBundle(p) },
+  bundle: { label: 'Bundles', test: isBundle },
+  hidden: { label: 'Hidden', test: (p) => !p.active },
+};
 
-function Banner({ tone, children }) {
-  const cls = tone === 'error' ? 'border-rose-soft bg-rose-soft text-rose-ink' : 'border-sage bg-sage text-sage-ink';
+function Starters({ onPick }) {
+  const card = 'group flex min-h-[9.5rem] flex-col rounded-card p-4 text-left transition-colors';
   return (
-    <p className={`rounded-lg border px-4 py-2.5 text-sm ${cls}`} role={tone === 'error' ? 'alert' : 'status'}>
-      {children}
-    </p>
-  );
-}
-
-/** G27: components of a bundle; optional ones are add-ons the rep can tick on the quote. */
-function BundleEditor({ items, onChange, catalogue, selfId }) {
-  const options = (catalogue || []).filter((p) => p.id !== selfId && !(p.bundleItems || []).length);
-  const update = (i, patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
-  return (
-    <div className="space-y-2 text-sm md:col-span-6">
-      <span className="block font-medium text-ink-2">Bundle contents (optional)</span>
-      {items.map((it, i) => (
-        <div key={i} className="flex flex-wrap items-center gap-2">
-          <SelectField className={`${inputClass} max-w-xs`} value={it.productId} onChange={(e) => update(i, { productId: Number(e.target.value) })}>
-            {options.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </SelectField>
-          <input className={`${inputClass} w-20`} value={it.qty} onChange={(e) => update(i, { qty: e.target.value })} inputMode="numeric" aria-label="Quantity" />
-          <label className="flex items-center gap-1">
-            <input type="checkbox" checked={Boolean(it.optional)} onChange={(e) => update(i, { optional: e.target.checked })} /> Optional add-on
-          </label>
-          <button type="button" className="text-rose-ink hover:underline" onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</button>
-        </div>
-      ))}
-      {options.length ? (
-        <button type="button" className="font-semibold text-accent hover:underline" onClick={() => onChange([...items, { productId: options[0].id, qty: 1, optional: false }])}>
-          + Add product to bundle
+    <Card>
+      <h2 className="text-base font-semibold text-ink">What do you sell?</h2>
+      <p className="mb-4 mt-1 text-sm text-ink-2">Pick one to start and add your price. Once it is here, it fills in by itself on quotes and invoices.</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {STARTERS.map((s) => (
+          <button key={s.name} type="button" onClick={() => onPick(s)} className={`${card} bg-canvas hover:bg-canvas-2`}>
+            <StepTile icon={s.icon} tint={s.tint} size="sm" />
+            <span className="mt-3 text-sm font-semibold text-ink">{s.name}</span>
+            <span className="mt-0.5 flex-1 text-[13px] leading-relaxed text-ink-2">{s.description}</span>
+            <span className="mt-3 flex items-center gap-1 text-xs font-medium text-ink-2 group-hover:text-accent">Add your price <ArrowRight className="h-3 w-3" aria-hidden /></span>
+          </button>
+        ))}
+        <button type="button" onClick={() => onPick({})} className={`${card} border border-dashed border-ink-3/50 hover:border-accent/60`}>
+          <StepTile icon={Plus} size="sm" />
+          <span className="mt-3 text-sm font-semibold text-ink">Something else</span>
+          <span className="mt-0.5 text-[13px] leading-relaxed text-ink-2">Start from an empty form</span>
         </button>
-      ) : null}
-    </div>
-  );
-}
-
-function ProductForm({ initial, onSave, onCancel, busy, catalogue }) {
-  const [d, setD] = useState({ ...EMPTY, ...initial, unitPrice: initial?.unitPrice ?? '', maxDiscountPct: initial?.maxDiscountPct ?? '', bundleItems: initial?.bundleItems || [] });
-  const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
-  return (
-    <form
-      className="grid gap-3 md:grid-cols-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSave({
-          ...d,
-          unitPrice: Number(d.unitPrice) || 0,
-          gstRate: Number(d.gstRate),
-          maxDiscountPct: String(d.maxDiscountPct).trim() === '' ? null : Number(d.maxDiscountPct),
-          bundleItems: d.bundleItems.map((it) => ({ ...it, qty: Number(it.qty) || 1 })),
-        });
-      }}
-    >
-      <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-ink-2">Name</span>
-        <input className={inputClass} value={d.name} onChange={(e) => set('name', e.target.value)} required placeholder="Website design" />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Type</span>
-        <Select value={d.kind} onChange={(v) => set('kind', v)} options={[{ value: 'service', label: 'Service (SAC)' }, { value: 'product', label: 'Product (HSN)' }]} allowEmpty={false} />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">{d.kind === 'product' ? 'HSN' : 'SAC'}</span>
-        <input className={inputClass} value={d.hsnSac} onChange={(e) => set('hsnSac', e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder={d.kind === 'product' ? '8471' : '998314'} inputMode="numeric" />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Price (₹, excl. GST)</span>
-        <input className={inputClass} value={d.unitPrice} onChange={(e) => set('unitPrice', e.target.value)} inputMode="decimal" required />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">GST</span>
-        <Select value={d.gstRate} onChange={(v) => set('gstRate', v)} options={[...(GST_RATES).map((r) => ({ value: r, label: `${r}%` }))]} allowEmpty={false} />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Unit</span>
-        <input className={inputClass} value={d.unit} onChange={(e) => set('unit', e.target.value)} placeholder="Nos, hrs, month" />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">SKU (optional)</span>
-        <input className={inputClass} value={d.sku} onChange={(e) => set('sku', e.target.value)} />
-      </label>
-      <label className="text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Max discount % (optional)</span>
-        <input className={inputClass} value={d.maxDiscountPct} onChange={(e) => set('maxDiscountPct', e.target.value)} inputMode="decimal" placeholder="Org limit" />
-      </label>
-      <label className="text-sm md:col-span-2">
-        <span className="mb-1 block font-medium text-ink-2">Description (optional)</span>
-        <input className={inputClass} value={d.description} onChange={(e) => set('description', e.target.value)} />
-      </label>
-      <BundleEditor items={d.bundleItems} onChange={(v) => set('bundleItems', v)} catalogue={catalogue} selfId={initial?.id} />
-      <div className="flex items-end justify-end gap-2 md:col-span-6">
-        {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
-            Cancel
-          </Button>
-        ) : null}
-        <Button type="submit" disabled={busy || !d.name.trim()}>
-          {initial?.id ? 'Save' : 'Add product'}
-        </Button>
       </div>
-    </form>
+    </Card>
   );
 }
 
@@ -124,307 +52,210 @@ export default function ProductsPage() {
   const canEdit = canManageCRM('settings');
   const [products, setProducts] = useState(null);
   const [books, setBooks] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [max, setMax] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [said, setSaid] = useState(null);
+  const [tab, setTab] = useState('products');
+  const [kind, setKind] = useState('all');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(null);
-  const [adding, setAdding] = useState(false);
-  const [bookId, setBookId] = useState(null);
-  const [bookPrices, setBookPrices] = useState({});
-  const [newBook, setNewBook] = useState('');
-  const [orgMax, setOrgMax] = useState('');
-  const [bookMax, setBookMax] = useState('');
+  const [formKey, setFormKey] = useState(0);
+  const [menu, setMenu] = useState(null);
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [addingBook, setAddingBook] = useState(false);
+  const [drafts, setDrafts] = useState({});
 
   const load = useCallback(async () => {
-    try {
-      const [p, b, policy] = await Promise.all([productService.list(), productService.listPriceBooks(), productService.getQuotePolicy()]);
-      setProducts(p);
-      setBooks(b);
-      setOrgMax(policy?.maxDiscountPct == null ? '' : String(policy.maxDiscountPct));
-    } catch (e) {
-      setProducts([]);
-      setMessage({ tone: 'error', text: e?.message || 'Could not load the catalogue' });
-    }
+    const [p, b, policy] = await Promise.all([productService.list(), productService.listPriceBooks(), productService.getQuotePolicy()]);
+    setProducts(p);
+    setBooks(b);
+    setMax(policy?.maxDiscountPct ?? null);
   }, []);
-
-  useEffect(() => {
-    load();
+  const start = useCallback(() => {
+    setFailed(false);
+    load().catch(() => setFailed(true));
   }, [load]);
-
-  const book = books.find((b) => b.id === bookId) || null;
+  useEffect(() => { start(); }, [start]);
+  const say = useCallback((tone, text) => setSaid({ tone, text }), []);
   useEffect(() => {
-    setBookPrices(Object.fromEntries(Object.entries(book?.prices || {}).map(([k, v]) => [k, String(v)])));
-    setBookMax(book?.maxDiscountPct == null ? '' : String(book.maxDiscountPct));
-  }, [book]);
+    if (!said) return undefined;
+    const t = setTimeout(() => setSaid(null), said.tone === 'error' ? 9000 : 4000);
+    return () => clearTimeout(t);
+  }, [said]);
 
-  const run = async (fn, okText) => {
-    setBusy(true);
-    setMessage(null);
+  const openForm = useCallback((p) => {
+    setMenu(null);
+    setFormKey((k) => k + 1);
+    setEditing(p);
+  }, []);
+  const saveProduct = async (data, another) => {
+    if (editing?.id) await productService.update(editing.id, data);
+    else await productService.create(data);
+    await load().catch(() => {});
+    say('success', editing?.id ? `${data.name} saved.` : `${data.name} added.`);
+    if (another) openForm({ kind: data.kind, gstRate: data.gstRate });
+    else setEditing(null);
+  };
+  const flip = useCallback(async (p, active) => {
+    setBusy(p.id);
     try {
-      await fn();
-      if (okText) setMessage({ tone: 'ok', text: okText });
-      await load();
-      return true;
+      await productService.update(p.id, { active });
+      setProducts((list) => list.map((x) => (x.id === p.id ? { ...x, active } : x)));
     } catch (e) {
-      setMessage({ tone: 'error', text: e?.message || 'Could not save' });
-      return false;
+      say('error', e?.message || 'Could not change it.');
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }, [say]);
+  const remove = async () => {
+    setBusy('delete');
+    try {
+      await productService.remove(removing.id);
+      setProducts((list) => list.filter((x) => x.id !== removing.id));
+      say('success', `${removing.name} deleted.`);
+    } catch (e) {
+      say('error', e?.message || 'Could not delete it.');
+    } finally {
+      setRemoving(null);
+      setBusy(null);
     }
   };
 
+  const all = useMemo(() => products || [], [products]);
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return all.filter((p) => KINDS[kind].test(p) && (!q || `${p.name} ${p.description} ${p.sku} ${p.hsnSac}`.toLowerCase().includes(q)));
+  }, [all, kind, query]);
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  const at = Math.min(page, pages);
+  // Only the filters that would show something, so a short list stays plain.
+  const kinds = Object.entries(KINDS).map(([value, k]) => ({ value, label: k.label, count: all.filter(k.test).length })).filter((k) => k.value === 'all' || k.count || k.value === kind);
+
+  const columns = useMemo(() => [
+    {
+      key: 'name', label: 'Product or service',
+      render: (_, p) => (
+        <div className={`flex min-w-0 items-center gap-3 ${p.active ? '' : 'opacity-60'}`}>
+          <StepTile {...lookOf(p)} />
+          <div className="min-w-0 max-w-[24rem]">
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink"><span className="truncate">{p.name}</span>{isBundle(p) ? <Badge size="sm">Bundle of {p.bundleItems.length}</Badge> : null}</p>
+            <p className="truncate text-xs text-ink-2">{p.description || kindOf(p)}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'unitPrice', label: 'Price',
+      render: (_, p) => {
+        const sum = isBundle(p) ? bundleTotal(p.bundleItems, all) : null;
+        return (
+          <div className="whitespace-nowrap">
+            <p className="text-sm font-semibold tabular-nums text-ink">{money(sum ? sum.price : p.unitPrice)} <span className="font-normal text-ink-2">{sum ? 'for all items' : perUnit(p.unit)}</span></p>
+            <p className="text-xs tabular-nums text-ink-2">{sum ? `${money(sum.withGst)} with GST` : p.gstRate ? `${money(withGst(p.unitPrice, p.gstRate))} with ${p.gstRate}% GST` : 'No GST'}</p>
+          </div>
+        );
+      },
+    },
+    { key: 'hsnSac', label: 'Tax code', render: (_, p) => <span className="whitespace-nowrap text-sm tabular-nums text-ink-2">{isBundle(p) ? 'From its items' : p.hsnSac ? `${p.kind === 'product' ? 'HSN' : 'SAC'} ${p.hsnSac}` : 'Not set'}</span> },
+    { key: 'active', label: 'On new quotes', render: (_, p) => (canEdit ? <Switch checked={p.active} disabled={busy === p.id} label={p.active ? `Hide ${p.name} from new quotes` : `Show ${p.name} on new quotes`} onChange={(on) => flip(p, on)} /> : <span className="text-sm text-ink-2">{p.active ? 'Yes' : 'Hidden'}</span>) },
+    ...(canEdit ? [{
+      key: 'actions', label: '',
+      render: (_, p) => (
+        <Button
+          variant="ghost" size="sm" className="h-8 w-8 !p-0" aria-label={`More for ${p.name}`} title="More"
+          onClick={(e) => {
+            e.stopPropagation();
+            const el = e.currentTarget;
+            const box = el.getBoundingClientRect();
+            setMenu((m) => (m?.row.id === p.id ? null : { row: p, top: box.bottom + 4, left: box.right - 180, triggerEl: el }));
+          }}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      ),
+    }] : []),
+  ], [all, canEdit, busy, flip]);
+
+  // A short list still offers the common services it does not have yet.
+  const ideas = canEdit && all.length && all.length < 5 && kind === 'all' && !query ? STARTERS.filter((s) => !all.some((p) => p.name.toLowerCase() === s.name.toLowerCase())) : [];
+  const loading = products === null && !failed;
+  const fresh = !loading && !failed && !all.length;
+  const onBooks = tab === 'books' && !(fresh && !books.length);
+  const inBundles = removing ? all.filter((p) => p.bundleItems.some((i) => i.productId === removing.id)).length : 0;
+  const item = 'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-canvas hover:text-ink';
+  const firstUse = canEdit ? <Starters onPick={openForm} /> : <Card><EmptyState icon={Package} title="No products yet" description="An admin can add the products and services you quote for." /></Card>;
+
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-5 p-4 pb-24 md:p-6 md:pb-24">
       <CRMPageHeader
         title="Products & prices"
-        subtitle="What you sell, with GST and HSN/SAC. Quotes and invoices are built from this list."
+        subtitle="What you sell and what it costs. Quotes and invoices fill in from here."
         breadcrumb={[{ label: 'Products & prices', href: '/products' }]}
-        actions={
-          canWriteCRM('proposals') ? (
-            <Button as="a" href="/clients/proposals/quote/new" variant="outline" rounded="pill">
-              New quote
-            </Button>
-          ) : null
-        }
+        actions={loading || failed ? null : (
+          <div className="flex items-center gap-2">
+            {canWriteCRM('proposals') && !fresh ? <Button as="a" href="/clients/proposals/quote/new" variant="secondary" rounded="pill">New quote</Button> : null}
+            {canEdit ? <Button rounded="pill" onClick={() => (onBooks ? setAddingBook(true) : openForm({}))}><Plus className="mr-2 h-4 w-4" />{onBooks ? 'New price book' : 'New product'}</Button> : null}
+          </div>
+        )}
       />
-      {message ? <Banner tone={message.tone}>{message.text}</Banner> : null}
-      {!canEdit ? <p className="text-sm text-ink-2">You can view the catalogue. Only CRM admins can change it.</p> : null}
 
-      {products === null ? (
-        <ListSkeleton avatar={false} rows={5} card />
-      ) : (
+      {said ? <InlineNotice floating tone={said.tone}>{said.text}</InlineNotice> : null}
+
+      {failed ? <Card><EmptyState icon={Package} title="Products could not be loaded" description="Check your connection and try again." action={<Button rounded="pill" onClick={start}>Try again</Button>} /></Card> : null}
+      {failed || (fresh && !books.length) ? null : (
+        <TabsWithActions
+          tabs={[{ key: 'products', label: 'Products', badge: loading ? '' : String(all.length) }, { key: 'books', label: 'Price books', badge: loading ? '' : String(books.length) }]}
+          activeTab={tab}
+          onTabChange={setTab}
+          showSearch={!onBooks}
+          searchQuery={query}
+          onSearchChange={(v) => { setQuery(v); setPage(1); }}
+          searchPlaceholder="Search name or code"
+          actions={!onBooks && kinds.length > 2 ? <SegmentedControl options={kinds} value={kind} onChange={(v) => { setKind(v); setPage(1); }} aria-label="Show" /> : null}
+        />
+      )}
+      {failed ? null : onBooks && !loading ? (
+        <PriceBooks books={books} products={all.filter((p) => !isBundle(p))} canEdit={canEdit} drafts={drafts} setDrafts={setDrafts} adding={addingBook} setAdding={setAddingBook} reload={load} onSaid={say} />
+      ) : fresh ? firstUse : (
         <>
-          <Card className="space-y-4 border border-line p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-ink">Catalogue ({products.length})</h2>
-              {canEdit && !adding && products.length ? (
-                <Button onClick={() => setAdding(true)}>
-                  <Plus className="mr-1 h-4 w-4" aria-hidden />
-                  New product
-                </Button>
-              ) : null}
-            </div>
-            {adding ? (
-              <div className="rounded-lg border border-accent-soft bg-accent-soft/40 p-4">
-                <ProductForm
-                  catalogue={products}
-                  busy={busy}
-                  onCancel={() => setAdding(false)}
-                  onSave={async (d) => {
-                    if (await run(() => productService.create(d), `"${d.name}" added.`)) setAdding(false);
-                  }}
-                />
-              </div>
-            ) : null}
-            {products.length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
-                      <th className="px-2 py-2 font-medium">Name</th>
-                      <th className="px-2 py-2 font-medium">HSN/SAC</th>
-                      <th className="px-2 py-2 text-right font-medium">Price</th>
-                      <th className="px-2 py-2 text-right font-medium">GST</th>
-                      <th className="px-2 py-2 font-medium">Unit</th>
-                      <th className="px-2 py-2 font-medium">Active</th>
-                      <th className="px-2 py-2" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((p) =>
-                      editing === p.id ? (
-                        <tr key={p.id}>
-                          <td colSpan={7} className="bg-accent-soft/40 p-3">
-                            <ProductForm
-                              catalogue={products}
-                              initial={p}
-                              busy={busy}
-                              onCancel={() => setEditing(null)}
-                              onSave={async (d) => {
-                                if (await run(() => productService.update(p.id, d), 'Saved.')) setEditing(null);
-                              }}
-                            />
-                          </td>
-                        </tr>
-                      ) : (
-                        <tr key={p.id} className="border-b border-line">
-                          <td className="px-2 py-2">
-                            <p className="font-medium text-ink">{p.name}</p>
-                            {p.description ? <p className="text-xs text-ink-2">{p.description}</p> : null}
-                          </td>
-                          <td className="px-2 py-2 tabular-nums text-ink-2">{p.hsnSac || '—'}</td>
-                          <td className="px-2 py-2 text-right tabular-nums">{inr.format(p.unitPrice)}</td>
-                          <td className="px-2 py-2 text-right tabular-nums">{p.gstRate}%</td>
-                          <td className="px-2 py-2 text-ink-2">{p.unit}</td>
-                          <td className="px-2 py-2">
-                            <input
-                              type="checkbox"
-                              checked={p.active}
-                              disabled={!canEdit || busy}
-                              onChange={(e) => run(() => productService.update(p.id, { active: e.target.checked }))}
-                              aria-label={`${p.name} active`}
-                            />
-                          </td>
-                          <td className="px-2 py-2 text-right">
-                            {canEdit ? (
-                              <>
-                                <button type="button" className="rounded p-1.5 text-ink-2 hover:bg-canvas" onClick={() => setEditing(p.id)} aria-label={`Edit ${p.name}`}>
-                                  <Pencil className="h-4 w-4" />
-                                </button>
-                                <button
-                                  type="button"
-                                  className="rounded p-1.5 text-rose-ink hover:bg-rose-soft"
-                                  onClick={() => window.confirm(`Delete "${p.name}"? Existing quotes and invoices keep their copy.`) && run(() => productService.remove(p.id), 'Deleted.')}
-                                  aria-label={`Delete ${p.name}`}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
-                              </>
-                            ) : null}
-                          </td>
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            ) : adding ? null : (
-              <EmptyState
-                icon={Package}
-                title="No products yet"
-                description={canEdit ? 'Add the services and products you quote for.' : 'A CRM admin can add the services and products you quote for.'}
-                action={
-                  canEdit ? (
-                    <Button rounded="pill" onClick={() => setAdding(true)}>
-                      New product
-                    </Button>
-                  ) : null
-                }
-                className="py-8"
-              />
+          <TableResultsCount count={shown.length} loading={loading} />
+          <div className="overflow-hidden rounded-card bg-white shadow-card">
+            {loading ? <TableSkeleton label="Loading products" /> : shown.length ? (
+              <Table columns={columns} data={shown.slice((at - 1) * PER_PAGE, at * PER_PAGE)} keyField="id" variant="modernEmbedded" onRowClick={canEdit ? openForm : undefined} />
+            ) : (
+              <EmptyState icon={Package} title={query ? 'Nothing matches your search' : 'Nothing here'} description={query ? 'Try another word or code.' : 'Pick another filter to see more.'} />
             )}
-          </Card>
-
-          <Card className="space-y-4 border border-line p-5">
-            <div>
-              <h2 className="text-base font-semibold text-ink">Price books</h2>
-              <p className="mt-1 text-sm text-ink-2">
-                Alternate price lists (e.g. Partner, Government, Retail). Quotes pick a price book; products without a price here use the list price.
-              </p>
+          </div>
+          {ideas.length ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-sm text-ink-2">Also sell one of these?</span>
+              {ideas.map((s) => <Button key={s.name} variant="secondary" size="sm" rounded="pill" onClick={() => openForm(s)}><Plus className="mr-1.5 h-3.5 w-3.5" />{s.name}</Button>)}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {books.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => setBookId(b.id === bookId ? null : b.id)}
-                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${b.id === bookId ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-2'}`}
-                >
-                  {b.isDefault ? <Star className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-label="Default" /> : null}
-                  {b.name}
-                </button>
-              ))}
-              {canEdit ? (
-                <form
-                  className="flex gap-2"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!newBook.trim()) return;
-                    if (await run(() => productService.createPriceBook({ name: newBook.trim() }), 'Price book added.')) setNewBook('');
-                  }}
-                >
-                  <input className={`${inputClass} w-48`} value={newBook} onChange={(e) => setNewBook(e.target.value)} placeholder="New price book" aria-label="New price book name" />
-                  <Button type="submit" variant="outline" disabled={!newBook.trim() || busy}>
-                    Add
-                  </Button>
-                </form>
-              ) : null}
-            </div>
-            {book ? (
-              <div className="space-y-3">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-2">
-                        <th className="px-2 py-2 font-medium">Product</th>
-                        <th className="px-2 py-2 text-right font-medium">List price</th>
-                        <th className="px-2 py-2 text-right font-medium">{book.name} price</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products.map((p) => (
-                        <tr key={p.id} className="border-b border-line">
-                          <td className="px-2 py-2 text-ink">{p.name}</td>
-                          <td className="px-2 py-2 text-right tabular-nums text-ink-2">{inr.format(p.unitPrice)}</td>
-                          <td className="px-2 py-2 text-right">
-                            <input
-                              className={`${inputClass} w-32 text-right`}
-                              value={bookPrices[p.id] ?? ''}
-                              placeholder="List price"
-                              inputMode="decimal"
-                              disabled={!canEdit}
-                              aria-label={`${p.name} price in ${book.name}`}
-                              onChange={(e) => setBookPrices((x) => ({ ...x, [p.id]: e.target.value }))}
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {canEdit ? (
-                  <div className="flex flex-wrap items-end justify-end gap-2">
-                    <label className="mr-auto text-sm">
-                      <span className="mb-1 block font-medium text-ink-2">Max discount % for this book</span>
-                      <input className={`${inputClass} w-32`} value={bookMax} onChange={(e) => setBookMax(e.target.value)} inputMode="decimal" placeholder="Org limit" />
-                    </label>
-                    <Button variant="outline" onClick={() => run(() => productService.updatePriceBook(book.id, { isDefault: !book.isDefault }), book.isDefault ? 'No longer the default.' : `${book.name} is now the default price book.`)} disabled={busy}>
-                      {book.isDefault ? 'Remove default' : 'Make default'}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => window.confirm(`Delete the price book "${book.name}"?`) && run(() => productService.removePriceBook(book.id), 'Price book deleted.').then(() => setBookId(null))}
-                      disabled={busy}
-                    >
-                      Delete
-                    </Button>
-                    <Button
-                      onClick={() =>
-                        run(
-                          () =>
-                            productService.updatePriceBook(book.id, {
-                              prices: Object.fromEntries(Object.entries(bookPrices).filter(([, v]) => String(v).trim() !== '').map(([k, v]) => [k, Number(v)])),
-                              maxDiscountPct: bookMax.trim() === '' ? null : Number(bookMax),
-                            }),
- 'Prices saved.'
-                        )
-                      }
-                      disabled={busy}
-                    >
-                      Save prices
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </Card>
-
-          <Card className="space-y-3 border border-line p-5">
-            <h2 className="text-base font-semibold text-ink">Discount approval</h2>
-            <p className="text-sm text-ink-2">Quotes with a bigger discount than this need a CRM manager or admin to approve them before they can be sent. Leave blank for no limit. A product or price book can set its own limit.</p>
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="text-sm">
-                <span className="mb-1 block font-medium text-ink-2">Max discount %</span>
-                <input className={`${inputClass} w-32`} value={orgMax} onChange={(e) => setOrgMax(e.target.value)} inputMode="decimal" disabled={!canEdit} placeholder="No limit" />
-              </label>
-              {canEdit ? (
-                <Button variant="outline" onClick={() => run(() => productService.updateQuotePolicy(orgMax.trim() === '' ? null : Number(orgMax)), 'Discount limit saved.')} disabled={busy}>
-                  Save limit
-                </Button>
-              ) : null}
-            </div>
-          </Card>
+          ) : null}
+          {pages > 1 ? <Pagination currentPage={at} totalPages={pages} totalItems={shown.length} itemsPerPage={PER_PAGE} onPageChange={setPage} /> : null}
         </>
       )}
+
+      {loading || failed ? null : <DiscountRule max={max} canEdit={canEdit} onSaved={(v) => { setMax(v); say('success', v == null ? 'Discount limit removed.' : `Discounts above ${v}% now need approval.`); }} />}
+
+      <ProductModal editing={editing} formKey={formKey} catalogue={all} onSave={saveProduct} onClose={() => setEditing(null)} />
+
+      <Modal isOpen={Boolean(removing)} onClose={() => setRemoving(null)} title={`Delete ${removing?.name || 'this product'}?`} subtitle={`Quotes and invoices you already made keep their copy.${inBundles ? ` It is also left out of ${inBundles} ${inBundles === 1 ? 'bundle' : 'bundles'}.` : ''}`} size="sm">
+        <Modal.Footer>
+          <Button variant="ghost" rounded="pill" onClick={() => setRemoving(null)}>Keep it</Button>
+          <Button variant="danger" rounded="pill" loading={busy === 'delete'} onClick={remove}>Delete</Button>
+        </Modal.Footer>
+      </Modal>
+
+      {menu ? (
+        <TableRowActionMenuPortal open anchor={menu} onClose={() => setMenu(null)}>
+          <button type="button" className={item} onClick={() => openForm(menu.row)}><Pencil className="h-4 w-4" /> Edit</button>
+          <button type="button" className={item} onClick={() => openForm({ ...menu.row, id: undefined, name: `${menu.row.name} copy` })}><Copy className="h-4 w-4" /> Make a copy</button>
+          <button type="button" className={`${item} hover:!bg-rose-soft hover:!text-rose-ink`} onClick={() => { setRemoving(menu.row); setMenu(null); }}><Trash2 className="h-4 w-4" /> Delete</button>
+        </TableRowActionMenuPortal>
+      ) : null}
     </div>
   );
 }
