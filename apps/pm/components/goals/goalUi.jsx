@@ -1,27 +1,11 @@
 'use client'
 
-import { Badge, ProgressBar } from '@webfudge/ui'
+import { ProgressBar } from '@webfudge/ui'
+import { HEALTH, HealthBadge, plural, userName, userOptions } from '../shared'
 
 /** Small shared pieces for Goals / OKRs (W12). */
 
-export const HEALTH = {
-  on_track: { label: 'On track', variant: 'success', tone: 'success' },
-  at_risk: { label: 'At risk', variant: 'warning', tone: 'warning' },
-  off_track: { label: 'Off track', variant: 'danger', tone: 'danger' },
-}
-
-export const userName = (u) => (u ? u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email : '')
-export const userOptions = (users) => users.map((u) => ({ value: u.id, label: userName(u) }))
-export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-
-export function HealthBadge({ value }) {
-  const h = HEALTH[value] || HEALTH.on_track
-  return (
-    <Badge size="sm" variant={h.variant} className="shrink-0 whitespace-nowrap">
-      {h.label}
-    </Badge>
-  )
-}
+export { HEALTH, HealthBadge, plural, userName, userOptions }
 
 export function GoalProgress({ value, health, size = 'sm', className, label = 'Progress' }) {
   return <ProgressBar value={value} label={false} size={size} tone={(HEALTH[health] || HEALTH.on_track).tone} className={className} aria-label={label} />

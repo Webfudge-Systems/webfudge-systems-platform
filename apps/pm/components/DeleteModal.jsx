@@ -3,7 +3,8 @@
 import { Button, InlineNotice, Modal } from '@webfudge/ui'
 import useSave from './useSave'
 
-export default function DeleteModal({ title, children, request, onClose, onDeleted }) {
+/** Asks before something that cannot be undone. */
+export default function DeleteModal({ title, confirmLabel = 'Delete', children, request, onClose, onDeleted }) {
   const { saving, error, save } = useSave(onDeleted)
   return (
     <Modal isOpen onClose={onClose} size="sm" title={title}>
@@ -14,7 +15,7 @@ export default function DeleteModal({ title, children, request, onClose, onDelet
           Cancel
         </Button>
         <Button variant="danger" rounded="pill" loading={saving} onClick={() => save(request)}>
-          Delete
+          {confirmLabel}
         </Button>
       </Modal.Footer>
     </Modal>

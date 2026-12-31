@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button, InlineNotice, Input, Modal, Select, Textarea } from '@webfudge/ui'
 import goalService from '../../lib/api/goalService'
 import { currentQuarter, userOptions } from './goalUi'
-import useSave from './useSave'
+import useSave from '../useSave'
 
 export default function ObjectiveModal({ objective, users, onClose, onSaved }) {
   const [d, setD] = useState(() => ({

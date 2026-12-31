@@ -5,7 +5,7 @@ import { Button, Checkbox, InlineNotice, Input, Modal, SegmentedControl, Select,
 import goalService from '../../lib/api/goalService'
 import taskService from '../../lib/api/taskService'
 import { userOptions } from './goalUi'
-import useSave from './useSave'
+import useSave from '../useSave'
 
 const isNumber = (v) => String(v).trim() !== '' && Number.isFinite(Number(v))
 

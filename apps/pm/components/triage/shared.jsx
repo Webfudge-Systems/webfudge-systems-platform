@@ -8,18 +8,13 @@ export const PRIORITIES = [
   { value: 'medium', label: 'Medium' },
   { value: 'high', label: 'High' },
 ]
-const LANGUAGES = [
+export const LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'hi', label: 'हिन्दी' },
   { value: 'mr', label: 'मराठी' },
 ]
 
-export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-export const fmtDate = (d) => {
-  if (!d) return ''
-  const date = String(d).length > 10 ? new Date(d) : new Date(`${d}T00:00:00`)
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-}
+export { plural, dayMonth as fmtDate } from '../shared'
 
 export const toError = (e) => {
   const plan = planErrorDetails(e)

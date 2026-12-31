@@ -5,11 +5,11 @@ import { Plus, Target } from 'lucide-react'
 import { Button, Card, Checkbox, EmptyState, InlineNotice, SegmentedControl, Select, TableSkeleton } from '@webfudge/ui'
 import PMPageHeader from '../../components/PMPageHeader'
 import CheckInModal from '../../components/goals/CheckInModal'
-import DeleteModal from '../../components/goals/DeleteModal'
+import DeleteModal from '../../components/DeleteModal'
 import KeyResultModal from '../../components/goals/KeyResultModal'
 import ObjectiveModal from '../../components/goals/ObjectiveModal'
 import ObjectiveRow from '../../components/goals/ObjectiveRow'
-import { plural } from '../../components/goals/goalUi'
+import { LoadError, plural } from '../../components/shared'
 import goalService from '../../lib/api/goalService'
 import strapiClient from '../../lib/strapiClient'
 
@@ -156,16 +156,7 @@ export default function GoalsPage() {
         </Card>
       )}
 
-      {error ? (
-        <InlineNotice tone="error">
-          <span className="flex flex-wrap items-center justify-between gap-2">
-            {error}
-            <Button size="sm" variant="ghost" onClick={load}>
-              Try again
-            </Button>
-          </span>
-        </InlineNotice>
-      ) : null}
+      <LoadError message={error} onRetry={load} />
       {notice ? <InlineNotice tone="success">{notice}</InlineNotice> : null}
 
       {!rows ? (

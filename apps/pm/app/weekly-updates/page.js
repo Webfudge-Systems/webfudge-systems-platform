@@ -1,375 +1,181 @@
-'use client';
+'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Mail, MessageCircle, RefreshCw, Send, Sparkles, Trash2 } from 'lucide-react';
-import { Card, IS_SAAS_PLATFORM, PlanGate, UpgradePrompt, planErrorDetails, SelectField, ListSkeleton, Spinner } from '@webfudge/ui';
-import PMPageHeader from '../../components/PMPageHeader';
-import strapiClient from '../../lib/strapiClient';
+import { useCallback, useEffect, useState } from 'react'
+import { Megaphone, Sparkles } from 'lucide-react'
+import { Button, Card, EmptyState, IS_SAAS_PLATFORM, InlineNotice, PlanGate, SegmentedControl, Select, TableSkeleton } from '@webfudge/ui'
+import PMPageHeader from '../../components/PMPageHeader'
+import { LoadError, plural } from '../../components/shared'
+import { ErrorNotice, toError } from '../../components/triage/shared'
+import UpdateRow from '../../components/updates/UpdateRow'
+import WriteUpdateModal from '../../components/updates/WriteUpdateModal'
+import { needsReview, statusOf, weekLabel } from '../../components/updates/updateUi'
+import strapiClient from '../../lib/strapiClient'
+
+const FILTERS = [
+  { value: 'review', label: 'To review', match: needsReview },
+  { value: 'sent', label: 'Sent', match: (r) => statusOf(r) === 'sent' },
+  { value: 'all', label: 'All', match: () => true },
+]
 
 /**
  * W17 Status Reporter (SaaS). Every Friday Fudge Nexa drafts a weekly update per active project from
- * real task activity: a client version and an internal version. Review, edit and send each in one click.
+ * real task activity: one message for the client, one for the team. Check, edit and send each one.
  */
-
-const FEATURE = 'pm.ai_teammates';
-const inputClass =
-  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
-
-const HEALTH = {
-  on_track: { label: 'On track', chip: 'bg-sage text-sage-ink' },
-  at_risk: { label: 'At risk', chip: 'bg-sand-soft text-sand-ink' },
-  off_track: { label: 'Off track', chip: 'bg-rose-soft text-rose-ink' },
-};
-const REPORT_STATUS = {
-  draft: { label: 'Ready for approval', chip: 'bg-sand-soft text-accent' },
-  partially_sent: { label: 'Partly sent', chip: 'bg-sky-50 text-sky-700' },
-  sent: { label: 'Sent', chip: 'bg-sage text-sage-ink' },
-  discarded: { label: 'Discarded', chip: 'bg-canvas text-ink-2' },
-};
-const VERSION_STATE = {
-  pending: 'Waiting for approval',
-  draft: 'Draft',
-  sending: 'Sending…',
-  sent: 'Sent',
-  discarded: 'Discarded',
-  failed: 'Failed',
-  no_recipients: 'No recipients yet',
-};
-const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'hi', label: 'Hindi' },
-  { value: 'mr', label: 'Marathi' },
-];
-
-const fmtDate = (v) => (v ? new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
-const fmtWhen = (v) => (v ? new Date(v).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-
-function ErrorNotice({ error, onClose }) {
-  if (!error) return null;
-  const plan = planErrorDetails(error);
-  if (plan) return <UpgradePrompt {...plan} compact />;
-  const code = error?.details?.code;
-  const message =
-    code === 'AI_DISABLED'
-      ? 'Fudge Nexa is not switched on for this workspace yet.'
-      : code === 'AI_NOT_CONFIGURED'
-        ? 'Fudge Nexa is not configured on this server yet (no AI provider key). Ask your admin.'
-        : error?.message || 'Something went wrong.';
-  return (
-    <div role="alert" className="flex items-start gap-2 rounded-card border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">
-      <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
-      <span className="flex-1">{message}</span>
-      {onClose && (
-        <button type="button" onClick={onClose} className="text-rose-ink underline">
-          Dismiss
-        </button>
-      )}
-    </div>
-  );
-}
-
-function VersionEditor({ report, audience, channels, onChanged }) {
-  const v = report.versions?.[audience];
-  const [subject, setSubject] = useState(v?.subject || '');
-  const [body, setBody] = useState(v?.body || '');
-  const [recipients, setRecipients] = useState((v?.recipients || []).join(', '));
-  const [channel, setChannel] = useState(v?.channel || 'email');
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    setSubject(v?.subject || '');
-    setBody(v?.body || '');
-    setRecipients((v?.recipients || []).join(', '));
-    setChannel(v?.channel || 'email');
-  }, [v?.subject, v?.body, v?.recipients, v?.channel]);
-
-  if (!v) return <p className="text-sm text-ink-2">No {audience} version.</p>;
-  const locked = v.state === 'sent' || v.state === 'sending' || v.state === 'discarded';
-  const edits = { subject, body, recipients };
-
-  const run = async (kind) => {
-    setBusy(kind);
-    setError(null);
-    try {
-      let res;
-      if (kind === 'send') res = await strapiClient.post(`/status-reports/${report.id}/send`, { audience, channel, ...edits });
-      else if (kind === 'save') res = await strapiClient.put(`/status-reports/${report.id}`, { [audience]: { ...edits, channel } });
-      else res = await strapiClient.post(`/status-reports/${report.id}/discard`, { audience });
-      onChanged(res.data);
-    } catch (e) {
-      setError(e);
-      if (kind === 'send') onChanged(null); // refresh: a failed send is recorded
-    } finally {
-      setBusy('');
-    }
-  };
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={`rounded-full px-2 py-0.5 font-medium ${v.state === 'sent' ? 'bg-sage text-sage-ink' : v.state === 'failed' ? 'bg-rose-soft text-rose-ink' : 'bg-canvas text-ink-2'}`}>
-          {VERSION_STATE[v.state] || v.state}
-        </span>
-        {v.state === 'sent' && v.sentAt && <span className="text-ink-2">on {fmtWhen(v.sentAt)}</span>}
-        {v.deliveryNote && <span className="text-sand-ink">{v.deliveryNote}</span>}
-        {v.state === 'failed' && v.error && <span className="text-rose-ink">{v.error}</span>}
-      </div>
-
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium text-ink-2">
-          {audience === 'client' ? 'Client recipients' : 'Team recipients'} <span className="font-normal text-ink-2">(comma separated)</span>
-        </span>
-        <input className={inputClass} value={recipients} onChange={(e) => setRecipients(e.target.value)} disabled={locked} placeholder="name@company.com" />
-      </label>
-
-      <fieldset className="text-sm">
-        <legend className="mb-1 font-medium text-ink-2">Send by</legend>
-        <div className="flex flex-wrap gap-2">
-          {channels.map((c) => (
-            <label
-              key={c.key}
-              title={c.available ? '' : c.reason || ''}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 ${channel === c.key ? 'border-accent-soft bg-sand-soft' : 'border-line'} ${c.available ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
-            >
-              <input type="radio" name={`ch-${report.id}-${audience}`} value={c.key} checked={channel === c.key} disabled={!c.available || locked} onChange={() => setChannel(c.key)} className="sr-only" />
-              {c.key === 'whatsapp' ? <MessageCircle className="h-4 w-4" aria-hidden="true" /> : <Mail className="h-4 w-4" aria-hidden="true" />}
-              {c.label}
-              {!c.available && <span className="text-xs text-ink-2">· not available yet</span>}
-            </label>
-          ))}
-        </div>
-        {channels.some((c) => !c.available) && <p className="mt-1 text-xs text-ink-2">{channels.find((c) => !c.available)?.reason}</p>}
-      </fieldset>
-
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Subject</span>
-        <input className={inputClass} value={subject} onChange={(e) => setSubject(e.target.value)} disabled={locked} />
-      </label>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium text-ink-2">Message</span>
-        <textarea className={`${inputClass} min-h-[260px] font-mono text-[13px] leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} disabled={locked} />
-      </label>
-
-      <ErrorNotice error={error} onClose={() => setError(null)} />
-
-      {!locked && report.canSend && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => run('send')}
-            disabled={Boolean(busy)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F5630F] px-4 text-sm font-semibold text-[#0F0F0F] hover:bg-[#E85A0A] disabled:opacity-60"
-          >
-            {busy === 'send' ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" aria-hidden="true" />}
-            Approve and send {audience} update
-          </button>
-          <button type="button" onClick={() => run('save')} disabled={Boolean(busy)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-60">
-            {busy === 'save' ? <Spinner className="h-4 w-4" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-            Save draft
-          </button>
-          <button type="button" onClick={() => run('discard')} disabled={Boolean(busy)} className="inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 text-sm text-ink-2 hover:bg-canvas disabled:opacity-60">
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Discard
-          </button>
-        </div>
-      )}
-      {!locked && !report.canSend && <p className="text-sm text-ink-2">Only the project manager, PM managers or admins can send this update.</p>}
-    </div>
-  );
-}
-
-function ReportCard({ report, channels, open, onToggle, onChanged }) {
-  const [audience, setAudience] = useState(report.versions?.client ? 'client' : 'internal');
-  const health = HEALTH[report.health];
-  const status = REPORT_STATUS[report.status] || REPORT_STATUS.draft;
-  return (
-    <Card className="overflow-hidden p-0">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-canvas">
-        {open ? <ChevronDown className="h-4 w-4 text-ink-2" aria-hidden="true" /> : <ChevronRight className="h-4 w-4 text-ink-2" aria-hidden="true" />}
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{report.project?.name || 'Project'}</p>
-          <p className="truncate text-xs text-ink-2">
-            {report.project?.client ? `${report.project.client} · ` : ''}
-            Week of {fmtDate(report.periodStart)} · {report.source === 'scheduled' ? 'Friday draft' : 'Written on request'}
-            {report.activity ? ` · ${report.activity.doneThisWeek} done, ${report.activity.blockedOrOverdue} blocked or overdue` : ''}
-          </p>
-        </div>
-        {health && <span className={`hidden rounded-full px-2 py-0.5 text-xs font-medium sm:inline ${health.chip}`}>{health.label}</span>}
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.chip}`}>{status.label}</span>
-      </button>
-      {open && (
-        <div className="border-t border-line px-4 py-4">
-          <div role="tablist" className="mb-4 inline-flex rounded-full bg-canvas p-1 text-sm">
-            {['client', 'internal'].map((a) => (
-              <button
-                key={a}
-                type="button"
-                role="tab"
-                aria-selected={audience === a}
-                onClick={() => setAudience(a)}
-                className={`rounded-full px-4 py-1.5 font-medium ${audience === a ? 'bg-white text-ink shadow-card' : 'text-ink-2'}`}
-              >
-                {a === 'client' ? 'Client version' : 'Internal version'}
-                <span className="ml-1 text-xs text-ink-2">· {VERSION_STATE[report.versions?.[a]?.state] || '—'}</span>
-              </button>
-            ))}
-          </div>
-          <VersionEditor key={`${report.id}-${audience}`} report={report} audience={audience} channels={channels} onChanged={onChanged} />
-          <p className="mt-4 text-xs text-ink-3">
-            Written by Fudge Nexa{report.model ? ` (${report.model})` : ''} {report.generatedAt ? `on ${fmtWhen(report.generatedAt)}` : ''} · {report.creditsUsed} AI credit{report.creditsUsed === 1 ? '' : 's'}
-          </p>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 function WeeklyUpdates() {
-  const [reports, setReports] = useState(null);
-  const [meta, setMeta] = useState({ channels: [] });
-  const [projects, setProjects] = useState([]);
-  const [scope, setScope] = useState('week');
-  const [openId, setOpenId] = useState(null);
-  const [error, setError] = useState(null);
-  const [gen, setGen] = useState({ projectId: '', language: 'en', busy: false, error: null });
+  const [reports, setReports] = useState(null)
+  const [meta, setMeta] = useState({})
+  const [show, setShow] = useState('review')
+  const [week, setWeek] = useState('')
+  const [openId, setOpenId] = useState(null)
+  const [writing, setWriting] = useState(false)
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
 
   const load = useCallback(async () => {
-    setError(null);
+    setError(null)
     try {
-      const first = await strapiClient.get('/status-reports', { limit: 100 });
-      const week = first.meta?.weekKey;
-      setMeta(first.meta || { channels: [] });
-      setReports(scope === 'week' ? (first.data || []).filter((r) => r.weekKey === week) : first.data || []);
+      const res = await strapiClient.get('/status-reports', { limit: 100 })
+      setMeta(res?.meta || {})
+      setReports(res?.data || [])
     } catch (e) {
-      setError(e);
-      setReports([]);
+      setError(toError(e))
     }
-  }, [scope]);
-
+  }, [])
   useEffect(() => {
-    load();
-  }, [load]);
+    load()
+  }, [load])
 
-  useEffect(() => {
-    strapiClient
-      .get('/projects', { 'pagination[pageSize]': 200, 'fields[0]': 'name', 'fields[1]': 'status' })
-      .then((res) => setProjects((res.data || []).map((p) => ({ id: p.id, name: p.name ?? p.attributes?.name, status: p.status ?? p.attributes?.status }))))
-      .catch(() => setProjects([]));
-  }, []);
+  const changed = (next, kind, audience) => {
+    if (!next) return
+    setReports((rows) => rows.map((r) => (r.id === next.id ? next : r)))
+    if (!kind) return
+    const version = next.versions[audience.value]
+    const name = next.project?.name || 'this project'
+    if (kind === 'send' && version.delivered === false) setNotice({ tone: 'warning', text: version.deliveryNote || 'The email was not delivered.' })
+    else if (kind === 'send') setNotice({ tone: 'success', text: `${name}: sent to ${audience.to}.` })
+    else if (kind === 'save') setNotice({ tone: 'success', text: `${name}: draft saved.` })
+    else setNotice({ tone: 'success', text: `${name}: draft for ${audience.to} discarded.` })
+  }
 
-  const openProjects = useMemo(() => projects.filter((p) => !['completed', 'cancelled', 'archived'].includes(String(p.status || '').toLowerCase())), [projects]);
+  const written = (report) => {
+    setReports((rows) => [report, ...rows.filter((r) => r.id !== report.id)])
+    setWriting(false)
+    setNotice(null)
+    setShow('review')
+    setWeek('')
+    setOpenId(report.id)
+  }
 
-  const onChanged = (updated) => {
-    if (!updated) return load();
-    setReports((rows) => (rows || []).map((r) => (r.id === updated.id ? updated : r)));
-  };
+  if (!reports) {
+    if (error?.message) return <LoadError message={error.message} onRetry={load} />
+    return error ? <ErrorNotice error={error} /> : <TableSkeleton card rows={4} columns={3} label="Loading weekly updates" />
+  }
 
-  const generate = async (e) => {
-    e.preventDefault();
-    if (!gen.projectId) return;
-    setGen((g) => ({ ...g, busy: true, error: null }));
-    try {
-      const res = await strapiClient.post('/status-reports/generate', { projectId: Number(gen.projectId), language: gen.language });
-      setReports((rows) => [res.data, ...(rows || []).filter((r) => r.id !== res.data.id)]);
-      setOpenId(res.data.id);
-      setGen((g) => ({ ...g, busy: false }));
-    } catch (err) {
-      setGen((g) => ({ ...g, busy: false, error: err }));
-    }
-  };
-
-  const pending = (reports || []).filter((r) => r.status === 'draft' || r.status === 'partially_sent').length;
+  const weeks = [...new Map(reports.map((r) => [r.weekKey, r])).values()]
+  const inWeek = reports.filter((r) => !week || r.weekKey === week)
+  const filter = FILTERS.find((f) => f.value === show)
+  // The open one stays while you work on it, even once it no longer matches the filter.
+  const visible = inWeek.filter((r) => filter.match(r) || r.id === openId)
+  const waiting = inWeek.filter(needsReview).length
+  const changeFilter = (apply) => (value) => {
+    apply(value)
+    setOpenId(null)
+  }
+  const writeButton = (
+    <Button rounded="pill" onClick={() => setWriting(true)}>
+      <Sparkles className="mr-1.5 h-4 w-4" aria-hidden />
+      Write an update
+    </Button>
+  )
 
   return (
-    <div className="space-y-5">
-      <Card className="p-4">
-        <form onSubmit={generate} className="flex flex-col gap-3 md:flex-row md:items-end">
-          <label className="flex-1 text-sm">
-            <span className="mb-1 block font-medium text-ink-2">Write this week&apos;s update now</span>
-            <SelectField className={inputClass} value={gen.projectId} onChange={(e) => setGen((g) => ({ ...g, projectId: e.target.value }))}>
-              <option value="">Pick a project</option>
-              {openProjects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </SelectField>
-          </label>
-          <label className="text-sm md:w-40">
-            <span className="mb-1 block font-medium text-ink-2">Language</span>
-            <SelectField className={inputClass} value={gen.language} onChange={(e) => setGen((g) => ({ ...g, language: e.target.value }))}>
-              {LANGUAGES.map((l) => (
-                <option key={l.value} value={l.value}>
-                  {l.label}
-                </option>
-              ))}
-            </SelectField>
-          </label>
-          <button
-            type="submit"
-            disabled={!gen.projectId || gen.busy}
-            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
-          >
-            {gen.busy ? <Spinner className="h-4 w-4" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
-            {gen.busy ? 'Writing…' : 'Write update'}
-          </button>
-        </form>
-        <p className="mt-2 text-xs text-ink-2">Drafts for every active project are written automatically on Fridays at 4 pm. Nothing is sent until you approve it.</p>
-        {gen.error && (
-          <div className="mt-3">
-            <ErrorNotice error={gen.error} onClose={() => setGen((g) => ({ ...g, error: null }))} />
+    <>
+      {reports.length ? (
+        <Card className="rounded-card !p-3 shadow-card">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <SegmentedControl
+              size="sm"
+              aria-label="Show updates"
+              value={show}
+              onChange={changeFilter(setShow)}
+              pillClassName="bg-ink"
+              className="whitespace-nowrap"
+              options={FILTERS.map((f) => ({ value: f.value, label: f.label, count: inWeek.filter(f.match).length }))}
+            />
+            <Select
+              aria-label="Week"
+              containerClassName="w-48"
+              value={week}
+              onChange={changeFilter(setWeek)}
+              placeholder="All weeks"
+              options={weeks.map((r) => ({ value: r.weekKey, label: r.weekKey === meta.weekKey ? `This week, ${weekLabel(r)}` : weekLabel(r) }))}
+            />
+            <div className="sm:ml-auto">{writeButton}</div>
           </div>
+        </Card>
+      ) : null}
+
+      {notice ? <InlineNotice tone={notice.tone}>{notice.text}</InlineNotice> : null}
+
+      <Card className="overflow-hidden rounded-card !p-0 shadow-card">
+        {visible.length ? (
+          <>
+            <p className="border-b border-line px-4 py-3 text-sm text-ink-2 sm:px-6">
+              {waiting ? (
+                <>
+                  <span className="font-semibold tabular-nums text-ink">{plural(waiting, 'update')}</span> to review. Nothing is sent until you send it.
+                </>
+              ) : (
+                'Nothing left to review.'
+              )}
+            </p>
+            <ul className="divide-y divide-line">
+              {visible.map((r) => (
+                <UpdateRow
+                  key={r.id}
+                  report={r}
+                  channels={meta.channels || []}
+                  open={openId === r.id}
+                  onToggle={() => setOpenId((id) => (id === r.id ? null : r.id))}
+                  onChanged={changed}
+                />
+              ))}
+            </ul>
+          </>
+        ) : !reports.length ? (
+          <EmptyState
+            icon={Megaphone}
+            title="No weekly updates yet"
+            description="Nexa drafts one for every active project on Friday at 4 pm. You can also write one now."
+            action={writeButton}
+          />
+        ) : (
+          <EmptyState
+            icon={Megaphone}
+            title={show === 'sent' ? 'Nothing sent yet' : 'Nothing left to review'}
+            description={show === 'sent' ? null : 'New drafts arrive on Friday at 4 pm.'}
+          />
         )}
       </Card>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-full bg-canvas p-1 text-sm">
-          {[
-            ['week', 'This week'],
-            ['all', 'All weeks'],
-          ].map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setScope(k)} className={`rounded-full px-4 py-1.5 font-medium ${scope === k ? 'bg-white text-ink shadow-card' : 'text-ink-2'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {pending > 0 && <span className="text-sm text-ink-2">{pending} waiting for approval</span>}
-        <button type="button" onClick={load} className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-ink-2 hover:bg-canvas">
-          <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
-        </button>
-      </div>
-
-      <ErrorNotice error={error} />
-
-      {reports === null ? (
-        <ListSkeleton avatar={false} card />
-      ) : reports.length === 0 && !error ? (
-        <Card className="p-8 text-center text-sm text-ink-2">
-          {scope === 'week' ? 'No updates for this week yet. They are drafted on Friday afternoon, or write one now above.' : 'No weekly updates yet.'}
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {reports.map((r) => (
-            <ReportCard key={r.id} report={r} channels={meta.channels || []} open={openId === r.id} onToggle={() => setOpenId((id) => (id === r.id ? null : r.id))} onChanged={onChanged} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+      {writing ? <WriteUpdateModal thisWeek={reports.filter((r) => r.weekKey === meta.weekKey)} onClose={() => setWriting(false)} onWritten={written} /> : null}
+    </>
+  )
 }
 
 export default function WeeklyUpdatesPage() {
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <PMPageHeader title="Weekly updates" subtitle="Fudge Nexa writes each project's weekly update from real task activity. Review it, then send the client and team versions in one click." />
+    <div className="space-y-4 p-4 md:p-6">
+      <PMPageHeader title="Weekly updates" subtitle="Nexa drafts each project's week. You check it and send it." showBack={false} hideBreadcrumb />
       {IS_SAAS_PLATFORM ? (
-        <PlanGate feature={FEATURE}>
+        <PlanGate feature="pm.ai_teammates">
           <WeeklyUpdates />
         </PlanGate>
       ) : (
-        <p className="rounded-card border border-line bg-white p-6 text-sm text-ink-2">Weekly AI updates are available on Webfudge SaaS.</p>
+        <Card className="rounded-card shadow-card">
+          <EmptyState icon={Megaphone} title="Weekly updates are part of Fudge Nexa in the SaaS edition." />
+        </Card>
       )}
     </div>
-  );
+  )
 }

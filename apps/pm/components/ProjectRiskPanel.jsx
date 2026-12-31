@@ -7,14 +7,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, ArrowRight, CalendarClock, Link2, RefreshCw, Sparkles, UserRoundCog } from 'lucide-react';
-import { UpgradePrompt, planErrorDetails, ListSkeleton, Spinner } from '@webfudge/ui';
+import { Badge, UpgradePrompt, planErrorDetails, ListSkeleton, Spinner } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 import taskService from '../lib/api/taskService';
 
 const LEVEL = {
-  high: { label: 'High risk', cls: 'bg-rose-50 text-rose-700 ring-rose-200', dot: 'bg-rose-500' },
-  medium: { label: 'Medium risk', cls: 'bg-sand-soft text-sand-ink ring-amber-200', dot: 'bg-amber-500' },
-  low: { label: 'Low risk', cls: 'bg-sage text-sage-ink ring-accent', dot: 'bg-emerald-500' },
+  high: { label: 'High risk', variant: 'danger' },
+  medium: { label: 'Medium risk', variant: 'warning' },
+  low: { label: 'Low risk', variant: 'success' },
 };
 const METHOD = {
   velocity: (f) => `from sprint velocity (${f.pointsPerDay} points a day over ${f.sprintsUsed} sprint${f.sprintsUsed === 1 ? '' : 's'})`,
@@ -32,10 +32,9 @@ const fmt = (d) => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleD
 export function LevelBadge({ level }) {
   const L = LEVEL[level] || LEVEL.low;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${L.cls}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${L.dot}`} aria-hidden />
+    <Badge size="sm" variant={L.variant} className="whitespace-nowrap">
       {L.label}
-    </span>
+    </Badge>
   );
 }
 

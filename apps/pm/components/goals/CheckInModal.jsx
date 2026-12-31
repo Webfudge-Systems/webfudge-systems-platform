@@ -6,7 +6,7 @@ import { CheckCircle2, Circle, FolderKanban } from 'lucide-react'
 import { Button, InlineNotice, Input, ListSkeleton, Modal, SegmentedControl, Textarea } from '@webfudge/ui'
 import goalService from '../../lib/api/goalService'
 import { GoalProgress, HEALTH, HealthBadge, krValueText, relativeTime } from './goalUi'
-import useSave from './useSave'
+import useSave from '../useSave'
 
 function LinkedWork({ kr }) {
   const chip = 'inline-flex max-w-full items-center gap-1.5 rounded-pill bg-canvas px-2.5 py-1 text-xs text-ink-2'
