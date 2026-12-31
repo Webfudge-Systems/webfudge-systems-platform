@@ -42,19 +42,6 @@ const timesheetService = {
   },
 }
 
-export function mondayOf(date = new Date()) {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return d
-}
-
-export const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-export function addDays(dayStr, n) {
-  const [y, m, d] = dayStr.split('-').map(Number)
-  return ymd(new Date(y, m - 1, d + n))
-}
-
 export function downloadCsv(filename, rows, columns) {
   const esc = (v) => {
     const s = v == null ? '' : String(v)
