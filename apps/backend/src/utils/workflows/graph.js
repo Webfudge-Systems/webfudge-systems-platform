@@ -2,6 +2,7 @@
 
 /** Canvas graph helpers: { nodes: [{id,typeId,type,label,config}], edges: [{sourceNodeId,sourceHandle,targetNodeId}] }. */
 const { TRIGGER_EVENT } = require('./events');
+const { rulesOf } = require('./conditions');
 
 const MAX_NODES = 60;
 
@@ -21,6 +22,35 @@ function nextNodeIds(graph, nodeId, handle) {
     .map((e) => e.targetNodeId);
 }
 
+/** What each step needs before the workflow can be switched on. */
+const REQUIRED = {
+  action_send_email: { subject: 'Add a subject.', body: 'Write the email.' },
+  action_create_task: { title: 'Give the task a title.' },
+  action_update_deal: { field: 'Choose what to change.', value: 'Choose the new value.' },
+  action_update_lead: { field: 'Choose what to change.', value: 'Choose the new value.' },
+  action_assign_user: { assignedTo: 'Choose who gets it.' },
+  action_add_note: { content: 'Write the note.' },
+  action_notify: { message: 'Write the notification.' },
+  action_reply_chat: { body: 'Write the reply.' },
+  action_enroll_cadence: { cadenceId: 'Choose a cadence.' },
+  utility_webhook: { url: 'Add the web address to call.' },
+  utility_delay: { duration: 'Set how long to wait.' },
+};
+const blank = (v) => v == null || !String(v).trim();
+
+/** Unfinished steps: [{ nodeId, message }]. */
+function stepProblems(graph) {
+  const out = [];
+  for (const n of graph?.nodes || []) {
+    const c = n.config || {};
+    const missing = Object.entries(REQUIRED[n.typeId] || {}).find(([key]) => blank(c[key]));
+    if (missing) out.push({ nodeId: n.id, message: `${n.label || n.typeId}: ${missing[1]}` });
+    else if (n.typeId === 'action_send_whatsapp' && blank(c.body) && blank(c.templateId)) out.push({ nodeId: n.id, message: `${n.label || n.typeId}: Write the message or choose a template.` });
+    else if (n.type === 'condition' && rulesOf(c).some((r) => blank(r.field))) out.push({ nodeId: n.id, message: `${n.label || 'Condition'}: Choose what to check.` });
+  }
+  return out;
+}
+
 /** Problems that make a workflow unsafe to activate (empty list = ok). */
 function validateGraph(graph, knownActions) {
   const errors = [];
@@ -36,4 +66,4 @@ function validateGraph(graph, knownActions) {
   return errors;
 }
 
-module.exports = { MAX_NODES, triggerOf, triggerEventOf, nextNodeIds, validateGraph };
+module.exports = { MAX_NODES, triggerOf, triggerEventOf, nextNodeIds, validateGraph, stepProblems };

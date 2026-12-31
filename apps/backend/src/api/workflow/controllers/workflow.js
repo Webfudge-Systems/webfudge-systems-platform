@@ -9,8 +9,9 @@
 const { isSaas } = require('../../../utils/platform');
 const { requireModuleAccess, isPmOrgAdminRole, isPmOrgManagerRole } = require('../../../utils/rbac');
 const W = require('../../../utils/workflows');
-const { validateGraph, triggerEventOf, MAX_NODES } = require('../../../utils/workflows/graph');
-const { CHANNELS } = require('../../../utils/workflows/channels');
+const { validateGraph, stepProblems, triggerEventOf, MAX_NODES } = require('../../../utils/workflows/graph');
+const { whatsappStatus } = require('../../../utils/workflows/channels');
+const { samplePayload } = require('../../../utils/workflows/samples');
 
 const UID = W.UID;
 const body = (ctx) => (ctx.request?.body?.data && typeof ctx.request.body.data === 'object' ? ctx.request.body.data : ctx.request?.body || {});
@@ -63,13 +64,30 @@ const runShape = (r) => ({ id: r.id, workflowId: relId(r.workflow), status: r.st
 module.exports = {
   async meta(ctx) {
     if (!guard(ctx)) return;
-    ctx.body = { data: { events: W.EVENTS, channels: Object.values(CHANNELS).map((c) => ({ key: c.key, label: c.label, available: c.available, reason: c.reason })), canEdit: isPmOrgAdminRole(ctx) || isPmOrgManagerRole(ctx), aiEnabled: require('../../../utils/ai').aiEnabled() } };
+    const orgId = ctx.state.orgId;
+    const [whatsapp, aiChat, templates] = await Promise.all([
+      whatsappStatus(orgId),
+      require('../../../utils/connect-ai/agent').readiness(orgId),
+      require('../../../utils/connect-whatsapp/templates').list(orgId, { status: 'approved' }).catch(() => []),
+    ]);
+    ctx.body = {
+      data: {
+        events: W.EVENTS, canEdit: isPmOrgAdminRole(ctx) || isPmOrgManagerRole(ctx), aiEnabled: require('../../../utils/ai').aiEnabled(),
+        channels: [{ key: 'whatsapp', label: 'WhatsApp', available: whatsapp.available, reason: whatsapp.reason }],
+        aiChat: { available: aiChat.ok, reason: aiChat.message || null },
+        whatsappTemplates: whatsapp.available ? templates.map((t) => ({ id: t.id, name: t.name, body: t.body })) : [],
+        projectTemplates: require('../../../utils/project-templates').listTemplates().map((t) => ({ key: t.key, name: t.name })),
+      },
+    };
   },
 
   async list(ctx) {
     if (!guard(ctx)) return;
     const rows = await strapi.entityService.findMany(UID.workflow, { filters: { organization: ctx.state.orgId, archived: false }, sort: [{ updatedAt: 'desc' }], limit: 200 });
-    ctx.body = { data: rows.map((w) => ({ id: w.id, name: w.name, description: w.description || '', status: w.status, version: w.latestVersion, triggerEvent: w.triggerEvent, runCount: w.runCount || 0, lastRunAt: w.lastRunAt, createdAt: w.createdAt, updatedAt: w.updatedAt })) };
+    // The step types of each latest version, so the list can show what an automation does.
+    const versions = rows.length ? await strapi.db.query(UID.version).findMany({ where: { $or: rows.map((w) => ({ workflow: w.id, version: w.latestVersion })) }, populate: { workflow: { select: ['id'] } } }) : [];
+    const stepsOf = Object.fromEntries(versions.map((v) => [relId(v.workflow), (v.graph?.nodes || []).filter((n) => n.typeId).sort((x, y) => (y.type === 'trigger') - (x.type === 'trigger') || (x.position?.y || 0) - (y.position?.y || 0)).map((n) => n.typeId)]));
+    ctx.body = { data: rows.map((w) => ({ id: w.id, steps: stepsOf[w.id] || [], name: w.name, description: w.description || '', status: w.status, version: w.latestVersion, triggerEvent: w.triggerEvent, runCount: w.runCount || 0, lastRunAt: w.lastRunAt, createdAt: w.createdAt, updatedAt: w.updatedAt })) };
   },
 
   async findOne(ctx) {
@@ -103,7 +121,7 @@ module.exports = {
       graph = cleanGraph(b);
       data.latestVersion = await saveVersion(wf, graph, ctx.state.user.id);
       data.triggerEvent = triggerEventOf(graph);
-      if (wf.status === 'active' && validateGraph(graph, W.ACTIONS).length) data.status = 'paused'; // never leave an invalid graph live
+      if (wf.status === 'active' && (validateGraph(graph, W.ACTIONS).length || stepProblems(graph).length)) data.status = 'paused'; // never leave an invalid graph live
     }
     const saved = await strapi.entityService.update(UID.workflow, wf.id, { data });
     ctx.body = { data: shape({ ...saved, organization: ctx.state.orgId }, graph ? { graph } : await W.latestVersion(strapi, saved)) };
@@ -122,8 +140,9 @@ module.exports = {
     const wf = await load(ctx, intId(ctx.params.id));
     if (!wf) return;
     const version = await W.latestVersion(strapi, wf);
-    const problems = validateGraph(version?.graph, W.ACTIONS);
-    if (problems.length) return ctx.badRequest(problems[0], { problems });
+    const steps = stepProblems(version?.graph);
+    const problems = [...validateGraph(version?.graph, W.ACTIONS), ...steps.map((p) => p.message)];
+    if (problems.length) return ctx.badRequest(problems[0], { problems, steps });
     const saved = await strapi.entityService.update(UID.workflow, wf.id, { data: { status: 'active', triggerEvent: triggerEventOf(version.graph), editor: ctx.state.user.id } });
     ctx.body = { data: shape({ ...saved, organization: ctx.state.orgId }, version) };
   },
@@ -149,8 +168,9 @@ module.exports = {
       graph = graph || (await W.latestVersion(strapi, found))?.graph;
     }
     if (!graph) return ctx.badRequest('Nothing to test yet.');
-    const payload = b.payload && typeof b.payload === 'object' ? b.payload : sampleFor(triggerEventOf(graph), ctx.state.user.id);
-    ctx.body = { data: { ...(await W.dryRun(strapi, { workflow: wf, graph, payload })), samplePayload: payload } };
+    const own = b.payload && typeof b.payload === 'object';
+    const sample = own ? { payload: b.payload, label: null, real: false } : await samplePayload(strapi, ctx.state.orgId, graph, ctx.state.user.id);
+    ctx.body = { data: { ...(await W.dryRun(strapi, { workflow: wf, graph, payload: sample.payload })), samplePayload: sample.payload, sample: { label: sample.label, real: sample.real } } };
   },
 
   async generate(ctx) {
@@ -158,7 +178,7 @@ module.exports = {
     const ai = require('../../../utils/ai');
     if (!ai.requireAiEnabled(ctx)) return ctx.body;
     try {
-      ctx.body = { data: await require('../../../utils/workflows/generator').generateDraft(strapi, ctx, body(ctx).prompt) };
+      ctx.body = { data: await require('../../../utils/workflows/generator').generateDraft(strapi, ctx, body(ctx).prompt, body(ctx).nodes ? cleanGraph(body(ctx)) : null) };
     } catch (err) {
       return ai.sendAiError(ctx, err);
     }
@@ -192,14 +212,3 @@ module.exports = {
     ctx.body = { data: runShape(out.run) };
   },
 };
-
-/** Example payloads so "Test run" works without waiting for a real event. */
-function sampleFor(event, userId) {
-  const owner = userId;
-  switch (event) {
-    case 'lead.created': return { lead: { id: 0, companyName: 'Acme Test Co', status: 'new', source: 'website', email: 'lead@example.com', assignedTo: owner } };
-    case 'task.overdue': return { task: { id: 0, name: 'Send proposal', priority: 'high', status: 'ACTIVE', assignedTo: owner } };
-    case 'message.received': return { message: { id: 0, channel: 'whatsapp', text: 'Hi, I need a quote' } };
-    default: return { deal: { id: 0, name: 'Acme website redesign', stage: event === 'deal.won' ? 'won' : 'proposal', value: 250000, assignedTo: owner }, previous: { stage: 'negotiation' }, changed: ['stage'] };
-  }
-}

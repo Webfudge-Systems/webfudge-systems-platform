@@ -296,7 +296,7 @@ export function AssistantSurface({ chat, variant = 'panel', app = 'crm', hasAllo
           ) : chat.messages.length === 0 ? (
             <div className="pt-6">
               <h3 className="text-base font-semibold text-ink">{greeting()}{firstName ? `, ${firstName}` : ''}</h3>
-              <p className="mt-1 text-sm text-ink-2">I'm {ASSISTANT_NAME}. Ask me about the apps your team uses. I only see what your role allows.</p>
+              <p className="mt-1 text-sm text-ink-2">I'm {ASSISTANT_NAME}. I can look things up, add and change records, and build automations. You confirm every change, and I only see what your role allows.</p>
               <Suggestions chat={chat} />
               <p className="mt-4 text-xs text-ink-3">Chats are saved until you delete them.</p>
             </div>

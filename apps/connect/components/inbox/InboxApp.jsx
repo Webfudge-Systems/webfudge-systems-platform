@@ -37,7 +37,8 @@ export default function InboxApp() {
   const [now, setNow] = useState(() => new Date())
   const composerRef = useRef(null)
   const stateRef = useRef({})
-  const active = items.find((c) => c.id === activeId) || null
+  const [linked, setLinked] = useState(null) // the chat a link opened, when the current filters hide it
+  const active = items.find((c) => c.id === activeId) || (linked?.id === activeId ? linked : null)
   stateRef.current = { filters, activeId, role, me, items }
 
   const loadCounts = useCallback(() => inboxApi.counts().then((r) => setCounts(r.data)).catch(() => {}), [])
@@ -85,6 +86,7 @@ export default function InboxApp() {
       const s = stateRef.current
       if (ev.type === 'conversation.created' || ev.type === 'conversation.updated') {
         setItems((list) => upsertConversation(list, ev.conversation, s.filters, s.me.id, s.role))
+        setLinked((l) => (l?.id === ev.conversation.id ? ev.conversation : l))
         loadCounts()
       } else if (ev.type === 'message.created' && ev.conversationId === s.activeId) {
         setMessages((m) => (m.some((x) => x.id === ev.message.id) ? m : [...m, ev.message]))
@@ -100,10 +102,18 @@ export default function InboxApp() {
   }), [loadList, loadCounts])
 
   const select = useCallback((id) => { setActiveId(id); setAssignOpen(false); setPane('thread') }, [])
+  // /inbox?c=<id> (from Nexa, orders, notifications) opens that chat
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const id = Number(q.get('c') || q.get('conversation'))
+    if (!id) return
+    inboxApi.conversation(id).then((r) => { setLinked(r.data); select(r.data.id) }).catch(() => setError('That chat could not be opened. It may have been removed.'))
+  }, [select])
+  const refreshLinked = (conv) => setLinked((l) => (l?.id === conv.id ? conv : l))
   const patch = (conv) => setItems((list) => upsertConversation(list, conv, stateRef.current.filters, stateRef.current.me.id, stateRef.current.role).concat([]))
   const act = async (fn) => {
     setError('')
-    try { const r = await fn(); if (r?.data?.id) patch(r.data); return true } catch (e) { setError(e.message); if (e.status === 409) loadList(); return false }
+    try { const r = await fn(); if (r?.data?.id) { patch(r.data); if ('unreadCount' in r.data) refreshLinked(r.data) }; return true } catch (e) { setError(e.message); if (e.status === 409) loadList(); return false }
   }
   const onSend = (text) => act(() => inboxApi.send(activeId, text))
   const onSendTemplate = (template) => act(() => inboxApi.sendTemplate(activeId, template))

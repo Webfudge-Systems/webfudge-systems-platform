@@ -42,6 +42,8 @@ const motionPlugin = plugin(
       '@keyframes fudge-grow-x': { from: { transform: 'scaleX(0)' } },
       '@keyframes fudge-grow-y': { from: { transform: 'scaleY(0)' } },
       '@keyframes fudge-draw': { from: { clipPath: 'inset(0 100% 0 0)' }, to: { clipPath: 'inset(0 0 0 0)' } },
+      '@keyframes fudge-line': { from: { strokeDashoffset: '1' }, to: { strokeDashoffset: '0' } },
+      '@keyframes fudge-flow': { to: { strokeDashoffset: '-56' } },
       '@keyframes fudge-shimmer': { to: { transform: 'translateX(100%)' } },
       '@keyframes fudge-spin': { to: { transform: 'rotate(360deg)' } },
       '@keyframes fudge-progress': { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(0.9)' } },
@@ -86,6 +88,9 @@ const motionPlugin = plugin(
       '.fudge-grow-x': { animation: enter('fudge-grow-x', 600), transformOrigin: 'left' },
       '.fudge-grow-y': { animation: enter('fudge-grow-y', 500), transformOrigin: 'bottom', transformBox: 'fill-box' },
       '.fudge-draw': { animation: `fudge-draw 800ms ${EASE} backwards` },
+      // Flow builder lines (SVG paths): a new line draws itself once; dashes travel along a line that is in use.
+      '.fudge-line': { strokeDasharray: '1 1', animation: `fudge-line 420ms ${EASE} backwards` },
+      '.fudge-flow': { strokeDasharray: '6 22', animation: 'fudge-flow 1.8s linear infinite' },
       '.fudge-char': { display: 'inline-block', whiteSpace: 'pre', animation: enter('fudge-rise', 360), '--fudge-rise': '0.35em' },
 
       // Loading: one spinner and one shimmer for every app.
@@ -132,6 +137,8 @@ const motionPlugin = plugin(
         'button:active, .fudge-press:active, input:active': { scale: 'none !important' },
         '.fudge-pop, .fudge-panel': { animationName: 'fudge-fade' },
         '.fudge-grow-x, .fudge-grow-y, .fudge-draw': { animation: 'none' },
+        '.fudge-line': { animation: 'none' },
+        '.fudge-flow': { display: 'none' },
         '.fudge-skeleton::after': { animation: 'none' },
         '.fudge-spin': { animationDuration: '1.6s' },
       },

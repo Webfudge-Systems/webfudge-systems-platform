@@ -45,7 +45,7 @@ function backoffMs(attempt) {
 
 function delayMs(cfg) {
   const n = Math.max(0, Number(cfg.duration) || 0);
-  const unit = { minutes: 60000, hours: 3600000, days: 86400000 }[cfg.unit] || 86400000;
+  const unit = { minutes: 60000, hours: 3600000, days: 86400000, weeks: 604800000 }[cfg.unit] || 86400000;
   return Math.min(n * unit, 90 * 86400000);
 }
 
@@ -72,6 +72,26 @@ function permit(actor, action) {
 function makeCtx(strapi, { workflow, run, payload, actor, chain }) {
   const root = { ...payload, event: run.event, workflow: { id: workflow.id, name: workflow.name } };
   return { strapi, orgId: idOf(workflow.organization), workflow, run, payload, actor, chain, deps, render: (t) => renderTemplate(t, root) };
+}
+
+/**
+ * Fill in the people and records around an event so steps can use {{contact.firstName}}, {{lead.phone}}...
+ * Chat events only carry ids. What the event itself said always wins over what the record says now.
+ */
+async function hydrate(strapi, orgId, payload = {}) {
+  const p = { ...payload };
+  const load = async (uid, id, populate) => {
+    const row = idOf(id) ? await strapi.db.query(uid).findOne({ where: { id: idOf(id), organization: orgId }, populate }) : null;
+    return row || null;
+  };
+  const owner = (row) => idOf(row.assignedTo);
+  if (p.message?.conversationId && !p.conversation) p.conversation = { id: p.message.conversationId, channel: p.message.channel };
+  const contactId = p.contact?.id ?? p.message?.contactId ?? p.conversation?.contactId;
+  const c = await load('api::contact.contact', contactId, { leadCompany: true, assignedTo: true });
+  if (c) p.contact = { id: c.id, name: [c.firstName, c.lastName].filter((x) => x && x !== '-').join(' '), firstName: c.firstName, lastName: c.lastName === '-' ? '' : c.lastName, email: c.email, phone: c.phone, companyName: c.companyName, assignedTo: owner(c), ...(p.contact || {}) };
+  const l = await load('api::lead-company.lead-company', p.lead?.id ?? c?.leadCompany ?? p.deal?.leadCompany, { assignedTo: true });
+  if (l) p.lead = { id: l.id, companyName: l.companyName, status: l.status, source: l.source, email: l.email, phone: l.phone, city: l.city, segment: l.segment, assignedTo: owner(l), ...Object.fromEntries(Object.entries(p.lead || {}).filter(([, v]) => v != null)) };
+  return p;
 }
 
 // ---- events → runs -----------------------------------------------------------------------
@@ -188,8 +208,9 @@ async function executeRun(strapi, runId, now = new Date()) {
   }
   const actor = await loadActor(strapi, workflow);
   const chain = [...(run.chain || []), workflow.id];
-  const ctx = makeCtx(strapi, { workflow, run, payload: run.payload || {}, actor, chain });
-  const evalCtx = { ...(run.payload || {}), event: run.event };
+  const payload = await hydrate(strapi, orgId, run.payload || {});
+  const ctx = makeCtx(strapi, { workflow, run, payload, actor, chain });
+  const evalCtx = { ...payload, event: run.event };
   let lastError = null;
   let retryable = false;
 
@@ -261,7 +282,8 @@ async function processDue(strapi, { now = new Date(), orgId = null, limit = 200 
 }
 
 /** Dry run: same traversal, no writes and no side effects. */
-async function dryRun(strapi, { workflow, graph, payload = {}, event = null }) {
+async function dryRun(strapi, { workflow, graph, payload: raw = {}, event = null }) {
+  const payload = await hydrate(strapi, idOf(workflow.organization), raw);
   const trig = triggerOf(graph);
   const ev = event || triggerEventOf(graph);
   const steps = [];
@@ -302,4 +324,4 @@ async function retryRun(strapi, runId, orgId) {
   return { run: copy };
 }
 
-module.exports = { UID, deps, backoffMs, emitEvent, createRun, executeRun, processDue, dryRun, retryRun, loadActor, startState, latestVersion };
+module.exports = { UID, deps, backoffMs, emitEvent, createRun, executeRun, processDue, dryRun, retryRun, loadActor, startState, latestVersion, hydrate };

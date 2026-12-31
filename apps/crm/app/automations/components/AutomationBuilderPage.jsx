@@ -1,407 +1,363 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Play, Upload, Save, ChevronLeft, CheckCircle2, AlertTriangle, History, Sparkles, Pause } from 'lucide-react';
-import { Button, Modal, LoadingSpinner, WorkflowStatusBadge, BoardSkeleton, Spinner } from '@webfudge/ui';
+import { FlaskConical, History, Pause, Play, Save, X } from 'lucide-react';
+import {
+  Button, DetailSkeleton, EmptyState, FlowBuilderFrame, FlowCanvas, FlowPanel, InlineNotice, Modal, NexaOrb, WorkflowStatusBadge, useHistoryState,
+} from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
-import NodeLibrary from './NodeLibrary';
-import AutomationCanvas from './AutomationCanvas';
-import NodeConfigPanel from './NodeConfigPanel';
-import { useAutomationBuilder } from '../hooks/useAutomationBuilder';
-import ExecutionLogsPanel from './ExecutionLogsPanel';
-import { getWorkflow, saveWorkflow, runTestWorkflow, publishWorkflow, pauseWorkflow, getWorkflowMeta } from '../services/automationService';
-import { generateWorkflowFromPrompt } from '../utils/aiWorkflowGenerator';
+import { generateWorkflowFromPrompt, getWorkflow, pauseWorkflow, publishWorkflow, runTestWorkflow, saveWorkflow } from '../services/automationService';
+import { START_ID, canvasEdges, canvasNodes, problemOf, stepGroups, traceOf, triggerIn } from '../utils/steps';
+import { addStep, connect, duplicateStep, fromTemplate, normalize, removeStep, tidy } from '../utils/graph';
+import { ASK_KEY, TEMPLATES } from '../utils/templates';
+import AskNexa from './AskNexa';
+import RunsPanel from './RunsPanel';
+import StepSettings from './StepSettings';
+import useLookups from './useLookups';
 
-// ─── Toast notification ───────────────────────────────────────────────────────
-
-function Toast({ message, type = 'success', onDismiss }) {
-  useEffect(() => {
-    const t = setTimeout(onDismiss, 3500);
-    return () => clearTimeout(t);
-  }, [onDismiss]);
-
-  const styles = {
-    success: 'bg-sage border-sage text-sage-ink',
-    error: 'bg-rose-soft border-rose-soft text-rose-ink',
-    info: 'bg-sky-soft border-sky-soft text-sky-ink',
-  };
-
-  const icons = {
-    success: <CheckCircle2 className="w-4 h-4 text-sage-ink flex-shrink-0" />,
-    error: <AlertTriangle className="w-4 h-4 text-rose-ink flex-shrink-0" />,
-    info: <Spinner className="w-4 h-4 text-blue-500" />,
-  };
-
-  return (
-    <div className={`flex items-center gap-2 px-4 py-3 rounded-card border shadow-card text-sm font-medium animate-in slide-in-from-top-2 duration-200 ${styles[type]}`}>
-      {icons[type]}
-      {message}
-    </div>
-  );
-}
-
-// ─── Test run modal ───────────────────────────────────────────────────────────
-
-function TestRunModal({ isOpen, onClose, result, isRunning }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Test Run Results" size="lg">
-      {isRunning ? (
-        <div className="flex flex-col items-center justify-center py-12 gap-3">
-          <LoadingSpinner />
-          <p className="text-sm text-ink-2">Running test workflow…</p>
-        </div>
-      ) : result ? (
-        <div className="space-y-4">
-          <div className={`flex items-center gap-2 p-3 rounded-card border ${result.status === 'succeeded' ? 'bg-sage border-sage' : 'bg-rose-soft border-rose-soft'}`}>
-            {result.status === 'succeeded'
-              ? <CheckCircle2 className="w-5 h-5 text-sage-ink" />
-              : <AlertTriangle className="w-5 h-5 text-rose-ink" />
-            }
-            <span className={`text-sm font-semibold ${result.status === 'succeeded' ? 'text-sage-ink' : 'text-rose-ink'}`}>
-              {result.error
-                ? result.error
-                : result.status === 'succeeded'
-                  ? 'Dry run passed. Nothing was changed or sent.'
-                  : 'Dry run found a problem. Nothing was changed or sent.'}
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider">What each step would do</p>
-            {(result.steps || []).map((n) => (
-              <div key={n.nodeId} className="p-2.5 bg-canvas rounded-lg border border-line">
-                <div className="flex items-center gap-2">
-                  {n.status === 'would_fail'
-                    ? <AlertTriangle className="w-3.5 h-3.5 text-rose-ink" />
-                    : <CheckCircle2 className="w-3.5 h-3.5 text-sage-ink" />}
-                  <span className="text-sm text-ink-2">{n.label}</span>
-                </div>
-                {n.error && <p className="text-xs text-rose-ink mt-1 ml-5">{n.error}</p>}
-                {n.output && <p className="text-xs text-ink-2 mt-1 ml-5 font-mono break-all">{JSON.stringify(n.output)}</p>}
-              </div>
-            ))}
-            {result.samplePayload && (
-              <p className="text-[11px] text-ink-3">Tested with a sample {Object.keys(result.samplePayload)[0]} record.</p>
-            )}
-          </div>
-        </div>
-      ) : null}
-    </Modal>
-  );
-}
-
-// ─── AutomationBuilderPage ────────────────────────────────────────────────────
+const BLANK = { nodes: [], edges: [] };
+const UNTITLED = 'Untitled automation';
+const FIRST_IDEAS = [
+  'When a new lead comes from the website, email them and create a call task for tomorrow',
+  'When someone asks about pricing in chat, let Nexa reply and notify the owner',
+  'When a deal is won, create a project and tell the owner',
+];
+const CHANGE_IDEAS = ['Wait two days before the last step', 'Only do this for deals above 1 lakh', 'Also notify the owner at the end'];
+const shot = (name, g) => JSON.stringify([name, g.nodes.map(({ id, typeId, label, position, config }) => [id, typeId, label, position, config]), g.edges.map((e) => [e.sourceNodeId, e.sourceHandle, e.targetNodeId])]);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export default function AutomationBuilderPage({ workflowId }) {
   const router = useRouter();
-  const isNew = !workflowId;
+  const { look, meta } = useLookups();
+  const flow = useHistoryState(BLANK);
+  const { value: graph, set: change, reset } = flow;
+  const [record, setRecord] = useState(null); // { id, status } once it is saved
+  const [name, setName] = useState('');
+  const [saved, setSaved] = useState(() => shot('', BLANK));
+  const [loadState, setLoadState] = useState(workflowId ? 'loading' : 'ready');
+  const [fitKey, setFitKey] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [panel, setPanel] = useState(null); // 'nexa' | 'history'
+  const [trace, setTrace] = useState(null); // { results, lit, note, tone }
+  const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [talk, setTalk] = useState([]);
+  const [leaveTo, setLeaveTo] = useState(null);
 
-  const [loading, setLoading] = useState(!isNew);
-  const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState(null);
-  const [testModal, setTestModal] = useState({ open: false, result: null, running: false });
-  const [logsOpen, setLogsOpen] = useState(false);
-  const [aiModal, setAiModal] = useState({ open: false, prompt: '', busy: false, error: '' });
-  const [meta, setMeta] = useState(null);
-
-  useEffect(() => { getWorkflowMeta().then(setMeta).catch(() => {}); }, []);
   const canEdit = meta ? meta.canEdit : true;
+  const aiOn = canEdit && meta?.aiEnabled !== false;
+  const live = record?.status === 'active';
+  const dirty = canEdit && shot(name, graph) !== saved;
+  const node = graph.nodes.find((n) => n.id === selected) || null;
+  const problems = useMemo(() => graph.nodes.map((n) => ({ id: n.id, message: problemOf(n, graph.nodes) })).filter((p) => p.message), [graph.nodes]);
+  const steps = graph.nodes.filter((n) => n.type !== 'trigger').length;
 
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type });
-  }, []);
+  const open = useCallback((title, g) => {
+    setName(title);
+    reset(g);
+    setFitKey((k) => k + 1);
+  }, [reset]);
 
-  const {
-    workflow,
-    nodes,
-    edges,
-    selectedNodeId,
-    selectedNode,
-    isDirty,
-    workflowPayload,
-    setWorkflowMeta,
-    addNode,
-    updateNodeConfig,
-    updateNodePosition,
-    deleteNode,
-    duplicateNode,
-    setSelectedNode,
-    addEdge,
-    deleteEdge,
-    loadWorkflow,
-  } = useAutomationBuilder();
+  // ── Nexa ────────────────────────────────────────────────────────────────
+  const latest = useRef(graph);
+  latest.current = graph;
+  const ask = useCallback(async (prompt) => {
+    setPanel('nexa');
+    setSelected(null);
+    setTrace(null);
+    setTalk((t) => [...t, { from: 'you', text: prompt }]);
+    setBusy('nexa');
+    try {
+      const had = latest.current.nodes.length > 0;
+      const out = await generateWorkflowFromPrompt(prompt, latest.current);
+      const next = tidy(normalize(out.graph));
+      change(next);
+      setFitKey((k) => k + 1);
+      setName((n) => (n.trim() ? n : out.name));
+      const left = next.nodes.filter((n) => problemOf(n, next.nodes)).length;
+      setTalk((t) => [...t, { from: 'nexa', text: `${had ? 'I changed it' : 'I built it'}: ${plural(next.nodes.length - 1, 'step')}. ${left ? `${plural(left, 'step')} still ${left === 1 ? 'needs' : 'need'} a detail from you, marked on the canvas.` : 'Run a test to see what it would do.'}` }]);
+    } catch (e) {
+      setTalk((t) => [...t, { from: 'nexa', failed: true, text: e?.message || 'That did not work. Please try again.' }]);
+    } finally {
+      setBusy(null);
+    }
+  }, [change]);
 
-  // Load existing workflow
+  // ── open: a saved one, a template, or a request typed on the list page ───
+  const started = useRef(false);
   useEffect(() => {
-    if (!workflowId) return;
-    setLoading(true);
-    getWorkflow(workflowId)
-      .then((wf) => {
-        if (wf) loadWorkflow(wf);
-        else showToast('Workflow not found', 'error');
-      })
-      .catch(() => showToast('Failed to load workflow', 'error'))
-      .finally(() => setLoading(false));
-  }, [workflowId, loadWorkflow, showToast]);
+    if (started.current) return;
+    started.current = true;
+    if (workflowId) {
+      getWorkflow(workflowId).then((w) => {
+        const g = normalize(w);
+        open(w.name || '', g);
+        setSaved(shot(w.name || '', g));
+        setRecord({ id: w.id, status: w.status });
+        setLoadState('ready');
+      }).catch((e) => setLoadState(e?.message || 'Could not open this automation.'));
+      return;
+    }
+    const template = TEMPLATES.find((t) => t.id === new URLSearchParams(window.location.search).get('template'));
+    if (template) open(template.name, fromTemplate(template));
+    const wish = window.sessionStorage.getItem(ASK_KEY);
+    window.sessionStorage.removeItem(ASK_KEY);
+    if (wish && !template) ask(wish);
+  }, [workflowId, open, ask]);
 
-  // Save
-  const handleSave = useCallback(async () => {
-    setSaving(true);
+  // ── editing ─────────────────────────────────────────────────────────────
+  const edit = useCallback((fn, key) => {
+    setTrace(null);
+    setNotice(null);
+    change(fn, key);
+  }, [change]);
+  const select = useCallback((id) => {
+    setSelected(id === START_ID ? null : id);
+    if (id && id !== START_ID) setPanel(null);
+  }, []);
+  const add = (typeId, at, point) => {
+    const from = at?.source === START_ID ? null : at;
+    const out = addStep(graph, typeId, from, point, selected);
+    edit(() => out.graph);
+    select(out.id);
+  };
+  const patch = (id, fn, key) => edit((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === id ? fn(n) : n)) }), key);
+  const onMove = useCallback((id, x, y) => change((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === id ? { ...n, position: { x, y } } : n)) })), [change]);
+
+  // ── save, switch on, test ───────────────────────────────────────────────
+  const save = async () => {
+    const title = name.trim() || UNTITLED;
+    const w = await saveWorkflow({ id: record?.id, name: title, nodes: graph.nodes, edges: graph.edges });
+    if (!record?.id) window.history.replaceState(null, '', `/automations/${w.id}`);
+    setName(title);
+    setSaved(shot(title, graph));
+    setRecord({ id: w.id, status: w.status });
+    return w;
+  };
+  const run = async (what, fn) => {
+    setBusy(what);
+    setNotice(null);
     try {
-      const saved = await saveWorkflow(workflowPayload);
-      setWorkflowMeta({ id: saved.id });
-      showToast('Workflow saved');
-      if (isNew) router.replace(`/automations/${saved.id}`);
-    } catch {
-      showToast('Failed to save workflow', 'error');
+      return await fn();
+    } catch (e) {
+      const first = e?.details?.steps?.[0];
+      if (first) select(first.nodeId);
+      setNotice({ tone: 'error', text: e?.message || 'Something went wrong. Please try again.' });
+      return null;
     } finally {
-      setSaving(false);
+      setBusy(null);
     }
-  }, [workflowPayload, setWorkflowMeta, isNew, router, showToast]);
+  };
+  const onSave = () => run('save', async () => {
+    const w = await save();
+    setNotice(live && w.status !== 'active' ? { tone: 'warning', text: 'Saved, and paused because a step is not finished yet.' } : { tone: 'success', text: live ? 'Saved. New runs use this version.' : 'Saved as a draft.' });
+  });
+  const blocked = () => {
+    if (!triggerIn(graph.nodes)) return 'Choose what starts this automation first.';
+    if (!steps) return 'Add at least one step after the start.';
+    if (!problems.length) return null;
+    select(problems[0].id);
+    return problems[0].message;
+  };
+  const switchOn = () => {
+    const stop = blocked();
+    if (stop) { setNotice({ tone: 'warning', text: stop }); return; }
+    run('switch', async () => {
+      const w = dirty || !record ? await save() : record;
+      setRecord({ id: w.id, status: (await publishWorkflow(w.id)).status });
+      setNotice({ tone: 'success', text: 'It is on. It runs by itself from now.' });
+    });
+  };
+  const switchOff = () => run('switch', async () => {
+    setRecord({ id: record.id, status: (await pauseWorkflow(record.id)).status });
+    setNotice({ tone: 'info', text: 'Paused. Nothing new will start.' });
+  });
+  const test = () => {
+    const stop = blocked();
+    if (stop) { setNotice({ tone: 'warning', text: stop }); return; }
+    run('test', async () => {
+      const out = await runTestWorkflow({ id: record?.id, name: name.trim() || UNTITLED, nodes: graph.nodes, edges: graph.edges });
+      const failed = out.steps.filter((s) => s.status === 'would_fail').length;
+      setSelected(null);
+      setPanel(null);
+      setTrace({
+        ...traceOf(out.steps, graph.nodes, graph.edges),
+        tone: failed ? 'error' : 'success',
+        note: `${failed ? `${plural(failed, 'step')} would fail` : `${out.steps.length} of ${plural(steps, 'step')} would run`}. Tried with ${out.sample?.label || 'an example'}${out.sample?.real ? '' : ' (made-up example)'}, nothing was sent or saved.`,
+      });
+    });
+  };
+  const showRun = useCallback((r) => setTrace(r ? { ...traceOf(r.steps, latest.current.nodes, latest.current.edges), quiet: true } : null), []);
 
-  // Test run
-  const handleTest = useCallback(async () => {
-    setTestModal({ open: true, result: null, running: true });
-    try {
-      const result = await runTestWorkflow(workflowPayload);
-      setTestModal({ open: true, result, running: false });
-    } catch (e) {
-      setTestModal({ open: true, result: { status: 'failed', steps: [], error: e?.message || 'Test run failed.' }, running: false });
-    }
-  }, [workflowPayload]);
+  useEffect(() => {
+    if (!notice || !['success', 'info'].includes(notice.tone)) return undefined;
+    const t = setTimeout(() => setNotice(null), 5000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
-  // Publish
-  const handlePublish = useCallback(async () => {
-    setSaving(true);
-    try {
-      const wf = await saveWorkflow(workflowPayload);
-      setWorkflowMeta({ id: wf.id });
-      await publishWorkflow(wf.id);
-      setWorkflowMeta({ status: 'active' });
-      showToast('Workflow published and active');
-      if (isNew) router.replace(`/automations/${wf.id}`);
-    } catch (e) {
-      showToast(e?.message || 'Failed to publish workflow', 'error');
-    } finally {
-      setSaving(false);
-    }
-  }, [workflowPayload, setWorkflowMeta, isNew, router, showToast]);
+  // ── do not lose work ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const unload = (e) => { e.preventDefault(); e.returnValue = ''; };
+    const click = (e) => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || a.origin !== window.location.origin) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeaveTo(a.pathname + a.search);
+    };
+    window.addEventListener('beforeunload', unload);
+    document.addEventListener('click', click, true);
+    return () => {
+      window.removeEventListener('beforeunload', unload);
+      document.removeEventListener('click', click, true);
+    };
+  }, [dirty]);
 
-  // Pause (active toggle off)
-  const handlePause = useCallback(async () => {
-    if (!workflow.id) return;
-    setSaving(true);
-    try {
-      await pauseWorkflow(workflow.id);
-      setWorkflowMeta({ status: 'paused' });
-      showToast('Workflow paused');
-    } catch (e) {
-      showToast(e?.message || 'Failed to pause workflow', 'error');
-    } finally {
-      setSaving(false);
-    }
-  }, [workflow.id, setWorkflowMeta, showToast]);
+  const drawn = useMemo(() => canvasNodes(graph.nodes, look, trace?.results), [graph.nodes, look, trace]);
+  const lines = useMemo(() => canvasEdges(graph.edges), [graph.edges]);
+  const groups = useMemo(() => stepGroups(graph.nodes, meta), [graph.nodes, meta]);
 
-  // AI draft: loads into the canvas for review. Never saved or activated automatically.
-  const handleGenerate = useCallback(async () => {
-    if (!aiModal.prompt.trim()) return;
-    setAiModal((m) => ({ ...m, busy: true, error: '' }));
-    try {
-      const draft = await generateWorkflowFromPrompt(aiModal.prompt);
-      loadWorkflow({ ...workflow, name: draft.name || workflow.name, nodes: draft.graph.nodes, edges: draft.graph.edges });
-      setWorkflowMeta({ name: draft.name || workflow.name });
-      setAiModal({ open: false, prompt: '', busy: false, error: '' });
-      showToast('Draft generated. Review it, then Save. It is not active.');
-    } catch (e) {
-      setAiModal((m) => ({ ...m, busy: false, error: e?.message || 'Could not generate a draft.' }));
-    }
-  }, [aiModal.prompt, workflow, loadWorkflow, setWorkflowMeta, showToast]);
+  const said = notice || (trace?.note ? { tone: trace.tone, text: trace.note } : null);
 
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Automations', href: '/automations' },
-    { label: isNew ? 'New Workflow' : (workflow.name || 'Builder') },
-  ];
+  const header = (
+    <CRMPageHeader
+      title={canEdit && loadState === 'ready' ? (
+        <input
+          aria-label="Automation name"
+          value={name}
+          maxLength={120}
+          placeholder={UNTITLED}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+          style={{ width: `clamp(12rem, ${(name || UNTITLED).length + 3}ch, 24rem)`, maxWidth: '24vw' }}
+          className="-ml-2 truncate rounded-ctl bg-transparent px-2 text-ink transition-colors placeholder:text-ink-3 hover:bg-canvas focus:bg-canvas focus:outline-none"
+        />
+      ) : name || 'Automation'}
+      breadcrumb={[{ label: 'Automations', href: '/automations' }, { label: record || workflowId ? 'Edit' : 'New' }]}
+      onBack={() => (dirty ? setLeaveTo('/automations') : router.push('/automations'))}
+      actions={loadState === 'ready' ? (
+        <div className="flex items-center gap-2">
+          <WorkflowStatusBadge status={record?.status || 'draft'} className="mr-1" />
+          {record ? <Button variant="ghost" className="h-10 w-10 !p-0" aria-label="History" title="History" aria-pressed={panel === 'history'} onClick={() => { setSelected(null); setPanel((p) => (p === 'history' ? null : 'history')); }}><History className="h-4 w-4" /></Button> : null}
+          {canEdit ? (
+            <>
+              <Button variant="secondary" rounded="pill" title="Test" loading={busy === 'test'} disabled={Boolean(busy)} onClick={test}><FlaskConical className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Test</span></Button>
+              {live ? <Button variant="secondary" rounded="pill" title="Pause" loading={busy === 'switch'} disabled={Boolean(busy)} onClick={switchOff}><Pause className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Pause</span></Button> : null}
+              <Button variant={live && dirty ? 'primary' : 'secondary'} rounded="pill" title="Save" loading={busy === 'save'} disabled={Boolean(busy) || (!dirty && Boolean(record))} onClick={onSave}><Save className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Save</span></Button>
+              {live ? null : <Button rounded="pill" loading={busy === 'switch'} disabled={Boolean(busy)} onClick={switchOn}><Play className="mr-2 h-4 w-4" />Turn on</Button>}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    />
+  );
 
-  if (loading) {
+  if (loadState !== 'ready') {
     return (
-      <div className="p-4 md:p-6">
-        <CRMPageHeader title="Automations" breadcrumb={breadcrumb} />
-        <BoardSkeleton />
+      <div className="flex h-full flex-col p-4 md:p-6">
+        {header}
+        {loadState === 'loading' ? <DetailSkeleton label="Loading automation" /> : <EmptyState title="This automation could not be opened" description={loadState} action={<Button rounded="pill" onClick={() => router.push('/automations')}>Back to automations</Button>} />}
       </div>
     );
   }
 
-  return (
-    <div className="flex flex-col bg-canvas" style={{ minHeight: 'calc(100vh - 0px)' }}>
-      {/* Toast */}
-      {toast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-          <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
-        </div>
-      )}
-
-      {/* Header */}
-      <div className="flex-shrink-0 border-b border-line bg-white shadow-card" id="automation-builder-header">
-        <CRMPageHeader
-          breadcrumb={breadcrumb}
-          showProfile
-        >
-          <div className="flex items-center gap-3 w-full">
-            {/* Back */}
-            <button
-              onClick={() => router.push('/automations')}
-              className="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors flex-shrink-0"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Back
-            </button>
-
-            <div className="w-px h-5 bg-canvas-2" />
-
-            {/* Editable workflow name */}
-            <input
-              value={workflow.name}
-              onChange={(e) => setWorkflowMeta({ name: e.target.value })}
-              className="flex-1 min-w-0 text-sm font-semibold text-ink bg-transparent border-0 border-b border-transparent hover:border-line focus:border-accent focus:outline-none px-1 py-0.5 transition-colors"
-              placeholder="Workflow name…"
-            />
-
-            {/* Status badge */}
-            <WorkflowStatusBadge status={workflow.status} size="md" />
-
-            {/* Dirty indicator */}
-            {isDirty && !saving && (
-              <span className="text-[11px] text-ink-3 flex-shrink-0">Unsaved changes</span>
-            )}
-
-            <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
-              {meta && !canEdit && <span className="text-[11px] text-ink-3">Read-only: only admins and managers can edit</span>}
-              {meta?.aiEnabled && canEdit && (
-                <Button variant="outline" size="sm" onClick={() => setAiModal({ open: true, prompt: '', busy: false, error: '' })} disabled={saving}>
-                  <Sparkles className="w-3.5 h-3.5 mr-1" />
-                  Draft with AI
-                </Button>
-              )}
-              <Button variant="outline" size="sm" onClick={() => setLogsOpen(true)} disabled={!workflow.id}>
-                <History className="w-3.5 h-3.5 mr-1" />
-                Runs
-              </Button>
-              {/* Save */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSave}
-                disabled={saving || !canEdit}
-              >
-                {saving ? (
-                  <Spinner className="w-3.5 h-3.5 mr-1" />
-                ) : (
-                  <Save className="w-3.5 h-3.5 mr-1" />
-                )}
-                Save
-              </Button>
-
-              {/* Test */}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleTest}
-                disabled={saving || !canEdit}
-              >
-                <Play className="w-3.5 h-3.5 mr-1" />
-                Test
-              </Button>
-
-              {workflow.status === 'active' && (
-                <Button variant="outline" size="sm" onClick={handlePause} disabled={saving || !canEdit}>
-                  <Pause className="w-3.5 h-3.5 mr-1" />
-                  Pause
-                </Button>
-              )}
-              {/* Publish */}
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handlePublish}
-                disabled={saving || !canEdit || (workflow.status === 'active' && !isDirty)}
-              >
-                {saving ? (
-                  <Spinner className="w-3.5 h-3.5 mr-1" />
-                ) : (
-                  <Upload className="w-3.5 h-3.5 mr-1" />
-                )}
-                {workflow.status === 'active' ? (isDirty ? 'Publish changes' : 'Published') : 'Publish'}
-              </Button>
-            </div>
-          </div>
-        </CRMPageHeader>
-      </div>
-
-      {/* 3-panel builder — fills remaining viewport height */}
-      <div className="flex overflow-hidden" style={{ height: 'calc(100vh - 128px)' }}>
-        {/* LEFT — Node Library (280px) */}
-        <div className="w-70 flex-shrink-0 overflow-hidden" style={{ width: 280 }}>
-          <NodeLibrary />
-        </div>
-
-        {/* CENTER — Canvas */}
-        <AutomationCanvas
-          nodes={nodes}
-          edges={edges}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={setSelectedNode}
-          onAddNode={addNode}
-          onDeleteNode={deleteNode}
-          onDuplicateNode={duplicateNode}
-          onUpdateNodePosition={updateNodePosition}
-          onAddEdge={addEdge}
-          onDeleteEdge={deleteEdge}
-        />
-
-        {/* RIGHT — Config Panel (320px) */}
-        <div className="flex-shrink-0 overflow-hidden" style={{ width: 320 }}>
-          <NodeConfigPanel
-            selectedNode={selectedNode}
-            onUpdateConfig={updateNodeConfig}
-            onClose={() => setSelectedNode(null)}
-          />
-        </div>
-      </div>
-
-      <Modal isOpen={logsOpen} onClose={() => setLogsOpen(false)} title="Run history" size="lg">
-        {logsOpen && <ExecutionLogsPanel workflowId={workflow.id} />}
-      </Modal>
-
-      <Modal isOpen={aiModal.open} onClose={() => setAiModal((m) => ({ ...m, open: false }))} title="Draft a workflow with AI" size="md">
-        <div className="space-y-3">
-          <textarea
-            value={aiModal.prompt}
-            onChange={(e) => setAiModal((m) => ({ ...m, prompt: e.target.value }))}
-            rows={4}
-            maxLength={2000}
-            placeholder="When a deal is won, create a project in Work and email the owner."
-            className="w-full text-sm border border-line rounded-card p-3 focus:outline-none focus:border-accent-soft"
-          />
-          {aiModal.error && <p className="text-xs text-rose-ink">{aiModal.error}</p>}
-          <p className="text-xs text-ink-3">Uses Fudge Nexa credits. The draft replaces the canvas for you to review; nothing is saved or activated.</p>
-          <div className="flex justify-end">
-            <Button variant="primary" size="sm" onClick={handleGenerate} disabled={aiModal.busy || !aiModal.prompt.trim()}>
-              {aiModal.busy ? <Spinner className="w-3.5 h-3.5 mr-1" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}
-              Generate draft
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Test run modal */}
-      <TestRunModal
-        isOpen={testModal.open}
-        onClose={() => setTestModal({ open: false, result: null, running: false })}
-        result={testModal.result}
-        isRunning={testModal.running}
+  let side = null;
+  if (node) {
+    side = (
+      <StepSettings
+        node={node}
+        nodes={graph.nodes}
+        look={look}
+        meta={meta}
+        readOnly={!canEdit}
+        onChange={(p) => patch(node.id, (n) => ({ ...n, config: { ...n.config, ...p } }), `${node.id}:${Object.keys(p)[0]}`)}
+        onLabel={(label) => patch(node.id, (n) => ({ ...n, label }), `${node.id}:label`)}
+        onRemove={() => { edit((g) => removeStep(g, node.id)); setSelected(null); }}
+        onClose={() => setSelected(null)}
       />
+    );
+  } else if (panel === 'history') {
+    side = <RunsPanel workflowId={record?.id} events={meta?.events} canEdit={canEdit} onShow={showRun} onClose={() => { setPanel(null); setTrace(null); }} />;
+  } else if (panel === 'nexa') {
+    side = (
+      <FlowPanel title="Fudge Nexa" subtitle="Builds and changes this automation" onClose={() => setPanel(null)}>
+        <AskNexa
+          compact
+          autoFocus
+          busy={busy === 'nexa'}
+          title={busy === 'nexa' ? 'Working on it' : graph.nodes.length ? 'What should change?' : 'What should happen, and when?'}
+          placeholder={graph.nodes.length ? 'Wait two days before the email' : 'When a new lead comes in…'}
+          ideas={talk.length ? [] : graph.nodes.length ? CHANGE_IDEAS : FIRST_IDEAS}
+          onAsk={ask}
+        />
+        {talk.length ? (
+          <ul className="mt-5 space-y-2.5" aria-live="polite">
+            {talk.map((m, i) => (
+              <li key={i} className={`fudge-rise rounded-card px-3.5 py-2.5 text-sm leading-relaxed ${m.from === 'you' ? 'ml-8 bg-canvas text-ink' : m.failed ? 'mr-4 bg-rose-soft text-rose-ink' : 'mr-4 bg-accent-soft/60 text-ink'}`}>{m.text}</li>
+            ))}
+          </ul>
+        ) : null}
+        {talk.some((m) => m.from === 'nexa' && !m.failed) && flow.canUndo ? <Button variant="ghost" size="sm" className="mt-2" disabled={Boolean(busy)} onClick={flow.undo}>Undo the last change</Button> : null}
+      </FlowPanel>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col p-4 md:p-6">
+      {header}
+      <FlowBuilderFrame groups={groups} palette={canEdit} onPick={(item) => add(item.id, null, null)} panel={side}>
+        <FlowCanvas
+          aria-label={name || UNTITLED}
+          className="h-full"
+          nodes={drawn}
+          edges={lines}
+          selectedId={selected}
+          onSelect={select}
+          onMove={onMove}
+          onConnect={(s, h, t) => edit((g) => connect(g, s, h, t))}
+          onRemoveEdge={(id) => edit((g) => ({ ...g, edges: g.edges.filter((e, i) => (e.id || `e-${i}`) !== id) }))}
+          onRemoveNode={(id) => { edit((g) => removeStep(g, id)); setSelected((s) => (s === id ? null : s)); }}
+          onDuplicateNode={(id) => { const out = duplicateStep(graph, id); edit(() => out.graph); select(out.id); }}
+          stepGroups={groups}
+          onAddStep={add}
+          onTidy={(sizes) => { change((g) => tidy(g, sizes)); setFitKey((k) => k + 1); }}
+          history={flow}
+          readOnly={!canEdit}
+          live={live && !dirty}
+          litEdges={trace?.lit}
+          fitKey={fitKey}
+          corner={(
+            <div className="flex flex-wrap items-center gap-2">
+              {said ? (
+                <InlineNotice key={said.text} tone={said.tone} className="flex items-center gap-2 !py-1.5 !pl-3.5 !pr-1.5 !text-xs font-medium">
+                  <span>{said.text}</span>
+                  <button type="button" aria-label="Dismiss" title="Dismiss" onClick={() => (notice ? setNotice(null) : setTrace(null))} className="grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-white/60"><X className="h-3 w-3" /></button>
+                </InlineNotice>
+              ) : (
+                <>
+                  {aiOn && panel !== 'nexa' ? (
+                    <button type="button" onClick={() => { setSelected(null); setPanel('nexa'); }} className="flex items-center gap-2 rounded-pill bg-white py-1 pl-1.5 pr-3.5 text-[13px] font-medium text-ink shadow-card ring-1 ring-line transition-colors hover:bg-canvas">
+                      <NexaOrb size="sm" animate={false} /> Ask Nexa
+                    </button>
+                  ) : null}
+                  <span className="rounded-pill bg-white/90 px-3 py-1.5 text-xs text-ink-2 ring-1 ring-line">
+                    {plural(steps, 'step')}{problems.length ? ` · ${problems.length} to finish` : ''}{dirty ? ' · not saved' : ''}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+        />
+      </FlowBuilderFrame>
+
+      <Modal isOpen={Boolean(leaveTo)} onClose={() => setLeaveTo(null)} title="Save before you go?" subtitle="This automation has changes that are not saved." size="sm">
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" rounded="pill" onClick={() => { setSaved(shot(name, graph)); router.push(leaveTo); }}>Leave without saving</Button>
+          <Button rounded="pill" loading={busy === 'save'} onClick={() => run('save', async () => { await save(); router.push(leaveTo); })}>Save and leave</Button>
+        </div>
+      </Modal>
     </div>
   );
 }

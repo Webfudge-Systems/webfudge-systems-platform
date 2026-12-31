@@ -55,7 +55,7 @@ function proposalView(record, extra = {}) {
     expiresAt: meta.expiresAt,
     preview: meta.preview,
     ...extra,
-    note: 'Nothing has been created yet. The user must press Confirm on the card. Do not say it is done.',
+    note: 'Nothing has happened yet. The user must press Confirm on the card. Do not say it is done.',
   };
 }
 
@@ -116,7 +116,9 @@ function createProposalService(strapi, runner, tools) {
         throw new AiError('You have too many unconfirmed suggestions. Confirm or cancel some first.', { code: 'AI_TOO_MANY_PENDING', status: 429 });
       }
 
-      const preview = await tool.preview(input, { orgId, actor });
+      // Work worth doing once (an automation's steps) is kept with the proposal, so what is confirmed is what was shown.
+      const draft = tool.prepare ? await tool.prepare(input, { orgId, actor }) : null;
+      const preview = { ...(await tool.preview(input, { orgId, actor, draft })), undoable: Boolean(tool.undo) };
       const expiresAt = new Date(Date.now() + proposalTtlMs()).toISOString();
       const record = await runner.propose({
         key: tool.action,
@@ -125,7 +127,7 @@ function createProposalService(strapi, runner, tools) {
         input,
         feature,
         summary: preview.summary,
-        aiMeta: { source: 'assistant', toolKey, conversationId, idempotencyKey: key, expiresAt, preview },
+        aiMeta: { source: 'assistant', toolKey, conversationId, idempotencyKey: key, expiresAt, preview, ...(draft && { draft }) },
       });
       return proposalView(record);
     });

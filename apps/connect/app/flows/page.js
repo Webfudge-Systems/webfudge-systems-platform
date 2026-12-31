@@ -61,9 +61,9 @@ export default function FlowsPage() {
       </KpiRow>
       {templates.length > 0 && (
         <Card title="Start from a template">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {templates.map((t) => (
-              <button key={t.key} type="button" disabled={busy} onClick={() => start(t.key)} className="rounded-card bg-canvas p-4 text-left transition-colors hover:bg-canvas-2 disabled:opacity-60">
+              <button key={t.key} type="button" disabled={busy} onClick={() => start(t.key)} className="flex flex-col items-start rounded-card bg-canvas p-4 text-left transition-colors hover:bg-canvas-2 disabled:opacity-60">
                 <Bot className="mb-2 h-5 w-5 text-accent" />
                 <span className="block text-sm font-semibold text-ink">{t.name}</span>
                 <span className="mt-0.5 block text-xs text-ink-2">{t.description}</span>

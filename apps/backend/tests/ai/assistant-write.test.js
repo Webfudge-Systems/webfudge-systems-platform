@@ -163,8 +163,13 @@ after(async () => {
 
 const LEAD_INPUT = { companyName: 'Globex Foods', email: 'hello@globex.test', phone: '+91 90000 00001', source: 'Referral' };
 
-test('contract: five write tools, each backed by a runner action that needs approval and is never outbound', () => {
-  assert.deepEqual(tools.map((t) => t.key).sort(), ['grow.create_contact', 'grow.create_lead', 'invoice.create_draft', 'people.request_leave', 'work.create_task']);
+test('contract: every write tool is backed by a runner action that needs approval; only chat replies leave the organization', () => {
+  assert.deepEqual(tools.map((t) => t.key).sort(), [
+    'connect.let_nexa_chat', 'connect.send_reply', 'connect.update_chat',
+    'grow.add_note', 'grow.create_automation', 'grow.create_contact', 'grow.create_deal', 'grow.create_lead', 'grow.create_leads', 'grow.create_meeting',
+    'grow.update_automation', 'grow.update_contact', 'grow.update_deal', 'grow.update_lead',
+    'invoice.create_draft', 'people.request_leave', 'work.create_project', 'work.create_task', 'work.create_tasks', 'work.update_task',
+  ]);
   for (const t of tools) {
     assert.equal(t.write, true);
     assert.equal(typeof t.run, 'function');
@@ -172,8 +177,9 @@ test('contract: five write tools, each backed by a runner action that needs appr
     assert.equal(t.input.additionalProperties, false);
     const def = runner.get(t.action);
     assert.equal(def.requiresApproval, true);
-    assert.equal(Boolean(def.outbound), false);
-    assert.equal(typeof def.undo, 'function');
+    const leaves = ['connect.send_reply', 'connect.let_nexa_chat'].includes(t.key);
+    assert.equal(Boolean(def.outbound), leaves, t.key);
+    assert.equal(typeof def.undo, leaves ? 'undefined' : 'function', t.key);
     assert.equal(t.confirm, undefined, 'a tool exposes no confirm function to the model');
   }
   assert.ok(!('status' in tool('invoice.create_draft').input.properties), 'status is not an input: drafts only');

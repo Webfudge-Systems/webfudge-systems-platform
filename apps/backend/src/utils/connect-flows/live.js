@@ -155,6 +155,7 @@ function liveIo({ orgId, conv, sessionId, trigger, hours }) {
       await q(I.UID.conversation).update({ where: { id: conv.id }, data: { ...(assignee ? { assignee } : {}), tags: tags.includes('bot-handoff') ? tags : [...tags, 'bot-handoff'] } });
       await setAutomation(conv.id, { handler: 'human', flowId: conv._flowId ?? null, reason, at: new Date().toISOString() });
     },
+    aiTakeOver: ({ goal }) => require('../connect-ai/agent').takeOver(orgId, conv.id, { goal, by: 'flow' }),
     async delay() { return false; },
   };
 }
@@ -171,7 +172,8 @@ function dryIo({ transcript, simulate = {}, mocks = {} }) {
       return { status: 200, json: mocks.api ?? { ok: true } };
     },
     async createLeadDeal({ createDeal, dealName }) { transcript.push({ from: 'system', note: `Would create a lead${createDeal ? ` and deal "${dealName}"` : ''}` }); return { leadId: 'dry', ...(createDeal ? { dealId: 'dry' } : {}) }; },
-    async assign({ reason }) { transcript.push({ from: 'system', note: `Would hand over to an agent (${reason})` }); },
+    async assign({ reason }) { transcript.push({ from: 'system', note: reason === 'ai_unavailable' ? 'Nexa is not set up yet, so a person would take over here.' : 'A person would take over here.' }); },
+    async aiTakeOver() { transcript.push({ from: 'system', note: 'Nexa would carry on the chat from here.' }); return { ok: true }; },
     async delay(secs) { transcript.push({ from: 'system', note: `Delay of ${secs}s skipped in test` }); return true; },
   };
 }
@@ -203,7 +205,7 @@ async function persist(session, res, conv, orgId, note = {}) {
   await q(UID.session).update({ where: { id: session.id }, data });
   const rows = res.log.slice(0, 60);
   for (const l of rows) await q(UID.step).create({ data: { organization: orgId, session: session.id, nodeId: l.nodeId, nodeType: l.nodeType, event: l.event || 'step', data: l } });
-  if (st.status === 'handoff') return; // assign() already set handler 'human'
+  if (st.status === 'handoff') return; // assign() / aiTakeOver() already set the new handler
   if (endStatuses.includes(st.status)) await clearIfOurs(conv.id, session.id);
 }
 async function clearIfOurs(convId, sessionId) {

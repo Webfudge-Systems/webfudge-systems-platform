@@ -142,6 +142,21 @@ test('validateGraph: unreachable nodes, missing next step, empty question, unava
 });
 
 test('every starter template is valid and its trigger is available', async () => {
-  assert.equal(TEMPLATES.length, 4);
+  assert.equal(TEMPLATES.length, 5);
   for (const t of TEMPLATES) assert.deepEqual(core.validateGraph(t.graph, { trigger: t.trigger }), [], t.key);
+});
+
+test('Nexa takes the chat: gets the goal, and a person takes it when Nexa cannot run', async () => {
+  const g = { nodes: [n('s', 'start'), n('a', 'ai_agent', { goal: 'Help {{contact.firstName}} choose a plan', message: 'One moment' })], edges: [e('s', 'a')] };
+  const goals = [];
+  const ok = mkIo({ aiTakeOver: async ({ goal }) => { goals.push(goal); return { ok: true }; } });
+  const r = await run(g, ok.io, core.newState({ contact: { firstName: 'Asha' } }));
+  assert.deepEqual(goals, ['Help Asha choose a plan']);
+  assert.deepEqual(ok.sent.map((m) => m.body), ['One moment']);
+  assert.equal(r.state.status, 'handoff');
+  assert.equal(ok.calls.length, 0, 'no person is called in');
+
+  const off = mkIo({ aiTakeOver: async () => ({ ok: false, message: 'not on this plan' }) });
+  await run(g, off.io);
+  assert.equal(off.calls[0].assign.reason, 'ai_unavailable');
 });

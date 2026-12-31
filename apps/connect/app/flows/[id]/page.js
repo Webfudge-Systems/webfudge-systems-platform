@@ -1,140 +1,248 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Badge, Button, Input, TabsWithActions, DetailSkeleton } from '@webfudge/ui'
-import { AccessNote, Notice, Page } from '../../../components/shared'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { MessageCircle, Pause, Play, Save, X } from 'lucide-react'
+import { Button, DetailSkeleton, EmptyState, FlowBuilderFrame, FlowCanvas, InlineNotice, Modal, WorkflowStatusBadge, useHistoryState } from '@webfudge/ui'
+import { AccessNote, Page } from '../../../components/shared'
 import ConnectPageHeader from '../../../components/ConnectPageHeader'
-import { useParams } from 'next/navigation'
-import { Save, Rocket, Pause, Plus } from 'lucide-react'
 import { useConnectRole } from '../../../lib/useConnectRole'
 import { connectCan } from '../../../lib/roles'
 import { getFlow, saveFlow, publishFlow, unpublishFlow, flowFields, flowAgents } from '../../../lib/flowsApi'
-import FlowCanvas from '../../../components/flows/FlowCanvas'
 import NodeConfig, { TriggerConfig } from '../../../components/flows/NodeConfig'
 import TestChat from '../../../components/flows/TestChat'
-import { ADDABLE, NODE_META, defaultConfig, uid } from '../../../components/flows/nodeMeta'
+import { canvasEdges, canvasNodes, normalize, ops, setConfig, stepGroups, uid } from '../../../components/flows/nodeMeta'
+
+const BLANK = { nodes: [], edges: [] }
+const UNTITLED = 'Untitled flow'
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+const shot = (f, g) => JSON.stringify([f?.name, f?.triggerType, f?.triggerConfig, g])
 
 export default function FlowEditor() {
   const { id } = useParams()
+  const router = useRouter()
   const { role } = useConnectRole()
+  const history = useHistoryState(BLANK)
+  const { value: graph, set: change, reset } = history
   const [flow, setFlow] = useState(null)
-  const [graph, setGraph] = useState({ nodes: [], edges: [] })
+  const [failed, setFailed] = useState('')
+  const [saved, setSaved] = useState('')
   const [selected, setSelected] = useState(null)
-  const [connecting, setConnecting] = useState(null)
+  const [testing, setTesting] = useState(false)
   const [problems, setProblems] = useState([])
   const [fields, setFields] = useState(null)
   const [agents, setAgents] = useState([])
-  const [msg, setMsg] = useState({ type: '', text: '' })
-  const [dirty, setDirty] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [tab, setTab] = useState('test')
+  const [notice, setNotice] = useState(null)
+  const [busy, setBusy] = useState(null)
+  const [fitKey, setFitKey] = useState(0)
+  const [leaveTo, setLeaveTo] = useState(null)
   const ok = role && connectCan(role, 'templates')
 
-  const apply = useCallback((f) => { setFlow(f); setGraph(f.draftGraph || { nodes: [], edges: [] }); setProblems(f.problems || []); setDirty(false) }, [])
+  const open = useCallback(() => getFlow(id).then((f) => {
+    const g = normalize(f.draftGraph)
+    setFlow(f)
+    reset(g)
+    setSaved(shot(f, g))
+    setProblems(f.status === 'draft' ? [] : f.problems || [])
+    setFitKey((k) => k + 1)
+  }).catch((e) => setFailed(e.message)), [id, reset])
   useEffect(() => {
     if (!ok) return
-    getFlow(id).then(apply).catch((e) => setMsg({ type: 'error', text: e.message }))
+    open()
     flowFields().then(setFields).catch(() => {})
     flowAgents().then(setAgents).catch(() => {})
-  }, [ok, id, apply])
-  useEffect(() => { // warn before leaving with unsaved changes
-    const h = (e) => { if (dirty) { e.preventDefault(); e.returnValue = '' } }
-    window.addEventListener('beforeunload', h)
-    return () => window.removeEventListener('beforeunload', h)
+  }, [ok, open])
+
+  const live = flow?.status === 'active'
+  const dirty = Boolean(flow) && shot(flow, graph) !== saved
+  const node = graph.nodes.find((n) => n.id === selected) || null
+  const steps = graph.nodes.filter((n) => n.type !== 'start').length
+
+  // ── editing ─────────────────────────────────────────────────────────────
+  const edit = useCallback((fn, key, about) => {
+    setNotice(null)
+    setProblems((p) => (about ? p.filter((x) => x.nodeId !== about) : p.length ? [] : p))
+    change(fn, key)
+  }, [change])
+  const patchFlow = (p) => { setNotice(null); setFlow((f) => ({ ...f, ...p })) }
+  const select = useCallback((nid) => { setSelected(nid); if (nid) setTesting(false) }, [])
+  const add = (type, at, point) => {
+    const out = ops.add(graph, type, at, point, selected)
+    edit(() => out.graph)
+    select(out.id)
+  }
+  const remove = (nid) => {
+    if (graph.nodes.find((n) => n.id === nid)?.type === 'start') return
+    edit((g) => ops.remove(g, nid))
+    setSelected((s) => (s === nid ? null : s))
+  }
+  const duplicate = (nid) => {
+    const n = graph.nodes.find((x) => x.id === nid)
+    const copy = { ...n, id: uid(n.type.slice(0, 3)), config: JSON.parse(JSON.stringify(n.config || {})), position: { x: n.position.x + 304, y: n.position.y } }
+    edit((g) => ({ ...g, nodes: [...g.nodes, copy] }))
+    select(copy.id)
+  }
+  const onMove = useCallback((nid, x, y) => change((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === nid ? { ...n, position: { x, y } } : n)) })), [change])
+
+  // ── save and switch on ──────────────────────────────────────────────────
+  const save = async () => {
+    const cfg = flow.triggerConfig || {}
+    const body = { name: flow.name?.trim() || UNTITLED, triggerType: flow.triggerType, triggerConfig: cfg.keywords ? { ...cfg, keywords: cfg.keywords.map((k) => k.trim()).filter(Boolean) } : cfg, draftGraph: graph, settings: flow.settings }
+    const f = { ...(await saveFlow(id, body)), triggerConfig: body.triggerConfig }
+    setFlow(f)
+    setSaved(shot(f, graph))
+    return f
+  }
+  const run = async (what, fn) => {
+    setBusy(what)
+    setNotice(null)
+    try {
+      await fn()
+    } catch (e) {
+      const list = e.details?.problems || []
+      setProblems(list)
+      const first = list.find((p) => p.nodeId)
+      if (first) select(first.nodeId)
+      setNotice({ tone: list.length ? 'warning' : 'error', text: list.length > 1 ? `${list.length} things to finish first. They are marked on the canvas.` : list[0]?.message || e.message })
+    } finally {
+      setBusy(null)
+    }
+  }
+  const onSave = () => run('save', async () => { await save(); setNotice({ tone: 'success', text: live ? 'Saved. Publish it to use it in new chats.' : 'Saved as a draft.' }) })
+  const publish = () => run('publish', async () => {
+    if (dirty) await save()
+    const f = await publishFlow(id)
+    setFlow((x) => ({ ...x, status: f.status, publishedVersion: f.publishedVersion }))
+    setProblems([])
+    setNotice({ tone: 'success', text: live ? 'Published. New chats use this version.' : 'It is on. New chats use it from now.' })
+  })
+  const pause = () => run('pause', async () => {
+    const f = await unpublishFlow(id)
+    setFlow((x) => ({ ...x, status: f.status }))
+    setNotice({ tone: 'info', text: 'Paused. Chats that were running in it were stopped.' })
+  })
+  useEffect(() => {
+    if (!notice || !['success', 'info'].includes(notice.tone)) return undefined
+    const t = setTimeout(() => setNotice(null), 5000)
+    return () => clearTimeout(t)
+  }, [notice])
+
+  // ── do not lose work ────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!dirty) return undefined
+    const unload = (e) => { e.preventDefault(); e.returnValue = '' }
+    const click = (e) => {
+      const a = e.target.closest?.('a[href]')
+      if (!a || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || a.origin !== window.location.origin) return
+      e.preventDefault()
+      e.stopPropagation()
+      setLeaveTo(a.pathname + a.search)
+    }
+    window.addEventListener('beforeunload', unload)
+    document.addEventListener('click', click, true)
+    return () => {
+      window.removeEventListener('beforeunload', unload)
+      document.removeEventListener('click', click, true)
+    }
   }, [dirty])
 
-  const edit = (fn) => { setGraph((g) => fn(g)); setDirty(true) }
-  const node = useMemo(() => graph.nodes.find((n) => n.id === selected), [graph, selected])
-  const say = (type, text) => setMsg({ type, text })
-
-  const addNode = (type) => {
-    const nid = uid(type.slice(0, 3))
-    const maxY = Math.max(0, ...graph.nodes.map((n) => n.position?.y || 0))
-    edit((g) => ({ ...g, nodes: [...g.nodes, { id: nid, type, position: { x: 40 + (g.nodes.length % 3) * 40, y: maxY + 130 }, config: defaultConfig(type) }] }))
-    setSelected(nid)
-  }
-  const removeNode = (nid) => { edit((g) => ({ nodes: g.nodes.filter((n) => n.id !== nid), edges: g.edges.filter((e) => e.source !== nid && e.target !== nid) })); setSelected(null) }
-  const connect = (target) => {
-    if (!connecting || connecting.source === target) { setConnecting(null); return }
-    edit((g) => ({ ...g, edges: [...g.edges.filter((e) => !(e.source === connecting.source && (e.sourceHandle || 'out') === connecting.handle)), { id: uid('e'), source: connecting.source, sourceHandle: connecting.handle, target }] }))
-    setConnecting(null)
-  }
-  const setConfig = (config) => edit((g) => {
-    const nodes = g.nodes.map((n) => (n.id === selected ? { ...n, config } : n))
-    // drop connections whose handle no longer exists (removed option / branch)
-    const live = new Set()
-    for (const n of nodes) { (n.config?.options || []).forEach((o) => live.add(`${n.id}:${o.id}`)); (n.config?.branches || []).forEach((b) => live.add(`${n.id}:${b.id}`)) }
-    const edges = g.edges.filter((e) => { const n = nodes.find((x) => x.id === e.source); const h = e.sourceHandle || 'out'; return !(['buttons', 'condition'].includes(n?.type) && h !== 'else' && !live.has(`${e.source}:${h}`)) })
-    return { nodes, edges }
-  })
-
-  const save = async () => {
-    setBusy(true)
-    try { const f = await saveFlow(id, { name: flow.name, triggerType: flow.triggerType, triggerConfig: flow.triggerConfig, draftGraph: graph, settings: flow.settings }); apply(f); say('ok', 'Saved') } catch (e) { say('error', e.message) } finally { setBusy(false) }
-  }
-  const publish = async () => {
-    setBusy(true)
-    try { await saveFlow(id, { name: flow.name, triggerType: flow.triggerType, triggerConfig: flow.triggerConfig, draftGraph: graph, settings: flow.settings }); apply(await publishFlow(id)); say('ok', 'Published. New chats use this version; chats already running finish on the old one.') }
-    catch (e) { if (e.details?.problems) setProblems(e.details.problems); say('error', e.details?.problems?.length ? `Fix ${e.details.problems.length} problem(s) before publishing.` : e.message) } finally { setBusy(false) }
-  }
-  const unpublish = async () => { setBusy(true); try { apply(await unpublishFlow(id)); say('ok', 'Paused. Running chats were stopped.') } catch (e) { say('error', e.message) } finally { setBusy(false) } }
-  const patchFlow = (p) => { setFlow((f) => ({ ...f, ...p })); setDirty(true) }
+  const { triggerType, triggerConfig } = flow || {}
+  const drawn = useMemo(() => canvasNodes(graph, { flow: { triggerType, triggerConfig }, problems }), [graph, triggerType, triggerConfig, problems])
+  const lines = useMemo(() => canvasEdges(graph.edges), [graph.edges])
 
   if (role && !ok) return <AccessNote title="Chatbot flows">Only managers and admins can build chatbot flows.</AccessNote>
-  if (!flow) return <Page title="Chatbot flow" showBack>{msg.text ? <Notice tone={msg.type === 'error' ? 'error' : 'info'}>{msg.text}</Notice> : <DetailSkeleton label="Loading flow" />}</Page>
-  const live = flow.status === 'active'
-  const sess = flow.sessions || {}
+  if (!flow) {
+    return (
+      <Page title="Chatbot flow" showBack>
+        {failed ? <EmptyState title="This flow could not be opened" description={failed} action={<Button rounded="pill" onClick={() => router.push('/flows')}>Back to flows</Button>} /> : <DetailSkeleton label="Loading flow" />}
+      </Page>
+    )
+  }
+
+  let side = null
+  if (testing) side = <TestChat graph={graph} onClose={() => setTesting(false)} />
+  else if (node?.type === 'start') side = <TriggerConfig flow={flow} onChange={patchFlow} onClose={() => setSelected(null)} />
+  else if (node) {
+    side = (
+      <NodeConfig
+        node={node}
+        graph={graph}
+        fields={fields}
+        agents={agents}
+        problem={problems.find((p) => p.nodeId === node.id)?.message}
+        onChange={(config, key) => edit((g) => setConfig(g, node.id, config), `${node.id}:${key}`, node.id)}
+        onDelete={() => remove(node.id)}
+        onClose={() => setSelected(null)}
+      />
+    )
+  }
 
   return (
-    <div className="flex h-[calc(100dvh-2.5rem)] min-h-[36rem] flex-col p-4 md:p-6">
+    <div className="flex h-full flex-col p-4 md:p-6">
       <ConnectPageHeader
-        title={flow.name || 'Untitled flow'}
-        subtitle={`${sess.total || 0} chats · ${sess.running || 0} running`}
+        title={(
+          <input
+            aria-label="Flow name"
+            value={flow.name || ''}
+            maxLength={120}
+            placeholder={UNTITLED}
+            onChange={(e) => patchFlow({ name: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+            style={{ width: `clamp(12rem, ${(flow.name || UNTITLED).length + 3}ch, 24rem)`, maxWidth: '24vw' }}
+            className="-ml-2 truncate rounded-ctl bg-transparent px-2 text-ink transition-colors placeholder:text-ink-3 hover:bg-canvas focus:bg-canvas focus:outline-none"
+          />
+        )}
         showBack
-        breadcrumb={[{ label: 'Chatbot flows', href: '/flows' }, { label: flow.name || 'Flow' }]}
+        onBack={() => (dirty ? setLeaveTo('/flows') : router.push('/flows'))}
+        breadcrumb={[{ label: 'Chatbot flows', href: '/flows' }, { label: 'Edit' }]}
         actions={(
-          <>
-            <Badge variant={live ? 'success' : flow.status === 'paused' ? 'warning' : 'default'}>{live ? `Live · v${flow.publishedVersion}` : flow.status === 'paused' ? 'Paused' : 'Draft'}</Badge>
-            <Button variant="secondary" rounded="pill" onClick={save} disabled={busy || !dirty}><Save className="mr-2 h-4 w-4" />Save</Button>
-            {live && <Button variant="secondary" rounded="pill" onClick={unpublish} disabled={busy}><Pause className="mr-2 h-4 w-4" />Pause</Button>}
-            <Button rounded="pill" onClick={publish} disabled={busy}><Rocket className="mr-2 h-4 w-4" />{live ? 'Publish changes' : 'Publish'}</Button>
-          </>
+          <div className="flex items-center gap-2">
+            <WorkflowStatusBadge status={flow.status} className="mr-1" />
+            <Button variant="secondary" rounded="pill" title="Test chat" aria-pressed={testing} onClick={() => { setSelected(null); setTesting((t) => !t) }}><MessageCircle className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Test chat</span></Button>
+            {live ? <Button variant="secondary" rounded="pill" title="Pause" loading={busy === 'pause'} disabled={Boolean(busy)} onClick={pause}><Pause className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Pause</span></Button> : null}
+            <Button variant="secondary" rounded="pill" title="Save" loading={busy === 'save'} disabled={Boolean(busy) || !dirty} onClick={onSave}><Save className="h-4 w-4 xl:mr-2" /><span className="sr-only xl:not-sr-only">Save</span></Button>
+            <Button rounded="pill" loading={busy === 'publish'} disabled={Boolean(busy)} onClick={publish}><Play className="mr-2 h-4 w-4" />{live ? 'Publish' : 'Turn on'}</Button>
+          </div>
         )}
       />
-      <Input aria-label="Flow name" containerClassName="mb-3 max-w-sm" value={flow.name} onChange={(e) => patchFlow({ name: e.target.value })} />
-      {msg.text && <div className="mb-2"><Notice tone={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</Notice></div>}
-      {problems.length > 0 && (
-        <ul className="mb-2 list-disc rounded-ctl bg-sand-soft py-2 pl-8 pr-3 text-xs text-sand-ink" aria-label="Problems">
-          {problems.slice(0, 5).map((p, i) => <li key={i}><button className="underline" onClick={() => p.nodeId && setSelected(p.nodeId)}>{p.nodeId ? `${NODE_META[graph.nodes.find((n) => n.id === p.nodeId)?.type]?.label || 'Step'}: ` : ''}{p.message}</button></li>)}
-          {problems.length > 5 && <li>and {problems.length - 5} more</li>}
-        </ul>
-      )}
-      {connecting && <p className="mb-2 text-xs text-accent">Now click the step this should lead to. <button className="underline" onClick={() => setConnecting(null)}>Cancel</button></p>}
+      <FlowBuilderFrame groups={stepGroups} onPick={(item) => add(item.id, null, null)} panel={side}>
+        <FlowCanvas
+          aria-label={flow.name || UNTITLED}
+          className="h-full"
+          nodes={drawn}
+          edges={lines}
+          selectedId={selected}
+          onSelect={select}
+          onMove={onMove}
+          onConnect={(s, h, t) => { if (s !== t && graph.nodes.find((n) => n.id === t)?.type !== 'start') edit((g) => ops.connect(g, s, h, t)) }}
+          onRemoveEdge={(eid) => edit((g) => ({ ...g, edges: g.edges.filter((e) => e.id !== eid) }))}
+          onRemoveNode={remove}
+          onDuplicateNode={duplicate}
+          stepGroups={stepGroups}
+          onAddStep={add}
+          onTidy={(sizes) => { change((g) => ops.tidy(g, sizes)); setFitKey((k) => k + 1) }}
+          history={history}
+          live={live && !dirty}
+          fitKey={fitKey}
+          corner={notice ? (
+            <InlineNotice key={notice.text} tone={notice.tone} className="flex items-center gap-2 !py-1.5 !pl-3.5 !pr-1.5 !text-xs font-medium">
+              <span>{notice.text}</span>
+              <Button variant="ghost" size="sm" className="h-6 w-6 shrink-0 !p-0" aria-label="Dismiss" title="Dismiss" onClick={() => setNotice(null)}><X className="h-3 w-3" /></Button>
+            </InlineNotice>
+          ) : (
+            <span className="rounded-pill bg-white/90 px-3 py-1.5 text-xs text-ink-2 ring-1 ring-line">
+              {plural(steps, 'step')}{problems.length ? ` · ${problems.length} to finish` : ''}{dirty ? ' · not saved' : ''}{flow.sessions?.total ? ` · ${plural(flow.sessions.total, 'chat')} so far` : ''}
+            </span>
+          )}
+        />
+      </FlowBuilderFrame>
 
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-h-0 min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-1.5" aria-label="Add a step">
-            <span className="text-xs text-ink-2">Add:</span>
-            {ADDABLE.map((t) => <button key={t} onClick={() => addNode(t)} className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink-2 shadow-card hover:text-ink"><Plus className="h-3 w-3" />{NODE_META[t].label}</button>)}
-          </div>
-          <div className="min-h-0 flex-1">
-            <FlowCanvas graph={graph} selectedId={selected} problems={problems} connecting={connecting}
-              onSelect={setSelected}
-              onMove={(nid, x, y) => edit((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === nid ? { ...n, position: { x, y } } : n)) }))}
-              onConnectStart={(source, handle) => setConnecting((c) => (c && c.source === source && c.handle === handle ? null : { source, handle }))}
-              onConnect={connect}
-              onDeleteEdge={(ed) => edit((g) => ({ ...g, edges: g.edges.filter((e) => e !== ed) }))} />
-          </div>
+      <Modal isOpen={Boolean(leaveTo)} onClose={() => setLeaveTo(null)} title="Save before you go?" subtitle="This flow has changes that are not saved." size="sm">
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" rounded="pill" onClick={() => { setSaved(shot(flow, graph)); router.push(leaveTo) }}>Leave without saving</Button>
+          <Button rounded="pill" loading={busy === 'save'} onClick={() => run('save', async () => { await save(); router.push(leaveTo) })}>Save and leave</Button>
         </div>
-        <aside className="flex min-h-0 min-w-0 flex-col gap-2">
-          <TabsWithActions variant="pill" tabs={[{ key: 'test', label: 'Test chat' }, { key: 'step', label: node ? NODE_META[node.type].label : 'Step' }, { key: 'trigger', label: 'Trigger' }]} activeTab={tab} onTabChange={setTab} />
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-card bg-white p-4 shadow-card" hidden={tab === 'test'}>
-            {tab === 'trigger' && <TriggerConfig flow={flow} onChange={patchFlow} />}
-            {tab === 'step' && (node && node.type !== 'start' ? <NodeConfig key={node.id} node={node} graph={graph} fields={fields} agents={agents} onChange={setConfig} onDelete={() => removeNode(node.id)} /> : <p className="text-sm text-ink-2">{node?.type === 'start' ? 'Set how the flow starts on the Trigger tab.' : 'Click a step on the canvas to edit it.'}</p>)}
-          </div>
-          <div className="min-h-0 flex-1" hidden={tab !== 'test'}><TestChat graph={graph} /></div>
-        </aside>
-      </div>
+      </Modal>
     </div>
   )
 }

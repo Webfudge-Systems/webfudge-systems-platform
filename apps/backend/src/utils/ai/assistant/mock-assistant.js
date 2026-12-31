@@ -31,6 +31,11 @@ const SUMMARISE = {
   'invoice.find_invoices': (d) => `I found ${plural(d.total, 'invoice')}.${(d.invoices || []).slice(0, 5).map((i) => `\n- ${i.number} for ${i.customer || 'a customer'}: ${i.balanceDue} due`).join('')}`,
   'grow.create_lead': prepared('lead'),
   'grow.create_contact': prepared('contact'),
+  'grow.create_automation': prepared('automation'),
+  'grow.automations': (d) => ((d.automations || []).length ? `You have ${plural(d.total, 'automation')}:${d.automations.map((a) => `\n- ${a.name} (${a.on ? 'on' : 'off'})`).join('')}` : 'There are no automations yet.'),
+  'work.create_project': prepared('project'),
+  'work.team_capacity': (d) => `This week:${(d.people || []).map((p) => `\n- ${p.name}: ${p.weeks[0]?.percent ?? 0}% planned`).join('')}`,
+  'connect.chats': (d) => ((d.chats || []).length ? `${plural(d.total, 'open chat')}:${d.chats.slice(0, 5).map((c) => `\n- ${c.customer}: ${c.lastMessage || ''}`).join('')}` : 'No customer is waiting right now.'),
   'work.create_task': prepared('task'),
   'invoice.create_draft': prepared('draft invoice'),
   'people.my_leave': (d) => `You have ${(d.balances || []).filter((b) => b.available != null).map((b) => `${b.available} days of ${b.name.toLowerCase()}`).join(', ') || 'no leave types set up'}.`,
@@ -72,6 +77,11 @@ function mockAssistant(req) {
   if (/leave|holiday balance/.test(q)) return pick('people__my_leave') || { text: 'I do not have access to your leave.' };
   if (/polic/.test(q)) return pick('people__policy_search', { query: q.replace(/[^a-z0-9 ]/g, ' ').slice(0, 100) }) || { text: 'I do not have access to policies.' };
   if (/headcount|how many (people|employees)/.test(q)) return pick('people__headcount') || { text: 'I do not have access to that.' };
+  const said = toText(last?.content).replace(/^\[Context:[^\n]*\]\s*/, '');
+  if (/automation|automate|whenever|^when (a|an|the|someone)/.test(q)) return /list|which|show/.test(q) ? pick('grow__automations') : pick('grow__create_automation', { description: said }) || { text: 'I do not have access to automations.' };
+  if (/hiring|start a project|create a project|new project/.test(q)) return pick('work__create_project', /hir/.test(q) ? { name: 'Hiring plan', tasks: ['Write the job post', 'Shortlist candidates', 'Hold interviews', 'Make the offer'].map((name) => ({ name })) } : { name: said.replace(/^.*?project\s*(called|named|for)?\s*/i, '') || 'New project' }) || { text: 'I do not have access to projects.' };
+  if (/capacity|who is free/.test(q)) return pick('work__team_capacity') || { text: 'I do not have access to capacity.' };
+  if (/chats?|waiting for (a|an) (reply|answer)/.test(q)) return pick('connect__chats', { status: 'open' }) || { text: 'I do not have access to chats.' };
   if (/invoice|overdue|payment/.test(q)) return pick('invoice__summary') || { text: 'I do not have access to invoices.' };
   const named = q.match(/(?:add|create|new|make)\s+(?:a\s+)?(lead|task)(?:\s+(?:called|named|for|to))?\s+(.+)/);
   if (named) {

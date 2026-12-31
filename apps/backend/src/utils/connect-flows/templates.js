@@ -75,5 +75,24 @@ const orderStatus = {
   },
 };
 
-const TEMPLATES = [leadQualification, booking, faq, orderStatus];
+const aiAssistant = {
+  key: 'ai_assistant', name: 'Nexa takes the chat', description: 'Greets the visitor and asks what they need, then Fudge Nexa carries on the chat like a teammate. A person gets it when Nexa is not sure.',
+  trigger: { type: 'first_message', config: {} },
+  graph: {
+    nodes: [
+      n('start', 'start', 0, 0),
+      n('need', 'question', 0, 120, { text: 'Hi {{contact.firstName}}, thanks for writing in! What can we help you with?', variable: 'need', validate: 'text' }),
+      n('person', 'condition', 0, 260, { branches: [
+        { id: 'human', label: 'Wants a person', match: 'any', rules: [{ kind: 'var', name: 'need', op: 'contains', value: 'person' }, { kind: 'var', name: 'need', op: 'contains', value: 'human' }, { kind: 'var', name: 'need', op: 'contains', value: 'call me' }] },
+        { id: 'price', label: 'Asks about price', match: 'any', rules: [{ kind: 'var', name: 'need', op: 'contains', value: 'price' }, { kind: 'var', name: 'need', op: 'contains', value: 'cost' }, { kind: 'var', name: 'need', op: 'contains', value: 'quote' }] },
+      ] }),
+      n('hand', 'assign', -320, 420, { message: 'Of course. A teammate will be with you shortly.' }),
+      n('sales', 'ai_agent', 0, 420, { goal: 'Answer their pricing question, find out what they need and their budget, get their email or phone number, and offer to book a call.' }),
+      n('help', 'ai_agent', 320, 420, { goal: 'Answer their question. If they could become a customer, find out what they need and get their name and email or phone number.' }),
+    ],
+    edges: [e('start', 'need'), e('need', 'person'), e('person', 'hand', 'human'), e('person', 'sales', 'price'), e('person', 'help', 'else')],
+  },
+};
+
+const TEMPLATES = [aiAssistant, leadQualification, booking, faq, orderStatus];
 module.exports = { TEMPLATES, byKey: (k) => TEMPLATES.find((t) => t.key === k) || null };

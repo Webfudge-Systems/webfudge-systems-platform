@@ -1,800 +1,268 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ArrowRight, Copy, LayoutTemplate, MoreHorizontal, Pencil, Plus, Trash2, Workflow } from 'lucide-react';
 import {
-  Plus,
-  GitBranch,
-  Play,
-  Pause,
-  Trash2,
-  Pencil,
-  MoreHorizontal,
-  Link2,
-  ExternalLink,
-  Zap,
-  Building2,
-  PhoneCall,
-  XCircle,
-  CheckCircle,
-} from 'lucide-react';
-import {
-  Button,
-  Card,
-  KPICard,
-  Table,
-  TabsWithActions,
-  Modal,
+  Button, Card, EmptyState, InlineNotice, Modal, StepTile, Switch, Table, TableCellDateOnly, TableResultsCount, TableRowActionMenuPortal, TableSkeleton, TabsWithActions,
   WorkflowStatusBadge,
-  Pagination,
-  TableCellCreated,
-  TableCellDateOnly,
-  TableRowActionMenuPortal,
-  useTableColumnPreferences,
-  TableColumnPicker,
-  TableResultsCount,
-  TableEmptyBelow,
-  Select,
-  TableSkeleton,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../components/CRMPageHeader';
-import { getWorkflows, deleteWorkflow, publishWorkflow, pauseWorkflow, saveWorkflow } from './services/automationService';
-import { WORKFLOW_TEMPLATES } from './utils/nodeTypes';
+import { deleteWorkflow, getWorkflow, getWorkflowMeta, getWorkflows, pauseWorkflow, publishWorkflow, saveWorkflow } from './services/automationService';
+import AskNexa from './components/AskNexa';
+import { stepOf } from './utils/steps';
+import { ASK_KEY, TEMPLATES } from './utils/templates';
 
-// ─── Column visibility (localStorage) ───────────────────────────────────────
-
-const COLUMN_VISIBILITY_STORAGE_KEY = 'crm.automations.tableColumnVisibility';
-const COLUMN_ORDER_STORAGE_KEY = 'crm.automations.tableColumnOrder';
-const COLUMN_WIDTHS_STORAGE_KEY = 'crm.automations.tableColumnWidths';
-
-const TOGGLEABLE_COLUMNS = [
-  { key: 'status', label: 'Status' },
-  { key: 'trigger', label: 'Trigger' },
-  { key: 'version', label: 'Version' },
-  { key: 'updatedAt', label: 'Last modified' },
-  { key: 'createdAt', label: 'Created' },
-  { key: 'runStats', label: 'Runs / last run' },
-];
-
-const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key);
-
-const DEFAULT_ON_KEYS = new Set(['status', 'trigger', 'version', 'updatedAt', 'createdAt']);
-
-const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
-  acc[key] = DEFAULT_ON_KEYS.has(key);
-  return acc;
-}, {});
-
-const DEFAULT_COLUMN_WIDTHS = {
-  name: 280,
-  status: 150,
-  trigger: 200,
-  version: 110,
-  updatedAt: 140,
-  createdAt: 140,
-  runStats: 160,
-  actions: 200,
+const IDEAS = ['Email new website leads and remind me to call the next day', 'Let Nexa answer price questions on WhatsApp', 'Create a project when a deal is won'];
+const EMPTY = {
+  active: ['Nothing is switched on', 'Turn one on and it runs by itself.'],
+  draft: ['No drafts', 'Automations you have not switched on yet show up here.'],
+  paused: ['Nothing is paused', 'Automations you switch off show up here.'],
 };
 
-const MIN_COLUMN_WIDTHS = {
-  name: 240,
-  actions: 180,
+const ago = (iso) => {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  if (mins < 1440) return `${Math.floor(mins / 60)} h ago`;
+  return `${Math.floor(mins / 1440)} d ago`;
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatRelative(iso) {
-  if (!iso) return '—';
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+/** The steps as a short row of tiles: you can see what an automation does without opening it. */
+function Path({ steps = [] }) {
+  const shown = steps.slice(0, 5);
+  return (
+    <span className="flex items-center">
+      {shown.map((id, i) => {
+        const s = stepOf(id);
+        return (
+          <span key={i} title={s?.title} className="flex items-center">
+            {i ? <span aria-hidden className="h-px w-2.5 bg-ink-3/50" /> : null}
+            <StepTile icon={s?.icon} tint={s?.tint} size="sm" />
+          </span>
+        );
+      })}
+      {steps.length > shown.length ? <span className="ml-2 text-xs text-ink-2">+{steps.length - shown.length}</span> : null}
+    </span>
+  );
 }
 
-function getTriggerLabel(workflow) {
-  if (!workflow) return '—';
-  const startNode = (workflow.nodes || []).find((n) => n.isStart || n.type === 'trigger');
-  if (startNode?.label) return startNode.label;
-  return workflow.triggerEvent ? workflow.triggerEvent.replace('.', ' ').replace('_', ' ') : '—';
+function TemplateGrid({ onPick }) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {TEMPLATES.map((t) => (
+        <button key={t.id} type="button" onClick={() => onPick(t)} className="group flex flex-col rounded-card bg-canvas p-4 text-left transition-colors hover:bg-canvas-2">
+          <Path steps={[t.trigger[0], ...t.steps.map((s) => s[0])]} />
+          <span className="mt-4 text-sm font-semibold text-ink">{t.name}</span>
+          <span className="mt-1 flex-1 text-[13px] leading-relaxed text-ink-2">{t.description}</span>
+          <span className="mt-3 flex items-center gap-1 text-xs font-medium text-ink-2 group-hover:text-accent">Use this <ArrowRight className="h-3 w-3" aria-hidden /></span>
+        </button>
+      ))}
+    </div>
+  );
 }
-
-function workflowSearchHaystack(w) {
-  const name = (w.name || '').toLowerCase();
-  const desc = (w.description || '').toLowerCase();
-  const trigger = getTriggerLabel(w).toLowerCase();
-  return `${name} ${desc} ${trigger}`;
-}
-
-// ─── Automations list page ────────────────────────────────────────────────────
-
-const ITEMS_PER_PAGE = 15;
 
 export default function AutomationsPage() {
   const router = useRouter();
-  const initialFilters = useMemo(
-    () => ({
-      nameQuery: '',
-      triggerQuery: '',
-      dateRange: '',
-    }),
-    []
-  );
-
-  const [workflows, setWorkflows] = useState([]);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleting, setDeleting] = useState(false);
-  const [moreActionMenu, setMoreActionMenu] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState('all');
+  const [query, setQuery] = useState('');
+  const [switching, setSwitching] = useState(null);
+  const [menu, setMenu] = useState(null);
+  const [gallery, setGallery] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const canEdit = meta ? meta.canEdit : false;
 
-  const {
-    columnVisibility,
-    columnOrder,
-    columnPickerOpen,
-    setColumnPickerOpen,
-    columnDropIndicator,
-    toolbarRef,
-    setColumnVisible,
-    handleColumnDragStart,
-    handleColumnDragEnd,
-    handleColumnRowDragOver,
-    handleColumnListDragLeave,
-    handleColumnDrop,
-    resetColumnTablePreferences,
-    tableResizeProps,
-  } = useTableColumnPreferences({
-    visibilityStorageKey: COLUMN_VISIBILITY_STORAGE_KEY,
-    orderStorageKey: COLUMN_ORDER_STORAGE_KEY,
-    widthsStorageKey: COLUMN_WIDTHS_STORAGE_KEY,
-    defaultVisibility: DEFAULT_COLUMN_VISIBILITY,
-    reorderableKeys: REORDERABLE_COLUMN_KEYS,
-    defaultWidths: DEFAULT_COLUMN_WIDTHS,
-    minWidths: MIN_COLUMN_WIDTHS,
-  });
-
-  const [showFilterModal, setShowFilterModal] = useState(false);
-  const [appliedFilters, setAppliedFilters] = useState(initialFilters);
-  const [draftFilters, setDraftFilters] = useState(initialFilters);
-
-  const load = useCallback(() => {
-    setLoading(true);
-    getWorkflows()
-      .then(setWorkflows)
-      .catch(console.error)
+  const load = useCallback((quiet) => {
+    if (quiet !== true) setLoading(true);
+    setFailed(false);
+    Promise.all([getWorkflows(), getWorkflowMeta()])
+      .then(([list, info]) => {
+        setRows(list);
+        setMeta(info);
+      })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
-
   useEffect(() => {
     load();
+    const refresh = () => load(true); // Nexa added or changed one from its panel
+    window.addEventListener('fudge:nexa-change', refresh);
+    return () => window.removeEventListener('fudge:nexa-change', refresh);
   }, [load]);
 
-  useEffect(() => {
-    if (!columnPickerOpen) return undefined;
-    const onDocMouseDown = (e) => {
-      if (toolbarRef.current && !toolbarRef.current.contains(e.target)) {
-        setColumnPickerOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
-  }, [columnPickerOpen, setColumnPickerOpen, toolbarRef]);
+  const count = (status) => rows.filter((r) => r.status === status).length;
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter((r) => (tab === 'all' || r.status === tab) && (!q || `${r.name} ${(r.steps || []).map((s) => stepOf(s)?.title).join(' ')}`.toLowerCase().includes(q)));
+  }, [rows, tab, query]);
 
-  const counts = useMemo(
-    () => ({
-      total: workflows.length,
-      active: workflows.filter((w) => w.status === 'active').length,
-      draft: workflows.filter((w) => w.status === 'draft').length,
-      paused: workflows.filter((w) => w.status === 'paused').length,
-    }),
-    [workflows]
-  );
-
-  const tabFiltered = useMemo(() => {
-    if (activeTab === 'active') return workflows.filter((w) => w.status === 'active');
-    if (activeTab === 'draft') return workflows.filter((w) => w.status === 'draft');
-    if (activeTab === 'paused') return workflows.filter((w) => w.status === 'paused');
-    return workflows;
-  }, [workflows, activeTab]);
-
-  const filteredWorkflows = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return tabFiltered.filter((w) => {
-      if (!w) return false;
-      if (q && !workflowSearchHaystack(w).includes(q)) return false;
-
-      const name = (w.name || '').toLowerCase();
-      const trigger = getTriggerLabel(w).toLowerCase();
-      if (
-        appliedFilters.nameQuery &&
-        !name.includes(appliedFilters.nameQuery.trim().toLowerCase())
-      ) {
-        return false;
-      }
-      if (
-        appliedFilters.triggerQuery &&
-        !trigger.includes(appliedFilters.triggerQuery.trim().toLowerCase())
-      ) {
-        return false;
-      }
-
-      const createdAt = w.createdAt ? new Date(w.createdAt) : null;
-      const now = new Date();
-      const daysSinceCreated =
-        createdAt && !Number.isNaN(createdAt.getTime())
-          ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24))
-          : null;
-
-      if (appliedFilters.dateRange) {
-        if (
-          daysSinceCreated == null ||
-          !(
-            (appliedFilters.dateRange === 'last7' && daysSinceCreated <= 7) ||
-            (appliedFilters.dateRange === 'last30' && daysSinceCreated <= 30) ||
-            (appliedFilters.dateRange === 'last90' && daysSinceCreated <= 90) ||
-            (appliedFilters.dateRange === 'thisYear' &&
-              createdAt &&
-              createdAt.getFullYear() === now.getFullYear())
-          )
-        ) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [tabFiltered, searchQuery, appliedFilters]);
-
-  const totalPages = Math.ceil(filteredWorkflows.length / ITEMS_PER_PAGE) || 1;
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedWorkflows = filteredWorkflows.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, activeTab, appliedFilters]);
-
-  const hasActiveFilters = useMemo(
-    () =>
-      Object.values(appliedFilters).some((value) =>
-        typeof value === 'string' ? value.trim() !== '' : Boolean(value)
-      ),
-    [appliedFilters]
-  );
-
-  const openFilterModal = useCallback(() => {
-    setDraftFilters(appliedFilters);
-    setShowFilterModal(true);
-  }, [appliedFilters]);
-
-  const applyFilters = useCallback(() => {
-    setAppliedFilters(draftFilters);
-    setShowFilterModal(false);
-  }, [draftFilters]);
-
-  const clearAllFilters = useCallback(() => {
-    setDraftFilters(initialFilters);
-    setAppliedFilters(initialFilters);
-    setShowFilterModal(false);
-  }, [initialFilters]);
-
-  const handleExportFiltered = useCallback(() => {
+  const open = useCallback((id) => router.push(`/automations/${id}`), [router]);
+  const useTemplate = (t) => router.push(`/automations/new?template=${t.id}`);
+  const ask = (text) => {
+    window.sessionStorage.setItem(ASK_KEY, text);
+    router.push('/automations/new');
+  };
+  const flip = useCallback(async (row, on) => {
+    setSwitching(row.id);
+    setError('');
     try {
-      const blob = new Blob([JSON.stringify(filteredWorkflows, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `automations-export-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const w = on ? await publishWorkflow(row.id) : await pauseWorkflow(row.id);
+      setRows((list) => list.map((r) => (r.id === row.id ? { ...r, status: w.status } : r)));
     } catch (e) {
-      console.error(e);
-    }
-  }, [filteredWorkflows]);
-
-  const applyTemplate = useCallback(async (t) => { const wf = await saveWorkflow({ name: t.name, description: t.description, nodes: t.nodes, edges: t.edges }); router.push(`/automations/${wf.id}`); }, [router]);
-  const handleEdit = useCallback((wf) => router.push(`/automations/${wf.id}`), [router]);
-
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    try {
-      await deleteWorkflow(deleteTarget.id);
-      setWorkflows((prev) => prev.filter((w) => w.id !== deleteTarget.id));
-      setDeleteTarget(null);
-    } catch (e) {
-      console.error(e);
+      setError(`${row.name} is not ready to switch on. ${e?.message || ''}`);
     } finally {
-      setDeleting(false);
+      setSwitching(null);
+    }
+  }, []);
+  const copy = async (row) => {
+    setMenu(null);
+    try {
+      const w = await getWorkflow(row.id);
+      const made = await saveWorkflow({ name: `${w.name} copy`, description: w.description, nodes: w.nodes, edges: w.edges });
+      open(made.id);
+    } catch (e) {
+      setError(e?.message || 'Could not copy it.');
+    }
+  };
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await deleteWorkflow(removing.id);
+      setRows((list) => list.filter((r) => r.id !== removing.id));
+    } catch (e) {
+      setError(e?.message || 'Could not delete it.');
+    } finally {
+      setRemoving(null);
+      setBusy(false);
     }
   };
 
-  const handleToggleStatus = useCallback(async (wf, action) => {
-    if (!wf?.id) return;
-    try {
-      const updated =
-        action === 'publish' ? await publishWorkflow(wf.id) : await pauseWorkflow(wf.id);
-      setWorkflows((prev) => prev.map((w) => (w.id === updated.id ? { ...w, ...updated } : w)));
-    } catch (e) {
-      console.error(e);
-      if (typeof window !== 'undefined') window.alert(e?.message || 'Could not change the workflow status.');
-    }
-  }, []);
+  const columns = useMemo(() => [
+    {
+      key: 'name', label: 'Automation',
+      render: (_, r) => (
+        <div className="min-w-0 max-w-[24rem]">
+          <p className="truncate text-sm font-semibold text-ink">{r.name || 'Untitled automation'}</p>
+          <p className="truncate text-xs text-ink-2">{r.triggerEvent ? meta?.events?.[r.triggerEvent] || stepOf(r.steps?.[0])?.description : 'No start chosen yet'}</p>
+        </div>
+      ),
+    },
+    { key: 'steps', label: 'Steps', render: (_, r) => <Path steps={r.steps} /> },
+    {
+      key: 'status', label: 'Status',
+      render: (_, r) => (
+        <div className="flex items-center gap-3">
+          {canEdit ? <Switch checked={r.status === 'active'} disabled={switching === r.id} label={r.status === 'active' ? `Pause ${r.name}` : `Turn on ${r.name}`} onChange={(on) => flip(r, on)} /> : null}
+          <WorkflowStatusBadge status={r.status} />
+        </div>
+      ),
+    },
+    { key: 'runs', label: 'Runs', render: (_, r) => (r.runCount ? <span className="whitespace-nowrap text-sm tabular-nums text-ink">{r.runCount}<span className="text-ink-2"> · {ago(r.lastRunAt)}</span></span> : <span className="text-sm text-ink-2">Not yet</span>) },
+    { key: 'updatedAt', label: 'Changed', render: (_, r) => <TableCellDateOnly dateString={r.updatedAt} /> },
+    ...(canEdit ? [{
+      key: 'actions', label: '',
+      render: (_, r) => (
+        <Button
+          variant="ghost" size="sm" className="h-8 w-8 !p-0" aria-label={`More for ${r.name}`} title="More"
+          onClick={(e) => {
+            e.stopPropagation();
+            const box = e.currentTarget.getBoundingClientRect();
+            const el = e.currentTarget;
+            setMenu((m) => (m?.row.id === r.id ? null : { row: r, top: box.bottom + 4, left: box.right - 180, triggerEl: el }));
+          }}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      ),
+    }] : []),
+  ], [meta, canEdit, switching, flip]);
 
-  const tabItems = [
-    { key: 'all', label: 'All Workflows', count: counts.total },
-    { key: 'active', label: 'Active', count: counts.active },
-    { key: 'draft', label: 'Draft', count: counts.draft },
-    { key: 'paused', label: 'Paused', count: counts.paused },
-  ];
-
-  const allTableColumns = useMemo(
-    () => [
-      {
-        key: 'name',
-        label: 'WORKFLOW',
-        fixed: true,
-        render: (_, row) => (
-          <div className="flex min-w-[220px] items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-accent-soft bg-accent-soft">
-              <GitBranch className="h-4 w-4 text-accent" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ink">{row?.name || 'Untitled'}</p>
-              {row?.description ? (
-                <p className="truncate text-xs text-ink-3">{row.description}</p>
-              ) : null}
-            </div>
-          </div>
-        ),
-      },
-      {
-        key: 'status',
-        visibilityKey: 'status',
-        label: 'STATUS',
-        render: (_, row) =>
-          row ? <WorkflowStatusBadge status={row.status || 'draft'} /> : null,
-      },
-      {
-        key: 'trigger',
-        visibilityKey: 'trigger',
-        label: 'TRIGGER',
-        render: (_, row) => (
-          <span className="text-sm text-ink-2">{getTriggerLabel(row)}</span>
-        ),
-      },
-      {
-        key: 'version',
-        visibilityKey: 'version',
-        label: 'VERSION',
-        render: (_, row) => (
-          <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-ink-2">
-            v{row?.version || 1}
-          </span>
-        ),
-      },
-      {
-        key: 'updatedAt',
-        visibilityKey: 'updatedAt',
-        label: 'LAST MODIFIED',
-        render: (_, row) => <TableCellDateOnly dateString={row?.updatedAt} />,
-      },
-      {
-        key: 'createdAt',
-        visibilityKey: 'createdAt',
-        label: 'CREATED',
-        render: (_, row) => <TableCellCreated dateString={row?.createdAt} />,
-      },
-      {
-        key: 'runStats',
-        visibilityKey: 'runStats',
-        label: 'RUNS',
-        render: (_, row) => {
-          const runs = row?.runCount ?? 0;
-          const last = row?.lastRunAt
-            ? formatRelative(row.lastRunAt)
-            : 'Never';
-          return (
-            <div className="text-sm text-ink-2">
-              <span className="font-medium text-ink">{runs}</span>
-              <span className="text-ink-3"> · </span>
-              <span className="text-ink-2">{last}</span>
-            </div>
-          );
-        },
-      },
-      {
-        key: 'actions',
-        label: 'ACTIONS',
-        fixed: true,
-        render: (_, row) => {
-          if (!row) return null;
-          const isActive = row.status === 'active';
-          return (
-            <div
-              className="flex min-w-[200px] items-center gap-0.5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2 text-sage-ink hover:bg-sage"
-                title="More options"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const r = e.currentTarget.getBoundingClientRect();
-                  setMoreActionMenu((prev) =>
-                    prev?.id === row.id
-                      ? null
-                      : { id: row.id, top: r.bottom + 4, left: r.left, triggerEl: e.currentTarget }
-                  );
-                }}
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2 text-sky-ink hover:bg-sky-soft"
-                title={isActive ? 'Pause workflow' : 'Activate workflow'}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleStatus(row, isActive ? 'pause' : 'publish');
-                }}
-              >
-                {isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2 text-sage-ink hover:bg-sage"
-                title="Edit workflow"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleEdit(row);
-                }}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="p-2 text-rose-ink hover:bg-rose-soft"
-                title="Delete workflow"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteTarget(row);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          );
-        },
-      },
-    ],
-    [handleEdit, handleToggleStatus]
-  );
-
-  const visibleTableColumns = useMemo(() => {
-    const byKey = Object.fromEntries(allTableColumns.map((c) => [c.key, c]));
-    const out = [];
-    if (byKey.name) out.push(byKey.name);
-    for (const key of columnOrder) {
-      if (columnVisibility[key] && byKey[key]) out.push(byKey[key]);
-    }
-    if (byKey.actions) out.push(byKey.actions);
-    return out;
-  }, [allTableColumns, columnVisibility, columnOrder]);
-
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Automations' },
-  ];
+  const item = 'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-canvas hover:text-ink';
+  const fresh = !loading && !failed && !rows.length;
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="space-y-5 p-4 md:p-6">
       <CRMPageHeader
         title="Automations"
-        subtitle="Build, manage, and monitor your CRM automation workflows"
-        breadcrumb={breadcrumb}
-        showSearch={false}
-        showActions
-        hasActiveFilters={hasActiveFilters}
-        onAddClick={() => router.push('/automations/new')}
-        onFilterClick={openFilterModal}
-        onImportClick={() => console.log('Import automations')}
-        onExportClick={handleExportFiltered}
+        subtitle="Work that happens by itself when something changes in Grow or Connect"
+        breadcrumb={[{ label: 'Automations' }]}
+        actions={canEdit ? (
+          <div className="flex items-center gap-2">
+            {fresh ? null : <Button variant="secondary" rounded="pill" onClick={() => setGallery(true)}><LayoutTemplate className="mr-2 h-4 w-4" />Templates</Button>}
+            <Button rounded="pill" onClick={() => router.push('/automations/new')}><Plus className="mr-2 h-4 w-4" />New automation</Button>
+          </div>
+        ) : null}
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <KPICard
-          title="Total Workflows"
-          value={counts.total}
-          subtitle={
-            counts.total === 0
-              ? 'No workflows'
-              : `${counts.total} ${counts.total === 1 ? 'workflow' : 'workflows'}`
-          }
-          icon={Building2}
-          colorScheme="orange"
-        />
-        <KPICard
-          title="Active"
-          value={counts.active}
-          subtitle={
-            counts.active === 0
-              ? 'None active'
-              : `${counts.active} ${counts.active === 1 ? 'workflow' : 'workflows'}`
-          }
-          icon={CheckCircle}
-          colorScheme="orange"
-        />
-        <KPICard
-          title="Draft"
-          value={counts.draft}
-          subtitle={
-            counts.draft === 0
-              ? 'No drafts'
-              : `${counts.draft} ${counts.draft === 1 ? 'workflow' : 'workflows'}`
-          }
-          icon={PhoneCall}
-          colorScheme="orange"
-        />
-        <KPICard
-          title="Paused"
-          value={counts.paused}
-          subtitle={
-            counts.paused === 0
-              ? 'None paused'
-              : `${counts.paused} ${counts.paused === 1 ? 'workflow' : 'workflows'}`
-          }
-          icon={XCircle}
-          colorScheme="orange"
-        />
-      </div>
+      {canEdit && meta?.aiEnabled ? (
+        <Card>
+          <AskNexa title="Tell Nexa what should happen by itself" placeholder="When a new lead comes from the website, email them and remind the owner to call tomorrow" ideas={IDEAS} onAsk={ask} />
+        </Card>
+      ) : null}
 
-      <div className="relative" ref={toolbarRef}>
-        <TabsWithActions
-          tabs={tabItems.map((item) => ({
-            key: item.key,
-            label: item.label,
-            badge: String(item.count),
-          }))}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          showSearch
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          searchPlaceholder="Search workflows..."
-          showAdd
-          onAddClick={() => router.push('/automations/new')}
-          addTitle="New Automation"
-          showFilter
-          onFilterClick={openFilterModal}
-          showColumnVisibility
-          onColumnVisibilityClick={() => setColumnPickerOpen((o) => !o)}
-          columnVisibilityTitle="Show or hide columns"
-          showExport
-          onExportClick={handleExportFiltered}
-          exportTitle="Export"
-        />
-        <TableColumnPicker
-          open={columnPickerOpen}
-          description="Workflow name and actions stay visible. Drag column edges in the table to resize."
-          reorderableRows={TOGGLEABLE_COLUMNS}
-          columnVisibility={columnVisibility}
-          columnOrder={columnOrder}
-          columnDropIndicator={columnDropIndicator}
-          onSetVisible={setColumnVisible}
-          onDragStart={handleColumnDragStart}
-          onDragEnd={handleColumnDragEnd}
-          onRowDragOver={handleColumnRowDragOver}
-          onListDragLeave={handleColumnListDragLeave}
-          onDrop={handleColumnDrop}
-          onReset={resetColumnTablePreferences}
-        />
-      </div>
+      {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
 
-      <TableResultsCount count={filteredWorkflows.length} loading={loading} />
-
-      <div className="overflow-hidden rounded-card bg-white shadow-card">
-        {loading ? (
-          <TableSkeleton label="Loading automations" />
+      {failed ? (
+        <Card><EmptyState icon={Workflow} title="Automations could not be loaded" description="Check your connection and try again." action={<Button rounded="pill" onClick={load}>Try again</Button>} /></Card>
+      ) : fresh ? (
+        canEdit ? (
+          <Card>
+            <h2 className="text-base font-semibold text-ink">Or start from one of these</h2>
+            <p className="mb-4 mt-1 text-sm text-ink-2">Every step can be changed before you switch it on.</p>
+            <TemplateGrid onPick={useTemplate} />
+          </Card>
         ) : (
-          <>
-            <Table
-              columns={visibleTableColumns}
-              data={paginatedWorkflows}
-              keyField="id"
-              variant="modern"
-              onRowClick={(row) => handleEdit(row)}
-              {...tableResizeProps}
-            />
-            {paginatedWorkflows.length === 0 ? (
-              <TableEmptyBelow
-                icon={Zap}
-                title={activeTab === 'all' ? 'No automations found' : `No ${activeTab} workflows`}
-                description={
-                  searchQuery || hasActiveFilters || activeTab !== 'all'
-                    ? 'Try adjusting your search or filters'
-                    : 'Create your first automation workflow to get started'
-                }
-                action={
-                  !searchQuery && !hasActiveFilters && activeTab === 'all' ? (
-                    <Button variant="primary" onClick={() => router.push('/automations/new')}>
-                      <Plus className="mr-2 h-4 w-4" />
-                      New Automation
-                    </Button>
-                  ) : null
-                }
-              />
-            ) : null}
-            {totalPages > 1 ? (
-              <div className="border-t border-line bg-canvas px-6 py-4">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalItems={filteredWorkflows.length}
-                  itemsPerPage={ITEMS_PER_PAGE}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
-            ) : null}
-          </>
-        )}
-      </div>
-
-      <Card
-        variant="outlined"
-        className="border-dashed border-accent-soft bg-accent-soft/30"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-card bg-accent-soft">
-              <Zap className="h-5 w-5 text-accent" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-ink">Workflow Templates</p>
-              <p className="text-xs text-ink-2">
-                Pre-built automations for common CRM workflows
-              </p>
-            </div>
-          </div>
-          {WORKFLOW_TEMPLATES.map((t) => (
-            <Button key={t.id} variant="outline" onClick={() => applyTemplate(t)} title={t.description}>
-              Use: {t.name}
-            </Button>
-          ))}
+          <Card><EmptyState icon={Workflow} title="No automations yet" description="An admin or manager can set them up for your team." /></Card>
+        )
+      ) : (
+        <TabsWithActions
+          tabs={[
+            { key: 'all', label: 'All', badge: String(rows.length) }, { key: 'active', label: 'Active', badge: String(count('active')) },
+            { key: 'draft', label: 'Drafts', badge: String(count('draft')) }, { key: 'paused', label: 'Paused', badge: String(count('paused')) },
+          ]}
+          activeTab={tab}
+          onTabChange={setTab}
+          showSearch
+          searchQuery={query}
+          onSearchChange={setQuery}
+          searchPlaceholder="Search automations"
+        />
+      )}
+      {fresh || failed ? null : <TableResultsCount count={shown.length} loading={loading} />}
+      {fresh || failed ? null : (
+        <div className="overflow-hidden rounded-card bg-white shadow-card">
+          {loading ? <TableSkeleton label="Loading automations" /> : shown.length ? (
+            <Table columns={columns} data={shown} keyField="id" variant="modernEmbedded" onRowClick={(r) => open(r.id)} />
+          ) : (
+            <EmptyState icon={Workflow} title={query ? 'Nothing matches your search' : EMPTY[tab]?.[0] || 'Nothing here'} description={query ? 'Try another word.' : EMPTY[tab]?.[1]} />
+          )}
         </div>
-      </Card>
+      )}
 
-      <Modal isOpen={showFilterModal} onClose={() => setShowFilterModal(false)} title="Filter Workflows" size="lg">
-        <div className="space-y-5">
-          <p className="text-sm text-ink-2">Refine the workflow list (tabs and search still apply).</p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="space-y-1.5">
-              <span className="text-sm font-medium text-ink-2">Name contains</span>
-              <input
-                type="text"
-                value={draftFilters.nameQuery}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, nameQuery: e.target.value }))}
-                placeholder="Filter by workflow name"
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-            </label>
-            <label className="space-y-1.5">
-              <span className="text-sm font-medium text-ink-2">Trigger contains</span>
-              <input
-                type="text"
-                value={draftFilters.triggerQuery}
-                onChange={(e) => setDraftFilters((p) => ({ ...p, triggerQuery: e.target.value }))}
-                placeholder="Filter by trigger label"
-                className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
-              />
-            </label>
-            <label className="space-y-1.5 md:col-span-2">
-              <span className="text-sm font-medium text-ink-2">Created</span>
-              <Select value={draftFilters.dateRange} onChange={(v) => setDraftFilters((p) => ({ ...p, dateRange: v }))} options={[{ value: 'last7', label: 'Last 7 days' }, { value: 'last30', label: 'Last 30 days' }, { value: 'last90', label: 'Last 90 days' }, { value: 'thisYear', label: 'This year' }]} placeholder='Any time' />
-            </label>
-          </div>
-          <div className="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <Button type="button" variant="outline" onClick={clearAllFilters}>
-              Clear all
-            </Button>
-            <div className="flex gap-2">
-              <Button type="button" variant="muted" onClick={() => setShowFilterModal(false)}>
-                Cancel
-              </Button>
-              <Button type="button" variant="primary" onClick={applyFilters}>
-                Apply filters
-              </Button>
-            </div>
-          </div>
+      <Modal isOpen={gallery} onClose={() => setGallery(false)} title="Templates" subtitle="Pick one, change what you need, then switch it on." icon={LayoutTemplate} size="xl">
+        <TemplateGrid onPick={useTemplate} />
+      </Modal>
+
+      <Modal isOpen={Boolean(removing)} onClose={() => setRemoving(null)} title="Delete this automation?" subtitle={`“${removing?.name || 'Untitled automation'}” stops running and leaves this list.`} size="sm">
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" rounded="pill" onClick={() => setRemoving(null)}>Keep it</Button>
+          <Button variant="danger" rounded="pill" loading={busy} onClick={remove}>Delete</Button>
         </div>
       </Modal>
 
-      <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete Workflow">
-        <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-card border border-rose-soft bg-rose-soft p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-rose-ink" />
-            <div>
-              <p className="text-sm font-semibold text-rose-ink">This action cannot be undone</p>
-              <p className="mt-1 text-sm text-rose-ink">
-                The workflow <strong>&quot;{deleteTarget?.name || 'Untitled'}&quot;</strong> and all its
-                configuration will be permanently deleted.
-              </p>
-            </div>
-          </div>
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Cancel
-            </Button>
-            <Button loading={Boolean(deleting)} variant="danger" onClick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Delete Workflow'}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {moreActionMenu &&
-        (() => {
-          const wf = workflows.find((w) => w.id === moreActionMenu.id);
-          if (!wf) return null;
-          const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/automations/${wf.id}`;
-          return (
-            <TableRowActionMenuPortal
-              open
-              anchor={{
-                top: moreActionMenu.top,
-                left: moreActionMenu.left,
-                triggerEl: moreActionMenu.triggerEl,
-              }}
-              onClose={() => setMoreActionMenu(null)}
-            >
-              <button
-                type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
-                onClick={() => {
-                  setMoreActionMenu(null);
-                  handleEdit(wf);
-                }}
-              >
-                <Pencil className="h-4 w-4 shrink-0 text-sage-ink" />
-                Open builder
-              </button>
-              <button
-                type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
-                onClick={() => {
-                  setMoreActionMenu(null);
-                  if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
-                }}
-              >
-                <ExternalLink className="h-4 w-4 shrink-0 text-sage-ink" />
-                Open in new tab
-              </button>
-              <button
-                type="button"
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sage hover:text-sage-ink"
-                onClick={() => {
-                  setMoreActionMenu(null);
-                  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-                    void navigator.clipboard.writeText(url);
-                  }
-                }}
-              >
-                <Link2 className="h-4 w-4 shrink-0 text-sage-ink" />
-                Copy link
-              </button>
-            </TableRowActionMenuPortal>
-          );
-        })()}
+      {menu ? (
+        <TableRowActionMenuPortal open anchor={menu} onClose={() => setMenu(null)}>
+          <button type="button" className={item} onClick={() => open(menu.row.id)}><Pencil className="h-4 w-4" /> Open</button>
+          <button type="button" className={item} onClick={() => copy(menu.row)}><Copy className="h-4 w-4" /> Make a copy</button>
+          <button type="button" className={`${item} hover:!bg-rose-soft hover:!text-rose-ink`} onClick={() => { setRemoving(menu.row); setMenu(null); }}><Trash2 className="h-4 w-4" /> Delete</button>
+        </TableRowActionMenuPortal>
+      ) : null}
     </div>
   );
 }

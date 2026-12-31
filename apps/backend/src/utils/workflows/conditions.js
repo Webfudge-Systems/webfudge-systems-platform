@@ -16,7 +16,14 @@ function renderTemplate(text, ctx) {
 const isEmpty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
 const num = (v) => (v === '' || v == null ? NaN : Number(v));
 
+/** Several rules joined with `match: 'all' | 'any'`; older workflows keep one rule directly on the config. */
+const rulesOf = (cond) => (Array.isArray(cond?.rules) && cond.rules.length ? cond.rules : [cond || {}]);
 function evaluate(cond, ctx) {
+  const rules = rulesOf(cond);
+  return cond?.match === 'any' ? rules.some((r) => holds(r, ctx)) : rules.every((r) => holds(r, ctx));
+}
+
+function holds(cond, ctx) {
   const left = getPath(ctx, cond.field);
   const right = cond.value;
   const s = (v) => String(v ?? '').toLowerCase();
@@ -25,6 +32,7 @@ function evaluate(cond, ctx) {
     case 'not_equals': return s(left) !== s(right);
     case 'contains': return s(left).includes(s(right));
     case 'not_contains': return !s(left).includes(s(right));
+    case 'contains_any': return s(right).split(',').map((w) => w.trim()).filter(Boolean).some((w) => s(left).includes(w));
     case 'greater_than': return num(left) > num(right);
     case 'less_than': return num(left) < num(right);
     case 'is_empty': return isEmpty(left);
@@ -33,4 +41,4 @@ function evaluate(cond, ctx) {
   }
 }
 
-module.exports = { getPath, renderTemplate, evaluate };
+module.exports = { getPath, renderTemplate, evaluate, rulesOf };

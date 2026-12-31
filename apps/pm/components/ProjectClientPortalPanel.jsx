@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, ExternalLink, FileText, Globe2, Mail, ShieldOff, UserCheck } from 'lucide-react';
-import { ListSkeleton } from '@webfudge/ui';
+import { ListSkeleton, Switch } from '@webfudge/ui';
 import strapiClient from '../lib/strapiClient';
 
 const APPROVAL = {
@@ -24,22 +24,6 @@ const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-
 const btnPrimary = `${btn} bg-accent text-white hover:opacity-90`;
 const btnGhost = `${btn} border border-line bg-white text-ink-2 hover:bg-canvas`;
 const btnDanger = `${btn} border border-rose-200 bg-white text-rose-700 hover:bg-rose-50`;
-
-function Switch({ checked, onChange, disabled, label }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'bg-accent' : 'bg-canvas-2'}`}
-    >
-      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
-    </button>
-  );
-}
 
 const absUrl = (url) => (url && url.startsWith('/') ? `${strapiClient.baseURL}${url}` : url);
 const when = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : null);
