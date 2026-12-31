@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { clsx } from 'clsx'
 import { useSlidingPill } from '../../hooks/useMotion'
 import { SlidingPill } from '../SegmentedControl/SlidingPill'
-import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
+import { Search, Plus, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
 
 /**
- * Advanced Tabs component with integrated actions, search, and view toggles
+ * Advanced Tabs component with integrated actions and search
  * Perfect for CRM-style list/board views with filtering and actions
  *
  * Variants:
@@ -56,16 +56,7 @@ export function TabsWithActions({
   sortTitle = 'Sort',
   hasActiveSort = false,
 
-  // View toggle props
-  showViewToggle = false,
-  activeView = 'list',
-  onViewChange,
-  viewOptions = ['list', 'board'],
-  listViewTitle = 'List view',
-  boardViewTitle = 'Board view',
-  calendarViewTitle = 'Calendar view',
-
-  /** Rendered immediately after the tab buttons (e.g. list/table/kanban icons), still left of search/actions */
+  /** Rendered right after the tabs, left of search/actions. View switchers go here, as a `ViewToggleGroup`; works without tabs too. */
   afterTabs = null,
 
   /** When false, only the action toolbar (search, add, filter, etc.) is rendered — no tab buttons. */
@@ -91,8 +82,7 @@ export function TabsWithActions({
     (showBulkEdit && onBulkEditClick) ||
     (showColumnVisibility && onColumnVisibilityClick) ||
     (showRefresh && onRefreshClick) ||
-    (showSort && onSortClick) ||
-    showViewToggle
+    (showSort && onSortClick)
 
   const hasAfterTabs = Boolean(afterTabs)
 
@@ -193,7 +183,10 @@ export function TabsWithActions({
     </div>
   )
 
-  const tabRow = hasAfterTabs ? (
+  const hasTabs = showTabs && tabs.length > 0
+  const tabRow = !hasTabs ? (
+    <div className="flex min-w-0 flex-1 items-center">{afterTabs}</div>
+  ) : hasAfterTabs ? (
     <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
       {tabScrollArea}
       <div className="flex shrink-0 items-center border-l border-line pl-2.5 md:pl-3.5">
@@ -250,53 +243,6 @@ export function TabsWithActions({
             <Plus className="h-5 w-5" />
           </button>
         )
-      )}
-
-      {showViewToggle && (
-        <>
-          {viewOptions.includes('list') && (
-            <button
-              onClick={() => onViewChange?.('list')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'list'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={listViewTitle}
-            >
-              <List className="h-5 w-5" />
-            </button>
-          )}
-          {viewOptions.includes('board') && (
-            <button
-              onClick={() => onViewChange?.('board')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'board'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={boardViewTitle}
-            >
-              <LayoutGrid className="h-5 w-5" />
-            </button>
-          )}
-          {viewOptions.includes('calendar') && (
-            <button
-              onClick={() => onViewChange?.('calendar')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'calendar'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={calendarViewTitle}
-            >
-              <CalendarDays className="h-5 w-5" />
-            </button>
-          )}
-        </>
       )}
 
       {showFilter && onFilterClick && (
@@ -368,8 +314,8 @@ export function TabsWithActions({
     </div>
   )
 
-  const showTabNav = showTabs && tabs.length > 0
-  const toolbarOnly = !showTabs && hasRightPanel && !isPill
+  const showTabNav = hasTabs || hasAfterTabs
+  const toolbarOnly = !showTabs && !hasAfterTabs && hasRightPanel && !isPill
 
   if (isPill) {
     return (

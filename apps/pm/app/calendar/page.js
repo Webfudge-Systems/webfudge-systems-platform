@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { buildWorkspaceCalendarEvents, filterWorkspaceCalendarEvents } from '@webfudge/utils';
-import { Button, Card, Spinner } from '@webfudge/ui';
+import { Card, SegmentedControl, Spinner } from '@webfudge/ui';
 import { CalendarRange } from 'lucide-react';
 import PMPageHeader from '../../components/PMPageHeader';
 import { getCrmAppBaseUrl } from '../../lib/crmAppUrl';
@@ -171,27 +171,14 @@ export default function WorkspaceCalendarPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {FILTERS.map((f) => (
-              <Button
-                key={f.id}
-                type="button"
-                size="sm"
-                variant={filter === f.id ? 'primary' : 'outline'}
-                className={
-                  filter === f.id
-                    ? 'bg-accent hover:bg-accent border-accent'
-                    : 'border-line'
-                }
-                onClick={() => setFilter(f.id)}
-              >
-                {f.label}
-                {f.id !== 'all' && (
-                  <span className="ml-1.5 tabular-nums text-xs opacity-90">
-                    ({counts[f.id] ?? 0})
-                  </span>
-                )}
-              </Button>
-            ))}
+            <SegmentedControl
+              aria-label="Show on the calendar"
+              size="sm"
+              pillClassName="bg-ink"
+              value={filter}
+              onChange={setFilter}
+              options={FILTERS.map((f) => ({ value: f.id, label: f.label, count: f.id === 'all' ? undefined : counts[f.id] ?? 0 }))}
+            />
             {loading && (
               <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
                 <Spinner className="h-3.5 w-3.5" />

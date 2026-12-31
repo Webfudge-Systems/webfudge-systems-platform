@@ -28,7 +28,7 @@ import {
   Target,
   Award,
   Calendar,
-  List,
+  Table2,
   Mail,
   Link2,
   Eye,
@@ -39,6 +39,8 @@ import {
   KPICard,
   Table,
   TabsWithActions,
+  ViewToggleGroup,
+  ViewToggleButton,
   Badge,
   Button,
   Select,
@@ -691,6 +693,17 @@ const TABS = [
 
 const ITEMS_PER_PAGE = 15;
 
+const MEETING_VIEW_STORAGE_KEY = 'crm.meetings.viewMode';
+
+function readStoredMeetingView() {
+  if (typeof window === 'undefined') return 'list';
+  try {
+    return window.localStorage.getItem(MEETING_VIEW_STORAGE_KEY) === 'calendar' ? 'calendar' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
 export default function MeetingsPage() {
   const router = useRouter();
 
@@ -700,7 +713,7 @@ export default function MeetingsPage() {
 
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [view, setView] = useState('list'); // 'list' | 'calendar'
+  const [view, setView] = useState(readStoredMeetingView); // 'list' | 'calendar'
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilter, setShowFilter] = useState(false);
   const [filters, setFilters] = useState({ type: '', status: '', fromDate: '', toDate: '' });
@@ -888,8 +901,28 @@ export default function MeetingsPage() {
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setCurrentPage(1);
-    setView('list');
   };
+
+  const handleViewChange = (mode) => {
+    setView(mode);
+    if (mode === 'calendar') setColumnPickerOpen(false);
+    try {
+      window.localStorage.setItem(MEETING_VIEW_STORAGE_KEY, mode);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const meetingsViewSwitcher = (
+    <ViewToggleGroup aria-label="Meetings layout">
+      <ViewToggleButton active={view === 'list'} title="Table view" onClick={() => handleViewChange('list')}>
+        <Table2 className="h-[18px] w-[18px]" strokeWidth={2} />
+      </ViewToggleButton>
+      <ViewToggleButton active={view === 'calendar'} title="Calendar view" onClick={() => handleViewChange('calendar')}>
+        <CalendarDays className="h-[18px] w-[18px]" strokeWidth={2} />
+      </ViewToggleButton>
+    </ViewToggleGroup>
+  );
 
   // ── Delete ────────────────────────────────────────────────────────────────
 
@@ -1221,12 +1254,7 @@ export default function MeetingsPage() {
           showFilter={activeTab !== 'analytics'}
           onFilterClick={() => setShowFilter((v) => !v)}
           filterTitle={hasActiveFilters ? 'Filters active' : 'Filter'}
-          showViewToggle={activeTab !== 'analytics'}
-          activeView={view}
-          onViewChange={setView}
-          viewOptions={['list', 'calendar']}
-          listViewTitle="List view"
-          calendarViewTitle="Calendar view"
+          afterTabs={activeTab !== 'analytics' ? meetingsViewSwitcher : null}
           showColumnVisibility={showTableColumnTools}
           onColumnVisibilityClick={() => setColumnPickerOpen((o) => !o)}
           columnVisibilityTitle="Show, hide, or reorder columns"

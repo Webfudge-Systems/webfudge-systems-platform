@@ -110,6 +110,7 @@ export {
   ChatMessageText,
   MentionComposer,
   UnifiedWorkspaceCalendar,
+  calendarToolbarCss,
   // Cross-app shared components
   AppPageHeader,
   ProgressBar,
