@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Target } from 'lucide-react';
 import { Card } from '@webfudge/ui';
 import goalService from '../lib/api/goalService';
-import { HealthChip, ProgressBar, krValueText } from './goals/goalUi';
+import { GoalProgress, HealthBadge, krValueText } from './goals/goalUi';
 
 /** W12: objectives with key results linked to this project or its tasks. Hidden when there are none. */
 export default function ProjectLinkedGoals({ projectId }) {
@@ -42,14 +42,14 @@ export default function ProjectLinkedGoals({ projectId }) {
               <p className="min-w-0 text-sm font-medium text-ink">{o.title}</p>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{Math.round(o.progress)}%</span>
             </div>
-            <ProgressBar value={o.progress} health={o.health} size="sm" />
+            <GoalProgress value={o.progress} health={o.health} label={o.title} />
             <ul className="space-y-1.5 pl-2">
               {o.keyResults.map((kr) => (
                 <li key={kr.id} className="flex items-center gap-2 text-xs text-ink-2">
                   <span className="min-w-0 flex-1 truncate" title={kr.title}>
                     {kr.title} · {krValueText(kr)}
                   </span>
-                  <HealthChip value={kr.confidence} />
+                  <HealthBadge value={kr.confidence} />
                 </li>
               ))}
             </ul>

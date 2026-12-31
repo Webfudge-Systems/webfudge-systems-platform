@@ -1,60 +1,54 @@
-'use client';
+'use client'
+
+import { Badge, ProgressBar } from '@webfudge/ui'
 
 /** Small shared pieces for Goals / OKRs (W12). */
 
-export const inputClass =
-  'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-orange-500/20';
-
 export const HEALTH = {
-  on_track: { label: 'On track', chip: 'bg-sage text-sage-ink ring-accent', bar: 'bg-emerald-500' },
-  at_risk: { label: 'At risk', chip: 'bg-sand-soft text-sand-ink ring-amber-200', bar: 'bg-amber-500' },
-  off_track: { label: 'Off track', chip: 'bg-rose-soft text-rose-ink ring-red-200', bar: 'bg-red-500' },
-};
-
-export const METRIC_LABEL = { number: 'Number', percent: 'Percent', tasks: 'Linked tasks' };
-
-export const userName = (u) => (u ? u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email : '');
-
-export function HealthChip({ value }) {
-  const h = HEALTH[value] || HEALTH.on_track;
-  return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${h.chip}`}>{h.label}</span>;
+  on_track: { label: 'On track', variant: 'success', tone: 'success' },
+  at_risk: { label: 'At risk', variant: 'warning', tone: 'warning' },
+  off_track: { label: 'Off track', variant: 'danger', tone: 'danger' },
 }
 
-export function ProgressBar({ value, health = 'on_track', size = 'md' }) {
-  const pct = Math.max(0, Math.min(100, Number(value) || 0));
-  const h = HEALTH[health] || HEALTH.on_track;
-  const height = size === 'sm' ? 'h-1.5' : 'h-2.5';
+export const userName = (u) => (u ? u.name || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || u.email : '')
+export const userOptions = (users) => users.map((u) => ({ value: u.id, label: userName(u) }))
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+export function HealthBadge({ value }) {
+  const h = HEALTH[value] || HEALTH.on_track
   return (
-    <div className={`${height} w-full rounded-full bg-canvas`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={`${height} rounded-full ${h.bar} transition-[width] duration-300`} style={{ width: `${pct}%` }} />
-    </div>
-  );
+    <Badge size="sm" variant={h.variant} className="shrink-0 whitespace-nowrap">
+      {h.label}
+    </Badge>
+  )
 }
 
-const fmt = (n) => (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
+export function GoalProgress({ value, health, size = 'sm', className, label = 'Progress' }) {
+  return <ProgressBar value={value} label={false} size={size} tone={(HEALTH[health] || HEALTH.on_track).tone} className={className} aria-label={label} />
+}
+
+const fmt = (n) => (Number.isInteger(Number(n)) ? Number(n).toLocaleString() : Number(n).toFixed(1))
 
 /** "12 of 20 signups", "45% of 80%", "3 of 5 tasks done" */
 export function krValueText(kr) {
-  if (kr.metricType === 'tasks') return kr.targetValue ? `${fmt(kr.currentValue)} of ${fmt(kr.targetValue)} tasks done` : 'No linked tasks yet';
-  const unit = kr.metricType === 'percent' ? '%' : kr.unit ? ` ${kr.unit}` : '';
-  return `${fmt(kr.currentValue)}${unit} of ${fmt(kr.targetValue)}${unit}`;
+  if (kr.metricType === 'tasks') return kr.targetValue ? `${fmt(kr.currentValue)} of ${fmt(kr.targetValue)} tasks done` : 'No tasks linked yet'
+  if (kr.metricType === 'percent') return `${fmt(kr.currentValue)}% of ${fmt(kr.targetValue)}%`
+  return `${fmt(kr.currentValue)} of ${fmt(kr.targetValue)}${kr.unit ? ` ${kr.unit}` : ''}`
 }
 
 export function relativeTime(iso) {
-  if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.round(diff / 60000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.round(h / 24);
-  if (d < 30) return `${d}d ago`;
-  return new Date(iso).toLocaleDateString();
+  if (!iso) return ''
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m}m ago`
+  const h = Math.round(m / 60)
+  if (h < 24) return `${h}h ago`
+  const d = Math.round(h / 24)
+  return d < 30 ? `${d}d ago` : new Date(iso).toLocaleDateString()
 }
 
 /** Current quarter label, e.g. "Q4 2026". */
 export function currentQuarter() {
-  const d = new Date();
-  return `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`;
+  const d = new Date()
+  return `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`
 }
