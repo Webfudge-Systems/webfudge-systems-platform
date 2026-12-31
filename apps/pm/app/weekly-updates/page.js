@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Megaphone, Sparkles } from 'lucide-react'
-import { Button, Card, EmptyState, IS_SAAS_PLATFORM, InlineNotice, PlanGate, SegmentedControl, Select, TableSkeleton } from '@webfudge/ui'
+import { Button, Card, EmptyState, IS_SAAS_PLATFORM, InlineNotice, PlanGate, Select, TableSkeleton, TabsWithActions } from '@webfudge/ui'
 import PMPageHeader from '../../components/PMPageHeader'
 import { LoadError, plural } from '../../components/shared'
 import { ErrorNotice, toError } from '../../components/triage/shared'
@@ -91,28 +91,25 @@ function WeeklyUpdates() {
   return (
     <>
       {reports.length ? (
-        <Card className="rounded-card !p-3 shadow-card">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <SegmentedControl
-              size="sm"
-              aria-label="Show updates"
-              value={show}
-              onChange={changeFilter(setShow)}
-              pillClassName="bg-ink"
-              className="whitespace-nowrap"
-              options={FILTERS.map((f) => ({ value: f.value, label: f.label, count: inWeek.filter(f.match).length }))}
-            />
-            <Select
-              aria-label="Week"
-              containerClassName="w-48"
-              value={week}
-              onChange={changeFilter(setWeek)}
-              placeholder="All weeks"
-              options={weeks.map((r) => ({ value: r.weekKey, label: r.weekKey === meta.weekKey ? `This week, ${weekLabel(r)}` : weekLabel(r) }))}
-            />
-            <div className="sm:ml-auto">{writeButton}</div>
-          </div>
-        </Card>
+        <TabsWithActions
+          aria-label="Update status"
+          activeTab={show}
+          onTabChange={changeFilter(setShow)}
+          tabs={FILTERS.map((f) => ({ key: f.value, label: f.label, badge: inWeek.filter(f.match).length }))}
+          actions={
+            <>
+              <Select
+                aria-label="Week"
+                containerClassName="w-48"
+                value={week}
+                onChange={changeFilter(setWeek)}
+                placeholder="All weeks"
+                options={weeks.map((r) => ({ value: r.weekKey, label: r.weekKey === meta.weekKey ? `This week, ${weekLabel(r)}` : weekLabel(r) }))}
+              />
+              {writeButton}
+            </>
+          }
+        />
       ) : null}
 
       {notice ? <InlineNotice tone={notice.tone}>{notice.text}</InlineNotice> : null}

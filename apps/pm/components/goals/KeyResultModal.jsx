@@ -129,9 +129,7 @@ export default function KeyResultModal({ objective, kr, users, projects, onClose
           <div>
             <p className="mb-1.5 text-xs font-medium text-ink-2">Measured by</p>
             <SegmentedControl
-              size="sm"
               aria-label="Measured by"
-              pillClassName="bg-ink"
               value={d.metricType}
               onChange={(v) => setD((x) => ({ ...x, metricType: v, targetValue: v === 'percent' && !x.targetValue ? '100' : x.targetValue }))}
               options={[

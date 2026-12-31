@@ -127,12 +127,9 @@ export default function PortfolioPage() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="max-w-full overflow-x-auto">
               <SegmentedControl
-                size="sm"
                 aria-label="Project health"
                 value={health}
                 onChange={setHealth}
-                pillClassName="bg-ink"
-                className="whitespace-nowrap"
                 options={HEALTH_FILTERS.map((h) => ({
                   ...h,
                   count: data ? projects.filter((p) => !h.value || p.health === h.value).length : undefined,

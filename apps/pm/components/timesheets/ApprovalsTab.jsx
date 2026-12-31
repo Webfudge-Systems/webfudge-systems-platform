@@ -162,12 +162,9 @@ export default function ApprovalsTab({ onChanged }) {
       <Card className="rounded-card !p-3 shadow-card">
         <div className="max-w-full overflow-x-auto">
           <SegmentedControl
-            size="sm"
             aria-label="Timesheet status"
             value={status}
             onChange={setStatus}
-            pillClassName="bg-ink"
-            className="whitespace-nowrap"
             options={[
               { value: 'submitted', label: 'Waiting', count: count('submitted') },
               { value: 'approved', label: 'Approved', count: count('approved') },

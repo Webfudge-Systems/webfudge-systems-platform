@@ -105,12 +105,9 @@ export default function RetainersPage() {
             />
             <div className="max-w-full overflow-x-auto">
               <SegmentedControl
-                size="sm"
                 aria-label="Show retainers"
                 value={show}
                 onChange={setShow}
-                pillClassName="bg-ink"
-                className="whitespace-nowrap"
                 options={FILTERS.map((f) => ({ value: f.value, label: f.label, count: rows ? rows.filter((r) => matches(r, f.value)).length : undefined }))}
               />
             </div>

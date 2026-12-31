@@ -135,7 +135,7 @@ export { ChatMessageText } from './ChatMessageText';
 export { MentionComposer } from './MentionComposer';
 
 // Workspace calendar (CRM + PM — meetings, tasks, project timelines)
-export { UnifiedWorkspaceCalendar } from './UnifiedWorkspaceCalendar';
+export { UnifiedWorkspaceCalendar, calendarToolbarCss } from './UnifiedWorkspaceCalendar';
 
 // DASHBOARD CHARTS — shared across CRM, PM, and beyond
 export {

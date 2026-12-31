@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Search, Check } from 'lucide-react'
-import { Select, Input, Spinner } from '@webfudge/ui'
+import { Select, Input, Spinner, SegmentedControl } from '@webfudge/ui'
 import { investApi } from '../lib/api'
 import { KIND_LABELS } from '../lib/format'
 import { useInvest } from './InvestDataProvider'
@@ -69,16 +69,12 @@ export default function InstrumentPicker({ value, onChange, defaultKind = 'stock
 
   return (
     <div className="space-y-3">
-      <div className="inline-flex rounded-lg border border-line p-0.5 text-sm">
-        {instruments.length ? (
-          <button type="button" onClick={() => setMode('existing')} className={`rounded-md px-3 py-1 ${mode === 'existing' ? 'bg-accent text-white' : 'text-ink-2'}`}>
-            Already tracked
-          </button>
-        ) : null}
-        <button type="button" onClick={() => setMode('search')} className={`rounded-md px-3 py-1 ${mode === 'search' ? 'bg-accent text-white' : 'text-ink-2'}`}>
-          Add new
-        </button>
-      </div>
+      <SegmentedControl
+        aria-label="Instrument"
+        value={mode}
+        onChange={setMode}
+        options={[...(instruments.length ? [{ value: 'existing', label: 'Already tracked' }] : []), { value: 'search', label: 'Add new' }]}
+      />
 
       {mode === 'existing' ? (
         <Select

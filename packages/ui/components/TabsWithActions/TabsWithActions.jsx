@@ -4,15 +4,15 @@ import Link from 'next/link'
 import { clsx } from 'clsx'
 import { useSlidingPill } from '../../hooks/useMotion'
 import { SlidingPill } from '../SegmentedControl/SlidingPill'
-import { Search, Plus, List, LayoutGrid, CalendarDays, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
+import { Search, Plus, Eye, Filter, ListChecks, ArrowUpDown, RefreshCw } from 'lucide-react'
 
 /**
- * Advanced Tabs component with integrated actions, search, and view toggles
+ * Advanced Tabs component with integrated actions and search
  * Perfect for CRM-style list/board views with filtering and actions
  *
  * Variants:
  * - glass | modern | default — toolbar + tabs (list pages)
- * - pill — white pill-shaped track, evenly spaced tabs; active = solid orange pill, inactive = text only (detail pages)
+ * - pill — white pill-shaped track, evenly spaced tabs; active = solid black pill, inactive = text only (detail pages)
  */
 export function TabsWithActions({
   tabs = [],
@@ -56,17 +56,11 @@ export function TabsWithActions({
   sortTitle = 'Sort',
   hasActiveSort = false,
 
-  // View toggle props
-  showViewToggle = false,
-  activeView = 'list',
-  onViewChange,
-  viewOptions = ['list', 'board'],
-  listViewTitle = 'List view',
-  boardViewTitle = 'Board view',
-  calendarViewTitle = 'Calendar view',
-
-  /** Rendered immediately after the tab buttons (e.g. list/table/kanban icons), still left of search/actions */
+  /** Rendered right after the tabs, left of search/actions. View switchers go here, as a `ViewToggleGroup`; works without tabs too. */
   afterTabs = null,
+
+  /** Labelled controls for the right side (a select, a checkbox, the page's main button). Wraps under the tabs when there is no room. */
+  actions = null,
 
   /** When false, only the action toolbar (search, add, filter, etc.) is rendered — no tab buttons. */
   showTabs = true,
@@ -91,8 +85,7 @@ export function TabsWithActions({
     (showBulkEdit && onBulkEditClick) ||
     (showColumnVisibility && onColumnVisibilityClick) ||
     (showRefresh && onRefreshClick) ||
-    (showSort && onSortClick) ||
-    showViewToggle
+    (showSort && onSortClick)
 
   const hasAfterTabs = Boolean(afterTabs)
 
@@ -108,7 +101,7 @@ export function TabsWithActions({
     default: 'flex items-center justify-between gap-3 bg-transparent border-b border-line pb-3',
   }
 
-  /** Light pill track — same as CRM/PM detail pages (white bar, orange active tab). */
+  /** Light pill track — same as CRM/PM detail pages (white bar, black active tab). */
   const lightPillTrackShell =
     'flex min-h-[48px] items-center gap-1 overflow-x-auto rounded-full bg-white px-1.5 py-1.5 shadow-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
   const lightPillTrackStretchClass = `${lightPillTrackShell} min-w-0 flex-1`
@@ -165,6 +158,7 @@ export function TabsWithActions({
         key={tabId}
         type="button"
         data-active={activeTab === tabId}
+        aria-current={activeTab === tabId ? 'true' : undefined}
         onClick={() => handleTabClick(tabId)}
         className={tabButtonClass(tabId)}
       >
@@ -185,7 +179,7 @@ export function TabsWithActions({
         'relative',
         isPill
           ? pillTrackClass
-          : 'flex min-w-0 flex-1 items-center gap-2 overflow-x-auto'
+          : clsx('flex min-w-0 items-center gap-2 overflow-x-auto', actions ? 'max-w-full flex-auto' : 'flex-1')
       )}
     >
       <SlidingPill pill={pill} className="bg-ink" />
@@ -193,7 +187,10 @@ export function TabsWithActions({
     </div>
   )
 
-  const tabRow = hasAfterTabs ? (
+  const hasTabs = showTabs && tabs.length > 0
+  const tabRow = !hasTabs ? (
+    <div className="flex min-w-0 flex-1 items-center">{afterTabs}</div>
+  ) : hasAfterTabs ? (
     <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
       {tabScrollArea}
       <div className="flex shrink-0 items-center border-l border-line pl-2.5 md:pl-3.5">
@@ -250,53 +247,6 @@ export function TabsWithActions({
             <Plus className="h-5 w-5" />
           </button>
         )
-      )}
-
-      {showViewToggle && (
-        <>
-          {viewOptions.includes('list') && (
-            <button
-              onClick={() => onViewChange?.('list')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'list'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={listViewTitle}
-            >
-              <List className="h-5 w-5" />
-            </button>
-          )}
-          {viewOptions.includes('board') && (
-            <button
-              onClick={() => onViewChange?.('board')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'board'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={boardViewTitle}
-            >
-              <LayoutGrid className="h-5 w-5" />
-            </button>
-          )}
-          {viewOptions.includes('calendar') && (
-            <button
-              onClick={() => onViewChange?.('calendar')}
-              className={clsx(
-                'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200',
-                activeView === 'calendar'
-                  ? 'bg-ink text-white'
-                  : 'bg-white text-ink-2 hover:text-ink hover:bg-canvas-2'
-              )}
-              title={calendarViewTitle}
-            >
-              <CalendarDays className="h-5 w-5" />
-            </button>
-          )}
-        </>
       )}
 
       {showFilter && onFilterClick && (
@@ -368,8 +318,8 @@ export function TabsWithActions({
     </div>
   )
 
-  const showTabNav = showTabs && tabs.length > 0
-  const toolbarOnly = !showTabs && hasRightPanel && !isPill
+  const showTabNav = hasTabs || hasAfterTabs
+  const toolbarOnly = !showTabs && !hasAfterTabs && hasRightPanel && !isPill
 
   if (isPill) {
     return (
@@ -393,12 +343,14 @@ export function TabsWithActions({
       className={clsx(
         containerClasses[variant] || containerClasses.glass,
         toolbarOnly && 'ml-auto w-fit max-w-full',
+        actions && 'flex-wrap',
         className
       )}
       {...props}
     >
       {showTabNav ? tabRow : null}
-      {rightPanel}
+      {hasRightPanel || !actions ? rightPanel : null}
+      {actions ? <div className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-3">{actions}</div> : null}
     </div>
   )
 }

@@ -84,9 +84,7 @@ import { TabsWithActions } from '@webfudge/ui';
   onExportClick={() => console.log('Export')}
   
   // View Toggle
-  showViewToggle={true}
-  activeView={view}
-  onViewChange={setView}
+  afterTabs={viewSwitcher} // a <ViewToggleGroup> with <ViewToggleButton>s
   
   variant="glass"
 />

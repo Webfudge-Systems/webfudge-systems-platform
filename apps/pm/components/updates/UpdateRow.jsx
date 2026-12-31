@@ -37,9 +37,7 @@ function Details({ report, channels, onChanged }) {
       {versions.length > 1 ? (
         <SegmentedControl
           className="mb-4"
-          size="sm"
           aria-label="Version"
-          pillClassName="bg-ink"
           value={audience}
           onChange={setAudience}
           options={versions.map((a) => ({ value: a.value, label: `${a.label} version` }))}

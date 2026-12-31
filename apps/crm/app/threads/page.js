@@ -17,7 +17,7 @@ import {
   Pin,
   Hash,
 } from 'lucide-react';
-import { Card, EmptyState, Badge, Avatar, ChatMessageText, MentionComposer, ListSkeleton, Spinner } from '@webfudge/ui';
+import { Card, EmptyState, Badge, Avatar, ChatMessageText, MentionComposer, ListSkeleton, Spinner, SegmentedControl } from '@webfudge/ui';
 import { fetchChatMentionUsers } from '../../lib/chatMentionUsers';
 import CRMPageHeader from '../../components/CRMPageHeader';
 import {
@@ -596,11 +596,11 @@ export default function ThreadsPage() {
     : null;
 
   const typeFilterOptions = [
-    { value: 'all', label: 'All', icon: MessageSquare },
-    { value: 'lead_company', label: 'Leads', icon: Building2 },
-    { value: 'deal', label: 'Deals', icon: Briefcase },
-    { value: 'contact', label: 'Contacts', icon: User },
-    { value: 'client_account', label: 'Clients', icon: Users },
+    { value: 'all', label: 'All' },
+    { value: 'lead_company', label: 'Leads' },
+    { value: 'deal', label: 'Deals' },
+    { value: 'contact', label: 'Contacts' },
+    { value: 'client_account', label: 'Clients' },
   ];
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -661,22 +661,13 @@ export default function ThreadsPage() {
             </div>
 
             {/* Type filter pills */}
-            <div className="mt-2.5 flex gap-1 flex-wrap">
-              {typeFilterOptions.map(({ value, label, icon: Ic }) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setFilterType(value)}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${filterType === value
-                    ? 'bg-accent text-white shadow-sm'
-                    : 'bg-canvas text-ink-2 hover:bg-canvas-2'
-                    }`}
-                >
-                  <Ic className="w-3 h-3" />
-                  {label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              aria-label="Thread type"
+              className="mt-2.5 [&>button]:px-2.5"
+              value={filterType}
+              onChange={setFilterType}
+              options={typeFilterOptions}
+            />
           </div>
 
           {/* Thread list */}

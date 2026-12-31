@@ -222,15 +222,12 @@ export default function InboxTab({ language, onLanguage, reloadKey, onCount }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="max-w-full overflow-x-auto">
               <SegmentedControl
-                size="sm"
                 aria-label="Where the task came from"
                 value={source}
                 onChange={(v) => {
                   setSource(v)
                   setSelected(new Set())
                 }}
-                pillClassName="bg-ink"
-                className="whitespace-nowrap"
                 options={[{ value: 'all', label: 'All', count: all.length }, ...SOURCES.map((s) => ({ ...s, count: count(s.value) }))]}
               />
             </div>

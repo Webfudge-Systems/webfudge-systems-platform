@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { SegmentedControl } from '@webfudge/ui'
 import Link from 'next/link'
 import { AlertTriangle, CalendarRange } from 'lucide-react'
 
@@ -187,19 +188,14 @@ export default function ProjectGantt({ tasks, canEditTask = () => false, onResch
           Drag a bar to move it; drag its right edge to change the due date. Dependent tasks move with it.
           {critical.size ? <span className="ml-1 font-medium text-rose-ink">Red = critical path.</span> : null}
         </p>
-        <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Zoom">
-          {Object.keys(ZOOMS).map((z) => (
-            <button
-              key={z}
-              type="button"
-              onClick={() => setZoom(z)}
-              aria-pressed={zoom === z}
-              className={`rounded-md px-3 py-1 capitalize ${zoom === z ? 'bg-accent text-white' : 'text-ink-2 hover:bg-canvas'}`}
-            >
-              {z}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          aria-label="Zoom"
+          pillClassName="bg-accent"
+          className="capitalize"
+          value={zoom}
+          onChange={setZoom}
+          options={Object.keys(ZOOMS).map((z) => ({ value: z, label: z }))}
+        />
       </div>
       {error ? (
         <p className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-3 py-2 text-sm text-rose-ink" role="alert">

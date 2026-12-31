@@ -141,11 +141,9 @@ export default function CapacityPage() {
           <WeekNav weekStart={weekStart} weeks={weeks} onChange={setWeekStart} />
           {manager ? (
             <SegmentedControl
-              size="sm"
               aria-label="Show people"
               value={show}
               onChange={setShow}
-              pillClassName="bg-ink"
               options={[
                 { value: 'all', label: 'Everyone', count: counts.all },
                 { value: 'over', label: 'Overbooked', count: counts.over },

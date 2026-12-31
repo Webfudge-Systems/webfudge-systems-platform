@@ -89,10 +89,7 @@ function CRMLeads() {
       columnVisibilityTitle="Show/Hide Columns"
       
       // View toggle
-      showViewToggle={true}
-      activeView={activeView}
-      onViewChange={setActiveView}
-      viewOptions={['list', 'board']}
+      afterTabs={viewSwitcher} // a <ViewToggleGroup> with <ViewToggleButton>s
       
       // Styling
       variant="glass"
@@ -144,10 +141,7 @@ function CRMLeads() {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `showViewToggle` | `boolean` | `false` | Show view toggle buttons |
-| `activeView` | `string` | `"list"` | Current active view |
-| `onViewChange` | `(view: string) => void` | - | View change handler |
-| `viewOptions` | `Array<string>` | `["list", "board"]` | Available view options |
+| `afterTabs` | `ReactNode` | `null` | Shown right after the tabs. Put a `ViewToggleGroup` here to switch views |
 
 ### Styling Props
 
@@ -205,9 +199,7 @@ const LeadsPage = () => {
         onSearchChange={setSearch}
         showAdd
         onAddClick={() => router.push('/leads/new')}
-        showViewToggle
-        activeView={view}
-        onViewChange={setView}
+        afterTabs={viewSwitcher} // a <ViewToggleGroup> with <ViewToggleButton>s
         showExport
         onExportClick={handleExport}
         variant="glass"

@@ -9,10 +9,12 @@ import {
   ChevronRight,
   ClipboardList,
   ExternalLink,
+  LayoutList,
   MessageSquare,
   Pencil,
   Plus,
   ShieldCheck,
+  Table2,
   Trash2,
   X,
 } from 'lucide-react'
@@ -28,6 +30,8 @@ import {
   TableCellTitleSubtitle,
   TableResultsCount,
   TabsWithActions,
+  ViewToggleGroup,
+  ViewToggleButton,
   formatTableDate,
   ownerDisplayFromUser,
   useTableColumnPreferences,
@@ -1020,12 +1024,16 @@ export default function AuditLogsPage() {
 
       <div className="relative" ref={toolbarRef}>
         <TabsWithActions
-          tabs={[
-            { key: 'table', label: 'Table' },
-            { key: 'timeline', label: 'Timeline' },
-          ]}
-          activeTab={viewMode}
-          onTabChange={setViewMode}
+          afterTabs={
+            <ViewToggleGroup aria-label="Audit log layout">
+              <ViewToggleButton active={viewMode === 'table'} title="Table view" onClick={() => setViewMode('table')}>
+                <Table2 className="h-[18px] w-[18px]" strokeWidth={2} />
+              </ViewToggleButton>
+              <ViewToggleButton active={viewMode === 'timeline'} title="Timeline view" onClick={() => setViewMode('timeline')}>
+                <LayoutList className="h-[18px] w-[18px]" strokeWidth={2} />
+              </ViewToggleButton>
+            </ViewToggleGroup>
+          }
           showRefresh
           onRefreshClick={fetchLogs}
           refreshing={loading}

@@ -328,23 +328,25 @@ export default function InboxPage() {
         }
       />
 
-      <SegmentedControl
+      <TabsWithActions
+        variant="pill"
+        pillTrack="hug"
         aria-label="Inbox views"
-        options={mainTabsWithBadges.map((t) => ({ value: t.id, label: t.label, count: t.badge }))}
-        value={mainTab}
-        onChange={(id) => {
+        tabs={mainTabsWithBadges.map((t) => ({ key: t.id, label: t.label, badge: t.badge }))}
+        activeTab={mainTab}
+        onTabChange={(id) => {
           setMainTab(id)
           setSelectedId(null)
         }}
       />
 
       {mainTab === 'notifications' ? (
-        <TabsWithActions
-          variant="modern"
-          className="max-w-2xl"
-          tabs={notifySubTabsWithBadges}
-          activeTab={notifySub}
-          onTabChange={setNotifySub}
+        <SegmentedControl
+          aria-label="Show notifications"
+          className="bg-white shadow-card"
+          options={notifySubTabsWithBadges.map((t) => ({ value: t.id ?? t.key, label: t.label, count: t.badge }))}
+          value={notifySub}
+          onChange={setNotifySub}
         />
       ) : null}
 

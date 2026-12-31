@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Star } from 'lucide-react';
-import { Button, Card, ListSkeleton } from '@webfudge/ui';
+import { Button, Card, ListSkeleton, SegmentedControl } from '@webfudge/ui';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import StagesEditor from '../../../components/settings/StagesEditor';
 import pipelineService from '../../../lib/api/pipelineService';
@@ -158,25 +158,20 @@ export default function PipelineSettingsPage() {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pipelines">
-              {pipelines.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={p.id === selectedId}
-                  onClick={() => selectPipeline(p)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                    p.id === selectedId
-                      ? 'border-accent bg-accent text-white'
-                      : 'border-line bg-white text-ink-2 hover:border-accent-soft'
-                  }`}
-                >
-                  {p.isDefault ? <Star className="h-3.5 w-3.5" aria-label="Default" /> : null}
-                  {p.name}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              aria-label="Pipelines"
+              value={selectedId}
+              onChange={(id) => selectPipeline(pipelines.find((p) => p.id === id))}
+              options={pipelines.map((p) => ({
+                value: p.id,
+                label: (
+                  <>
+                    {p.isDefault ? <Star className="h-3.5 w-3.5" aria-label="Default" /> : null}
+                    {p.name}
+                  </>
+                ),
+              }))}
+            />
 
             {selected && draft ? (
               <div className="space-y-4">

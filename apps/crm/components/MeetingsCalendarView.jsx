@@ -6,6 +6,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { Video, MapPin } from 'lucide-react'
+import { calendarToolbarCss } from '@webfudge/ui'
 import meetingService from '../lib/api/meetingService'
 
 const TYPE_EVENT_COLORS = {
@@ -173,56 +174,7 @@ export default function MeetingsCalendarView({
           --fc-page-bg-color: #ffffff;
           --fc-neutral-bg-color: #f9fafb;
         }
-        .meetings-calendar .fc-toolbar-title {
-          font-size: 1.125rem;
-          font-weight: 700;
-          color: #111827;
-          letter-spacing: -0.02em;
-        }
-        .meetings-calendar .fc-toolbar-chunk {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.5rem;
-        }
-        .meetings-calendar .fc-button-group {
-          display: inline-flex !important;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.5rem !important;
-        }
-        .meetings-calendar .fc-button-group > .fc-button {
-          margin-left: 0 !important;
-          margin-right: 0 !important;
-          float: none !important;
-        }
-        .meetings-calendar .fc-button {
-          background: white !important;
-          border: 1px solid #e5e7eb !important;
-          color: #374151 !important;
-          font-weight: 600 !important;
-          border-radius: 0.75rem !important;
-          padding: 0.4rem 0.85rem !important;
-          font-size: 0.8125rem !important;
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-          transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s !important;
-        }
-        .meetings-calendar .fc-button:hover {
-          background: #fff7ed !important;
-          border-color: #fdba74 !important;
-          color: #c2410c !important;
-          box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12) !important;
-        }
-        .meetings-calendar .fc-button-active,
-        .meetings-calendar .fc-button-primary:not(:disabled).fc-button-active {
-          background: #ea580c !important;
-          border-color: #ea580c !important;
-          color: white !important;
-          box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35) !important;
-        }
-        .meetings-calendar .fc-button:disabled {
-          opacity: 0.5 !important;
-        }
+        ${calendarToolbarCss('.meetings-calendar')}
         /* Event shell: let custom card show through */
         .meetings-calendar .fc-h-event,
         .meetings-calendar .fc-daygrid-block-event {
