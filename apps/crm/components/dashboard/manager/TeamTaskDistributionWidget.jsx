@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { BarChart3, Info, ChevronRight, Table2, ArrowUpRight } from 'lucide-react'
+import { Table2 } from 'lucide-react'
 import {
-  Card,
-  TabsWithActions,
+  DashboardInsightShell,
+  SegmentedControl,
   Table,
   Badge,
   EmptyState,
@@ -15,7 +15,6 @@ import {
   TableCellTaskStatus,
   ChartSkeleton,
 } from '@webfudge/ui'
-import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
 import { GradientStackedBarChart } from '@webfudge/ui'
 
 const TERMINAL = new Set(['COMPLETED', 'CANCELLED'])
@@ -71,8 +70,8 @@ function TaskDistributionChart({ data }) {
   return (
     <GradientStackedBarChart
       data={data}
-      height={300}
-      showSummary
+      height={240}
+      showSummary={false}
       emptyMessage="Assign tasks to see distribution."
     />
   )
@@ -157,33 +156,18 @@ function TaskDistributionTable({ rows }) {
   )
 }
 
-export default function TeamTaskDistributionWidget({ className = '' }) {
-  const [loading, setLoading] = useState(true)
-  const [data, setData] = useState({ tasks: [], nameById: new Map() })
+export default function TeamTaskDistributionWidget({ data, className = '' }) {
+  const loading = !data
+  const [activeTab, setActiveTab] = useState('graph')
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      setLoading(true)
-      const d = await fetchManagerDashboardData()
-      if (!cancelled) {
-        setData(d)
-        setLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const { taskDistribution, tableRows, taskCount } = useMemo(() => {
-    const nameById = data.nameById || new Map()
+  const { taskDistribution, tableRows } = useMemo(() => {
+    const nameById = data?.nameById || new Map()
     const label = (id) => nameById.get(String(id)) || `Member ${id}`
 
     const byMember = new Map()
     const rows = []
 
-    for (const task of data.tasks) {
+    for (const task of data?.tasks || []) {
       const id = assigneeId(task)
       const bucket = taskBucket(task)
       const assigneeUser = assigneeRecord(task)
@@ -218,66 +202,37 @@ export default function TeamTaskDistributionWidget({ className = '' }) {
     return {
       taskDistribution: [...byMember.values()].slice(0, 8),
       tableRows: rows.slice(0, TABLE_LIMIT),
-      taskCount: data.tasks.length,
     }
   }, [data])
 
-  const [activeTab, setActiveTab] = useState('graph')
-
-  const tabItems = [
-    { id: 'graph', label: 'Graph', badge: taskCount },
-    { id: 'table', label: 'Tasks table', badge: taskCount },
-  ]
-
   return (
-    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold text-ink">Team task distribution</h2>
-            <span title="Overdue, pending, and completed by assignee">
-              <Info className="h-4 w-4 text-ink-3" aria-hidden />
-            </span>
-          </div>
-          <p className="mt-0.5 text-sm text-ink-2">
-            Overdue, pending, and completed by assignee
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-          </span>
-          <Link
-            href="/clients/tasks"
-            className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink-2 shadow-sm transition-colors hover:border-accent-soft hover:text-accent"
-          >
-            View all
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-
-      <div className="mb-5">
-        <TabsWithActions
-          variant="pill"
-          pillTrack="hug"
-          tabs={tabItems}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
+    <DashboardInsightShell
+      title="Task distribution"
+      subtitle="Overdue, pending, and completed by assignee"
+      viewAllHref="/clients/tasks"
+      viewAllLabel="View all tasks"
+      className={className}
+    >
+      <div className="mb-4">
+        <SegmentedControl
+          options={[
+            { value: 'graph', label: 'Graph' },
+            { value: 'table', label: 'Tasks table' },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
         />
       </div>
 
-      {activeTab === 'graph' ? (
-        loading ? (
-          <ChartSkeleton className="h-72" />
-        ) : (
-          <TaskDistributionChart data={taskDistribution} />
-        )
-      ) : loading ? (
+      {loading ? (
         <ChartSkeleton className="h-72" />
+      ) : activeTab === 'graph' ? (
+        <TaskDistributionChart data={taskDistribution} />
       ) : (
-        <TaskDistributionTable rows={tableRows} />
+        <div className="max-h-[26rem] overflow-y-auto">
+          <TaskDistributionTable rows={tableRows} />
+        </div>
       )}
-    </Card>
+    </DashboardInsightShell>
   )
 }

@@ -145,57 +145,6 @@ export async function fetchSalesKpis() {
   }
 }
 
-export async function fetchManagerKpis() {
-  const empty = {
-    teamOpenTasks: 0,
-    teamOverdueTasks: 0,
-    meetingsToday: 0,
-    activeTeamMembers: 0,
-  };
-  try {
-    const dayStart = startOfLocalDay().toISOString();
-    const dayEnd = endOfLocalDay().toISOString();
-
-    const [team, tasks, meetingsRes] = await Promise.all([
-      fetchTeamPerformanceSummary(),
-      fetchAllPaged((page) =>
-        taskService.getAll({
-          'pagination[page]': page,
-          'pagination[pageSize]': LIST_PAGE_SIZE,
-          populate: ['assignee'],
-        })
-      ),
-      meetingService.getAll({
-        'pagination[pageSize]': 50,
-        filters: {
-          status: { $eq: 'scheduled' },
-          startTime: { $gte: dayStart, $lte: dayEnd },
-        },
-      }).catch(() => ({ data: [] })),
-    ]);
-
-    const openTasks = tasks.filter(isOpenTask);
-    const teamOverdueTasks = openTasks.filter(isOverdueTask).length;
-    const meetingsToday = Array.isArray(meetingsRes?.data) ? meetingsRes.data.length : 0;
-    const activeTeamMembers = team.members?.length ?? 0;
-    const openTotal = team.totals?.openTasks ?? openTasks.length;
-
-    return {
-      teamOpenTasks: team.totals?.openTasks ?? openTasks.length,
-      teamOverdueTasks,
-      meetingsToday,
-      activeTeamMembers,
-      series: {
-        openTrend: dailyCountSeries(openTasks, 'createdAt', 14),
-        overdueProgress: ratioPercent(teamOverdueTasks, openTotal),
-      },
-    };
-  } catch (e) {
-    console.error('dashboardDataService.fetchManagerKpis:', e);
-    return empty;
-  }
-}
-
 /** Raw lists for sales/manager chart widgets (client-side aggregation). */
 export async function fetchSalesDashboardData() {
   try {

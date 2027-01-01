@@ -1,84 +1,49 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { CheckSquare, AlertTriangle, Calendar, Users } from 'lucide-react'
-import { DashboardKpiRow } from '@webfudge/ui'
-import { fetchManagerKpis } from '../../../lib/api/dashboardDataService'
+import { useState, useEffect, useCallback } from 'react'
+import { fetchManagerDashboardData } from '../../../lib/api/dashboardDataService'
+import TeamPulseWidget from '../manager/TeamPulseWidget'
 import TeamPerformanceWidget from '../TeamPerformanceWidget'
 import TeamTaskDistributionWidget from '../manager/TeamTaskDistributionWidget'
-import LeadAssignmentDonutWidget from '../manager/LeadAssignmentDonutWidget'
+import LeadAssignmentWidget from '../manager/LeadAssignmentWidget'
 import TeamActivityFeedWidget from '../manager/TeamActivityFeedWidget'
 import UpcomingMeetingsWidget from '../UpcomingMeetingsWidget'
 import LeadsAssignedWidget from '../manager/LeadsAssignedWidget'
 import LeadSlaWidget from '../LeadSlaWidget'
 
-export default function ManagerDashboardView({ canViewLeads, canViewMeetings }) {
-  const [loading, setLoading] = useState(true)
-  const [kpis, setKpis] = useState({
-    teamOpenTasks: 0,
-    teamOverdueTasks: 0,
-    meetingsToday: 0,
-    activeTeamMembers: 0,
-  })
+const REFRESH_MS = 120000
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      setLoading(true)
-      const data = await fetchManagerKpis()
-      if (!cancelled) {
-        setKpis(data)
-        setLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
+export default function ManagerDashboardView({ canViewLeads, canViewMeetings }) {
+  const [data, setData] = useState(null)
+
+  const load = useCallback(async () => {
+    setData(await fetchManagerDashboardData())
   }, [])
 
-  const stats = [
-    {
-      title: 'Team Open Tasks',
-      value: loading ? '—' : String(kpis.teamOpenTasks),
-      trend: kpis.series?.openTrend,
-      icon: CheckSquare,
-    },
-    {
-      title: 'Team Overdue Tasks',
-      value: loading ? '—' : String(kpis.teamOverdueTasks),
-      changeType: kpis.teamOverdueTasks > 0 ? 'decrease' : 'increase',
-      progress: kpis.series?.overdueProgress,
-      icon: AlertTriangle,
-    },
-    {
-      title: 'Meetings Today',
-      value: loading ? '—' : String(kpis.meetingsToday),
-      icon: Calendar,
-    },
-    {
-      title: 'Active Team Members',
-      value: loading ? '—' : String(kpis.activeTeamMembers),
-      icon: Users,
-    },
-  ]
+  // One fetch feeds every team card; later refreshes swap the numbers in without a loading state.
+  useEffect(() => {
+    load()
+    const interval = setInterval(load, REFRESH_MS)
+    return () => clearInterval(interval)
+  }, [load])
 
   return (
     <div className="space-y-6">
-      <DashboardKpiRow stats={stats} />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <TeamPulseWidget data={data} className="xl:col-span-4" />
+        <TeamPerformanceWidget data={data} className="xl:col-span-8" />
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-        {/* Left: team workload + activity */}
-        <div className="space-y-6 xl:col-span-8">
-          <TeamPerformanceWidget />
-          <TeamTaskDistributionWidget />
-          <TeamActivityFeedWidget />
-        </div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <TeamTaskDistributionWidget data={data} className={canViewLeads ? 'xl:col-span-7' : 'xl:col-span-12'} />
+        {canViewLeads ? <LeadAssignmentWidget data={data} className="xl:col-span-5" /> : null}
+      </div>
 
-        {/* Right: latest leads, assignment chart, meetings */}
-        <div className="space-y-6 xl:col-span-4">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <TeamActivityFeedWidget />
+        {canViewLeads ? <LeadsAssignedWidget /> : null}
+        <div className="space-y-6">
           {canViewLeads ? <LeadSlaWidget /> : null}
-          {canViewLeads ? <LeadsAssignedWidget /> : null}
-          {canViewLeads ? <LeadAssignmentDonutWidget /> : null}
           {canViewMeetings ? <UpcomingMeetingsWidget /> : null}
         </div>
       </div>
