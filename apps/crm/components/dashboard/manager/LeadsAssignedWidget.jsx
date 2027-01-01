@@ -1,27 +1,23 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import Link from 'next/link'
-import { Building2, ArrowUpRight } from 'lucide-react'
+import { Building2 } from 'lucide-react'
 import {
-  Card,
+  DashboardInsightShell,
+  PersonRow,
   Select,
-  Avatar,
   EmptyState,
-  TableCellCreated,
   ListSkeleton,
+  TableCellLeadStatusSelect,
+  formatRelativeTime,
 } from '@webfudge/ui'
 import strapiClient from '../../../lib/strapiClient'
 import leadCompanyService from '../../../lib/api/leadCompanyService'
 import { canEditCRMRecord } from '../../../lib/rbac'
-import { TableCellLeadStatusSelect } from '@webfudge/ui'
 import { leadCompanyLabel, leadInitials } from '../leadsMeetingsShared'
 
 const PAGE_SIZE = 100
 const TABLE_LIMIT = 10
-
-const COMPACT_HEADER = '!px-3 !py-2.5'
-const COMPACT_CELL = '!px-3 !py-2.5'
 
 function assigneeId(record) {
   const assigned = record?.assignedTo
@@ -60,7 +56,7 @@ async function fetchAllLeads() {
   return all
 }
 
-function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
+function LeadsAssignedList({ rows, onStatusChange, savingByLeadId }) {
   if (!rows.length) {
     return (
       <EmptyState
@@ -73,75 +69,27 @@ function LeadsAssignedTable({ rows, hasMore, onStatusChange, savingByLeadId }) {
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-line bg-white">
-      <table className="w-full table-fixed border-collapse text-sm">
-        <colgroup>
-          <col style={{ width: '44%' }} />
-          <col style={{ width: '30%' }} />
-          <col style={{ width: '26%' }} />
-        </colgroup>
-        <thead className="border-b border-line bg-canvas">
-          <tr>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
-              Company
-            </th>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
-              Status
-            </th>
-            <th className={`text-left text-xs font-bold uppercase tracking-wide text-ink-2 ${COMPACT_HEADER}`}>
-              Updated
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line bg-white">
-          {rows.map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-sky-soft/50">
-              <td className={COMPACT_CELL}>
-                <Link
-                  href={row.href}
-                  className="group flex min-w-0 items-center gap-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Avatar
-                    size="sm"
-                    fallback={row.initials}
-                    className="shrink-0 bg-accent-soft text-accent"
-                  />
-                  <span className="truncate text-sm font-semibold text-ink group-hover:text-accent">
-                    {row.company}
-                  </span>
-                </Link>
-              </td>
-              <td className={COMPACT_CELL}>
-                <TableCellLeadStatusSelect
-                  company={row.lead}
-                  onStatusChange={onStatusChange}
-                  saving={Boolean(
-                    savingByLeadId[String(row.lead?.id ?? row.lead?.documentId ?? '')]
-                  )}
-                  canEdit={canEditCRMRecord('leads', row.lead)}
-                  containerClassName="w-full min-w-0 max-w-full"
-                />
-              </td>
-              <td className={COMPACT_CELL}>
-                <TableCellCreated dateString={row.updatedAt} dateMode="calendar" className="text-xs" />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {hasMore ? (
-        <p className="border-t border-line bg-canvas/80 px-4 py-2 text-center text-xs text-ink-2">
-          Showing latest {TABLE_LIMIT} leads.{' '}
-          <Link
-            href="/sales/lead-companies"
-            className="font-semibold text-accent hover:text-accent"
-          >
-            View all leads
-          </Link>
-        </p>
-      ) : null}
-    </div>
+    <ul className="fudge-rows max-h-[22rem] divide-y divide-line overflow-y-auto">
+      {rows.map((row, i) => (
+        <li key={row.id} style={{ '--i': i }}>
+          <PersonRow
+            initials={row.initials}
+            name={row.company}
+            subtitle={`Updated ${formatRelativeTime(row.updatedAt)}`}
+            href={row.href}
+            trailing={
+              <TableCellLeadStatusSelect
+                company={row.lead}
+                onStatusChange={onStatusChange}
+                saving={Boolean(savingByLeadId[String(row.lead?.id ?? row.lead?.documentId ?? '')])}
+                canEdit={canEditCRMRecord('leads', row.lead)}
+                containerClassName="w-32"
+              />
+            }
+          />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -258,37 +206,15 @@ export default function LeadsAssignedWidget({ className = '' }) {
     return { memberLeadCount: memberLeads.length, filteredRows: rows }
   }, [leads, selectedUserId])
 
-  const selectedUser = users.find((u) => String(u.id) === selectedUserId)
-  const selectedLabel = selectedUser ? displayName(selectedUser) : 'team member'
-
   return (
-    <Card className={`flex flex-col p-6 shadow-card ${className}`}>
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold text-ink">Leads assigned</h2>
-          <p className="mt-0.5 text-sm text-ink-2">Lead companies by team member</p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-          </span>
-          <Link
-            href="/sales/lead-companies"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:text-accent"
-          >
-            See all
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-      </div>
-
-      <div className="mb-4">
-        <label
-          htmlFor="leads-assigned-user"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-2"
-        >
-          Team member
-        </label>
+    <DashboardInsightShell
+      title="Leads assigned"
+      subtitle="Latest lead companies by team member"
+      viewAllHref="/sales/lead-companies"
+      viewAllLabel="View all leads"
+      className={className}
+    >
+      <div className="mb-2 flex items-center gap-3">
         <Select
           id="leads-assigned-user"
           value={selectedUserId}
@@ -297,40 +223,28 @@ export default function LeadsAssignedWidget({ className = '' }) {
           placeholder="Select team member"
           allowEmpty={false}
           disabled={loading || !userOptions.length}
-          containerClassName="w-full"
+          containerClassName="min-w-0 flex-1"
           searchable={userOptions.length > 7}
         />
+        {!loading && userOptions.length ? (
+          <span className="shrink-0 rounded-pill bg-canvas px-2.5 py-1 text-xs font-semibold tabular-nums text-ink">
+            {memberLeadCount} lead{memberLeadCount === 1 ? '' : 's'}
+          </span>
+        ) : null}
       </div>
 
-      <div className="min-h-[12rem]">
-        {loading ? (
-          <ListSkeleton rows={4} label="Loading leads" />
-        ) : !userOptions.length ? (
-          <EmptyState
-            icon={Building2}
-            title="No team members"
-            description="Add organization users to filter leads by assignee."
-            className="py-8"
-          />
-        ) : (
-          <>
-            <p className="mb-3 text-xs text-ink-2">
-              <span className="font-semibold text-ink-2">{memberLeadCount}</span>
-              {memberLeadCount === 1 ? ' lead' : ' leads'} for{' '}
-              <span className="font-semibold text-ink-2">{selectedLabel}</span>
-              {memberLeadCount > TABLE_LIMIT ? (
-                <span className="text-ink-3"> · showing latest {TABLE_LIMIT}</span>
-              ) : null}
-            </p>
-            <LeadsAssignedTable
-              rows={filteredRows}
-              hasMore={memberLeadCount > TABLE_LIMIT}
-              onStatusChange={handleStatusChange}
-              savingByLeadId={savingByLeadId}
-            />
-          </>
-        )}
-      </div>
-    </Card>
+      {loading ? (
+        <ListSkeleton rows={4} label="Loading leads" />
+      ) : !userOptions.length ? (
+        <EmptyState
+          icon={Building2}
+          title="No team members"
+          description="Add organization users to filter leads by assignee."
+          className="py-8"
+        />
+      ) : (
+        <LeadsAssignedList rows={filteredRows} onStatusChange={handleStatusChange} savingByLeadId={savingByLeadId} />
+      )}
+    </DashboardInsightShell>
   )
 }
