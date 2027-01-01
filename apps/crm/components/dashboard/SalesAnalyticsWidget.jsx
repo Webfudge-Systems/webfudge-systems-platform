@@ -1,11 +1,10 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { Card, KPICard, HatchedBarChart, PinnedLineChart, ChartSkeleton } from '@webfudge/ui'
+import { Card, KPICard, HatchedBarChart, PinnedLineChart, RingStat, ChartSkeleton } from '@webfudge/ui'
 import { formatCurrency } from '@webfudge/utils'
 import dealService from '../../lib/api/dealService'
 import { DEAL_STAGE_OPTIONS } from '../../lib/dealFormOptions'
-import { ArrowUpRight } from 'lucide-react'
 
 const MONTHS_BACK = 6
 
@@ -171,12 +170,10 @@ export default function SalesAnalyticsWidget({ className = '' }) {
           changeLabel="vs last month"
           trend={hasRevenueTrend ? computed.revenueTrend.map((r) => r.revenue) : undefined}
         />
-        <KPICard
-          className="!bg-canvas !shadow-none"
-          title="Conversion"
-          value={`${computed.conversionRate.toFixed(1)}%`}
-          subtitle={`${computed.winRate.toFixed(1)}% win rate`}
-          progress={computed.conversionRate / 100}
+        <RingStat
+          value={computed.conversionRate}
+          label="Conversion"
+          caption={`${computed.winRate.toFixed(1)}% win rate`}
         />
         <KPICard
           className="!bg-canvas !shadow-none"
@@ -193,9 +190,6 @@ export default function SalesAnalyticsWidget({ className = '' }) {
               <h3 className="text-base font-semibold text-ink">Revenue Trend</h3>
               <p className="mt-0.5 text-xs text-ink-3">Won deal value by calendar month</p>
             </div>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </span>
           </div>
           {hasRevenueTrend ? (
             <PinnedLineChart
@@ -215,9 +209,6 @@ export default function SalesAnalyticsWidget({ className = '' }) {
               <h3 className="text-base font-semibold text-ink">Deals by Stage</h3>
               <p className="mt-0.5 text-xs text-ink-3">Current pipeline distribution</p>
             </div>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-white text-ink" aria-hidden>
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </span>
           </div>
           {hasStageData ? (
             <HatchedBarChart

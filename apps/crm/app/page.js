@@ -94,7 +94,7 @@ export default function DashboardPage() {
           <DealCallListWidget />
         </PlanGate>
       )}
-      {!aiOn && IS_SAAS_PLATFORM && canReadCRM('deals') && activeView !== DASHBOARD_VIEW_IDS.PERSONAL && (
+      {!aiOn && IS_SAAS_PLATFORM && canReadCRM('deals') && activeView === DASHBOARD_VIEW_IDS.SALES && (
         <div className="grid gap-4 xl:grid-cols-2">
           <PlanGate feature="crm.deal_health" compact>
             <DealCallListWidget />
@@ -112,6 +112,15 @@ export default function DashboardPage() {
       {!aiOn && activeView === DASHBOARD_VIEW_IDS.MANAGER && (
         <ManagerDashboardView canViewLeads={canViewLeads} canViewMeetings={canViewMeetings} />
       )}
+      {!aiOn && IS_SAAS_PLATFORM && canReadCRM('deals') && activeView === DASHBOARD_VIEW_IDS.MANAGER && (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <PlanGate feature="crm.deal_health" compact>
+            <DealCallListWidget />
+          </PlanGate>
+          <RevenueForecastWidget />
+        </div>
+      )}
+
     </div>
   );
 }
