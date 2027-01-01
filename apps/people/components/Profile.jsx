@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Avatar, Badge, Button, Card, KPICard, Modal, TabsWithActions } from '@webfudge/ui'
-import { getAppUrl } from '@webfudge/utils'
+import { getAppUrl, ratioPercent } from '@webfudge/utils'
 import { FileText, Trash2 } from 'lucide-react'
 import EmployeeForm from './EmployeeForm'
 import SalaryCard from './SalaryCard'
@@ -132,7 +132,7 @@ function Activity({ e }) {
             <KPICard title="Open tasks" value={work.openTasks} subtitle={work.overdue ? `${work.overdue} overdue` : 'None overdue'} />
             <KPICard title="Finished" value={work.completed30} subtitle="Last 30 days" />
             <KPICard title="Hours logged" value={work.hours30} subtitle="Last 30 days" />
-            <KPICard title="Billable hours" value={work.billable30} progress={work.hours30 ? work.billable30 / work.hours30 : 0} />
+            <KPICard title="Billable hours" value={work.billable30} progress={ratioPercent(work.billable30, work.hours30) ?? 0} />
           </KpiRow>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title="Where the time went"><Rows items={work.projects} empty="No hours logged in the last 30 days.">{(p) => <><span className="truncate text-sm text-ink">{p.name}</span><span className="text-sm tabular-nums text-ink">{Math.round(p.hours * 10) / 10}h</span></>}</Rows></Card>

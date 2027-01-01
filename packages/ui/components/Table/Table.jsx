@@ -267,7 +267,11 @@ export function Table({
                       role="separator"
                       aria-orientation="vertical"
                       aria-label={`Resize ${title || 'column'}`}
-                      className="absolute right-0 top-0 z-10 h-full w-2 translate-x-1/2 cursor-col-resize touch-none before:absolute before:inset-y-1 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-ink-3/40 hover:before:bg-accent active:before:bg-accent"
+                      // The last one stays inside the table, or the table would get a scrollbar for 4 empty pixels.
+                      className={clsx(
+                        'absolute right-0 top-0 z-10 h-full w-2 cursor-col-resize touch-none before:absolute before:inset-y-3 before:left-1/2 before:w-px before:-translate-x-1/2 before:rounded-full before:bg-line hover:before:w-0.5 hover:before:bg-accent active:before:bg-accent',
+                        index < columns.length - 1 && 'translate-x-1/2'
+                      )}
                       onMouseDown={(event) =>
                         startResize(event, column, index, event.currentTarget.parentElement)
                       }

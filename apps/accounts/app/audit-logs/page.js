@@ -1,1324 +1,179 @@
 'use client'
 
-import { ratioPercent, segmentsFromCounts } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
-import {
-  Activity,
-  AlertTriangle,
-  ChevronRight,
-  ClipboardList,
-  ExternalLink,
-  LayoutList,
-  MessageSquare,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Table2,
-  Trash2,
-  X,
-} from 'lucide-react'
-import {
-  ActivitiesTimeline,
-  Avatar,
-  Input,
-  KPICard,
-  Modal,
-  Pagination,
-  Table,
-  TableCellText,
-  TableCellTitleSubtitle,
-  TableResultsCount,
-  TabsWithActions,
-  ViewToggleGroup,
-  ViewToggleButton,
-  formatTableDate,
-  ownerDisplayFromUser,
-  useTableColumnPreferences,
-  TableColumnPicker,
-  TableEmptyBelow,
-  Select,
-  TableSkeleton,
-} from '@webfudge/ui'
-import AccountsPageHeader from '../../components/AccountsPageHeader'
+import { ClipboardList, Download } from 'lucide-react'
+import { ActivitiesTimeline, Button, EmptyState, FilterModal, Input, ListTable, Modal, NameCell, Select, TextCell, downloadTableCsv } from '@webfudge/ui'
+import { Notice, Page, listOf, signedOut } from '../../components/shared'
+import { ACTIVITY_APPS, activityApp, activitySubject, activityVerb, personName } from '../../lib/activity'
 import { auditService } from '../../lib/api'
 
-const PAGE_SIZE = 12
+const PAGE = 100 // the most the server gives at once
+const PAGES = 5
+const NO_FILTERS = { person: '', action: '', subject: '', from: '', to: '' }
+/** Records whose own history can be asked for, and the name the server knows them by. */
+const HISTORY = { contact: 'contactId', lead_company: 'leadCompanyId', deal: 'dealId', client_account: 'clientAccountId', meeting: 'meetingId', task: 'taskId', project: 'projectId' }
 
-function isUnauthorizedError(error) {
-  const message = String(error?.message || '').toLowerCase()
-  return (
-    message.includes('http 401') ||
-    message.includes('unauthorized') ||
-    message.includes('missing or invalid credentials') ||
-    message.includes('token expired')
-  )
-}
+const when = (date) => new Date(date).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+const dayOf = (date) => new Date(date).toLocaleDateString('en-CA')
+const shown = (value) => (value == null || value === '' ? 'Empty' : typeof value === 'object' ? value.name || value.label || 'Changed' : String(value))
 
-function formatDate(value) {
-  if (!value) return '—'
-  try {
-    return new Date(value).toLocaleString()
-  } catch (_) {
-    return String(value)
-  }
-}
-
-function getModuleFromRow(row = {}) {
-  if (row?.module || row?.app || row?.source || row?.area) {
-    return String(row?.module || row?.app || row?.source || row?.area).toLowerCase()
-  }
-  const subjectType = String(row?.subjectType || '').toLowerCase()
-  if (['task', 'project'].includes(subjectType)) return 'pm'
-  if (['contact', 'lead_company', 'deal', 'client_account', 'meeting'].includes(subjectType)) return 'crm'
-  if (
-    ['organization_user', 'invitation', 'organization_role', 'team', 'department', 'app_access'].includes(
-      subjectType
-    )
-  ) {
-    return 'accounts'
-  }
-  const metaModule = row?.meta?.module || row?.metadata?.module
-  if (metaModule) return String(metaModule).toLowerCase()
-  return 'accounts'
-}
-
-function getSeverityFromRow(row = {}) {
-  const base = String(row?.severity || '').toLowerCase()
-  if (['critical', 'high', 'medium', 'low'].includes(base)) return base
-  const action = String(row?.action || row?.event || '').toLowerCase()
-  if (action.includes('delete') || action.includes('disable') || action.includes('revoke')) return 'high'
-  if (action.includes('update') || action.includes('edit') || action.includes('reset')) return 'medium'
-  return 'low'
-}
-
-function parseRowMeta(meta) {
-  if (meta == null) return {}
-  if (typeof meta === 'string') {
-    try {
-      const p = JSON.parse(meta)
-      return typeof p === 'object' && p !== null ? p : {}
-    } catch {
-      return {}
-    }
-  }
-  return typeof meta === 'object' ? meta : {}
-}
-
-function buildEntityTimelineParams(entityType, subjectId) {
-  const id = subjectId != null ? Number(subjectId) : NaN
-  if (subjectId == null || subjectId === '' || Number.isNaN(id)) return null
-  const st = String(entityType || '').toLowerCase()
-  const limit = 80
-  if (st === 'contact') return { contactId: id, limit }
-  if (st === 'lead_company') return { leadCompanyId: id, limit }
-  if (st === 'deal') return { dealId: id, limit }
-  if (st === 'client_account') return { clientAccountId: id, limit }
-  if (st === 'meeting') return { meetingId: id, limit }
-  if (st === 'task') return { taskId: id, limit }
-  if (st === 'project') return { projectId: id, limit }
-  return null
-}
-
-/** Optional: set NEXT_PUBLIC_CRM_ORIGIN (e.g. http://localhost:3007) for "Open in CRM" in entity drawer. */
-function entityRecordExternalHref(entityType, subjectId) {
-  const origin = typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_CRM_ORIGIN : ''
-  if (!origin || subjectId == null || subjectId === '') return null
-  const id = subjectId
-  const st = String(entityType || '').toLowerCase()
-  const base = String(origin).replace(/\/$/, '')
-  if (st === 'contact') return `${base}/sales/contacts/${id}`
-  if (st === 'lead_company') return `${base}/sales/lead-companies/${id}`
-  if (st === 'deal') return `${base}/sales/deals/${id}`
-  if (st === 'client_account') return `${base}/clients/accounts/${id}`
-  if (st === 'meeting') return `${base}/meetings/${id}`
-  if (st === 'task') return `${base}/clients/tasks`
-  if (st === 'project') return `${base}/clients/projects`
-  return null
-}
-
-function subjectTypeLabel(entityType) {
-  const st = String(entityType || '').toLowerCase()
-  const map = {
-    lead_company: 'Lead company',
-    client_account: 'Client account',
-    contact: 'Contact',
-    deal: 'Deal',
-    task: 'Task',
-    project: 'Project',
-    meeting: 'Meeting',
-    organization_user: 'Organization member',
-    invitation: 'Invitation',
-    organization_role: 'Role',
-    record: 'Record',
-  }
-  if (map[st]) return map[st]
-  if (!st) return 'Record'
-  return st.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
-
-function actionVerb(action) {
-  const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'Created'
-  if (a === 'delete') return 'Deleted'
-  if (a === 'comment') return 'Comment on'
-  if (a === 'update') return 'Updated'
-  return a ? a.charAt(0).toUpperCase() + a.slice(1) : 'Activity'
-}
-
-function actionIconFor(action) {
-  const a = String(action || '').toLowerCase()
-  if (a === 'comment') return MessageSquare
-  if (a === 'create') return Plus
-  if (a === 'delete') return Trash2
-  if (a === 'update') return Pencil
-  return Activity
-}
-
-/** Matches ActivitiesTimeline badge styling (CREATE / UPDATE / DELETE / COMMENT). */
-function actionBadgeClasses(action) {
-  const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'bg-sage text-sage-ink ring-sage/80'
-  if (a === 'delete') return 'bg-rose-soft text-rose-ink ring-rose-soft/80'
-  if (a === 'comment') return 'bg-sky-soft text-sky-ink ring-sky-soft/80'
-  return 'bg-canvas text-ink ring-line/90'
-}
-
-function actionIconBoxClasses(action) {
-  const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'bg-sage text-sage-ink ring-sage/80'
-  if (a === 'delete') return 'bg-rose-soft text-rose-ink ring-rose-soft/80'
-  if (a === 'comment') return 'bg-sky-soft text-sky-ink ring-sky-soft/80'
-  return 'bg-canvas text-ink-2 ring-line/90'
-}
-
-function formatAuditTimeStack(dateString) {
-  if (!dateString) return { time: '—', date: '—' }
-  const d = new Date(dateString)
-  if (Number.isNaN(d.getTime())) return { time: '—', date: '—' }
+function toRow(entry) {
+  const a = entry.attributes ? { id: entry.id, ...entry.attributes } : entry
+  let meta = a.meta || {}
+  if (typeof meta === 'string') { try { meta = JSON.parse(meta) || {} } catch { meta = {} } }
+  const action = String(a.action || 'update').toLowerCase()
+  const subject = String(a.subjectType || '').toLowerCase()
   return {
-    time: d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-    date: formatTableDate(dateString),
-  }
-}
-
-function getCategoryFromRow(row = {}) {
-  const typeRaw = String(row?.type || row?.category || row?.eventType || '').toLowerCase()
-  if (typeRaw) return typeRaw
-  const subjectType = String(row?.subjectType || '').toLowerCase()
-  if (['organization_user', 'invitation', 'organization_role', 'app_access'].includes(subjectType)) {
-    return 'access'
-  }
-  const action = String(row?.action || row?.event || '').toLowerCase()
-  if (action.includes('login') || action.includes('password') || action.includes('session') || action.includes('2fa')) {
-    return 'authentication'
-  }
-  if (action.includes('invite') || action.includes('role') || action.includes('permission') || action.includes('user')) {
-    return 'access'
-  }
-  if (action.includes('delete') || action.includes('create') || action.includes('update') || action.includes('restore')) {
-    return 'data-change'
-  }
-  return 'workspace'
-}
-
-function normalizeAuditRows(rows = []) {
-  return rows.map((entry, index) => {
-    const row = entry?.attributes ? { id: entry.id, ...entry.attributes } : entry || {}
-    const metadata = row?.metadata && typeof row.metadata === 'object' ? row.metadata : {}
-    const meta = parseRowMeta(row?.meta)
-    const changes = row?.changes && typeof row.changes === 'object' ? row.changes : {}
-    const fieldChanges = Array.isArray(meta?.changes) ? meta.changes : []
-    const beforeFromFieldChanges = fieldChanges.reduce((acc, item) => {
-      if (!item?.key) return acc
-      acc[item.key] = item.before
-      return acc
-    }, {})
-    const afterFromFieldChanges = fieldChanges.reduce((acc, item) => {
-      if (!item?.key) return acc
-      acc[item.key] = item.after
-      return acc
-    }, {})
-    const before = row?.before || row?.beforeState || changes.before || null
-    const after = row?.after || row?.afterState || changes.after || null
-    const actorUser = row?.actor && typeof row.actor === 'object' ? row.actor : null
-    const actorFallback =
-      row?.actorName ||
-      actorUser?.name ||
-      actorUser?.username ||
-      actorUser?.email ||
-      row?.createdBy?.username ||
-      row?.createdBy?.email ||
-      row?.user?.email ||
- 'System'
-
-    const sid = row?.subjectId
-    const subjectId =
-      sid != null && sid !== '' && !Number.isNaN(Number(sid)) ? Number(sid) : null
-
-    return {
-      id: row?.id || `audit-${index}`,
-      action: row?.action || row?.event || row?.title || 'Workspace update',
-      category: getCategoryFromRow(row),
-      actor: actorFallback,
-      actorUser,
-      subjectId,
-      module: getModuleFromRow(row),
-      entityType: String(row?.entityType || row?.subjectType || row?.entity || row?.resourceType || 'record').toLowerCase(),
-      entityName:
-        row?.targetName ||
-        row?.resource ||
-        row?.subject ||
-        row?.entityName ||
-        parseRowMeta(row?.meta)?.email ||
-        (row?.subjectId != null ? `${String(row?.subjectType || 'record')} #${row.subjectId}` : '—'),
-      severity: getSeverityFromRow(row),
-      description: row?.description || row?.message || row?.summary || '',
-      createdAt: row?.createdAt || row?.timestamp || row?.date || null,
-      ipAddress: row?.ipAddress || metadata?.ipAddress || metadata?.ip || '—',
-      device: row?.device || metadata?.device || metadata?.userAgent || '—',
-      relatedRecords: row?.relatedRecords || metadata?.relatedRecords || [],
-      before: before || (Object.keys(beforeFromFieldChanges).length ? beforeFromFieldChanges : null),
-      after: after || (Object.keys(afterFromFieldChanges).length ? afterFromFieldChanges : null),
-      raw: row,
-    }
-  })
-}
-
-function AuditTableCellTime({ dateString }) {
-  const { time, date } = formatAuditTimeStack(dateString)
-  if (time === '—') {
-    return (
-      <div className="min-w-[100px]">
-        <TableCellText value="—" />
-      </div>
-    )
-  }
-  return (
-    <div className="min-w-[108px]">
-      <div className="whitespace-nowrap text-sm font-semibold text-ink">{time}</div>
-      <div className="whitespace-nowrap text-sm text-ink-2">{date}</div>
-    </div>
-  )
-}
-
-function AuditTableCellActor({ log }) {
-  const u = log.actorUser
-  let primary = String(log.actor || 'System')
-  let secondary = ''
-  let avatarFallback = '?'
-
-  if (u && typeof u === 'object') {
-    const derived = ownerDisplayFromUser(u)
-    avatarFallback = derived.avatarFallback
-    const full = [u.firstName, u.lastName].filter(Boolean).join(' ').trim()
-    if (full) {
-      primary = full
-      secondary = u.email ? u.email : ''
-    } else if (u.name && String(u.name).trim()) {
-      primary = String(u.name).trim()
-      secondary = u.email || ''
-    } else if (u.email) {
-      primary = u.email
-      secondary = ''
-    } else {
-      primary = derived.label
-      secondary = u.email || ''
-    }
-  } else {
-    const s = String(log.actor || '')
-    if (s.includes('@')) {
-      const local = s.split('@')[0] || 'u'
-      avatarFallback = local.slice(0, 2).toUpperCase()
-      primary = s
-      secondary = ''
-    } else {
-      const parts = s.split(/\s+/).filter(Boolean)
-      avatarFallback =
-        parts.length >= 2
-          ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-          : (s.slice(0, 2).toUpperCase() || '?')
-      primary = s || 'System'
-      secondary = ''
-    }
-  }
-
-  return (
-    <div className="flex min-w-[200px] items-start gap-2">
-      <Avatar fallback={avatarFallback} alt={primary} size="sm" className="flex-shrink-0 bg-ink-3 text-white" />
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold text-ink" title={primary}>
-          {primary}
-        </div>
-        {secondary ? (
-          <div className="truncate text-sm text-ink-2" title={secondary}>
-            {secondary}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function AuditTableCellEntity({ log, onOpenEntity }) {
-  const params = buildEntityTimelineParams(log.entityType, log.subjectId)
-  const subtitle = subjectTypeLabel(log.entityType)
-  if (!params) {
-    return <TableCellTitleSubtitle title={log.entityName} subtitle={subtitle} />
-  }
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        onOpenEntity()
-      }}
-      className="group flex w-full min-w-[160px] max-w-[280px] items-start gap-2 rounded-lg text-left outline-none transition-colors hover:bg-accent-soft/70 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
-    >
-      <ChevronRight
-        className="mt-1 h-4 w-4 shrink-0 text-accent opacity-60 transition-opacity group-hover:opacity-100"
-        aria-hidden
-      />
-      <div className="min-w-0 flex-1 py-0.5">
-        <div className="truncate text-sm font-semibold text-accent group-hover:underline">{log.entityName}</div>
-        <div className="mt-0.5 truncate text-xs font-medium text-ink-2">
-          {subtitle}
-          {log.subjectId != null ? (
-            <span className="text-ink-3"> · #{log.subjectId}</span>
-          ) : null}
-        </div>
-        <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wide text-accent/90">
-          Full history
-        </span>
-      </div>
-    </button>
-  )
-}
-
-function AuditTableCellAction({ log }) {
-  const raw = log.raw || {}
-  const meta = parseRowMeta(raw.meta)
-  const changes = Array.isArray(meta?.changes) ? meta.changes : []
-  const Icon = actionIconFor(log.action)
-  const badgeRing = actionBadgeClasses(log.action)
-  const iconRing = actionIconBoxClasses(log.action)
-  const entity = subjectTypeLabel(log.entityType)
-  const title = `${actionVerb(log.action)} ${entity}`.trim()
-  const summaryFallback = (log.description || '').trim()
-
-  return (
-    <div className="flex min-w-[280px] max-w-[400px] items-start gap-3">
-      <div
-        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ${iconRing}`}
-        aria-hidden
-      >
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span
-            className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${badgeRing}`}
-          >
-            {String(log.action || 'update').toUpperCase()}
-          </span>
-          <span className="text-sm font-semibold leading-snug text-ink">{title}</span>
-        </div>
-
-        {changes.length > 0 ? (
-          <ul className="space-y-1.5" aria-label="Field changes">
-            {changes.slice(0, 2).map((c) => (
-              <li key={c.key || `${c.label}-${c.before}`} className="text-xs leading-snug text-ink-2">
-                <span className="font-medium text-ink">{c.label}:</span>{' '}
-                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-white px-1.5 py-0.5 text-ink-2 shadow-sm ring-1 ring-line/80">
-                  {c.before}
-                </span>
-                <span className="mx-1 font-medium text-ink-3">→</span>
-                <span className="inline-block max-w-[140px] truncate align-bottom rounded-md bg-sage px-1.5 py-0.5 font-medium text-sage-ink shadow-sm ring-1 ring-sage/70">
-                  {c.after}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : summaryFallback ? (
-          <p className="line-clamp-2 text-xs leading-snug text-ink-2">{summaryFallback}</p>
-        ) : null}
-
-        {changes.length > 2 ? (
-          <p className="text-[11px] font-medium text-ink-3">+{changes.length - 2} more fields</p>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function badgeClass(value, kind = 'category') {
-  const v = String(value || '').toLowerCase()
-  if (kind === 'severity') {
-    if (v === 'critical') return 'bg-rose-soft text-rose-ink border-rose-soft'
-    if (v === 'high') return 'bg-accent-soft text-accent border-accent-soft'
-    if (v === 'medium') return 'bg-sand-soft text-sand-ink border-sand-soft'
-    return 'bg-sage text-sage-ink border-sage'
-  }
-
-  if (v === 'authentication') return 'bg-sky-soft text-sky-ink border-sky-soft'
-  if (v === 'access') return 'bg-sky-soft text-sky-ink border-sky-soft'
-  if (v === 'data-change') return 'bg-accent-soft text-accent border-accent-soft'
-  return 'bg-canvas text-ink-2 border-line'
-}
-
-function isWithinDateRange(createdAt, dateRange) {
-  if (!createdAt || dateRange === 'all') return true
-  const ms = new Date(createdAt).getTime()
-  if (Number.isNaN(ms)) return true
-  const now = Date.now()
-  const oneDay = 24 * 60 * 60 * 1000
-  if (dateRange === 'today') return now - ms <= oneDay
-  if (dateRange === '7d') return now - ms <= 7 * oneDay
-  if (dateRange === '30d') return now - ms <= 30 * oneDay
-  return true
-}
-
-function safeJson(value) {
-  if (value == null) return '—'
-  try {
-    return JSON.stringify(value, null, 2)
-  } catch (_) {
-    return String(value)
-  }
-}
-
-function csvEscapeCell(value) {
-  const s = value == null ? '' : String(value)
-  return `"${s.replace(/"/g, '""')}"`
-}
-
-function FilterField({ label, children }) {
-  return (
-    <div className="space-y-1.5 min-w-0">
-      <label className="block text-xs font-medium text-ink-2">{label}</label>
-      {children}
-    </div>
-  )
-}
-
-const selectClassName =
- 'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30'
-
-const AUDIT_VIEW_STORAGE_KEY = 'accounts.auditLogs.viewMode'
-const AUDIT_VIEW_MODES = ['table', 'timeline']
-
-const COLUMN_VISIBILITY_STORAGE_KEY = 'accounts.auditLogs.tableColumnVisibility'
-const COLUMN_ORDER_STORAGE_KEY = 'accounts.auditLogs.tableColumnOrder'
-const COLUMN_WIDTHS_STORAGE_KEY = 'accounts.auditLogs.tableColumnWidths'
-
-const DEFAULT_COLUMN_WIDTHS = {
-  createdAt: 180,
-  actor: 200,
-  action: 160,
-  module: 110,
-  entityName: 220,
-  severity: 120,
-  category: 120,
-}
-
-const MIN_COLUMN_WIDTHS = {
-  createdAt: 140,
-  actor: 160,
-  entityName: 160,
-}
-
-const TOGGLEABLE_COLUMNS = [
-  { key: 'actor', label: 'User' },
-  { key: 'action', label: 'Action' },
-  { key: 'module', label: 'Module' },
-  { key: 'entityName', label: 'Entity' },
-  { key: 'severity', label: 'Severity' },
-  { key: 'category', label: 'Type' },
-]
-
-const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key)
-
-const DEFAULT_ON_COLUMN_KEYS = new Set(['actor', 'action', 'module', 'entityName'])
-
-const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
-  acc[key] = DEFAULT_ON_COLUMN_KEYS.has(key)
-  return acc
-}, {})
-
-function readStoredAuditView() {
-  if (typeof window === 'undefined') return 'table'
-  try {
-    const value = window.localStorage.getItem(AUDIT_VIEW_STORAGE_KEY)
-    if (AUDIT_VIEW_MODES.includes(value)) return value
-  } catch (_) {
-    // ignore storage read failures
-  }
-  return 'table'
-}
-
-function normalizeTimelineAction(action) {
-  const value = String(action || '').toLowerCase()
-  if (value.includes('create')) return 'create'
-  if (value.includes('delete') || value.includes('remove')) return 'delete'
-  if (value.includes('comment') || value.includes('note')) return 'comment'
-  if (value.includes('update') || value.includes('edit') || value.includes('change')) return 'update'
-  return 'update'
-}
-
-function toTimelineItem(log) {
-  if (!log) return null
-  const action = normalizeTimelineAction(log.action)
-  const subjectLabel = subjectTypeLabel(log.entityType)
-  const summaryBase = log.description || `${actionVerb(action)} ${subjectLabel.toLowerCase()} "${log.entityName}"`
-  return {
-    id: log.id,
+    id: a.id,
     action,
-    createdAt: log.createdAt,
-    summary: summaryBase,
-    actor: {
-      username: log.actorUser?.username || log.actor || null,
-      email: log.actorUser?.email || null,
-      id: log.actorUser?.id || null,
-    },
-    __rawLog: log,
+    subject,
+    subjectId: a.subjectId,
+    title: a.summary || `${activityVerb(action)} ${activitySubject(subject).toLowerCase()}`,
+    person: personName(a.actor) || 'Fudge OS',
+    app: activityApp(subject),
+    createdAt: a.createdAt,
+    changes: Array.isArray(meta.changes) ? meta.changes : [],
   }
 }
 
-export default function AuditLogsPage() {
-  const [logs, setLogs] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [eventTypeFilter, setEventTypeFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
-  const [selectedLog, setSelectedLog] = useState(null)
-  const [entityDrawer, setEntityDrawer] = useState(null)
-  const [entityTimelineItems, setEntityTimelineItems] = useState([])
-  const [entityTimelineLoading, setEntityTimelineLoading] = useState(false)
-  const [entityTimelineError, setEntityTimelineError] = useState('')
-  const [entityDrawerSelectedId, setEntityDrawerSelectedId] = useState(null)
-  const [moduleFilter, setModuleFilter] = useState('all')
-  const [actionFilter, setActionFilter] = useState('all')
-  const [severityFilter, setSeverityFilter] = useState('all')
-  const [entityFilter, setEntityFilter] = useState('all')
-  const [actorFilter, setActorFilter] = useState('all')
-  const [dateRange, setDateRange] = useState('30d')
-  const [viewMode, setViewMode] = useState(() => readStoredAuditView())
-
-  const {
-    columnVisibility,
-    columnOrder,
-    columnPickerOpen,
-    setColumnPickerOpen,
-    columnDropIndicator,
-    toolbarRef,
-    setColumnVisible,
-    handleColumnDragStart,
-    handleColumnDragEnd,
-    handleColumnRowDragOver,
-    handleColumnListDragLeave,
-    handleColumnDrop,
-    resetColumnTablePreferences,
-    tableResizeProps,
-  } = useTableColumnPreferences({
-    visibilityStorageKey: COLUMN_VISIBILITY_STORAGE_KEY,
-    orderStorageKey: COLUMN_ORDER_STORAGE_KEY,
-    widthsStorageKey: COLUMN_WIDTHS_STORAGE_KEY,
-    defaultVisibility: DEFAULT_COLUMN_VISIBILITY,
-    reorderableKeys: REORDERABLE_COLUMN_KEYS,
-    defaultWidths: DEFAULT_COLUMN_WIDTHS,
-    minWidths: MIN_COLUMN_WIDTHS,
-  })
-
+/** One thing that happened: who, what changed, and the rest of that record's history. */
+function ActivityModal({ row, onClose }) {
+  const key = HISTORY[row.subject]
+  const [history, setHistory] = useState(null)
+  const [error, setError] = useState('')
   useEffect(() => {
-    if (!columnPickerOpen) return
-    const onDocMouseDown = (e) => {
-      if (toolbarRef.current && !toolbarRef.current.contains(e.target)) {
-        setColumnPickerOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onDocMouseDown)
-    return () => document.removeEventListener('mousedown', onDocMouseDown)
-  }, [columnPickerOpen, setColumnPickerOpen, toolbarRef])
-
-  const fetchLogs = useCallback(async () => {
-    try {
-      setLoading(true)
-      setLoadError('')
-      const response = await auditService.list({
-        page: 1,
-        pageSize: 250,
-        sort: 'createdAt:desc',
-      })
-      const rows = normalizeAuditRows(response?.rows || [])
-      setLogs(rows)
-    } catch (error) {
-      if (isUnauthorizedError(error) && typeof window !== 'undefined') {
-        localStorage.removeItem('auth-token')
-        localStorage.removeItem('current-org-id')
-        localStorage.removeItem('auth-user')
-        window.location.href = '/login'
-        return
-      }
-      setLogs([])
-      setLoadError(error?.message || 'Failed to load activity feed')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchLogs()
-  }, [fetchLogs])
-
-  const openEntityDrawer = useCallback((log) => {
-    if (!buildEntityTimelineParams(log.entityType, log.subjectId)) return
-    setEntityDrawer({
-      entityType: log.entityType,
-      subjectId: log.subjectId,
-      entityName: log.entityName,
-    })
-    setEntityTimelineItems([])
-    setEntityDrawerSelectedId(null)
-    setEntityTimelineError('')
-  }, [])
-
-  const closeEntityDrawer = useCallback(() => {
-    setEntityDrawer(null)
-    setEntityTimelineItems([])
-    setEntityDrawerSelectedId(null)
-    setEntityTimelineError('')
-  }, [])
-
-  useEffect(() => {
-    if (!entityDrawer) return
-
-    const prevBodyOverflow = document.body.style.overflow
-    const mainEl = document.querySelector('main')
-    const prevMainOverflow = mainEl ? mainEl.style.overflow : ''
-
-    document.body.style.overflow = 'hidden'
-    if (mainEl) mainEl.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow
-      if (mainEl) mainEl.style.overflow = prevMainOverflow
-    }
-  }, [entityDrawer])
-
-  useEffect(() => {
-    if (!entityDrawer) return
-    const params = buildEntityTimelineParams(entityDrawer.entityType, entityDrawer.subjectId)
-    if (!params) return
-    let cancelled = false
-    ;(async () => {
-      setEntityTimelineLoading(true)
-      setEntityTimelineError('')
-      try {
-        const { data } = await auditService.entityTimeline(params)
-        if (cancelled) return
-        const list = Array.isArray(data) ? data : []
-        setEntityTimelineItems(list)
-        setEntityDrawerSelectedId(list[0]?.id ?? null)
-      } catch (e) {
-        if (!cancelled) setEntityTimelineError(e?.message || 'Failed to load entity history')
-      } finally {
-        if (!cancelled) setEntityTimelineLoading(false)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [entityDrawer])
-
-  const entityRelatedPageLogs = useMemo(() => {
-    if (!entityDrawer) return []
-    return logs
-      .filter(
-        (l) => l.entityType === entityDrawer.entityType && l.subjectId === entityDrawer.subjectId
-      )
-      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-  }, [logs, entityDrawer])
-
-  const entityDrawerSelectedRaw = useMemo(() => {
-    if (entityDrawerSelectedId == null) return null
-    return (
-      entityTimelineItems.find((r) => r.id != null && String(r.id) === String(entityDrawerSelectedId)) ||
-      null
-    )
-  }, [entityTimelineItems, entityDrawerSelectedId])
-
-  const entityDrawerSelectedNormalized = useMemo(() => {
-    if (!entityDrawerSelectedRaw) return null
-    const rows = normalizeAuditRows([entityDrawerSelectedRaw])
-    return rows[0] || null
-  }, [entityDrawerSelectedRaw])
-
-  const counts = useMemo(() => {
-    let auth = 0
-    let access = 0
-    let dataChange = 0
-    let highRisk = 0
-    logs.forEach((log) => {
-      if (log.category === 'authentication') auth += 1
-      else if (log.category === 'access') access += 1
-      else if (log.category === 'data-change') dataChange += 1
-      if (log.severity === 'critical' || log.severity === 'high') highRisk += 1
-    })
-    return {
-      total: logs.length,
-      auth,
-      access,
-      dataChange,
-      highRisk,
-    }
-  }, [logs])
-
-  const filterOptions = useMemo(() => {
-    const modules = new Set()
-    const actors = new Set()
-    const actions = new Set()
-    const entities = new Set()
-
-    logs.forEach((log) => {
-      if (log.module) modules.add(log.module)
-      if (log.actor) actors.add(log.actor)
-      if (log.action) actions.add(log.action)
-      if (log.entityType) entities.add(log.entityType)
-    })
-
-    return {
-      modules: Array.from(modules).sort(),
-      actors: Array.from(actors).sort(),
-      actions: Array.from(actions).sort(),
-      entities: Array.from(entities).sort(),
-    }
-  }, [logs])
-
-  const filteredLogs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return logs.filter((log) => {
-      const matchesEventType = eventTypeFilter === 'all' || log.category === eventTypeFilter
-      const matchesModule = moduleFilter === 'all' || log.module === moduleFilter
-      const matchesAction = actionFilter === 'all' || log.action === actionFilter
-      const matchesSeverity = severityFilter === 'all' || log.severity === severityFilter
-      const matchesEntity = entityFilter === 'all' || log.entityType === entityFilter
-      const matchesActor = actorFilter === 'all' || log.actor === actorFilter
-      const matchesDate = isWithinDateRange(log.createdAt, dateRange)
-      const matchesQuery =
-        q === '' ||
-        String(log.action).toLowerCase().includes(q) ||
-        String(log.actor).toLowerCase().includes(q) ||
-        String(log.entityName).toLowerCase().includes(q) ||
-        String(log.module).toLowerCase().includes(q) ||
-        String(log.description).toLowerCase().includes(q)
-      return (
-        matchesEventType &&
-        matchesModule &&
-        matchesAction &&
-        matchesSeverity &&
-        matchesEntity &&
-        matchesActor &&
-        matchesDate &&
-        matchesQuery
-      )
-    })
-  }, [logs, eventTypeFilter, moduleFilter, actionFilter, severityFilter, entityFilter, actorFilter, dateRange, searchQuery])
-
-  const handleExportAuditLogs = useCallback(() => {
-    const headers = [
- 'Time',
- 'User',
- 'Action',
- 'Module',
- 'Entity',
- 'Entity type',
- 'Severity',
- 'Event type',
- 'Summary',
- 'Subject ID',
-    ]
-    const rows = filteredLogs.map((log) => {
-      const ts = formatAuditTimeStack(log.createdAt)
-      const when =
-        log.createdAt && ts.time !== '—'
-          ? `${ts.time} · ${ts.date}`
-          : ''
-      const summary = String(log.description || '').replace(/\r?\n/g, ' ').trim()
-      return [
-        when,
-        log.actor,
-        log.action,
-        log.module,
-        log.entityName,
-        subjectTypeLabel(log.entityType),
-        log.severity,
-        log.category,
-        summary,
-        log.subjectId != null ? String(log.subjectId) : '',
-      ]
-    })
-    const csv = [headers.map(csvEscapeCell).join(',')]
-      .concat(rows.map((r) => r.map(csvEscapeCell).join(',')))
-      .join('\r\n')
-    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `audit-logs-export-${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }, [filteredLogs])
-
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE))
-  const paginatedLogs = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE
-    return filteredLogs.slice(start, start + PAGE_SIZE)
-  }, [filteredLogs, currentPage])
-  const paginatedTimelineItems = useMemo(
-    () => paginatedLogs.map(toTimelineItem).filter(Boolean),
-    [paginatedLogs]
-  )
-
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [searchQuery, eventTypeFilter, moduleFilter, actionFilter, severityFilter, entityFilter, actorFilter, dateRange])
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      window.localStorage.setItem(AUDIT_VIEW_STORAGE_KEY, viewMode)
-    } catch (_) {
-      // ignore storage write failures
-    }
-  }, [viewMode])
-
-  const columns = useMemo(
-    () => [
-      {
-        key: 'createdAt',
-        label: 'TIME',
-        render: (_, row) => <AuditTableCellTime dateString={row.createdAt} />,
-      },
-      {
-        key: 'actor',
-        label: 'USER',
-        render: (_, row) => <AuditTableCellActor log={row} />,
-      },
-      {
-        key: 'action',
-        label: 'ACTION',
-        render: (_, row) => <AuditTableCellAction log={row} />,
-      },
-      {
-        key: 'module',
-        label: 'MODULE',
-        render: (_, row) => (
-          <TableCellText value={String(row.module || '').toUpperCase()} emphasized nowrap className="uppercase tracking-wide" />
-        ),
-      },
-      {
-        key: 'entityName',
-        label: 'ENTITY',
-        render: (_, row) => (
-          <AuditTableCellEntity log={row} onOpenEntity={() => openEntityDrawer(row)} />
-        ),
-      },
-      {
-        key: 'severity',
-        label: 'SEVERITY',
-        render: (_, row) => (
-          <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold uppercase ${badgeClass(row.severity, 'severity')}`}>
-            {row.severity}
-          </span>
-        ),
-      },
-      {
-        key: 'category',
-        label: 'TYPE',
-        render: (_, row) => (
-          <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${badgeClass(row.category)}`}>
-            {row.category}
-          </span>
-        ),
-      },
-    ],
-    [openEntityDrawer]
-  )
-
-  const visibleColumns = useMemo(() => {
-    const byKey = Object.fromEntries(columns.map((c) => [c.key, c]))
-    const out = []
-    if (byKey.createdAt) out.push(byKey.createdAt)
-    for (const key of columnOrder) {
-      if (columnVisibility[key] && byKey[key]) out.push(byKey[key])
-    }
-    return out
-  }, [columns, columnVisibility, columnOrder])
+    if (!key || !row.subjectId) return undefined
+    let alive = true
+    auditService.entityTimeline({ [key]: row.subjectId, limit: 50 }).then(({ data }) => alive && setHistory(data)).catch((e) => alive && setError(e.message || 'The history could not be loaded.'))
+    return () => { alive = false }
+  }, [key, row.subjectId])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 min-h-full">
-      <AccountsPageHeader
-        title="Audit Logs"
-        subtitle="Organization-wide trail for CRM, PM, Accounts and all critical system activities."
-        breadcrumb={[{ label: 'Audit Logs', href: '/audit-logs' }]}
-        showActions
-        onExportClick={handleExportAuditLogs}
+    <Modal isOpen onClose={onClose} title={row.title} subtitle={`${row.person}, ${when(row.createdAt)}`} icon={ClipboardList} size="lg">
+      <div className="space-y-6">
+        {row.changes.length ? (
+          <section>
+            <h3 className="text-sm font-semibold text-ink">What changed</h3>
+            <ul className="mt-2 divide-y divide-line">
+              {row.changes.map((c, i) => (
+                <li key={c.key || i} className="grid gap-1 py-2.5 text-sm sm:grid-cols-[160px_1fr] sm:gap-4">
+                  <span className="text-ink-2">{c.label || activitySubject(c.key)}</span>
+                  <span className="min-w-0 break-words text-ink"><span className="text-ink-2">{shown(c.before)}</span> → <span className="font-medium">{shown(c.after)}</span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {key && row.subjectId ? (
+          <section>
+            <h3 className="mb-3 text-sm font-semibold text-ink">Everything on this {activitySubject(row.subject).toLowerCase()}</h3>
+            <ActivitiesTimeline items={history || []} loading={!history && !error} error={error} selectedItemId={row.id} collapseAfter={8} />
+          </section>
+        ) : row.changes.length ? null : <p className="text-sm text-ink-2">Nothing more was saved about this.</p>}
+      </div>
+    </Modal>
+  )
+}
+
+export default function ActivityLogPage() {
+  const [log, setLog] = useState(null)
+  const [error, setError] = useState(null)
+  const [search, setSearch] = useState('')
+  const [tab, setTab] = useState('all')
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [filtering, setFiltering] = useState(false)
+  const [open, setOpen] = useState(null)
+
+  const load = useCallback(async () => {
+    setError(null)
+    setLog(null)
+    try {
+      const first = await auditService.list({ page: 1, pageSize: PAGE })
+      const more = Math.min(PAGES, Math.ceil(first.total / PAGE)) - 1
+      const rest = await Promise.all(Array.from({ length: Math.max(0, more) }, (_, i) => auditService.list({ page: i + 2, pageSize: PAGE })))
+      // Something new while the pages load would show twice, so each record counts once.
+      const byId = new Map([first, ...rest].flatMap((r) => listOf(r.rows)).map((r) => [r.id, toRow(r)]))
+      setLog({ rows: [...byId.values()], total: first.total })
+    } catch (e) {
+      if (signedOut(e)) return
+      setLog({ rows: [], total: 0 })
+      setError(e)
+    }
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  const all = useMemo(() => log?.rows || [], [log])
+  const options = (key, label = (v) => v) => [...new Set(all.map((r) => r[key]).filter(Boolean))].map((value) => ({ value, label: label(value) })).sort((a, b) => a.label.localeCompare(b.label))
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return all.filter((r) => {
+      if (tab !== 'all' && r.app !== tab) return false
+      if (['person', 'action', 'subject'].some((k) => filters[k] && r[k] !== filters[k])) return false
+      if ((filters.from && dayOf(r.createdAt) < filters.from) || (filters.to && dayOf(r.createdAt) > filters.to)) return false
+      return !q || `${r.title} ${r.person} ${activitySubject(r.subject)}`.toLowerCase().includes(q)
+    })
+  }, [all, tab, filters, search])
+
+  const columns = [
+    { key: 'title', label: 'What happened', width: 420, minWidth: 260, fixed: true, render: (_, r) => <NameCell title={r.title} subtitle={r.person} initial={r.person} wide /> },
+    { key: 'subject', label: 'Record', width: 160, sortValue: (r) => activitySubject(r.subject), render: (_, r) => <TextCell>{activitySubject(r.subject)}</TextCell> },
+    { key: 'app', label: 'App', width: 140, render: (_, r) => <TextCell>{ACTIVITY_APPS[r.app]}</TextCell> },
+    { key: 'createdAt', label: 'When', width: 200, sortValue: (r) => new Date(r.createdAt).getTime(), render: (_, r) => <TextCell>{when(r.createdAt)}</TextCell> },
+  ]
+  const save = () => downloadTableCsv({
+    title: 'Activity log',
+    rows,
+    columns: [
+      { key: 'when', label: 'When', value: (r) => when(r.createdAt) },
+      { key: 'person', label: 'Person' },
+      { key: 'title', label: 'What happened' },
+      { key: 'subject', label: 'Record', value: (r) => activitySubject(r.subject) },
+      { key: 'app', label: 'App', value: (r) => ACTIVITY_APPS[r.app] },
+    ],
+  }, { title: 'Fudge OS' })
+
+  return (
+    <Page title="Activity log" subtitle="Who did what, newest first" breadcrumb={[{ label: 'Activity log', href: '/audit-logs' }]}>
+      {error ? <Notice error={error} /> : null}
+      <ListTable
+        id="accounts.activity.v2"
+        columns={columns}
+        rows={rows}
+        loading={!log}
+        onRowClick={setOpen}
+        summary={log && log.total > all.length ? `The newest ${all.length} of ${log.total.toLocaleString('en-IN')} are shown` : null}
+        toolbar={{
+          tabs: [{ key: 'all', label: 'All', badge: String(all.length) }, ...Object.entries(ACTIVITY_APPS).map(([key, label]) => ({ key, label, badge: String(all.filter((r) => r.app === key).length) }))],
+          activeTab: tab,
+          onTabChange: setTab,
+          showSearch: true,
+          searchQuery: search,
+          onSearchChange: setSearch,
+          searchPlaceholder: 'Search activity',
+          showFilter: true,
+          onFilterClick: () => setFiltering(true),
+          filterTitle: Object.values(filters).some(Boolean) ? 'Filters are on' : 'Filter',
+          showRefresh: true,
+          onRefreshClick: load,
+          refreshing: !log,
+          actions: <Button variant="secondary" rounded="pill" className="!w-10 !px-0" aria-label="Download as CSV" title="Download as CSV" disabled={!rows.length} onClick={save}><Download className="h-4 w-4" aria-hidden /></Button>,
+        }}
+        empty={<EmptyState icon={ClipboardList} title={all.length ? 'Nothing found' : 'No activity yet'} description={all.length ? 'Try another search or filter.' : 'What your team does in the apps shows up here.'} />}
       />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <KPICard title="Total Events" value={counts.total} subtitle="Who did what, when and where" icon={ClipboardList} colorScheme="orange" />
-        <KPICard title="Authentication" value={counts.auth} subtitle="Login, logout, reset, session changes" icon={ShieldCheck} progress={ratioPercent(counts.auth, counts.total)} colorScheme="orange" />
-        <KPICard title="Data Changes" value={counts.dataChange} subtitle="Create, update, delete, restore operations" icon={Activity} progress={ratioPercent(counts.dataChange, counts.total)} colorScheme="orange" />
-        <KPICard title="High Risk" value={counts.highRisk} subtitle="Critical and high severity actions" icon={AlertTriangle} progress={ratioPercent(counts.highRisk, counts.total)} colorScheme="orange" />
-      </div>
-
-      <div className="rounded-card bg-white shadow-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-line">
-          <p className="text-sm font-semibold text-ink">Filters</p>
-          <p className="text-xs text-ink-2 mt-0.5">Primary = timeframe & scope · Secondary = people & record details</p>
-        </div>
-        <div className="p-5 space-y-5">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Primary filters</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <FilterField label="Date range">
-                <Select value={dateRange} onChange={(v) => setDateRange(v)} options={[{ value: 'all', label: 'All dates' }, { value: 'today', label: 'Today' }, { value: '7d', label: 'Last 7 days' }, { value: '30d', label: 'Last 30 days' }]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Module">
-                <Select value={moduleFilter} onChange={(v) => setModuleFilter(v)} options={[{ value: 'all', label: 'All modules' }, ...(filterOptions.modules).map((item) => ({ value: item, label: item.toUpperCase() }))]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Severity">
-                <Select value={severityFilter} onChange={(v) => setSeverityFilter(v)} options={[{ value: 'all', label: 'All severities' }, { value: 'critical', label: 'Critical' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Search">
-                <Input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Action, user, entity, module…"
-                  className="w-full"
-                />
-              </FilterField>
-            </div>
-          </div>
-
-          <div className="border-t border-line pt-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-2 mb-3">Secondary filters</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <FilterField label="User">
-                <Select value={actorFilter} onChange={(v) => setActorFilter(v)} options={[{ value: 'all', label: 'All users' }, ...(filterOptions.actors).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Action">
-                <Select value={actionFilter} onChange={(v) => setActionFilter(v)} options={[{ value: 'all', label: 'All actions' }, ...(filterOptions.actions).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Entity">
-                <Select value={entityFilter} onChange={(v) => setEntityFilter(v)} options={[{ value: 'all', label: 'All entity types' }, ...(filterOptions.entities).map((item) => ({ value: item, label: item }))]} allowEmpty={false} />
-              </FilterField>
-              <FilterField label="Event type">
-                <Select value={eventTypeFilter} onChange={(v) => setEventTypeFilter(v)} options={[{ value: 'all', label: `All event types (${counts.total})` }, { value: 'authentication', label: `Authentication (${counts.auth})` }, { value: 'access', label: `User &amp; role changes (${counts.access})` }, { value: 'data-change', label: `Data changes (${counts.dataChange})` }, { value: 'workspace', label: 'Other / workspace' }]} allowEmpty={false} />
-              </FilterField>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative" ref={toolbarRef}>
-        <TabsWithActions
-          afterTabs={
-            <ViewToggleGroup aria-label="Audit log layout">
-              <ViewToggleButton active={viewMode === 'table'} title="Table view" onClick={() => setViewMode('table')}>
-                <Table2 className="h-[18px] w-[18px]" strokeWidth={2} />
-              </ViewToggleButton>
-              <ViewToggleButton active={viewMode === 'timeline'} title="Timeline view" onClick={() => setViewMode('timeline')}>
-                <LayoutList className="h-[18px] w-[18px]" strokeWidth={2} />
-              </ViewToggleButton>
-            </ViewToggleGroup>
-          }
-          showRefresh
-          onRefreshClick={fetchLogs}
-          refreshing={loading}
-          showColumnVisibility={viewMode === 'table'}
-          onColumnVisibilityClick={() => setColumnPickerOpen((open) => !open)}
-          columnVisibilityTitle="Show, hide, or reorder columns"
-        />
-        <TableColumnPicker
-          open={viewMode === 'table' && columnPickerOpen}
-          description="Time stays visible. Drag column edges in the table to resize."
-          reorderableRows={TOGGLEABLE_COLUMNS}
-          columnVisibility={columnVisibility}
-          columnOrder={columnOrder}
-          columnDropIndicator={columnDropIndicator}
-          onSetVisible={setColumnVisible}
-          onDragStart={handleColumnDragStart}
-          onDragEnd={handleColumnDragEnd}
-          onRowDragOver={handleColumnRowDragOver}
-          onListDragLeave={handleColumnListDragLeave}
-          onDrop={handleColumnDrop}
-          onReset={resetColumnTablePreferences}
-        />
-      </div>
-
-      <TableResultsCount count={filteredLogs.length} loading={loading} />
-
-      {loadError ? (
-        <div className="rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-sm text-rose-ink">
-          {loadError}
-        </div>
-      ) : null}
-
-      <div className="bg-white rounded-card shadow-card overflow-hidden">
-        {loading ? (
-          <TableSkeleton label="Loading organization audit logs" />
-        ) : (
+      <FilterModal isOpen={filtering} onClose={() => setFiltering(false)} title="Filter activity" value={filters} none={NO_FILTERS} onApply={setFilters}>
+        {(draft, set) => (
           <>
-            {viewMode === 'table' ? (
-              <>
-                <Table
-                  columns={visibleColumns}
-                  data={paginatedLogs}
-                  keyField="id"
-                  variant="modern"
-                  onRowClick={setSelectedLog}
-                  {...tableResizeProps}
-                />
-                {paginatedLogs.length === 0 && (
-                  <TableEmptyBelow
-                    icon={Activity}
-                    title="No audit events found"
-                    description="Try adjusting filters or search criteria."
-                  />
-                )}
-              </>
-            ) : (
-              <div className="p-4 md:p-5">
-                <ActivitiesTimeline
-                  items={paginatedTimelineItems}
-                  onItemClick={(item) => setSelectedLog(item?.__rawLog || null)}
-                  className="max-w-none"
-                />
-              </div>
-            )}
-            {totalPages > 1 && (
-              <div className="px-6 py-4 bg-canvas border-t border-line">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  totalItems={filteredLogs.length}
-                  itemsPerPage={PAGE_SIZE}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
-            )}
+            <Select label="Person" value={draft.person} onChange={(person) => set({ person: person || '' })} options={options('person')} placeholder="Anyone" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select label="What they did" value={draft.action} onChange={(action) => set({ action: action || '' })} options={options('action', activityVerb)} placeholder="Anything" />
+              <Select label="Record" value={draft.subject} onChange={(subject) => set({ subject: subject || '' })} options={options('subject', activitySubject)} placeholder="Any record" />
+              <Input label="From" type="date" value={draft.from} max={draft.to || undefined} onChange={(e) => set({ from: e.target.value })} />
+              <Input label="To" type="date" value={draft.to} min={draft.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+            </div>
           </>
         )}
-      </div>
-
-      <Modal
-        isOpen={Boolean(selectedLog)}
-        onClose={() => setSelectedLog(null)}
-        title={selectedLog ? `${selectedLog.action} (${selectedLog.module.toUpperCase()})` : 'Audit Details'}
-        size="xl"
-      >
-        {selectedLog ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg border border-line bg-canvas p-3">
-                <p className="text-xs text-ink-2">Who</p>
-                <p className="font-semibold text-ink">{selectedLog.actor}</p>
-              </div>
-              <div className="rounded-lg border border-line bg-canvas p-3">
-                <p className="text-xs text-ink-2">When</p>
-                <p className="font-semibold text-ink">{formatDate(selectedLog.createdAt)}</p>
-              </div>
-              <div className="rounded-lg border border-line bg-canvas p-3">
-                <p className="text-xs text-ink-2">Where</p>
-                <p className="font-semibold text-ink uppercase">{selectedLog.module}</p>
-              </div>
-              <div className="rounded-lg border border-line bg-canvas p-3">
-                <p className="text-xs text-ink-2">Entity</p>
-                <p className="font-semibold text-ink">
-                  {selectedLog.entityName} <span className="text-ink-2">({selectedLog.entityType})</span>
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-line p-3">
-              <p className="text-xs text-ink-2 mb-1">Action detail</p>
-              <p className="text-sm text-ink">{selectedLog.description || selectedLog.action}</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-lg border border-line overflow-hidden">
-                <div className="px-3 py-2 border-b border-line bg-canvas text-xs font-semibold text-ink-2">
-                  Before JSON
-                </div>
-                <pre className="p-3 text-xs text-ink overflow-auto max-h-56">{safeJson(selectedLog.before)}</pre>
-              </div>
-              <div className="rounded-lg border border-line overflow-hidden">
-                <div className="px-3 py-2 border-b border-line bg-canvas text-xs font-semibold text-ink-2">
-                  After JSON
-                </div>
-                <pre className="p-3 text-xs text-ink overflow-auto max-h-56">{safeJson(selectedLog.after)}</pre>
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-line p-3 text-sm text-ink-2 space-y-1">
-              <p>
-                <span className="font-medium text-ink">IP / Device:</span> {selectedLog.ipAddress} / {selectedLog.device}
-              </p>
-              <p>
-                <span className="font-medium text-ink">Related records:</span>{' '}
-                {Array.isArray(selectedLog.relatedRecords) && selectedLog.relatedRecords.length
-                  ? safeJson(selectedLog.relatedRecords)
-                  : '—'}
-              </p>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-
-      {entityDrawer && typeof document !== 'undefined'
-        ? createPortal(
-            <>
-              <button
-                type="button"
-                className="fixed top-0 left-0 right-0 bottom-0 z-[100] bg-ink/40 backdrop-blur-[2px]"
-                aria-label="Close entity panel"
-                onClick={closeEntityDrawer}
-              />
-              <aside
-                className="fixed top-0 right-0 bottom-0 z-[101] flex w-full max-w-xl flex-col border-l border-line bg-white shadow-card md:max-w-2xl animate-in slide-in-from-right duration-200"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="entity-drawer-title"
-              >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-              <div className="min-w-0 flex-1">
-                <h2 id="entity-drawer-title" className="truncate text-lg font-bold text-ink">
-                  {entityDrawer.entityName}
-                </h2>
-                <p className="mt-1 text-sm text-ink-2">
-                  {subjectTypeLabel(entityDrawer.entityType)}
-                  {entityDrawer.subjectId != null ? ` · ID ${entityDrawer.subjectId}` : ''}
-                </p>
-                {entityRecordExternalHref(entityDrawer.entityType, entityDrawer.subjectId) ? (
-                  <a
-                    href={entityRecordExternalHref(entityDrawer.entityType, entityDrawer.subjectId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
-                  >
-                    Open in CRM
-                    <ExternalLink className="h-3 w-3" aria-hidden />
-                  </a>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                onClick={closeEntityDrawer}
-                className="shrink-0 rounded-full p-2 text-ink-3 transition-colors hover:bg-canvas hover:text-ink-2"
-                aria-label="Close"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-8">
-              <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Full history</h3>
-                <p className="mt-1 text-xs text-ink-2">Select an entry to inspect before/after and metadata below.</p>
-                <div className="mt-3 rounded-xl border border-line bg-canvas/50 p-3">
-                  <ActivitiesTimeline
-                    items={entityTimelineItems}
-                    loading={entityTimelineLoading}
-                    error={entityTimelineError || null}
-                    onItemClick={(row) => setEntityDrawerSelectedId(row?.id ?? null)}
-                    selectedItemId={entityDrawerSelectedId}
-                  />
-                </div>
-              </section>
-
-              <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Before / after</h3>
-                {entityDrawerSelectedNormalized ? (
-                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div className="overflow-hidden rounded-lg border border-line">
-                      <div className="border-b border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink-2">
-                        Before
-                      </div>
-                      <pre className="max-h-52 overflow-auto p-3 text-xs text-ink">
-                        {safeJson(entityDrawerSelectedNormalized.before)}
-                      </pre>
-                    </div>
-                    <div className="overflow-hidden rounded-lg border border-line">
-                      <div className="border-b border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink-2">
-                        After
-                      </div>
-                      <pre className="max-h-52 overflow-auto p-3 text-xs text-ink">
-                        {safeJson(entityDrawerSelectedNormalized.after)}
-                      </pre>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-ink-2">Select an activity in the timeline above.</p>
-                )}
-              </section>
-
-              <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Metadata</h3>
-                <pre className="mt-3 max-h-56 overflow-auto rounded-lg border border-line bg-canvas p-3 text-xs text-ink">
-                  {entityDrawerSelectedRaw
-                    ? safeJson({
-                        id: entityDrawerSelectedRaw.id,
-                        action: entityDrawerSelectedRaw.action,
-                        subjectType: entityDrawerSelectedRaw.subjectType,
-                        subjectId: entityDrawerSelectedRaw.subjectId,
-                        summary: entityDrawerSelectedRaw.summary,
-                        meta: parseRowMeta(entityDrawerSelectedRaw.meta),
-                        createdAt: entityDrawerSelectedRaw.createdAt,
-                      })
-                    : '—'}
-                </pre>
-              </section>
-
-              <section>
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-ink-2">Related logs</h3>
-                <p className="mt-1 text-xs text-ink-2">
-                  Same record in the current audit feed ({entityRelatedPageLogs.length}).
-                </p>
-                {entityRelatedPageLogs.length === 0 ? (
-                  <p className="mt-3 text-sm text-ink-2">No other matching rows in this view.</p>
-                ) : (
-                  <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-                    {entityRelatedPageLogs.map((l) => (
-                      <li key={l.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedLog(l)}
-                          className="w-full rounded-lg border border-line bg-white px-3 py-2 text-left text-sm transition-colors hover:border-accent-soft hover:bg-accent-soft/50"
-                        >
-                          <span className="font-semibold text-ink">{l.action}</span>
-                          <span className="mt-0.5 block text-xs text-ink-2 line-clamp-2">
-                            {l.description || l.entityName}
-                          </span>
-                          <span className="mt-1 block text-[10px] font-medium tabular-nums text-ink-3">
-                            {(() => {
-                              const st = formatAuditTimeStack(l.createdAt)
-                              return `${st.time} · ${st.date}`
-                            })()}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
-          </aside>
-            </>,
-            document.body
-          )
-        : null}
-    </div>
+      </FilterModal>
+      {open ? <ActivityModal key={open.id} row={open} onClose={() => setOpen(null)} /> : null}
+    </Page>
   )
 }

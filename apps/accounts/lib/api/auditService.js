@@ -49,6 +49,11 @@ class AuditService {
     }
   }
 
+  /** How much happened per day, app and person: { firstDay, rows: [{ day, app, person, count }], people }. */
+  async daily() {
+    return (await strapiClient.get('/crm-activities/daily', { offset: new Date().getTimezoneOffset() }))?.data || { firstDay: '', rows: [], people: {} }
+  }
+
   /**
    * Entity-scoped activity (GET /crm-activities/timeline).
    * Pass exactly one of: contactId, leadCompanyId, dealId, clientAccountId, meetingId, taskId, projectId.

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button, Card, KPICard, TabsWithActions } from '@webfudge/ui'
+import { ratioPercent } from '@webfudge/utils'
 import { CalendarDays } from 'lucide-react'
 import { DataTable, EmptyState, FormModal, KpiRow, Loading, MonthPicker, Notice, Page, PersonCell, StatusBadge, screen } from '../../components/shared'
 import { peopleApi } from '../../lib/api'
@@ -69,7 +70,7 @@ function Leave() {
     <Page title="Leave" subtitle="Time off, balances and who is away." breadcrumb={[{ label: 'Time' }, { label: 'Leave' }]} actions={me.employeeId || hr ? <Button rounded="pill" onClick={() => setAsking(true)}>Ask for leave</Button> : null}>
       <Notice error={error || list.error || balances.error} />
       <TabsWithActions variant="pill" tabs={tabs.map(([key, l]) => ({ key, label: l }))} activeTab={tab} onTabChange={setTab} />
-      {tab === 'mine' ? <KpiRow>{(balances.data || []).map((b) => <KPICard key={b.id} title={b.name} value={b.available ?? b.used} subtitle={b.available == null ? 'Days taken this year' : [plural(b.used, 'day') + ' used', b.pending && `${b.pending} waiting`].filter(Boolean).join(', ')} progress={b.granted ? Math.min(1, b.available / (b.granted + (b.carried || 0))) : undefined} />)}</KpiRow> : null}
+      {tab === 'mine' ? <KpiRow>{(balances.data || []).map((b) => <KPICard key={b.id} title={b.name} value={b.available ?? b.used} subtitle={b.available == null ? 'Days taken this year' : [plural(b.used, 'day') + ' used', b.pending && `${b.pending} waiting`].filter(Boolean).join(', ')} progress={ratioPercent(b.available, b.granted ? b.granted + (b.carried || 0) : 0)} />)}</KpiRow> : null}
       {tab === 'calendar' ? <Calendar /> : <DataTable columns={columns} rows={list.data} loading={list.loading} empty={<EmptyState icon={CalendarDays} title="No leave requests" description={tab === 'mine' ? 'Ask for leave and your manager gets it right away.' : 'Requests from your team show up here.'} />} />}
       <FormModal open={asking && {}} title="Ask for leave" submitLabel="Send request"
         fields={[

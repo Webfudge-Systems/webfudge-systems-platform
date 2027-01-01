@@ -47,14 +47,14 @@ export default function DepartmentPillMultiSelect({
           }
         }}
         className={clsx(
- 'flex min-h-[42px] w-full cursor-pointer items-start gap-2 rounded-lg border border-line bg-white px-2 py-1.5 text-sm',
- 'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20',
-          open && 'border-accent ring-2 ring-accent/20'
+ 'flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-ctl border border-line bg-white px-2 py-1.5 text-sm',
+ 'focus:outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/25',
+          open && 'border-accent/60 ring-2 ring-accent/25'
         )}
       >
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {selected.length === 0 ? (
-            <span className="px-1 py-1 text-ink-3">Select departments…</span>
+            <span className="px-1 text-[13px] text-ink-3">Choose departments</span>
           ) : (
             selected.map((dept) => {
               const isPrimary = primaryId === dept.id
@@ -98,7 +98,7 @@ export default function DepartmentPillMultiSelect({
           )}
         </div>
         <ChevronDown
-          className={clsx('mt-1 h-4 w-4 shrink-0 text-ink-3 transition', open && 'rotate-180')}
+          className={clsx('h-4 w-4 shrink-0 text-ink-3 transition', open && 'rotate-180')}
           aria-hidden
         />
       </div>
@@ -107,7 +107,7 @@ export default function DepartmentPillMultiSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-20 mt-1 max-h-40 w-full overflow-y-auto rounded-lg border border-line bg-white py-1 shadow-card"
+          className="absolute z-20 mt-1 max-h-40 w-full overflow-y-auto fudge-pop origin-top rounded-ctl bg-white py-1 shadow-lg ring-1 ring-line"
         >
           {available.length === 0 ? (
             <li className="px-3 py-2 text-sm text-ink-2">All departments selected</li>
@@ -116,8 +116,8 @@ export default function DepartmentPillMultiSelect({
               <li key={dept.id}>
                 <button
                   type="button"
-                  role="option"
-                  className="w-full px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft hover:text-accent"
+                  role="option" aria-selected={false}
+                  className="w-full px-3 py-2 text-left text-[13px] text-ink hover:bg-canvas"
                   onClick={() => {
                     onToggle(dept.id)
                     setOpen(available.length > 1)
@@ -132,7 +132,7 @@ export default function DepartmentPillMultiSelect({
       ) : null}
 
       {selected.length > 1 ? (
-        <p className="mt-1 text-xs text-ink-2">Click the star on a pill to set the primary department.</p>
+        <p className="mt-1 text-xs text-ink-2">The star marks their main department.</p>
       ) : null}
     </div>
   )

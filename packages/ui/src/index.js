@@ -8,6 +8,8 @@ export {
   // Form Components
   Button,
   Input,
+  PasswordInput,
+  FilterModal,
   workspaceSearchInputClassName,
   WorkspaceSearchInput,
   Select,
@@ -94,6 +96,7 @@ export {
   ViewToggleGroup,
   SegmentedControl,
   InlineNotice,
+  useSaid,
   FilterBar,
   FilterField,
   InfoPopover,
@@ -117,6 +120,12 @@ export {
   ProgressBar,
   MeetingsEmbedList,
   TableSortDropdown,
+  ListTable,
+  MoneyCell,
+  NameCell,
+  RowMenu,
+  TextCell,
+  menuColumn,
   AccessDeniedPanel,
   WorkspaceLayoutContent,
   SidebarNavRow,
@@ -147,6 +156,7 @@ export {
   useHomeMode,
   useAssistantUsage,
   ASSISTANT_NAME,
+  ProfileHeaderCard,
   WorkspaceProfileView,
   entityInfoLabelClass,
   InfoSection,
@@ -230,3 +240,4 @@ export { NexaOrb } from '../components/FudgeAssistant/NexaOrb';
 // INVOICES, QUOTES AND PRODUCTS: shared by Fudge Grow and Fudge Invoice
 export * from '../components/Billing';
 export * from '../components/ProductCatalogue';
+export * from '../components/Reports';

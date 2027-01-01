@@ -70,7 +70,7 @@ function Dashboard({ data, list }) {
               <SegmentedControl options={STATUSES.map((value) => ({ value, label: value === 'ALL' ? 'All' : INVOICE_STATUS[value][0] }))} value={status} onChange={setStatus} aria-label="Status" />
               <Link href={status === 'ALL' ? '/invoices' : `/invoices?status=${status.toLowerCase()}`}><Button variant="secondary" size="sm" rounded="pill">See all</Button></Link>
             </div>
-            {rows.length ? <Table key={status} columns={list.columns.filter((c) => !['balanceDue', 'invoiceDate'].includes(c.key))} data={rows} keyField="id" variant="modernEmbedded" onRowClick={list.open} /> : <EmptyState title="Nothing here" description="No invoices with this status." />}
+            {rows.length ? <Table key={status} columns={list.columns.filter((c) => !c.hidden && !['balanceDue', 'invoiceDate'].includes(c.key)).map(({ width, minWidth, ...c }) => c)} data={rows} keyField="id" variant="modernEmbedded" onRowClick={list.open} /> : <EmptyState title="Nothing here" description="No invoices with this status." />}
           </div>
         </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-1">

@@ -20,7 +20,7 @@ const LOGOS = [
 /** Split screen for sign-up, sign-in and onboarding: form on the left, brand panel on the right. */
 export default function AuthLayout({ children, steps, current, aside = true, topRight }) {
   return (
-    <div className="flex min-h-screen flex-wrap bg-white font-primary text-[#0F0F0F]">
+    <div className="flex min-h-screen flex-wrap bg-white font-primary text-ink">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col px-5 pb-8 pt-6 sm:px-8">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
           <a href={WEBSITE_URL} aria-label="Webfudge Systems website">
@@ -36,8 +36,8 @@ export default function AuthLayout({ children, steps, current, aside = true, top
               <ol aria-label="Progress" className="mb-9 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
                 {steps.map((name, i) => (
                   <li key={name} aria-current={i === current ? 'step' : undefined}>
-                    <span className={`block h-1 rounded-full ${i <= current ? 'bg-[#F5630F]' : 'bg-[#EAEAE6]'}`} />
-                    <span className={`mt-2 whitespace-nowrap text-xs font-semibold ${i === current ? 'block text-[#0F0F0F]' : 'hidden text-[#5C5C5C] sm:block'}`}>{name}</span>
+                    <span className={`block h-1 rounded-full ${i <= current ? 'bg-accent' : 'bg-canvas-2'}`} />
+                    <span className={`mt-2 whitespace-nowrap text-xs font-semibold ${i === current ? 'block text-ink' : 'hidden text-ink-2 sm:block'}`}>{name}</span>
                   </li>
                 ))}
               </ol>
@@ -46,7 +46,7 @@ export default function AuthLayout({ children, steps, current, aside = true, top
           </div>
         </div>
 
-        <p className="text-center text-[13px] text-[#5C5C5C]">
+        <p className="text-center text-[13px] text-ink-2">
           © {new Date().getFullYear()} Webfudge Systems ·{' '}
           <a className="underline-offset-2 hover:underline" href={`${WEBSITE_URL}/legal/privacy`}>Privacy</a> ·{' '}
           <a className="underline-offset-2 hover:underline" href={`${WEBSITE_URL}/legal/terms`}>Terms</a> ·{' '}

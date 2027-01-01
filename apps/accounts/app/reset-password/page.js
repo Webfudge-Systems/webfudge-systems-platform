@@ -57,8 +57,8 @@ function ResetForm() {
   return (
     <AuthLayout>
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Choose a new password</h1>
-      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">
-        If <strong className="break-all font-semibold text-[#0F0F0F]">{email}</strong> has a Webfudge account, we sent it a 6-digit code.
+      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-ink-2">
+        If <strong className="break-all font-semibold text-ink">{email}</strong> has a Webfudge account, we sent it a 6-digit code.
       </p>
       {error && <Alert className="mb-5">{error}</Alert>}
       {notice && <Alert tone="success" className="mb-5">{notice}</Alert>}
@@ -69,13 +69,13 @@ function ResetForm() {
           Save password and sign in
         </Button>
       </form>
-      <p className="mt-6 text-[15px] text-[#5C5C5C]">
+      <p className="mt-6 text-[15px] text-ink-2">
         No email?{' '}
-        <button type="button" onClick={resend} className="font-semibold text-[#B84A0B] hover:underline">
+        <button type="button" onClick={resend} className="font-semibold text-accent hover:underline">
           Send a new code
         </button>
         {' · '}
-        <Link href="/login" className="font-semibold text-[#B84A0B] hover:underline">
+        <Link href="/login" className="font-semibold text-accent hover:underline">
           Back to sign in
         </Link>
       </p>

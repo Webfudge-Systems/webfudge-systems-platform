@@ -1,8 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { Avatar, Badge, INVOICE_STATUS, InlineNotice, MoreMenu, Pagination, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
+import { useEffect, useState } from 'react'
+import { Badge, INVOICE_STATUS, InlineNotice, Input, Pagination, Select, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
+import { WHEN } from '../lib/format'
 import InvoicePageHeader from './InvoicePageHeader'
+
+export { FilterModal, MoneyCell, NameCell, RowMenu, TextCell, useSaid } from '@webfudge/ui'
 
 /** Page shell shared by every Invoice screen: same spacing and header as Connect, Grow and Projects. */
 export function Page({ children, ...header }) {
@@ -19,18 +22,6 @@ export function Notice({ tone = 'info', error, children, className }) {
   const body = error ? error.message || String(error) : children
   if (!body) return null
   return <InlineNotice tone={error ? 'error' : tone} className={className}>{body}</InlineNotice>
-}
-
-/** Short result of an action, shown in the corner: const [note, say] = useSaid(); say('Saved.') or say(error). */
-export function useSaid() {
-  const [said, setSaid] = useState(null)
-  const say = useCallback((what) => setSaid(what instanceof Error ? { tone: 'error', text: what.message || 'That did not work. Please try again.' } : { tone: 'success', text: what }), [])
-  useEffect(() => {
-    if (!said) return undefined
-    const t = setTimeout(() => setSaid(null), said.tone === 'error' ? 9000 : 5000)
-    return () => clearTimeout(t)
-  }, [said])
-  return [said?.text ? <InlineNotice key="said" floating tone={said.tone}>{said.text}</InlineNotice> : null, say]
 }
 
 /** White table card with loading, empty and paging, as on Grow's list pages. `count={false}` hides the line above. */
@@ -57,33 +48,6 @@ export function StatusBadge({ status, map = INVOICE_STATUS }) {
   return <Badge variant={variant}>{label}</Badge>
 }
 
-/** First column of a list: who, and a quiet line under it. */
-export function NameCell({ title, subtitle, badge }) {
-  return (
-    <div className="flex min-w-0 max-w-[22rem] items-center gap-3">
-      <Avatar size="sm" fallback={String(title || '?').charAt(0).toUpperCase()} alt="" className="shrink-0" />
-      <div className="min-w-0">
-        <p className="flex items-center gap-2 text-sm font-semibold text-ink"><span className="truncate">{title}</span>{badge}</p>
-        {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
-      </div>
-    </div>
-  )
-}
-
-/** Plain text and money cells, so every list lines up the same way. */
-export const TextCell = ({ children }) => <span className="whitespace-nowrap text-sm text-ink-2">{children}</span>
-export const MoneyCell = ({ children, strong = true }) => <span className={`whitespace-nowrap text-sm tabular-nums ${strong ? 'font-semibold text-ink' : 'text-ink-2'}`}>{children}</span>
-
-/** The "…" menu of a row; opening it does not open the row. */
-export function RowMenu({ items, label }) {
-  return (
-    // The shared button has an outline that is too heavy when it repeats on every row.
-    <span className="flex justify-end [&>button]:!border-transparent [&>button]:!bg-transparent" onClick={(e) => e.stopPropagation()}>
-      <MoreMenu items={items} label={label} />
-    </span>
-  )
-}
-
 /** Heading row inside a white card. */
 export function CardHead({ title, hint, children }) {
   return (
@@ -94,5 +58,20 @@ export function CardHead({ title, hint, children }) {
       </div>
       {children}
     </div>
+  )
+}
+
+/** "This month", "Last month" and so on, or two dates; `value` holds { when, from, to } for `rangeOf`. */
+export function WhenField({ label, value, set }) {
+  return (
+    <>
+      <Select label={label} value={value.when} onChange={(when) => set({ when, from: '', to: '' })} options={WHEN} placeholder="Any time" allowEmpty menuPortal />
+      {value.when === 'dates' ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input label="From" type="date" value={value.from} max={value.to || undefined} onChange={(e) => set({ from: e.target.value })} />
+          <Input label="To" type="date" value={value.to} min={value.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+        </div>
+      ) : null}
+    </>
   )
 }

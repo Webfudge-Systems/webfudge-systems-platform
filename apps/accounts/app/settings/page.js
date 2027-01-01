@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertCircle, CheckCircle2, Globe, Mail, Phone } from 'lucide-react'
-import { Button, Card, Input, Select, FormSkeleton } from '@webfudge/ui'
-import AccountsPageHeader from '../../components/AccountsPageHeader'
+import { Mail, Phone } from 'lucide-react'
+import { Card, FormSkeleton, Input, Select, useSaid } from '@webfudge/ui'
+import { Notice, Page, SaveBar } from '../../components/shared'
+import { OrgBadge } from '../../components/saas/HubShell'
 import { organizationService } from '../../lib/api'
 import {
   COMPANY_SIZE_OPTIONS,
@@ -14,28 +15,10 @@ import {
   validateOrganizationForm,
 } from '../../lib/organizationSettings'
 
-function StatusBanner({ variant, children }) {
-  const styles =
-    variant === 'success'
-      ? 'border-sage bg-sage text-sage-ink'
-      : variant === 'warning'
-        ? 'border-sand-soft bg-sand-soft text-sand-ink'
-        : 'border-rose-soft bg-rose-soft text-rose-ink'
-
-  const Icon = variant === 'success' ? CheckCircle2 : AlertCircle
-
-  return (
-    <div className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${styles}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <div>{children}</div>
-    </div>
-  )
-}
-
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
+  const [note, say] = useSaid()
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [canEdit, setCanEdit] = useState(false)
@@ -48,7 +31,6 @@ export default function SettingsPage() {
   const loadOrganization = useCallback(async () => {
     setLoading(true)
     setError('')
-    setMessage('')
     try {
       const response = await organizationService.getCurrent()
       const org = response?.data ?? response
@@ -73,7 +55,6 @@ export default function SettingsPage() {
   }, [loadOrganization])
 
   const setField = (key, value) => {
-    setMessage('')
     setError('')
     setFieldErrors((prev) => {
       if (!prev[key]) return prev
@@ -94,15 +75,14 @@ export default function SettingsPage() {
 
     try {
       setSaving(true)
-      setMessage('')
-      setError('')
+        setError('')
       setFieldErrors({})
       const response = await organizationService.updateSettings(form)
       const updated = response?.data ?? response
       const nextForm = organizationToForm(updated?.id ? updated : form)
       setForm(nextForm)
       setSavedForm(nextForm)
-      setMessage('Organization settings saved successfully.')
+      say('Organization details are saved.')
     } catch (e) {
       setError(e?.message || 'Unable to save organization settings')
     } finally {
@@ -114,163 +94,40 @@ export default function SettingsPage() {
     setForm(savedForm)
     setFieldErrors({})
     setError('')
-    setMessage('')
   }
 
-  const orgInitials =
-    (form.name || '')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
-      .join('') || 'WS'
-  const fieldset = 'm-0 min-w-0 space-y-5 border-0 p-0 disabled:opacity-90'
+  const field = (key) => ({ value: form[key], onChange: (e) => setField(key, e.target.value), error: fieldErrors[key], disabled: !canEdit || saving })
+  const choice = (key) => ({ value: form[key], onChange: (v) => setField(key, v), error: fieldErrors[key], disabled: !canEdit || saving })
 
   return (
-    <div className="min-h-full space-y-6 p-4 pb-28 md:p-6 md:pb-28">
-      <AccountsPageHeader
-        title="Organization"
-        subtitle="Your company details, shown across every Webfudge app."
-        breadcrumb={[{ label: 'Organization', href: '/settings' }]}
-        showSearch
-      />
-
-      {loading ? (
-        <FormSkeleton card label="Loading organization" />
-      ) : (
+    <Page title="Organization" subtitle="Your company details, the same in every app" breadcrumb={[{ label: 'Organization', href: '/settings' }]}>
+      {error ? <Notice error={error} /> : null}
+      {loading ? <FormSkeleton card /> : (
         <>
-          {!canEdit ? (
-            <StatusBanner variant="warning">
-              <p className="font-medium">View-only access</p>
-              <p className="mt-1 text-sand-ink/90">
-                Your role ({currentRole || 'Member'}) cannot change these details. Ask an organization Admin to update them.
-              </p>
-            </StatusBanner>
-          ) : null}
-          {error ? <StatusBanner variant="error">{error}</StatusBanner> : null}
-          {message ? <StatusBanner variant="success">{message}</StatusBanner> : null}
-
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-            <div className="space-y-6 xl:col-span-2">
-              <Card glass>
-                <fieldset disabled={!canEdit || saving} className={fieldset}>
-                  <div className="flex items-start gap-4">
-                    <span
-                      aria-hidden
-                      className="grid h-16 w-16 shrink-0 place-items-center rounded-card bg-accent-soft text-xl font-semibold text-accent"
-                    >
-                      {orgInitials}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <Input
-                        label="Organization name"
-                        required
-                        value={form.name}
-                        onChange={(e) => setField('name', e.target.value)}
-                        error={fieldErrors.name}
-                        placeholder="Your company or team name"
-                      />
-                      <p className="mt-1.5 text-xs text-ink-3">Shown in the sidebar, invitations and invoices.</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <Select
-                      label="Industry"
-                      value={form.industry}
-                      onChange={(v) => setField('industry', v)}
-                      placeholder="Select industry"
-                      options={INDUSTRY_OPTIONS}
-                      error={fieldErrors.industry}
-                    />
-                    <Select
-                      label="Company size"
-                      value={form.size}
-                      onChange={(v) => setField('size', v)}
-                      placeholder="Select size"
-                      options={COMPANY_SIZE_OPTIONS}
-                      error={fieldErrors.size}
-                    />
-                  </div>
-                </fieldset>
-              </Card>
-
-              <Card glass title="Contact details" subtitle="How customers and teammates can reach your company.">
-                <fieldset disabled={!canEdit || saving} className={fieldset}>
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <Input
-                      label="Company email"
-                      type="email"
-                      icon={Mail}
-                      value={form.companyEmail}
-                      onChange={(e) => setField('companyEmail', e.target.value)}
-                      error={fieldErrors.companyEmail}
-                      placeholder="hello@company.com"
-                    />
-                    <Input
-                      label="Company phone"
-                      type="tel"
-                      icon={Phone}
-                      value={form.companyPhone}
-                      onChange={(e) => setField('companyPhone', e.target.value)}
-                      error={fieldErrors.companyPhone}
-                      placeholder="+1 555 000 0000"
-                    />
-                  </div>
-                  <Input
-                    label="Website"
-                    type="url"
-                    icon={Globe}
-                    value={form.website}
-                    onChange={(e) => setField('website', e.target.value)}
-                    error={fieldErrors.website}
-                    placeholder="https://company.com"
-                  />
-                </fieldset>
-              </Card>
-            </div>
-
-            <aside className="space-y-6 xl:sticky xl:top-4 xl:self-start">
-              <Card glass title="Your access" subtitle="Your role in this organization.">
-                <dl className="divide-y divide-line text-sm">
-                  <div className="flex items-center justify-between gap-3 pb-3">
-                    <dt className="text-ink-2">Role</dt>
-                    <dd className="font-semibold capitalize text-ink">{currentRole || '—'}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 pt-3">
-                    <dt className="text-ink-2">Editing</dt>
-                    <dd>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          canEdit ? 'bg-sage text-sage-ink' : 'bg-sand-soft text-sand-ink'
-                        }`}
-                      >
-                        {canEdit ? 'Allowed' : 'View only'}
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-4 text-xs leading-relaxed text-ink-3">
-                  Admins, owners and users with manage access to CRM or Projects settings can edit these details.
-                </p>
-              </Card>
-            </aside>
-          </div>
-
-          {canEdit && (isDirty || saving) ? (
-            <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-white px-5 py-3 shadow-card">
-              <p className="text-sm text-ink-2">You have unsaved changes.</p>
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" rounded="pill" onClick={resetForm} disabled={saving}>
-                  Discard
-                </Button>
-                <Button loading={saving} variant="primary" rounded="pill" onClick={save} disabled={saving}>
-                  {saving ? 'Saving…' : 'Save changes'}
-                </Button>
+          {!canEdit ? <Notice>You can look but not change these. Your role is {currentRole || 'Member'}; ask an admin to update them.</Notice> : null}
+          <Card title="Company" subtitle="The name shows in the sidebar, on invitations and on invoices">
+            <div className="space-y-5">
+              <div className="flex items-end gap-4">
+                <OrgBadge org={form} size="lg" />
+                <Input label="Organization name" required placeholder="Your company or team name" {...field('name')} />
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <Select label="Industry" placeholder="Choose an industry" options={INDUSTRY_OPTIONS} {...choice('industry')} />
+                <Select label="Company size" placeholder="Choose a size" options={COMPANY_SIZE_OPTIONS} {...choice('size')} />
               </div>
             </div>
-          ) : null}
+          </Card>
+          <Card title="Contact" subtitle="How customers and teammates can reach you">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <Input label="Company email" type="email" icon={Mail} placeholder="hello@company.com" {...field('companyEmail')} />
+              <Input label="Company phone" type="tel" icon={Phone} placeholder="+91 98765 43210" {...field('companyPhone')} />
+              <Input label="Website" type="url" placeholder="https://company.com" {...field('website')} />
+            </div>
+          </Card>
+          <SaveBar show={canEdit && isDirty} saving={saving} onSave={save} onDiscard={resetForm} />
         </>
       )}
-    </div>
+      {note}
+    </Page>
   )
 }

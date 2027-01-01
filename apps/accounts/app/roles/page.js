@@ -1,660 +1,227 @@
 'use client'
 
-import { ratioPercent, segmentsFromCounts } from '@webfudge/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Shield, Trash2 } from 'lucide-react'
-import {
-  Button,
-  Input,
-  KPICard,
-  Modal,
-  Table,
-  TabsWithActions,
-  useTableColumnPreferences,
-  TableColumnPicker,
-  TableEmptyBelow,
-  Select,
-  TableSkeleton,
-} from '@webfudge/ui'
-import AccountsPageHeader from '../../components/AccountsPageHeader'
-import RoleTableCell from '../../components/RoleTableCell'
+import { Copy, Eye, Pencil, Shield, Trash2 } from 'lucide-react'
+import { Button, ConfirmModal, EmptyState, Input, ListTable, Modal, NameCell, Select, TextCell, Textarea, menuColumn, useSaid } from '@webfudge/ui'
+import { KpiRow, Notice, Page, Status, signedOut } from '../../components/shared'
+import { isOrganizationAdmin } from '../../lib/accountsAccess'
 import { rolesService } from '../../lib/api'
-import { ACCESS_OPTIONS, CRM_MODULES, PM_MODULES, emptyPermissionsDraft } from '../../lib/constants/rbacMatrix'
+import { ACCESS_OPTIONS, CRM_MODULES, PM_MODULES, appLevel, emptyPermissionsDraft } from '../../lib/constants/rbacMatrix'
 
-const ACCESS_RANK = { none: 0, read: 1, write: 2, manage: 3 }
-
-const COLUMN_VISIBILITY_STORAGE_KEY = 'accounts.roles.tableColumnVisibility'
-const COLUMN_ORDER_STORAGE_KEY = 'accounts.roles.tableColumnOrder'
-const COLUMN_WIDTHS_STORAGE_KEY = 'accounts.roles.tableColumnWidths'
-
-const DEFAULT_COLUMN_WIDTHS = {
-  name: 240,
-  type: 140,
-  crm: 120,
-  pm: 120,
-  tier: 130,
-  actions: 140,
-}
-
-const MIN_COLUMN_WIDTHS = {
-  name: 200,
-  actions: 120,
-}
-
-const TOGGLEABLE_COLUMNS = [
-  { key: 'type', label: 'Type' },
-  { key: 'crm', label: 'CRM' },
-  { key: 'pm', label: 'PM' },
-  { key: 'tier', label: 'Access tier' },
+const APPS = [
+  { key: 'crm', label: 'Fudge Grow', modules: CRM_MODULES },
+  { key: 'pm', label: 'Fudge Work', modules: PM_MODULES },
 ]
 
-const REORDERABLE_COLUMN_KEYS = TOGGLEABLE_COLUMNS.map((c) => c.key)
+const clone = (permissions) => JSON.parse(JSON.stringify(permissions || emptyPermissionsDraft()))
 
-const DEFAULT_COLUMN_VISIBILITY = TOGGLEABLE_COLUMNS.reduce((acc, { key }) => {
-  acc[key] = true
-  return acc
-}, {})
-
-function isUnauthorizedError(error) {
-  const message = String(error?.message || '').toLowerCase()
-  return (
-    message.includes('http 401') ||
-    message.includes('unauthorized') ||
-    message.includes('missing or invalid credentials') ||
-    message.includes('token expired')
-  )
-}
-
-function summarizeAppAccess(app) {
-  let best = 0
-  Object.values(app?.modules || {}).forEach((mod) => {
-    const key = mod?.access || 'none'
-    best = Math.max(best, ACCESS_RANK[key] ?? 0)
-  })
-  const labels = ['None', 'Read-only', 'Write', 'Manage']
-  return labels[best] || 'None'
-}
-
-function clonePermissions(perms) {
-  try {
-    return JSON.parse(JSON.stringify(perms || {}))
-  } catch (_) {
-    return emptyPermissionsDraft()
-  }
-}
-
-function buildPreset(access, overrides = {}) {
+function preset(access, overrides = {}) {
   const draft = emptyPermissionsDraft()
-  Object.keys(CRM_MODULES).forEach((key) => {
-    draft.crm.modules[key] = { access: overrides.crm?.[key] || access }
-  })
-  Object.keys(PM_MODULES).forEach((key) => {
-    draft.pm.modules[key] = { access: overrides.pm?.[key] || access }
-  })
+  for (const { key, modules } of APPS) for (const m of Object.keys(modules)) draft[key].modules[m] = { access: overrides[key]?.[m] || access }
   return draft
 }
 
-const PERMISSION_PRESETS = [
-  { label: 'Admin-like', description: 'Manage all CRM and PM modules.', matrix: buildPreset('manage') },
+const PRESETS = [
   {
-    label: 'Manager-like',
-    description: 'Manage operations, read settings.',
-    matrix: buildPreset('manage', { crm: { settings: 'read' }, pm: { settings: 'read' } }),
-  },
-  {
-    label: 'Member-like',
-    description: 'Contribute to assigned CRM records and own work without settings access.',
-    matrix: buildPreset('read', {
+    label: 'Member',
+    matrix: preset('read', {
       crm: { leads: 'write', companies: 'write', contacts: 'write', meetings: 'write', calendar: 'write', client_invoices: 'none', proposals: 'none', settings: 'none' },
       pm: { projects: 'write', tasks: 'write', my_tasks: 'write', calendar: 'write', settings: 'none' },
     }),
   },
+  { label: 'Manager', matrix: preset('manage', { crm: { settings: 'read' }, pm: { settings: 'read' } }) },
+  { label: 'Admin', matrix: preset('manage') },
 ]
 
-function ModuleMatrix({ draft, label, appKey, modules, onChange, readOnly }) {
+/** One app's pages, each with what the role may do there. */
+function AppPermissions({ label, modules, draft, onChange, readOnly }) {
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">{label}</p>
-      <div className="max-h-56 overflow-y-auto rounded-lg border border-line divide-y divide-line">
+    <section>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold text-ink">{label}</h3>
+        {readOnly ? null : (
+          <Select
+            aria-label={`Set all of ${label}`}
+            value=""
+            placeholder="Set all"
+            allowEmpty={false}
+            options={ACCESS_OPTIONS}
+            onChange={(v) => v && Object.keys(modules).forEach((m) => onChange(m, v))}
+            containerClassName="w-36 shrink-0"
+          />
+        )}
+      </div>
+      <ul className="mt-2 divide-y divide-line">
         {Object.entries(modules).map(([key, title]) => {
-          const current = draft?.modules?.[key]?.access || 'read'
+          const access = draft?.modules?.[key]?.access || 'none'
           return (
-            <div key={key} className="flex items-center gap-3 px-3 py-2 bg-white">
-              <span className="flex-1 text-sm text-ink truncate" title={title}>
-                {title}
-              </span>
-              <Select value={current} onChange={(v) => onChange(key, appKey, v)} options={[...(ACCESS_OPTIONS).map((o) => ({ value: o.value, label: o.label }))]} allowEmpty={false} disabled={readOnly} />
-            </div>
+            <li key={key} className="flex min-h-[52px] items-center justify-between gap-3 py-1.5">
+              <span className="min-w-0 truncate text-[13px] text-ink">{title}</span>
+              {readOnly
+                ? <span className={`text-[13px] ${access === 'none' ? 'text-ink-3' : 'font-medium text-ink'}`}>{ACCESS_OPTIONS.find((o) => o.value === access)?.label}</span>
+                : <Select aria-label={`${label}: ${title}`} value={access} onChange={(v) => onChange(key, v)} options={ACCESS_OPTIONS} allowEmpty={false} containerClassName="w-36 shrink-0" />}
+            </li>
           )
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
+  )
+}
+
+/** Look at a role, change one, or make a new one (from scratch or from a copy). */
+function RoleModal({ open, onClose, onSaved }) {
+  const { mode, role } = open
+  const readOnly = mode === 'view'
+  const [name, setName] = useState(mode === 'create' ? (role ? `${role.name} copy` : '') : role.name || '')
+  const [description, setDescription] = useState(role?.description || '')
+  const [matrix, setMatrix] = useState(() => clone(role?.permissions))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const change = (app) => (module, access) => setMatrix((prev) => ({ ...prev, [app]: { ...prev[app], modules: { ...prev[app]?.modules, [module]: { access } } } }))
+
+  const save = async (e) => {
+    e.preventDefault()
+    if (!name.trim()) return setError('Give the role a name.')
+    setSaving(true)
+    setError('')
+    try {
+      const body = { name: name.trim(), description: description.trim(), permissions: matrix }
+      if (mode === 'edit') await rolesService.update(role.id, body)
+      else await rolesService.create(body)
+      onSaved(mode === 'edit' ? `${body.name} is saved.` : `${body.name} is ready to give to people.`)
+      onClose()
+    } catch (err) {
+      setError(err?.message || 'This role could not be saved.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      isOpen
+      onClose={() => !saving && onClose()}
+      icon={Shield}
+      size="xl"
+      title={readOnly ? role.name : mode === 'edit' ? 'Edit role' : 'New role'}
+      subtitle={readOnly ? role.description || 'A built-in role. Copy it to make your own version.' : 'Choose what people with this role can see and do'}
+    >
+      <form onSubmit={save} noValidate className="space-y-6">
+        {readOnly ? null : (
+          <>
+            <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="For example, Sales lead" autoFocus />
+            <Textarea label="What is it for? (optional)" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="Who should have this role" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-medium text-ink-2">Start from</span>
+              {PRESETS.map((p) => <Button key={p.label} type="button" variant="secondary" size="sm" rounded="pill" onClick={() => setMatrix(clone(p.matrix))}>{p.label}</Button>)}
+            </div>
+          </>
+        )}
+        <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+          {APPS.map((app) => <AppPermissions key={app.key} {...app} draft={matrix[app.key]} onChange={change(app.key)} readOnly={readOnly} />)}
+        </div>
+        <Notice error={error} />
+        <Modal.Footer>
+          <Button type="button" variant="secondary" rounded="pill" disabled={saving} onClick={onClose}>{readOnly ? 'Close' : 'Cancel'}</Button>
+          {readOnly ? null : <Button type="submit" rounded="pill" loading={saving}>{mode === 'edit' ? 'Save changes' : 'Create role'}</Button>}
+        </Modal.Footer>
+      </form>
+    </Modal>
   )
 }
 
 export default function RolesPage() {
-  const [roles, setRoles] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [activeTab, setActiveTab] = useState('all')
+  const [roles, setRoles] = useState(null)
+  const [error, setError] = useState(null)
+  const [canEdit, setCanEdit] = useState(false)
+  const [search, setSearch] = useState('')
+  const [tab, setTab] = useState('all')
+  const [open, setOpen] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [note, say] = useSaid()
 
-  const [detailModal, setDetailModal] = useState(null)
-  const [formName, setFormName] = useState('')
-  const [formDescription, setFormDescription] = useState('')
-  const [formMatrix, setFormMatrix] = useState(() => emptyPermissionsDraft())
-  const [formSaving, setFormSaving] = useState(false)
-  const [formError, setFormError] = useState('')
-
-  const [deleteRole, setDeleteRole] = useState(null)
-  const [deleteSubmitting, setDeleteSubmitting] = useState(false)
-
-  const {
-    columnVisibility,
-    columnOrder,
-    columnPickerOpen,
-    setColumnPickerOpen,
-    columnDropIndicator,
-    toolbarRef,
-    setColumnVisible,
-    handleColumnDragStart,
-    handleColumnDragEnd,
-    handleColumnRowDragOver,
-    handleColumnListDragLeave,
-    handleColumnDrop,
-    resetColumnTablePreferences,
-    tableResizeProps,
-  } = useTableColumnPreferences({
-    visibilityStorageKey: COLUMN_VISIBILITY_STORAGE_KEY,
-    orderStorageKey: COLUMN_ORDER_STORAGE_KEY,
-    widthsStorageKey: COLUMN_WIDTHS_STORAGE_KEY,
-    defaultVisibility: DEFAULT_COLUMN_VISIBILITY,
-    reorderableKeys: REORDERABLE_COLUMN_KEYS,
-    defaultWidths: DEFAULT_COLUMN_WIDTHS,
-    minWidths: MIN_COLUMN_WIDTHS,
-  })
-
-  useEffect(() => {
-    if (!columnPickerOpen) return
-    const onDocMouseDown = (e) => {
-      if (toolbarRef.current && !toolbarRef.current.contains(e.target)) {
-        setColumnPickerOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onDocMouseDown)
-    return () => document.removeEventListener('mousedown', onDocMouseDown)
-  }, [columnPickerOpen, setColumnPickerOpen, toolbarRef])
-
-  const fetchRoles = useCallback(async () => {
+  const load = useCallback(async () => {
     try {
-      setLoading(true)
-      const list = await rolesService.listForOrg()
-      setRoles(Array.isArray(list) ? list : [])
-    } catch (error) {
-      if (isUnauthorizedError(error) && typeof window !== 'undefined') {
-        localStorage.removeItem('auth-token')
-        localStorage.removeItem('current-org-id')
-        localStorage.removeItem('auth-user')
-        window.location.href = '/login'
-        return
-      }
-      console.error('Failed to load roles', error)
-      setRoles([])
-    } finally {
-      setLoading(false)
+      setRoles(await rolesService.listForOrg())
+      setError(null)
+    } catch (e) {
+      if (signedOut(e)) return
+      setRoles((r) => r || [])
+      setError(e)
     }
   }, [])
+  useEffect(() => { setCanEdit(isOrganizationAdmin()); load() }, [load])
 
-  useEffect(() => {
-    fetchRoles()
-  }, [fetchRoles])
+  const all = useMemo(() => roles || [], [roles])
+  const custom = all.filter((r) => !r.isSystem).length
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return all.filter((r) => (tab === 'all' || (tab === 'system') === Boolean(r.isSystem)) && (!q || `${r.name} ${r.description || ''}`.toLowerCase().includes(q)))
+  }, [all, tab, search])
 
-  const stats = useMemo(() => {
-    let systemCount = 0
-    let customCount = 0
-    roles.forEach((r) => {
-      if (r?.isSystem) systemCount += 1
-      else customCount += 1
-    })
-    return {
-      total: roles.length,
-      systemCount,
-      customCount,
-    }
-  }, [roles])
-
-  const tabItems = useMemo(
-    () => [
-      { key: 'all', label: 'All roles', count: stats.total },
-      { key: 'system', label: 'System templates', count: stats.systemCount },
-      { key: 'custom', label: 'Custom', count: stats.customCount },
-    ],
-    [stats]
-  )
-
-  const filteredRoles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return roles.filter((role) => {
-      const matchesTab =
-        activeTab === 'all' ||
-        (activeTab === 'system' && role.isSystem) ||
-        (activeTab === 'custom' && !role.isSystem)
-      if (!matchesTab) return false
-      if (!q) return true
-      const name = String(role?.name || '').toLowerCase()
-      const desc = String(role?.description || '').toLowerCase()
-      const code = String(role?.code || '').toLowerCase()
-      return name.includes(q) || desc.includes(q) || code.includes(q)
-    })
-  }, [roles, activeTab, searchQuery])
-
-  const openViewSystem = (role) => {
-    setDetailModal({ mode: 'view-system', role })
-    setFormName(role.name || '')
-    setFormDescription(role.description || '')
-    setFormMatrix(clonePermissions(role.permissions))
-    setFormError('')
-  }
-
-  const openCreate = () => {
-    setDetailModal({ mode: 'create' })
-    setFormName('')
-    setFormDescription('')
-    setFormMatrix(emptyPermissionsDraft())
-    setFormError('')
-  }
-
-  const openEditCustom = (role) => {
-    setDetailModal({ mode: 'edit', role })
-    setFormName(role.name || '')
-    setFormDescription(role.description || '')
-    setFormMatrix(clonePermissions(role.permissions))
-    setFormError('')
-  }
-
-  const handleMatrixChange = (moduleKey, appKey, value) => {
-    setFormMatrix((prev) => {
-      const next = clonePermissions(prev)
-      if (!next[appKey]) next[appKey] = { modules: {} }
-      if (!next[appKey].modules) next[appKey].modules = {}
-      next[appKey].modules[moduleKey] = { access: value }
-      return next
-    })
-  }
-
-  const submitForm = async () => {
-    if (!detailModal) return
-    const name = formName.trim()
-    if (!name) {
-      setFormError('Role name is required.')
-      return
-    }
-
-    try {
-      setFormSaving(true)
-      setFormError('')
-      if (detailModal.mode === 'create') {
-        await rolesService.create({
-          name,
-          description: formDescription.trim(),
-          permissions: formMatrix,
-        })
-      } else if (detailModal.mode === 'edit' && detailModal.role?.id) {
-        await rolesService.update(detailModal.role.id, {
-          name,
-          description: formDescription.trim(),
-          permissions: formMatrix,
-        })
-      }
-      setDetailModal(null)
-      await fetchRoles()
-    } catch (e) {
-      setFormError(e?.message || 'Could not save role')
-    } finally {
-      setFormSaving(false)
-    }
-  }
-
-  const confirmDelete = async () => {
-    if (!deleteRole?.id) return
-    try {
-      setDeleteSubmitting(true)
-      await rolesService.delete(deleteRole.id)
-      setDeleteRole(null)
-      await fetchRoles()
-    } catch (e) {
-      alert(e?.message || 'Unable to delete this role.')
-    } finally {
-      setDeleteSubmitting(false)
-    }
-  }
-
-  const columns = useMemo(
-    () => [
-      {
-        key: 'name',
-        label: 'ROLE',
-        render: (_, role) => (
-          <RoleTableCell name={role.name} code={role.code} isSystem={role.isSystem} className="min-w-[200px]" />
-        ),
-      },
-      {
-        key: 'type',
-        label: 'TYPE',
-        render: (_, role) =>
-          role.isSystem ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-canvas text-ink-2 border border-line">
-              System template
-            </span>
-          ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sage text-sage-ink border border-sage">
-              Org custom
-            </span>
-          ),
-      },
-      {
-        key: 'crm',
-        label: 'CRM',
-        render: (_, role) => (
-          <span className="text-sm text-ink-2">{summarizeAppAccess(role.permissions?.crm)}</span>
-        ),
-      },
-      {
-        key: 'pm',
-        label: 'PM',
-        render: (_, role) => (
-          <span className="text-sm text-ink-2">{summarizeAppAccess(role.permissions?.pm)}</span>
-        ),
-      },
-      {
-        key: 'tier',
-        label: 'ACCESS TIER',
-        render: (_, role) => (
-          <span className="inline-flex capitalize text-xs font-medium text-ink-2 border border-line rounded-full px-2 py-0.5">
-            {role.accessLevel || 'basic'}
-          </span>
-        ),
-      },
-      {
-        key: 'actions',
-        label: 'ACTIONS',
-        render: (_, role) => (
-          <div className="flex items-center gap-1 justify-end" onClick={(e) => e.stopPropagation()}>
-            {role.isSystem ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                title="View permissions"
-                className="p-2 text-sage-ink hover:bg-sage"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  openViewSystem(role)
-                }}
-              >
-                <Eye className="w-4 h-4" />
-              </Button>
-            ) : (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  title="Edit custom role"
-                  className="p-2 text-sage-ink hover:bg-sage"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    openEditCustom(role)
-                  }}
-                >
-                  <Pencil className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  title="Delete role"
-                  className="p-2 text-rose-ink hover:bg-rose-soft"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setDeleteRole(role)
-                  }}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </>
-            )}
-          </div>
-        ),
-      },
-    ],
-    []
-  )
-
-  const visibleColumns = useMemo(() => {
-    const byKey = Object.fromEntries(columns.map((c) => [c.key, c]))
-    const out = []
-    if (byKey.name) out.push(byKey.name)
-    for (const key of columnOrder) {
-      if (columnVisibility[key] && byKey[key]) out.push(byKey[key])
-    }
-    if (byKey.actions) out.push(byKey.actions)
-    return out
-  }, [columns, columnVisibility, columnOrder])
-
-  const readOnlyModal = Boolean(detailModal?.mode === 'view-system')
+  const show = (role) => setOpen({ mode: role.isSystem || !canEdit ? 'view' : 'edit', role })
+  const levelColumn = ({ key, label }) => ({ key, label, width: 150, sortValue: (r) => appLevel(r.permissions?.[key]).rank, render: (_, r) => <TextCell>{appLevel(r.permissions?.[key]).label}</TextCell> })
+  const columns = [
+    { key: 'name', label: 'Role', width: 380, minWidth: 220, fixed: true, render: (_, r) => <NameCell title={r.name} subtitle={r.description} wide /> },
+    { key: 'type', label: 'Made by', width: 150, sortValue: (r) => (r.isSystem ? 1 : 0), render: (_, r) => (r.isSystem ? <Status>Built in</Status> : <Status tone="green">Your team</Status>) },
+    ...APPS.map(levelColumn),
+    menuColumn((r) => [
+      r.isSystem || !canEdit ? { label: 'See permissions', icon: Eye, onClick: () => setOpen({ mode: 'view', role: r }) } : { label: 'Edit', icon: Pencil, onClick: () => setOpen({ mode: 'edit', role: r }) },
+      canEdit && { label: 'Make a copy', icon: Copy, onClick: () => setOpen({ mode: 'create', role: r }) },
+      canEdit && !r.isSystem && { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleting(r) },
+    ]),
+  ]
 
   return (
-    <div className="p-4 md:p-6 space-y-6 min-h-full">
-      <AccountsPageHeader
-        title="Roles & Permissions"
-        subtitle="Define role hierarchy and CRM / PM module access for this organization."
-        breadcrumb={[{ label: 'Roles', href: '/roles' }]}
-        showSearch
+    <Page title="Roles & permissions" subtitle="What each role can see and do" breadcrumb={[{ label: 'Roles & permissions', href: '/roles' }]}>
+      <KpiRow loading={!roles} items={[
+          { title: 'Roles', value: all.length, subtitle: 'For the people you invite', onClick: () => setTab('all') },
+          { title: 'Built in', value: all.length - custom, subtitle: 'Ready to use, cannot be changed', progress: all.length ? ((all.length - custom) / all.length) * 100 : 0, onClick: () => setTab('system') },
+          { title: 'Made by your team', value: custom, subtitle: custom ? 'Change them any time' : 'None yet', progress: all.length ? (custom / all.length) * 100 : 0, onClick: () => setTab('custom') },
+          { title: 'With full access', value: all.filter((r) => APPS.every((a) => appLevel(r.permissions?.[a.key]).label === 'Full access')).length, subtitle: 'In both Fudge Grow and Fudge Work' },
+      ]} />
+      {error ? <Notice error={error} /> : null}
+      <ListTable
+        id="accounts.roles.v2"
+        columns={columns}
+        rows={rows}
+        loading={!roles}
+        onRowClick={show}
+        toolbar={{
+          tabs: [{ key: 'all', label: 'All roles', badge: String(all.length) }, { key: 'system', label: 'Built in', badge: String(all.length - custom) }, { key: 'custom', label: 'Your team’s', badge: String(custom) }],
+          activeTab: tab,
+          onTabChange: setTab,
+          showSearch: true,
+          searchQuery: search,
+          onSearchChange: setSearch,
+          searchPlaceholder: 'Search roles',
+          showAdd: canEdit,
+          onAddClick: () => setOpen({ mode: 'create' }),
+          addTitle: 'New role',
+        }}
+        empty={tab === 'custom' && !search
+          ? <EmptyState icon={Shield} title="No roles of your own yet" description="Make one when the built-in roles do not fit." action={canEdit ? <Button rounded="pill" onClick={() => setOpen({ mode: 'create' })}>New role</Button> : null} />
+          : <EmptyState icon={Shield} title="No roles found" description="Try another search." />}
       />
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <KPICard
-          title="Total Roles"
-          value={stats.total}
-          subtitle="System + custom assignments"
-          icon={Shield}
-          colorScheme="orange"
-          segments={segmentsFromCounts([stats.systemCount, stats.customCount])}
-        />
-        <KPICard
-          title="System Templates"
-          value={stats.systemCount}
-          subtitle="Immutable Admin / Manager / Member"
-          icon={Shield}
-          colorScheme="orange"
-          progress={ratioPercent(stats.systemCount, stats.total)}
-        />
-        <KPICard
-          title="Custom Roles"
-          value={stats.customCount}
-          subtitle="Designed for your organization"
-          icon={Shield}
-          colorScheme="orange"
-          progress={ratioPercent(stats.customCount, stats.total)}
-        />
-      </div>
-
-      <div className="relative" ref={toolbarRef}>
-        <TabsWithActions
-          tabs={tabItems.map((item) => ({
-            key: item.key,
-            label: item.label,
-            badge: String(item.count),
-          }))}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          showSearch
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          searchPlaceholder="Search roles..."
-          showAdd
-          onAddClick={openCreate}
-          addTitle="Add Custom Role"
-          showColumnVisibility
-          onColumnVisibilityClick={() => setColumnPickerOpen((open) => !open)}
-          columnVisibilityTitle="Show, hide, or reorder columns"
-        />
-        <TableColumnPicker
-          open={columnPickerOpen}
-          description="Role and actions stay visible. Drag column edges in the table to resize."
-          reorderableRows={TOGGLEABLE_COLUMNS}
-          columnVisibility={columnVisibility}
-          columnOrder={columnOrder}
-          columnDropIndicator={columnDropIndicator}
-          onSetVisible={setColumnVisible}
-          onDragStart={handleColumnDragStart}
-          onDragEnd={handleColumnDragEnd}
-          onRowDragOver={handleColumnRowDragOver}
-          onListDragLeave={handleColumnListDragLeave}
-          onDrop={handleColumnDrop}
-          onReset={resetColumnTablePreferences}
-        />
-      </div>
-
-      <p className="text-xs text-ink-2">
-        System roles ship with recommended CRM and PM access. Custom roles are stored only for the active organization
-        and can be assigned when inviting or editing users (admins only for create / edit / delete).
-      </p>
-
-      <div className="bg-white rounded-card shadow-card overflow-hidden">
-        {loading ? (
-          <TableSkeleton label="Loading roles" />
-        ) : (
-          <>
-            <Table columns={visibleColumns} data={filteredRoles} keyField="id" variant="modern" {...tableResizeProps} />
-            {filteredRoles.length === 0 && (
-              <TableEmptyBelow
-                icon={Shield}
-                title="No roles match your filters"
-                description="Try another tab or search term, or add a custom role."
-                action={
-                  <Button variant="primary" onClick={openCreate}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Custom Role
-                  </Button>
-                }
-              />
-            )}
-          </>
-        )}
-      </div>
-
-      <Modal
-        isOpen={Boolean(detailModal)}
-        onClose={() => !formSaving && setDetailModal(null)}
-        title={
-          detailModal?.mode === 'create'
-            ? 'Add Custom Role'
-            : detailModal?.mode === 'edit'
-              ? 'Edit Custom Role'
-              : 'System role — permissions'
-        }
-        size="lg"
-        closeOnBackdrop={!formSaving}
-      >
-        <div className="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-ink-2">Role name</label>
-            <Input
-              disabled={readOnlyModal}
-              value={formName}
-              onChange={(e) => setFormName(e.target.value)}
-              placeholder="e.g. Revenue Operations"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-ink-2">Description</label>
-            <textarea
-              disabled={readOnlyModal}
-              value={formDescription}
-              onChange={(e) => setFormDescription(e.target.value)}
-              rows={3}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:bg-canvas"
-              placeholder="What is this role responsible for?"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <ModuleMatrix
-              draft={formMatrix.crm}
-              label="CRM"
-              appKey="crm"
-              modules={CRM_MODULES}
-              onChange={handleMatrixChange}
-              readOnly={readOnlyModal}
-            />
-            <ModuleMatrix
-              draft={formMatrix.pm}
-              label="Project management"
-              appKey="pm"
-              modules={PM_MODULES}
-              onChange={handleMatrixChange}
-              readOnly={readOnlyModal}
-            />
-          </div>
-
-          {!readOnlyModal ? (
-            <div className="rounded-xl bg-canvas p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-accent mb-2">Quick presets</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                {PERMISSION_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => setFormMatrix(clonePermissions(preset.matrix))}
-                    className="text-left rounded-lg border border-accent-soft bg-white px-3 py-2 hover:border-accent-soft"
-                  >
-                    <span className="block text-sm font-semibold text-ink">{preset.label}</span>
-                    <span className="block text-xs text-ink-2">{preset.description}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-line bg-canvas p-3 text-sm text-ink-2">
-              System templates are immutable. Create a custom role when you need a different CRM or PM permission mix.
-            </div>
-          )}
-
-          {formError ? <p className="text-sm text-rose-ink">{formError}</p> : null}
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-line/80">
-            <Button variant="muted" disabled={formSaving} onClick={() => setDetailModal(null)}>
-              {readOnlyModal ? 'Close' : 'Cancel'}
-            </Button>
-            {!readOnlyModal ? (
-              <Button loading={Boolean(formSaving)} variant="primary" onClick={submitForm} disabled={formSaving}>
-                {formSaving ? 'Saving...' : detailModal?.mode === 'edit' ? 'Save role' : 'Create role'}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(deleteRole)}
-        onClose={() => !deleteSubmitting && setDeleteRole(null)}
-        title="Delete custom role?"
-        size="md"
-        closeOnBackdrop={!deleteSubmitting}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-ink-2">
-            Remove <span className="font-semibold text-ink">{deleteRole?.name}</span>? You must reassign any users
-            on this role first.
-          </p>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="muted" disabled={deleteSubmitting} onClick={() => setDeleteRole(null)}>
-              Cancel
-            </Button>
-            <Button loading={Boolean(deleteSubmitting)} variant="danger" disabled={deleteSubmitting} onClick={confirmDelete}>
-              {deleteSubmitting ? 'Deleting...' : 'Delete Role'}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    </div>
+      {open ? <RoleModal key={`${open.mode}-${open.role?.id}`} open={open} onClose={() => setOpen(null)} onSaved={(text) => { say(text); load() }} /> : null}
+      <ConfirmModal
+        isOpen={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        title={`Delete ${deleting?.name || 'this role'}?`}
+        text="Give the people who have it another role first. This cannot be undone."
+        yes="Delete role"
+        onYes={async () => {
+          try {
+            await rolesService.delete(deleting.id)
+            say(`${deleting.name} is deleted.`)
+            await load()
+          } catch (e) {
+            say(e)
+          }
+        }}
+      />
+      {note}
+    </Page>
   )
 }

@@ -186,7 +186,6 @@ export default function CRMSidebar({ collapsed = false, onToggle }) {
         icon: BarChart3,
         children: [
           { id: 'analytics-home', module: 'analytics', label: 'Overview', icon: BarChart3, href: '/analytics' },
-          { id: 'reports', module: 'analytics', label: 'Reports & Forecasts', icon: BarChart3, href: comingSoonHref('Analytics') },
           // G24: ad attribution (SaaS only)
           ...(IS_SAAS_PLATFORM
             ? [{ id: 'ad-attribution', module: 'analytics', label: 'Ad attribution', icon: BarChart3, href: '/analytics/ad-attribution' }]

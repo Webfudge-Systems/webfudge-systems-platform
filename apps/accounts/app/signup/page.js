@@ -73,16 +73,16 @@ function SignupForm() {
       steps={SIGNUP_STEPS}
       current={0}
       topRight={
-        <p className="text-sm text-[#5C5C5C]">
+        <p className="text-sm text-ink-2">
           Have an account?{' '}
-          <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-[#B84A0B] hover:underline">
+          <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent hover:underline">
             Sign in
           </Link>
         </p>
       }
     >
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Create your Webfudge account</h1>
-      <p className="mb-7 mt-2 text-[17px] text-[#5C5C5C]">One sign-in for CRM, Projects and every app you add later.</p>
+      <p className="mb-7 mt-2 text-[17px] text-ink-2">One sign-in for Fudge Grow, Fudge Work and every app you add later.</p>
 
       {formError && <Alert className="mb-5">{formError}</Alert>}
       {emailTaken && (
@@ -107,35 +107,25 @@ function SignupForm() {
         <TextInput label="Work email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} placeholder="you@company.com" />
         <PasswordInput autoComplete="new-password" value={form.password} onChange={set('password')} error={errors.password} hint="At least 8 characters, with letters and numbers." placeholder="Create a password" />
         <div>
-          <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold">
-            Mobile <span className="font-normal text-[#5C5C5C]">(optional)</span>
+          <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-ink-2">
+            Mobile <span className="font-normal text-ink-2">(optional)</span>
           </label>
           <div className="flex gap-2">
-            <span className="flex min-h-[48px] items-center rounded-card border border-[#DCDCD8] bg-[#F4F4F2] px-3.5 text-[15px]">+91</span>
-            <input
-              id="phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              value={form.phone}
-              onChange={set('phone')}
-              placeholder="98765 43210"
-              className={`min-h-[48px] w-full rounded-card border bg-white px-3.5 text-[15px] outline-none focus:border-[#F5630F] focus:ring-4 focus:ring-[#F5630F]/15 ${errors.phone ? 'border-[#E5484D]' : 'border-[#DCDCD8]'}`}
-            />
+            <span className="flex h-12 items-center rounded-card border border-line bg-canvas px-3.5 text-[15px]">+91</span>
+            <TextInput id="phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={set('phone')} placeholder="98765 43210" error={errors.phone} />
           </div>
-          {errors.phone && <p className="mt-1.5 text-[13px] text-[#B42318]">{errors.phone}</p>}
         </div>
         <div>
-          <label className="flex items-start gap-3 text-sm leading-relaxed text-[#5C5C5C]">
-            <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setErrors((er) => ({ ...er, agreed: undefined })) }} className="mt-1 h-4 w-4 accent-[#F5630F]" />
+          <label className="flex items-start gap-3 text-sm leading-relaxed text-ink-2">
+            <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setErrors((er) => ({ ...er, agreed: undefined })) }} className="mt-1 h-4 w-4" />
             <span>
               I agree to the{' '}
-              <a href={`${WEBSITE_URL}/legal/terms`} target="_blank" rel="noreferrer" className="font-semibold text-[#B84A0B] hover:underline">Terms of Service</a>{' '}
+              <a href={`${WEBSITE_URL}/legal/terms`} target="_blank" rel="noreferrer" className="font-semibold text-accent hover:underline">Terms of Service</a>{' '}
               and{' '}
-              <a href={`${WEBSITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="font-semibold text-[#B84A0B] hover:underline">Privacy Policy</a>.
+              <a href={`${WEBSITE_URL}/legal/privacy`} target="_blank" rel="noreferrer" className="font-semibold text-accent hover:underline">Privacy Policy</a>.
             </span>
           </label>
-          {errors.agreed && <p className="mt-1.5 text-[13px] text-[#B42318]">{errors.agreed}</p>}
+          {errors.agreed && <p className="mt-1.5 text-[13px] text-rose-ink">{errors.agreed}</p>}
         </div>
         <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full !rounded-card">
           Create account

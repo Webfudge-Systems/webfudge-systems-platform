@@ -72,12 +72,12 @@ function VerifyForm() {
 
   return (
     <AuthLayout steps={SIGNUP_STEPS} current={1}>
-      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF1E8] text-[#B84A0B]">
+      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
         <Mail className="h-7 w-7" aria-hidden="true" />
       </span>
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Check your inbox</h1>
-      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">
-        We sent a 6-digit code to <strong className="break-all font-semibold text-[#0F0F0F]">{email}</strong>. It expires in 10 minutes.
+      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-ink-2">
+        We sent a 6-digit code to <strong className="break-all font-semibold text-ink">{email}</strong>. It expires in 10 minutes.
       </p>
 
       {error && <Alert className="mb-5">{error}</Alert>}
@@ -95,17 +95,17 @@ function VerifyForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-[15px] text-[#5C5C5C]">
+      <p className="mt-6 text-[15px] text-ink-2">
         Didn’t get it?{' '}
         {left > 0 ? (
           <span>You can ask for a new code in {left}s.</span>
         ) : (
-          <button type="button" onClick={resend} disabled={resending} className="font-semibold text-[#B84A0B] hover:underline disabled:opacity-60">
+          <button type="button" onClick={resend} disabled={resending} className="font-semibold text-accent hover:underline disabled:opacity-60">
             {resending ? 'Sending…' : 'Send a new code'}
           </button>
         )}
         {' · '}
-        <Link href={`/signup?email=${encodeURIComponent(email)}`} className="font-semibold text-[#B84A0B] hover:underline">
+        <Link href={`/signup?email=${encodeURIComponent(email)}`} className="font-semibold text-accent hover:underline">
           Change email
         </Link>
       </p>

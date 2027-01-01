@@ -26,13 +26,7 @@ export function moneyOf(list, pick, currencyOf = (x) => x.currency) {
 /** Without the ".00" of a round amount. */
 export const shortMoney = (v, cur) => billingMoney(v, cur, Number.isInteger(Math.round(num(v) * 100) / 100) ? 0 : 2)
 
-/** For axis labels: ₹45k, ₹1.5L, ₹2Cr. */
-export function axisMoney(v, cur = 'INR') {
-  const symbol = billingMoney(0, cur, 0).replace(/[\d\s]/g, '')
-  const steps = cur === 'INR' ? [[1e7, 'Cr'], [1e5, 'L'], [1e3, 'k']] : [[1e9, 'B'], [1e6, 'M'], [1e3, 'k']]
-  const [size, unit] = steps.find(([n]) => v >= n) || [1, '']
-  return `${symbol}${Math.round((v / size) * 10) / 10}${unit}`
-}
+export { axisMoney } from '@webfudge/ui'
 
 /** The currency most invoices use; charts show only this one. */
 export function mainCurrency(list, fallback = 'INR') {
@@ -68,3 +62,17 @@ export function repeatWords(frequency, date) {
 }
 /** "1 Feb", with the year only when it is another one. */
 export const shortDate = (v) => billingDate(v).replace(` ${billingToday().slice(0, 4)}`, '')
+
+/** "1 invoice", "3 invoices" */
+export const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
+
+export const WHEN = [{ value: 'month', label: 'This month' }, { value: 'last', label: 'Last month' }, { value: 'year', label: 'This financial year' }, { value: 'dates', label: 'Choose dates' }]
+/** [from, to] as dates; the financial year starts on 1 April. */
+export function rangeOf({ when, from, to }) {
+  const today = billingToday()
+  const [last, now] = lastMonths(2)
+  if (when === 'month') return [`${now}-01`, `${now}-31`]
+  if (when === 'last') return [`${last}-01`, `${last}-31`]
+  if (when === 'year') return [`${Number(today.slice(0, 4)) - (today.slice(5, 7) < '04' ? 1 : 0)}-04-01`, '']
+  return when === 'dates' ? [from, to] : ['', '']
+}

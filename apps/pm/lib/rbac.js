@@ -14,6 +14,7 @@ export const PM_ROUTE_MODULES = [
   { prefix: '/clients', module: 'client_accounts' },
   { prefix: '/calendar', module: 'calendar' },
   { prefix: '/analytics', module: 'analytics' },
+  { prefix: '/reports', module: 'analytics' },
   { prefix: '/settings', module: 'settings' },
 ]
 

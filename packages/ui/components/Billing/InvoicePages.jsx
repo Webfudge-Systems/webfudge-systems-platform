@@ -330,10 +330,10 @@ const lateWords = (n) => (n > 0 ? `${n} days late` : n < 0 ? `${-n} days early` 
 const Small = ({ label, value }) => <div className="min-w-0"><p className="text-xs text-ink-2">{label}</p><p className="mt-0.5 truncate text-[13px] font-semibold tabular-nums text-ink">{value}</p></div>
 
 /** One question, two answers, for things that cannot easily be undone. */
-export function ConfirmModal({ isOpen, onClose, title, text, yes, no = 'Cancel', onYes }) {
+export function ConfirmModal({ isOpen, onClose, title, text, yes, no = 'Cancel', onYes, icon = Trash2 }) {
   const [busy, setBusy] = useState(false)
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} icon={Trash2} size="sm">
+    <Modal isOpen={isOpen} onClose={onClose} title={title} icon={icon} size="sm">
       <p className="text-sm text-ink-2">{text}</p>
       <Modal.Footer>
         <Button variant="secondary" rounded="pill" onClick={onClose}>{no}</Button>

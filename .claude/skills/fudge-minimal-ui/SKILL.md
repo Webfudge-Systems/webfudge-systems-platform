@@ -48,6 +48,9 @@ Type scale: 11 (axis) / 12 (meta) / 13 (body-sm, list subtitle) / 14 (body, list
 - **ChartCard**: title 16/600, subtitle 12/ink-3, optional range select pill top right. Chart fills width, 180-220px tall.
 - **HatchedBarChart**: bars 28-36px wide, radius 10, track = hatch, fill = sage; active = orange + dark tooltip pill. Y labels as 0/25/50/75/100% only.
 - **PinnedLineChart**: faint vertical hairlines behind (the "barcode" texture), thin orange line, one orange pill label at the peak.
+- **TrendCard**: big number, change pill, then the period as a 2px orange line with a soft fill and the period before as a grey dashed line. Crosshair and white tooltip on hover. Leave the earlier period out when it was zero.
+- **FlowFunnel**: how much reaches each next step, as three layered orange bands that narrow. White value pills inside, step names and % of the step before underneath. 3 to 5 steps.
+- **HeatGrid**: one dot per day, Monday to Sunday down, weeks across, grey to orange. For rhythm (when leads arrive, when work gets done), not for exact values.
 - **AvatarList**: row height 56, avatar 36 round, divider hairline, trailing pill (`--sage` background for dates, status tint for state).
 - **StatusList**: round tinted icon (blue=done, green=ok, sand=scheduled), title + muted status, amount right-aligned in 15/500; ends with a mini area chart (soft fill + hatched forecast).
 - **Table**: no vertical lines, header 12/ink-3 normal case, row 56, avatar in first cell, status pill, hover = canvas tint. Selected row = white card on canvas.

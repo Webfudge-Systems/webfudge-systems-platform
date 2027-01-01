@@ -54,6 +54,13 @@ export function AppShell({
     }
   }, [redirectToAccounts, isAuthenticated, loading, isLoginPage, isUnauthorizedPage, router, loginPath])
 
+  // On a phone the sidebar would leave no room for the page: it starts closed, and closes once a page is chosen.
+  useIsomorphicLayoutEffect(() => {
+    if (window.innerWidth >= 768) return
+    setSidebarHidden(true)
+    setSidebarCollapsed(true)
+  }, [pathname])
+
   // Each new page's blocks arrive one after another; menus and panels opened later appear at once.
   useIsomorphicLayoutEffect(() => {
     if (loading) {

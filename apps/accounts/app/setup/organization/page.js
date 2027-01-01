@@ -49,25 +49,25 @@ export default function SetupOrganizationPage() {
       current={2}
       topRight={
         firstOrg ? (
-          <button type="button" onClick={() => { logout(); router.replace('/login') }} className="text-sm font-semibold text-[#5C5C5C] hover:text-[#0F0F0F]">
+          <button type="button" onClick={() => { logout(); router.replace('/login') }} className="text-sm font-semibold text-ink-2 hover:text-ink">
             Sign out
           </button>
         ) : (
-          <button type="button" onClick={() => router.back()} className="text-sm font-semibold text-[#5C5C5C] hover:text-[#0F0F0F]">
+          <button type="button" onClick={() => router.back()} className="text-sm font-semibold text-ink-2 hover:text-ink">
             Cancel
           </button>
         )
       }
     >
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">{firstOrg ? 'Name your organization' : 'Create another organization'}</h1>
-      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">This is your company’s workspace. Your team, apps and billing live here.</p>
+      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-ink-2">This is your company’s workspace. Your team, apps and billing live here.</p>
       {error && <Alert className="mb-5">{error}</Alert>}
       <form onSubmit={submit} noValidate className="space-y-5">
         <TextInput label="Organization name" autoComplete="organization" value={name} onChange={(e) => { setName(e.target.value); setNameError('') }} error={nameError} placeholder="Northline Foods" maxLength={80} autoFocus />
         <SelectInput label="Industry" value={industry} onChange={(e) => setIndustry(e.target.value)} options={INDUSTRIES} placeholder="Choose your industry" />
         <div>
           <SelectInput label="Fudge Grow starter pack (optional)" value={verticalPack} onChange={(e) => setVerticalPack(e.target.value)} options={VERTICAL_PACKS} placeholder="No pack, start blank" />
-          <p className="mt-1.5 text-sm text-[#5C5C5C]">Sets up a sales pipeline, lead statuses, custom fields and saved views for your business. You can add or change packs later in Grow settings.</p>
+          <p className="mt-1.5 text-sm text-ink-2">Sets up a sales pipeline, lead statuses, custom fields and saved views for your business. You can add or change packs later in Grow settings.</p>
         </div>
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Team size</legend>
@@ -79,7 +79,7 @@ export default function SetupOrganizationPage() {
                 role="radio"
                 aria-checked={size === value}
                 onClick={() => setSize(value)}
-                className={`min-h-[48px] rounded-card border text-[15px] font-semibold transition ${size === value ? 'border-[#0F0F0F] bg-[#0F0F0F] text-white' : 'border-[#DCDCD8] bg-white hover:bg-[#F4F4F2]'}`}
+                className={`min-h-[48px] rounded-card border text-[15px] font-semibold transition ${size === value ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:bg-canvas'}`}
               >
                 {label}
               </button>

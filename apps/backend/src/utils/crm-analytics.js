@@ -42,10 +42,10 @@ async function userNames(strapi, ids) {
 }
 
 /**
- * @param {{ orgId: number, from: Date, to: Date, ownerIds: number[]|null }} opts
+ * @param {{ orgId: number, from: Date|null, to: Date, ownerIds: number[]|null }} opts
  */
 async function buildAnalytics(strapi, { orgId, from, to, ownerIds }) {
-  const fromT = from.getTime();
+  const fromT = from ? from.getTime() : -Infinity; // no start: everything there is
   const toT = to.getTime();
   const inRange = (v) => {
     const t = ts(v);
@@ -80,6 +80,28 @@ async function buildAnalytics(strapi, { orgId, from, to, ownerIds }) {
   const lostInRange = deals.filter((d) => isLost(d) && inRange(closedAt(d)));
   const openDeals = deals.filter(isOpen);
   const sum = (rows, f = (d) => num(d.value)) => rows.reduce((a, r) => a + f(r), 0);
+
+  // ---- Day by day, for trends and for comparing with an earlier period (all history, not range-bound)
+  const dayOf = (v) => {
+    const dt = new Date(v);
+    return Number.isNaN(dt.getTime()) ? null : `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  };
+  const perDay = (rows, dateOf, pick = () => 1) => {
+    const out = {};
+    for (const r of rows) {
+      const k = dayOf(dateOf(r));
+      if (k) out[k] = round2((out[k] || 0) + pick(r));
+    }
+    return out;
+  };
+  const daily = {
+    leads: perDay(leads, (l) => l.createdAt),
+    deals: perDay(deals, (d) => d.createdAt),
+    won: perDay(deals.filter(isWon), closedAt),
+    lost: perDay(deals.filter(isLost), closedAt),
+    revenue: perDay(deals.filter(isWon), closedAt, (d) => num(d.value)),
+  };
+  const firstDay = [daily.leads, daily.deals, daily.won, daily.lost].flatMap(Object.keys).sort()[0] || null;
 
   // ---- Funnel (a lead with a deal counts as contacted and qualified, so the funnel never widens)
   const leadsWithDeal = new Set(deals.map((d) => d.leadCompany?.id).filter(Boolean));
@@ -237,7 +259,9 @@ async function buildAnalytics(strapi, { orgId, from, to, ownerIds }) {
   const lostReasons = [...lost.values()].map((r) => ({ ...r, value: round2(r.value) })).sort((a, b) => b.count - a.count || b.value - a.value);
 
   return {
-    range: { from: from.toISOString(), to: to.toISOString() },
+    range: { from: from ? from.toISOString() : null, to: to.toISOString() },
+    firstDay,
+    daily,
     summary: {
       leads: leadsInRange.length,
       dealsCreated: dealsInRange.length,

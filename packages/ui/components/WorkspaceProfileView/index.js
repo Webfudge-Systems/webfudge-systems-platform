@@ -33,6 +33,26 @@ function formatRoleLabel(role) {
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
+/** Who is signed in, at the top of every profile page; `actions` sit on the right. */
+export function ProfileHeaderCard({ name, initials, email, role, organization, actions }) {
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-5">
+        <Avatar fallback={initials} alt={name} size="xl" />
+        <div className="min-w-[12rem] flex-1">
+          <h2 className="truncate text-xl font-semibold text-ink">{name}</h2>
+          <p className="mt-0.5 truncate text-sm text-ink-2">{email}</p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+            {role ? <Badge variant="default" size="sm">{role}</Badge> : null}
+            {organization ? <span className="truncate">{organization}</span> : null}
+          </div>
+        </div>
+        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      </div>
+    </Card>
+  )
+}
+
 /**
  * @param {{ PageHeader: React.ComponentType<Record<string, unknown>> }} props
  */
@@ -68,38 +88,17 @@ export function WorkspaceProfileView({ PageHeader }) {
   return (
     <div className="min-h-full space-y-6 p-4 md:p-6">
       <PageHeader
-        title="View Profile"
+        title="Profile"
         subtitle="Your account details for this workspace"
         breadcrumb={[{ label: 'Profile', href: '/profile' }]}
         showSearch={false}
         showActions={false}
       />
 
-      <Card variant="elevated" className="overflow-hidden border border-gray-200/80 p-0">
-        <div className="flex flex-col gap-4 border-b border-gray-100 bg-gradient-to-br from-orange-50 via-white to-orange-50/40 p-6 sm:flex-row sm:items-center sm:gap-5">
-          <Avatar
-            fallback={initials}
-            alt={displayName}
-            size="xl"
-            className="bg-gradient-to-br from-orange-500 to-orange-600 border-2 border-white text-lg font-bold text-white shadow-lg"
-          />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-semibold text-brand-foreground">{displayName}</h2>
-            <p className="mt-0.5 truncate text-sm text-brand-text-light">{email || 'No email on file'}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge variant="success" size="sm">
-                {roleLabel}
-              </Badge>
-              <span className="text-sm font-medium text-brand-text-light">•</span>
-              <span className="truncate text-sm font-medium text-brand-foreground">{orgName}</span>
-            </div>
-            <p className="mt-2 text-xs text-brand-text-light">Account access synced from workspace role</p>
-          </div>
-        </div>
-      </Card>
+      <ProfileHeaderCard name={displayName} initials={initials} email={email || 'No email on file'} role={roleLabel} organization={orgName} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="border border-gray-200 p-6">
+        <Card>
           <InfoSection title="Personal" icon={UserIcon} isFirst>
             <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <InfoRow label="Full name" value={displayName} />
@@ -111,7 +110,7 @@ export function WorkspaceProfileView({ PageHeader }) {
           </InfoSection>
         </Card>
 
-        <Card className="border border-gray-200 p-6">
+        <Card>
           <InfoSection title="Workspace access" icon={Building2} isFirst>
             <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <InfoRow label="Organization" value={orgName} className="sm:col-span-2" />
@@ -119,9 +118,8 @@ export function WorkspaceProfileView({ PageHeader }) {
               <InfoRow label="Access level" value={formatValue(accessLevel)} />
               <InfoRow label="Member since" value={formatValue(joinedAt)} />
             </div>
-            <p className="mt-5 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-brand-text-light">
-              Permissions for CRM, Project Management, and Accounts follow your organization role. Contact a
-              workspace admin if something looks wrong.
+            <p className="mt-5 text-xs text-ink-2">
+              What you can open follows your role. Ask an admin of your organization if something looks wrong.
             </p>
           </InfoSection>
         </Card>

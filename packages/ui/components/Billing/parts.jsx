@@ -52,7 +52,8 @@ export function Fact({ label, value, tone }) {
 }
 
 /** The "…" button. Items: { label, icon, onClick, danger }. */
-export function MoreMenu({ items, label = 'More actions' }) {
+/** A menu behind a button. Without `trigger` the button is a round "…"; items are { label, hint, icon, onClick, danger }. */
+export function MoreMenu({ items, label = 'More actions', trigger, loading, disabled }) {
   const [anchor, setAnchor] = useState(null)
   const shown = items.filter(Boolean)
   if (!shown.length) return null
@@ -61,8 +62,10 @@ export function MoreMenu({ items, label = 'More actions' }) {
       <Button
         variant="secondary"
         rounded="pill"
-        className="!w-10 !px-0"
+        className={trigger ? '' : '!w-10 !px-0'}
         aria-label={label}
+        loading={loading}
+        disabled={disabled}
         aria-haspopup="menu"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
@@ -70,10 +73,10 @@ export function MoreMenu({ items, label = 'More actions' }) {
           setAnchor((a) => (a ? null : { top: r.bottom + 6, left: r.right - 208, triggerEl }))
         }}
       >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
+        {trigger || <MoreHorizontal className="h-4 w-4" aria-hidden />}
       </Button>
       <TableRowActionMenuPortal open={Boolean(anchor)} anchor={anchor} onClose={() => setAnchor(null)} menuClassName="w-52" menuWidthPx={208}>
-        {shown.map(({ label: text, icon: Icon, onClick, danger }) => (
+        {shown.map(({ label: text, hint, icon: Icon, onClick, danger }) => (
           <button
             key={text}
             type="button"
@@ -82,7 +85,7 @@ export function MoreMenu({ items, label = 'More actions' }) {
             onClick={() => { setAnchor(null); onClick() }}
           >
             {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden /> : null}
-            {text}
+            {hint ? <span>{text}<span className="block text-xs font-normal text-ink-2">{hint}</span></span> : text}
           </button>
         ))}
       </TableRowActionMenuPortal>

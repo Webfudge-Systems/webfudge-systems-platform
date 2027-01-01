@@ -54,9 +54,9 @@ function LoginForm() {
     <AuthLayout
       topRight={
         IS_SAAS ? (
-          <p className="text-sm text-[#5C5C5C]">
+          <p className="text-sm text-ink-2">
             New to Webfudge?{' '}
-            <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-[#B84A0B] hover:underline">
+            <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent hover:underline">
               Create an account
             </Link>
           </p>
@@ -64,7 +64,7 @@ function LoginForm() {
       }
     >
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Welcome back</h1>
-      <p className="mb-7 mt-2 text-[17px] text-[#5C5C5C]">Sign in to Webfudge to open your apps.</p>
+      <p className="mb-7 mt-2 text-[17px] text-ink-2">Sign in to Webfudge to open your apps.</p>
 
       {formError && <Alert className="mb-5">{formError}</Alert>}
 
@@ -73,7 +73,7 @@ function LoginForm() {
         <div>
           <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} placeholder="Your password" />
           <p className="mt-2 text-right text-sm">
-            <Link href={`/forgot-password${email ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="font-semibold text-[#B84A0B] hover:underline">
+            <Link href={`/forgot-password${email ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="font-semibold text-accent hover:underline">
               Forgot password?
             </Link>
           </p>

@@ -1,7 +1,7 @@
 'use client'
 
 import { Badge, Button, Card, KPICard, usePlan } from '@webfudge/ui'
-import { getAppUrl } from '@webfudge/utils'
+import { getAppUrl, ratioPercent } from '@webfudge/utils'
 import { KpiRow, Rows } from '../../../components/shared'
 import { useViewer } from '../../../lib/viewer'
 
@@ -21,7 +21,7 @@ export default function BillingPage() {
     <div className="space-y-6">
       <KpiRow>
         <KPICard title="Plan" value={plan.internal ? 'Internal' : plan.tierLabel || '–'} subtitle="Fudge People" />
-        <KPICard title="Employees" value={max ? `${used} of ${max}` : used} subtitle="People who left do not count" progress={max ? used / max : undefined} />
+        <KPICard title="Employees" value={max ? `${used} of ${max}` : used} subtitle="People who left do not count" progress={ratioPercent(used, max)} />
       </KpiRow>
       <Card title="What your plan includes" subtitle="Billed per employee, with or without a Fudge OS login.">
         <Rows items={FEATURES.map(([label, key]) => ({ id: label, label, key }))}>

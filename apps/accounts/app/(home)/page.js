@@ -1,397 +1,115 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { KPICard, Card, Button, formatRelativeTime, PageSkeleton } from '@webfudge/ui'
-import {
-  Users,
-  ShieldCheck,
-  Building2,
-  UserRoundCheck,
-  Clock3,
-  KeyRound,
-  ArrowRight,
-} from 'lucide-react'
-import AccountsPageHeader from '../../components/AccountsPageHeader'
-import {
-  auditService,
-  departmentsService,
-  organizationService,
-  rolesService,
-  teamsService,
-  usersService,
-} from '../../lib/api'
+import { useRouter } from 'next/navigation'
+import { Button, Card, DashboardProgressRow, FlowFunnel, HeatGrid, ReportKpis, ReportLine, ReportLines, ReportSkeleton, ReportToolbar, TrendCard, formatRelativeTime, plural, useReportRange } from '@webfudge/ui'
+import { CardLink, Notice, Page, listOf, signedOut } from '../../components/shared'
+import { useHub } from '../../components/saas/HubShell'
+import { activitySubject, activityVerb, personName } from '../../lib/activity'
+import { auditService, usersService } from '../../lib/api'
+import { api } from '../../lib/saas'
+import { buildTeamReport } from '../../lib/teamReport'
 
-function isUnauthorizedError(error) {
-  const message = String(error?.message || '').toLowerCase()
+const initial = (name) => String(name || '?').charAt(0).toUpperCase()
+
+/** People per department or role; the biggest group is the orange one. */
+function Groups({ list, empty }) {
+  if (!list.length) return <p className="text-sm text-ink-2">{empty}</p>
   return (
-    message.includes('http 401') ||
-    message.includes('unauthorized') ||
-    message.includes('missing or invalid credentials') ||
-    message.includes('token expired')
+    <div className="space-y-5">
+      {list.map((g, n) => <DashboardProgressRow key={g.name} label={g.name} pill={plural(g.count, 'person', 'people')} avatarFallback={initial(g.name)} percent={(g.count / list[0].count) * 100} highlight={n === 0} />)}
+    </div>
   )
 }
 
-function normalizeStrapiList(response) {
-  if (Array.isArray(response)) return response
-  if (Array.isArray(response?.data)) return response.data
-  return []
-}
+export default function DashboardPage() {
+  const router = useRouter()
+  const org = useHub()?.currentOrg
+  const [data, setData] = useState(null)
+  const [invites, setInvites] = useState(0)
+  const [error, setError] = useState(null)
+  const daily = data?.daily
+  const range = useReportRange({ first: data ? daily?.firstDay || 'none' : '' })
 
-function getUserStatus(user) {
-  if (user?.blocked) return 'suspended'
-  if (user?.confirmed === false) return 'invited'
-  return 'active'
-}
-
-function subscriptionAppLabel(sub) {
-  const app = sub?.app
-  if (!app) return null
-  const raw = app?.attributes ?? app?.data?.attributes ?? app
-  return raw?.name || raw?.slug || app?.name || app?.slug || null
-}
-
-function summarizeSubscriptions(subscriptions = []) {
-  const labels = subscriptions.map(subscriptionAppLabel).filter(Boolean)
-  const deduped = [...new Set(labels.map((s) => String(s).trim()))]
-  return deduped
-}
-
-function verbFromAction(action) {
-  const a = String(action || '').toLowerCase()
-  if (a === 'create') return 'Created'
-  if (a === 'delete') return 'Deleted'
-  if (a === 'comment') return 'Comment on'
-  if (a === 'update') return 'Updated'
-  if (!a) return 'Activity'
-  return a.charAt(0).toUpperCase() + a.slice(1)
-}
-
-function entityLabel(row) {
-  const st = String(row?.subjectType || row?.entityType || '').replace(/_/g, ' ')
-  return st ? st.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Record'
-}
-
-function formatActivityLine(raw) {
-  const row = raw?.attributes ? { id: raw.id, ...raw.attributes } : raw || {}
-  const verb = verbFromAction(row.action || row.event)
-  const entity = entityLabel(row)
-  const name =
-    row.targetName ||
-    row.entityName ||
-    row.subject ||
-    row.summary ||
-    row.title ||
-    (row.subjectId != null ? `#${row.subjectId}` : '')
-  const tail = name ? ` · ${String(name).slice(0, 80)}${String(name).length > 80 ? '…' : ''}` : ''
-  return `${verb} ${entity}${tail}`
-}
-
-export default function AccountsHome() {
-  const [organizationName, setOrganizationName] = useState('Accounts')
-  const [loading, setLoading] = useState(true)
-  const [stats, setStats] = useState({
-    activeUsers: 0,
-    rolesCount: 0,
-    departmentsCount: 0,
-    teamsCount: 0,
-    pendingInvites: 0,
-  })
-  const [subscriptionsSummary, setSubscriptionsSummary] = useState([])
-  const [recentActivity, setRecentActivity] = useState([])
-  const [activityFetchFailed, setActivityFetchFailed] = useState(false)
-
-  useEffect(() => {
-    let isMounted = true
-
+  const load = useCallback(async () => {
+    setError(null)
     try {
-      const currentOrgId = localStorage.getItem('current-org-id')
-      const rawOrganizations = localStorage.getItem('auth-organizations')
-      const organizations = rawOrganizations ? JSON.parse(rawOrganizations) : []
-      const selectedOrg = organizations.find((org) => String(org?.id) === String(currentOrgId))
-      const cachedOrgName = selectedOrg?.name || organizations?.[0]?.name
-
-      if (isMounted && typeof cachedOrgName === 'string' && cachedOrgName.trim()) {
-        setOrganizationName(cachedOrgName.trim())
-      }
-    } catch (_) {}
-
-    organizationService
-      .getCurrent()
-      .then((response) => {
-        const orgRoot = response?.data ?? response
-        const orgFlat = orgRoot?.attributes ? { ...orgRoot.attributes, id: orgRoot.id } : orgRoot
-        const name =
-          orgFlat?.name ||
-          response?.data?.attributes?.name ||
-          response?.data?.name ||
-          response?.name ||
-          response?.organization?.name
-
-        if (isMounted && typeof name === 'string' && name.trim()) {
-          setOrganizationName(name.trim())
-        }
-
-        const subs = orgFlat?.subscriptions || []
-        if (isMounted) {
-          setSubscriptionsSummary(summarizeSubscriptions(Array.isArray(subs) ? subs : []))
-        }
-      })
-      .catch(() => {})
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  const loadDashboard = useCallback(async () => {
-    try {
-      setLoading(true)
-      setActivityFetchFailed(false)
-
-      const [usersRes, rolesList, deptRes, teamsRes, orgRes] = await Promise.all([
-        usersService.list({ sort: 'updatedAt:desc' }),
-        rolesService.listForOrg(),
-        departmentsService.list().catch(() => null),
-        teamsService.list().catch(() => null),
-        organizationService.getCurrent().catch(() => null),
+      // Members are the page; without the activity the page still works, it only says so.
+      const [users, days, recent] = await Promise.all([
+        usersService.list(),
+        auditService.daily().catch(() => null),
+        auditService.list({ page: 1, pageSize: 6 }).catch(() => ({ rows: [] })),
       ])
-
-      const users = normalizeStrapiList(usersRes)
-      let invited = 0
-      let active = 0
-      users.forEach((u) => {
-        const st = getUserStatus(u)
-        if (st === 'invited') invited += 1
-        if (st === 'active') active += 1
-      })
-
-      const departments = normalizeStrapiList(deptRes)
-      const teams = normalizeStrapiList(teamsRes)
-
-      setStats({
-        activeUsers: active,
-        rolesCount: Array.isArray(rolesList) ? rolesList.length : 0,
-        departmentsCount: departments.length,
-        teamsCount: teams.length,
-        pendingInvites: invited,
-      })
-
-      if (orgRes) {
-        const orgRoot = orgRes?.data ?? orgRes
-        const orgFlat = orgRoot?.attributes ? { ...orgRoot.attributes, id: orgRoot.id } : orgRoot
-        const nm =
-          orgFlat?.name ||
-          orgRes?.data?.attributes?.name ||
-          orgRes?.data?.name ||
-          orgRes?.name
-        if (typeof nm === 'string' && nm.trim()) {
-          setOrganizationName(nm.trim())
-        }
-        const subs = orgFlat?.subscriptions
-        if (Array.isArray(subs)) {
-          setSubscriptionsSummary(summarizeSubscriptions(subs))
-        }
-      }
-
-      try {
-        const auditResult = await auditService.list({ page: 1, pageSize: 6 })
-        const rows = Array.isArray(auditResult?.rows) ? auditResult.rows : []
-        setRecentActivity(rows.slice(0, 6))
-        setActivityFetchFailed(false)
-      } catch {
-        setRecentActivity([])
-        setActivityFetchFailed(true)
-      }
-    } catch (error) {
-      if (isUnauthorizedError(error) && typeof window !== 'undefined') {
-        localStorage.removeItem('auth-token')
-        localStorage.removeItem('current-org-id')
-        localStorage.removeItem('auth-user')
-        window.location.href = '/login'
-        return
-      }
-      console.error('Dashboard load failed', error)
-    } finally {
-      setLoading(false)
+      setData({ users: listOf(users), daily: days, recent: recent.rows.map((r) => (r.attributes ? { id: r.id, ...r.attributes } : r)) })
+    } catch (e) {
+      if (!signedOut(e)) setError(e)
     }
   }, [])
+  useEffect(() => { load() }, [load])
 
   useEffect(() => {
-    loadDashboard()
-  }, [loadDashboard])
+    if (!org?.isAdmin) return undefined
+    let alive = true
+    api(`/api/saas/organizations/${org.id}/invitations`).then((d) => alive && setInvites(d.invitations.length)).catch(() => {})
+    return () => { alive = false }
+  }, [org?.id, org?.isAdmin])
 
-  const cards = useMemo(
-    () => [
-      {
-        title: 'Active Users',
-        value: stats.activeUsers,
-        subtitle: 'Confirmed members in this organization',
-        icon: Users,
-      },
-      {
-        title: 'Roles',
-        value: stats.rolesCount,
-        subtitle: 'System + custom roles',
-        icon: ShieldCheck,
-      },
-      {
-        title: 'Departments',
-        value: stats.departmentsCount,
-        subtitle: 'Org structure units',
-        icon: Building2,
-      },
-      {
-        title: 'Teams',
-        value: stats.teamsCount,
-        subtitle: 'Delivery and function teams',
-        icon: UserRoundCheck,
-      },
-    ],
-    [stats]
-  )
-
-  const appAccessDescription = useMemo(() => {
-    if (subscriptionsSummary.length === 0) {
-      return 'No app subscriptions loaded yet. Subscribed apps appear here when connected.'
-    }
-    const joined = subscriptionsSummary.join(', ')
-    return `${joined} ${subscriptionsSummary.length === 1 ? 'is' : 'are'} assigned to this organization.`
-  }, [subscriptionsSummary])
-
-  const quickActions = useMemo(
-    () => [
-      { label: 'Add User', href: '/users', hint: 'Invite or add members' },
-      { label: 'Manage Roles', href: '/roles', hint: 'CRM & PM permissions' },
-      { label: 'Review Audit Logs', href: '/audit-logs', hint: 'Workspace timeline' },
-      { label: 'Manage Departments', href: '/departments', hint: 'Organize users' },
-    ],
-    []
-  )
+  const r = useMemo(() => (data ? buildTeamReport({ ...data, invites, range }) : null), [data, invites, range])
 
   return (
-    <div className="p-4 md:p-6 space-y-6 min-h-full">
-      <AccountsPageHeader
-        title={`${organizationName} Dashboard`}
-        subtitle="Organization identity, access, and security overview."
-        breadcrumb={[{ label: 'Dashboard', href: '/' }]}
-        showSearch
-      />
-
-      {loading ? (
-        <PageSkeleton label="Loading dashboard" />
-      ) : (
+    <Page title="Dashboard" subtitle="Your team, and how it uses Fudge OS" breadcrumb={[{ label: 'Dashboard', href: '/' }]}>
+      <ReportToolbar range={range}>
+        <Button rounded="pill" onClick={() => router.push('/users?invite=1')}>Add a user</Button>
+      </ReportToolbar>
+      {error ? <Notice error={error} /> : null}
+      {!r ? (error ? null : <ReportSkeleton />) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            {cards.map((card) => (
-              <KPICard key={card.title} {...card} colorScheme="orange" />
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <Card
-              glass
-              className="lg:col-span-2"
-              title="Security Health"
-              subtitle="Current workspace security posture and action queue"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="rounded-card border border-line p-4 bg-white">
-                  <p className="text-xs text-ink-2 uppercase">MFA adoption</p>
-                  <p className="text-2xl font-semibold text-ink mt-1">—</p>
-                  <p className="text-xs text-ink-2 mt-2">Not reported by the API yet. Track MFA in your IdP.</p>
+          <ReportKpis items={r.kpis} onOpen={(href) => router.push(href)} />
+          {daily ? (
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+              <TrendCard title="Team activity" measures={r.measures} className="xl:col-span-2" />
+              <Card title="From invited to active" subtitle="How many people really use the apps" className="flex flex-col">
+                <FlowFunnel stages={r.flow} className="flex-1" />
+              </Card>
+            </div>
+          ) : <Notice>Team activity could not be loaded, so this page shows your members only.</Notice>}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <Card title="Most active people" subtitle="Things done in this period">
+              {r.top.length ? (
+                <div className="space-y-5">
+                  {r.top.map((p, n) => <DashboardProgressRow key={p.id} label={p.name} meta={p.role} pill={p.count.toLocaleString('en-IN')} avatarFallback={initial(p.name)} percent={(p.count / r.top[0].count) * 100} highlight={n === 0} />)}
                 </div>
-                <div className="rounded-card border border-line p-4 bg-white">
-                  <p className="text-xs text-ink-2 uppercase">Pending invites</p>
-                  <p className="text-2xl font-semibold text-ink mt-1">{stats.pendingInvites}</p>
-                  <p className="text-xs text-ink-2 mt-2">Users awaiting email confirmation</p>
-                </div>
-                <div className="rounded-card border border-line p-4 bg-white">
-                  <p className="text-xs text-ink-2 uppercase">Open incidents</p>
-                  <p className="text-2xl font-semibold text-ink mt-1">0</p>
-                  <p className="text-xs text-ink-2 mt-2">No incidents recorded for this workspace</p>
-                </div>
-              </div>
+              ) : <p className="text-sm text-ink-2">Nothing was done in this period.</p>}
             </Card>
-            <Card title="Quick Actions" subtitle="Frequently used admin actions">
-              <div className="space-y-2">
-                {quickActions.map((action) => (
-                  <Button
-                    key={action.href}
-                    as={Link}
-                    href={action.href}
-                    variant="secondary"
-                    className="w-full justify-between"
-                  >
-                    <span className="flex flex-col items-start gap-0.5">
-                      <span>{action.label}</span>
-                      <span className="text-[11px] font-normal text-ink-2">{action.hint}</span>
-                    </span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </Button>
+            <Card title="People by department" subtitle={r.noDepartment ? `${plural(r.noDepartment, 'person', 'people')} without a department` : 'Everyone has a department'} actions={<CardLink href="/departments">Open</CardLink>}>
+              <Groups list={r.departments} empty="Add people to a department to see them here." />
+            </Card>
+            <Card title="People by role" subtitle="What they are allowed to do" actions={<CardLink href="/roles">Open</CardLink>}>
+              <ReportLines>{r.roles.map((g) => <ReportLine key={g.name} label={g.name} value={g.count} />)}</ReportLines>
+            </Card>
+          </div>
+          {daily?.rows.length ? (
+            <Card title="When your team works" subtitle="Things done each day, last ten months">
+              <HeatGrid daily={r.days} weeks={44} format={(n) => plural(n, 'thing')} label="Things done each day" />
+            </Card>
+          ) : null}
+          <Card title="Latest activity" actions={<CardLink href="/audit-logs">See all</CardLink>}>
+            {data.recent.length ? (
+              <ul className="divide-y divide-line">
+                {data.recent.map((row) => (
+                  <li key={row.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-ink">{row.summary || `${activityVerb(row.action)} ${activitySubject(row.subjectType).toLowerCase()}`}</p>
+                      <p className="truncate text-xs text-ink-2">{[personName(row.actor), activitySubject(row.subjectType)].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <time dateTime={row.createdAt} className="shrink-0 text-xs tabular-nums text-ink-3">{row.createdAt ? formatRelativeTime(row.createdAt) : ''}</time>
+                  </li>
                 ))}
-              </div>
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card
-              glass
-              title="Recent workspace activity"
-              subtitle="Latest CRM & PM timeline entries (organization feed)"
-              actions={<Clock3 className="w-5 h-5 text-ink-2" />}
-            >
-              {activityFetchFailed ? (
-                <p className="text-sm text-ink-2">Could not load activity. Try again from Audit Logs.</p>
-              ) : recentActivity.length === 0 ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-ink-2">No timeline entries yet.</p>
-                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="px-0 text-accent">
-                    Open audit logs →
-                  </Button>
-                </div>
-              ) : (
-                <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
-                  {recentActivity.map((row, idx) => {
-                    const flat = row?.attributes ? { id: row.id, ...row.attributes } : row
-                    const at = flat?.createdAt || flat?.updatedAt || flat?.timestamp
-                    return (
-                      <li key={flat?.id ?? idx} className="flex gap-3 px-3 py-2.5 text-sm">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-ink leading-snug">{formatActivityLine(row)}</p>
-                        </div>
-                        <time className="shrink-0 text-xs text-ink-2 tabular-nums" dateTime={at || undefined}>
-                          {at ? formatRelativeTime(at) : '—'}
-                        </time>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-              {!activityFetchFailed && recentActivity.length > 0 ? (
-                <div className="mt-3 flex justify-end">
-                  <Button as={Link} href="/audit-logs" variant="ghost" size="sm" className="text-accent">
-                    View all activity
-                  </Button>
-                </div>
-              ) : null}
-            </Card>
-            <Card
-              glass
-              title="App Access Summary"
-              subtitle="Apps linked to this organization"
-              actions={<KeyRound className="w-5 h-5 text-ink-2" />}
-            >
-              <p className="text-sm text-ink-2 leading-relaxed">{appAccessDescription}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button as={Link} href="/app-access" variant="outline" size="sm">
-                  View app access
-                </Button>
-              </div>
-            </Card>
-          </div>
+              </ul>
+            ) : <p className="text-sm text-ink-2">What your team does in the apps shows up here.</p>}
+          </Card>
         </>
       )}
-    </div>
+    </Page>
   )
 }
