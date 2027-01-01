@@ -20,7 +20,7 @@ export function appMeta(app) {
     return limits.length ? `Free forever, up to ${limits.join(' and ')}` : 'Free forever'
   }
   if (app.cancelAtPeriodEnd) return `${app.users} users · ends ${formatDate(app.endsAt)}`
-  return `${app.users} users · paid until ${formatDate(app.endsAt)}`
+  return app.endsAt ? `${app.users} users · paid until ${formatDate(app.endsAt)}` : `${app.users} users`
 }
 
 /** One-time payments that are not for a plan. */

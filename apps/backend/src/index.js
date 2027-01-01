@@ -291,6 +291,17 @@ module.exports = {
       console.error('❌ Workspace bootstrap failed (existing data untouched):', e?.message || e);
     }
 
+    // Items from Fudge Invoice join the one product list that Grow and Invoice share. Idempotent.
+    try {
+      const { mergeInvoiceItems, repairZeroTotals } = require('./utils/invoice-items-merge');
+      const fixed = await repairZeroTotals(strapi);
+      if (fixed) console.log(`✅ Invoice totals worked out again for ${fixed} invoices stored with zero`);
+      const moved = await mergeInvoiceItems(strapi);
+      if (moved) console.log(`✅ Invoice items joined the product list (${moved} moved)`);
+    } catch (e) {
+      console.error('❌ Invoice items could not join the product list (existing data untouched):', e?.message || e);
+    }
+
     console.log('✅ Bootstrap complete!');
   },
 

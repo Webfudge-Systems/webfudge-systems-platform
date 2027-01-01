@@ -2,8 +2,14 @@
 
 import { useState } from 'react';
 import { ChevronDown, IndianRupee, Package, Plus, X } from 'lucide-react';
-import { Button, Checkbox, InlineNotice, Input, Modal, SegmentedControl, Select } from '@webfudge/ui';
-import { GST_RATES } from '../../../lib/gst';
+import { Button } from '../Button';
+import { Checkbox } from '../Checkbox';
+import { InlineNotice } from '../InlineNotice';
+import { Input } from '../Input';
+import { Modal } from '../Modal';
+import { SegmentedControl } from '../SegmentedControl';
+import { Select } from '../Select';
+import { GST_RATES } from '../Billing/billing';
 import { bundleTotal, digits, isBundle, money, pctError, pctValue, withGst } from './catalogue';
 
 const EMPTY = { name: '', kind: 'service', hsnSac: '', unit: 'Nos', unitPrice: '', gstRate: 18, sku: '', description: '', maxDiscountPct: '', bundleItems: [] };
@@ -11,14 +17,14 @@ const UNITS = ['Nos', 'project', 'month', 'hour'];
 const KINDS = [{ value: 'service', label: 'Service' }, { value: 'product', label: 'Product' }, { value: 'bundle', label: 'Bundle' }];
 
 /** What a bundle contains. Optional items are add-ons the rep can tick on the quote. */
-function BundleEditor({ items, onChange, choices, error }) {
+function BundleEditor({ doc, items, onChange, choices, error }) {
   // The next one to add: something on sale that is not in the bundle yet, when there is one.
   const next = choices.find((c) => c.active && !items.some((it) => it.productId === c.id)) || choices[0];
   const update = (i, patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   return (
     <div>
       <p className="text-xs font-medium text-ink-2">What is in it</p>
-      <p className="mt-0.5 text-xs text-ink-2">Picking the bundle on a quote adds these items, each at its own price.</p>
+      <p className="mt-0.5 text-xs text-ink-2">Picking the bundle on {doc.a} adds these items, each at its own price.</p>
       <div className="mt-2 space-y-2">
         {items.map((it, i) => (
           <div key={i} className="flex flex-wrap items-center gap-3">
@@ -35,10 +41,10 @@ function BundleEditor({ items, onChange, choices, error }) {
   );
 }
 
-function ProductForm({ initial, catalogue, onSave, onClose }) {
+function ProductForm({ doc, discountRule, initial, catalogue, onSave, onClose }) {
   const [d, setD] = useState(() => ({ ...EMPTY, ...initial, unitPrice: initial?.unitPrice ?? '', maxDiscountPct: initial?.maxDiscountPct ?? '', bundleItems: initial?.bundleItems || [] }));
   const [type, setType] = useState(isBundle(initial) ? 'bundle' : initial?.kind || 'service');
-  const [more, setMore] = useState(Boolean(initial?.sku || initial?.maxDiscountPct != null));
+  const [more, setMore] = useState(Boolean(initial?.sku || (discountRule && initial?.maxDiscountPct != null)));
   const [saving, setSaving] = useState(null);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState('');
@@ -86,9 +92,9 @@ function ProductForm({ initial, catalogue, onSave, onClose }) {
     <form noValidate onSubmit={(e) => { e.preventDefault(); save(false); }} className="space-y-4">
       <SegmentedControl options={choices.length || bundle ? KINDS : KINDS.slice(0, 2)} value={type} onChange={pickType} size="md" aria-label="Type" />
       <Input label="Name" aria-label="Name" value={d.name} onChange={typed('name')} error={show('name')} placeholder={bundle ? 'Launch pack' : 'Website design'} autoFocus={!initial?.name} maxLength={200} />
-      <Input label="Description on the quote" aria-label="Description on the quote" value={d.description} onChange={typed('description')} placeholder="What the client gets" />
+      <Input label={`Description on the ${doc.one}`} aria-label={`Description on the ${doc.one}`} value={d.description} onChange={typed('description')} placeholder="What the client gets" />
 
-      {bundle ? <BundleEditor items={d.bundleItems} onChange={set('bundleItems')} choices={choices} error={show('items')} /> : (
+      {bundle ? <BundleEditor doc={doc} items={d.bundleItems} onChange={set('bundleItems')} choices={choices} error={show('items')} /> : (
         <div className="grid gap-4 sm:grid-cols-3">
           <Input label="Price before GST" aria-label="Price before GST" icon={IndianRupee} value={d.unitPrice} onChange={typed('unitPrice', digits)} error={show('unitPrice')} inputMode="decimal" placeholder="45000" autoFocus={Boolean(initial?.name && !initial?.id)} />
           <div>
@@ -103,7 +109,7 @@ function ProductForm({ initial, catalogue, onSave, onClose }) {
         <span className="text-base font-semibold tabular-nums text-ink">{money(bundle ? total.withGst : withGst(d.unitPrice, d.gstRate))}</span>
       </p>
 
-      {bundle && total.hidden.length ? <InlineNotice tone="warning">{total.hidden.join(', ')} {total.hidden.length === 1 ? 'is' : 'are'} hidden, so quotes leave {total.hidden.length === 1 ? 'it' : 'them'} out.</InlineNotice> : null}
+      {bundle && total.hidden.length ? <InlineNotice tone="warning">{total.hidden.join(', ')} {total.hidden.length === 1 ? 'is' : 'are'} hidden, so {doc.many} leave {total.hidden.length === 1 ? 'it' : 'them'} out.</InlineNotice> : null}
 
       {bundle ? null : (
         <div>
@@ -116,7 +122,7 @@ function ProductForm({ initial, catalogue, onSave, onClose }) {
             <div className="fudge-rise mt-3 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input label="Your own code (SKU)" aria-label="SKU" value={d.sku} onChange={typed('sku')} maxLength={60} />
-                <Input label="Largest discount without approval, %" aria-label="Largest discount without approval" value={d.maxDiscountPct} onChange={typed('maxDiscountPct', digits)} error={show('maxDiscountPct')} inputMode="decimal" placeholder="Same as other products" />
+                {discountRule ? <Input label="Largest discount without approval, %" aria-label="Largest discount without approval" value={d.maxDiscountPct} onChange={typed('maxDiscountPct', digits)} error={show('maxDiscountPct')} inputMode="decimal" placeholder="Same as other products" /> : null}
               </div>
             </div>
           ) : null}
@@ -134,10 +140,10 @@ function ProductForm({ initial, catalogue, onSave, onClose }) {
 }
 
 /** `editing`: null (closed), {} or a starter (new), or a saved product. `formKey` clears the form for "add another". */
-export default function ProductModal({ editing, formKey, catalogue, onSave, onClose }) {
+export default function ProductModal({ doc, discountRule, editing, formKey, catalogue, onSave, onClose }) {
   return (
-    <Modal isOpen={Boolean(editing)} onClose={onClose} title={editing?.id ? 'Edit product' : 'New product or service'} subtitle="It can be picked on any new quote." icon={Package} size="lg">
-      <ProductForm key={formKey} initial={editing} catalogue={catalogue} onSave={onSave} onClose={onClose} />
+    <Modal isOpen={Boolean(editing)} onClose={onClose} title={editing?.id ? 'Edit product' : 'New product or service'} subtitle={`It can be picked on any new ${doc.one}.`} icon={Package} size="lg">
+      <ProductForm key={formKey} doc={doc} discountRule={discountRule} initial={editing} catalogue={catalogue} onSave={onSave} onClose={onClose} />
     </Modal>
   );
 }

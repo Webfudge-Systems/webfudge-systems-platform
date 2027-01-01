@@ -18,7 +18,14 @@ const RESOURCE_APPS = {
   meetings: ['crm'],
   'crm-activities': ['crm'],
   'client-accounts': ['crm', 'pm'],
-  invoices: ['crm'],
+  // Billing is one set of data for Grow and Fudge Invoice: either app opens it.
+  invoices: ['crm', 'invoice'],
+  'invoice-customers': ['crm', 'invoice'],
+  'invoice-items': ['crm', 'invoice'],
+  'invoice-payments': ['crm', 'invoice'],
+  'invoice-settings': ['crm', 'invoice'],
+  'invoice-recurrings': ['invoice'],
+  'invoice-reports': ['crm', 'invoice'],
   projects: ['crm', 'pm'],
   tasks: ['crm', 'pm'],
   documents: ['crm', 'pm'],
@@ -34,7 +41,7 @@ const RESOURCE_APPS = {
   'crm-lead-sla': ['crm'],
   'crm-settings': ['crm', 'pm'],
   'crm-analytics': ['crm'],
-  'crm-products': ['crm'],
+  'crm-products': ['crm', 'invoice'], // one product list for both apps
   'crm-price-books': ['crm'],
   'crm-quotes': ['crm'],
   'crm-vertical-packs': ['crm'], // G22
@@ -121,7 +128,7 @@ const RESOURCE_APPS = {
   // Shared surfaces (tenant isolation hardening): open with any app the org has.
   'entity-attachments': ['crm', 'pm'],
   'direct-messages': ['crm', 'pm'],
-  notifications: ['crm', 'pm', 'connect', 'invest', 'ads', 'people'],
+  notifications: ['crm', 'pm', 'connect', 'invest', 'ads', 'people', 'invoice'],
 };
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);

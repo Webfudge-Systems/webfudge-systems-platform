@@ -16,13 +16,16 @@ function invoiceRoleOf(ctx) {
   return invoiceRoleFor(role);
 }
 
+// What Grow people with client-invoice access may also use, so billing works the same from both apps.
+const GROW_AREAS = new Set(['invoices', 'customers', 'items', 'payments']);
+
 /**
  * Gate an Invoice area. Returns null when allowed, else a 403 body.
- * Invoices also stay reachable by anyone with Grow's client_invoices access, so both apps share the data.
+ * These areas also stay reachable by anyone with Grow's client_invoices access, so both apps share the data.
  */
 function requireInvoiceArea(ctx, area, level = 'read') {
   if (invoiceCan(invoiceRoleOf(ctx), area)) return null;
-  if (area === 'invoices' && canAccess(ctx, 'crm', 'client_invoices', CRM_LEVEL[level] || 'read')) return null;
+  if (GROW_AREAS.has(area) && canAccess(ctx, 'crm', 'client_invoices', CRM_LEVEL[level] || 'read')) return null;
   return deny(ctx, `You do not have access to Invoice ${area}`);
 }
 

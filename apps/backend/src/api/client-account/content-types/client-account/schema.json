@@ -124,6 +124,9 @@
     },
     "customFields": {
       "type": "json"
+    },
+    "gstin": {
+      "type": "string"
     }
   }
 }

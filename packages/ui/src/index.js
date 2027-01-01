@@ -226,3 +226,7 @@ export { theme, colors, spacing, borderRadius, shadows, typography } from '../th
 export { FlowCanvas, FlowStepList, FLOW_STEP_MIME, StepTile, layoutFlow, FLOW_NODE_WIDTH, useHistoryState, FlowBuilderFrame, FlowPanel, FlowField, InsertField, createGraphOps } from '../components/FlowCanvas';
 export { Switch } from '../components/Switch';
 export { NexaOrb } from '../components/FudgeAssistant/NexaOrb';
+
+// INVOICES, QUOTES AND PRODUCTS: shared by Fudge Grow and Fudge Invoice
+export * from '../components/Billing';
+export * from '../components/ProductCatalogue';

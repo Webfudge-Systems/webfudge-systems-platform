@@ -5,15 +5,20 @@
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
-/** lineItems: [{ quantity, rate, taxRate? }]. Invoice-level taxRate/discount apply when a line has no own taxRate. */
+/** Grow saves lines as { name, qty, gstRate }, Invoice as { description, quantity, taxRate }. Both are read the same way. */
+const lineQty = (l) => num(l?.quantity ?? l?.qty);
+const blank = (v) => v === undefined || v === null || v === '';
+const lineTaxRate = (l, fallback = 0) => num(!blank(l?.taxRate) ? l.taxRate : !blank(l?.gstRate) ? l.gstRate : fallback);
+
+/** lineItems: [{ quantity | qty, rate, taxRate? | gstRate? }]. Invoice-level taxRate applies when a line has no rate of its own. */
 function computeTotals({ lineItems = [], taxRate = 0, discount = 0, amountPaid = 0 } = {}) {
   const lines = Array.isArray(lineItems) ? lineItems : [];
   let subtotal = 0;
   let tax = 0;
   for (const l of lines) {
-    const amount = num(l.quantity) * num(l.rate);
+    const amount = lineQty(l) * num(l?.rate);
     subtotal += amount;
-    tax += amount * (num(l.taxRate ?? taxRate) / 100);
+    tax += amount * (lineTaxRate(l, taxRate) / 100);
   }
   const disc = Math.min(num(discount), subtotal);
   // Discount reduces the taxable base proportionally.
@@ -48,4 +53,23 @@ function addInterval(dateStr, frequency) {
   return d.toISOString().slice(0, 10);
 }
 
-module.exports = { round2, computeTotals, deriveStatus, formatInvoiceNumber, addInterval };
+/**
+ * An invoice as it should be read today: totals worked out from its lines (older Grow invoices were stored with a
+ * zero total) and a status that follows the due date. Nothing is written.
+ */
+function readInvoice(inv, today = new Date()) {
+  if (!inv || !Array.isArray(inv.lineItems) || !inv.lineItems.length) return inv;
+  const t = computeTotals(inv);
+  const wasPaid = inv.status === 'PAID' && num(inv.amountPaid) === 0; // marked as paid by hand before payments existed
+  const amountPaid = wasPaid ? t.total : t.amountPaid;
+  return {
+    ...inv,
+    subtotal: t.subtotal,
+    total: t.total,
+    amountPaid,
+    balanceDue: round2(Math.max(t.total - amountPaid, 0)),
+    status: deriveStatus({ status: inv.status || 'DRAFT', total: t.total, amountPaid, dueDate: inv.dueDate }, today),
+  };
+}
+
+module.exports = { lineQty, lineTaxRate, readInvoice, round2, computeTotals, deriveStatus, formatInvoiceNumber, addInterval };

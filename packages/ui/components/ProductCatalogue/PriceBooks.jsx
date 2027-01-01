@@ -2,15 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { MoreHorizontal, Star, Tags, Trash2 } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, InlineNotice, Input, Modal, StepTile, Table, TableRowActionMenuPortal } from '@webfudge/ui';
-import productService from '../../../lib/api/productService';
+import { Badge } from '../Badge';
+import { Button } from '../Button';
+import { Card } from '../Card';
+import { EmptyState } from '../EmptyState';
+import { InlineNotice } from '../InlineNotice';
+import { Input } from '../Input';
+import { Modal } from '../Modal';
+import { StepTile } from '../FlowCanvas';
+import { Table } from '../Table';
+import { TableRowActionMenuPortal } from '../TableRowActionMenuPortal';
 import { digits, lookOf, money, pctError, pctValue, perUnit } from './catalogue';
 
 const NAMES = ['Partner', 'Government', 'Retail'];
 const lower = (price, pct) => String(Math.round(price * (100 - pct)) / 100);
 const toDraft = (b) => ({ prices: Object.fromEntries(Object.entries(b.prices || {}).map(([k, v]) => [k, String(v)])), max: b.maxDiscountPct == null ? '' : String(b.maxDiscountPct) });
 
-function NewBookModal({ open, products, onClose, onDone }) {
+function NewBookModal({ service, open, products, onClose, onDone }) {
   const [name, setName] = useState('');
   const [pct, setPct] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,7 +32,7 @@ function NewBookModal({ open, products, onClose, onDone }) {
     setError('');
     try {
       const prices = Number(pct) > 0 ? Object.fromEntries(products.map((p) => [p.id, Number(lower(p.unitPrice, Number(pct)))])) : {};
-      await onDone(await productService.createPriceBook({ name: name.trim(), prices }));
+      await onDone(await service.createPriceBook({ name: name.trim(), prices }));
     } catch (err) {
       setError(err?.message || 'Could not add it.');
     } finally {
@@ -53,7 +61,7 @@ function NewBookModal({ open, products, onClose, onDone }) {
 }
 
 /** `drafts` lives in the page, so unsaved prices survive switching between books and tabs. */
-export default function PriceBooks({ books, products, canEdit, drafts, setDrafts, adding, setAdding, reload, onSaid }) {
+export default function PriceBooks({ service, books, products, canEdit, drafts, setDrafts, adding, setAdding, reload, onSaid }) {
   const [openId, setOpenId] = useState(null);
   const [busy, setBusy] = useState(null);
   const [menu, setMenu] = useState(null);
@@ -78,7 +86,7 @@ export default function PriceBooks({ books, products, canEdit, drafts, setDrafts
 
   const modal = (
     <NewBookModal
-      open={adding} products={products} onClose={() => setAdding(false)}
+      service={service} open={adding} products={products} onClose={() => setAdding(false)}
       onDone={async (made) => { await reload(); setOpenId(made?.id); setAdding(false); onSaid('success', `${made?.name || 'The price book'} is ready. Change any price below.`); }}
     />
   );
@@ -100,7 +108,7 @@ export default function PriceBooks({ books, products, canEdit, drafts, setDrafts
   const change = (patch) => setDrafts((all) => ({ ...all, [book.id]: { ...draft, ...patch } }));
   const discard = (id) => setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== String(id))));
   const save = () => act('save', async () => {
-    await productService.updatePriceBook(book.id, {
+    await service.updatePriceBook(book.id, {
       prices: Object.fromEntries(Object.entries(draft.prices).filter(([, v]) => String(v).trim() !== '').map(([k, v]) => [k, Number(v)])),
       maxDiscountPct: pctValue(draft.max),
     });
@@ -198,14 +206,14 @@ export default function PriceBooks({ books, products, canEdit, drafts, setDrafts
 
       {menu ? (
         <TableRowActionMenuPortal open anchor={menu} onClose={() => setMenu(null)}>
-          <button type="button" className={item} onClick={() => { setMenu(null); act('default', () => productService.updatePriceBook(book.id, { isDefault: !book.isDefault }), book.isDefault ? 'New quotes start with normal prices.' : `New quotes start with ${book.name} prices.`); }}><Star className="h-4 w-4" /> {book.isDefault ? 'Stop using by default' : 'Use by default'}</button>
+          <button type="button" className={item} onClick={() => { setMenu(null); act('default', () => service.updatePriceBook(book.id, { isDefault: !book.isDefault }), book.isDefault ? 'New quotes start with normal prices.' : `New quotes start with ${book.name} prices.`); }}><Star className="h-4 w-4" /> {book.isDefault ? 'Stop using by default' : 'Use by default'}</button>
           <button type="button" className={`${item} hover:!bg-rose-soft hover:!text-rose-ink`} onClick={() => { setMenu(null); setRemoving(book); }}><Trash2 className="h-4 w-4" /> Delete</button>
         </TableRowActionMenuPortal>
       ) : null}
       <Modal isOpen={Boolean(removing)} onClose={() => setRemoving(null)} title={`Delete ${removing?.name || 'this price book'}?`} subtitle="Quotes you already made keep their prices." size="sm">
         <Modal.Footer>
           <Button variant="ghost" rounded="pill" onClick={() => setRemoving(null)}>Keep it</Button>
-          <Button variant="danger" rounded="pill" loading={busy === 'delete'} onClick={async () => { if (await act('delete', () => productService.removePriceBook(removing.id), `${removing.name} deleted.`)) discard(removing.id); setRemoving(null); }}>Delete</Button>
+          <Button variant="danger" rounded="pill" loading={busy === 'delete'} onClick={async () => { if (await act('delete', () => service.removePriceBook(removing.id), `${removing.name} deleted.`)) discard(removing.id); setRemoving(null); }}>Delete</Button>
         </Modal.Footer>
       </Modal>
       {modal}

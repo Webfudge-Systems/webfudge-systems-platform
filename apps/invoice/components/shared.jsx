@@ -1,68 +1,53 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  InlineNotice,
-  Pagination,
-  Table,
-  TableResultsCount,
-  FormSkeleton,
-  TableSkeleton,
-} from '@webfudge/ui'
+import { useCallback, useEffect, useState } from 'react'
+import { Avatar, Badge, INVOICE_STATUS, InlineNotice, MoreMenu, Pagination, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
 import InvoicePageHeader from './InvoicePageHeader'
-import { INVOICE_STATUS } from '../lib/format'
 
 /** Page shell shared by every Invoice screen: same spacing and header as Connect, Grow and Projects. */
-export function Page({ title, subtitle, breadcrumb, showBack, actions, children }) {
+export function Page({ children, ...header }) {
   return (
     <div className="space-y-6 p-4 md:p-6">
-      <InvoicePageHeader title={title} subtitle={subtitle} breadcrumb={breadcrumb} showBack={showBack} actions={actions} />
+      <InvoicePageHeader {...header} />
       {children}
     </div>
   )
 }
 
-export const KpiRow = ({ children }) => <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
-
-/** Error or success line from a caught error or a message. */
+/** Error or other line from a caught error or a message. */
 export function Notice({ tone = 'info', error, children, className }) {
   const body = error ? error.message || String(error) : children
   if (!body) return null
   return <InlineNotice tone={error ? 'error' : tone} className={className}>{body}</InlineNotice>
 }
 
-export function Loading({ label = 'Loading...' }) {
-  return (
-    <Card>
-      <FormSkeleton label={label} />
-    </Card>
-  )
+/** Short result of an action, shown in the corner: const [note, say] = useSaid(); say('Saved.') or say(error). */
+export function useSaid() {
+  const [said, setSaid] = useState(null)
+  const say = useCallback((what) => setSaid(what instanceof Error ? { tone: 'error', text: what.message || 'That did not work. Please try again.' } : { tone: 'success', text: what }), [])
+  useEffect(() => {
+    if (!said) return undefined
+    const t = setTimeout(() => setSaid(null), said.tone === 'error' ? 9000 : 5000)
+    return () => clearTimeout(t)
+  }, [said])
+  return [said?.text ? <InlineNotice key="said" floating tone={said.tone}>{said.text}</InlineNotice> : null, say]
 }
 
-/** Count line + white table card, with loading, empty and paging, as on Grow's list pages. */
-export function DataTable({ columns, rows, loading, empty, onRowClick, keyField = 'id', pageSize = 20, count }) {
+/** White table card with loading, empty and paging, as on Grow's list pages. `count={false}` hides the line above. */
+export function DataTable({ columns, rows, loading, empty, onRowClick, pageSize = 25, count = true }) {
   const list = rows || []
   const [page, setPage] = useState(1)
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize))
-  useEffect(() => { if (page > totalPages) setPage(1) }, [page, totalPages])
-  const shown = list.slice((page - 1) * pageSize, page * pageSize)
+  const at = Math.min(page, totalPages)
   return (
     <div className="space-y-3">
-      <TableResultsCount count={count ?? list.length} loading={Boolean(loading)} />
+      {count ? <TableResultsCount count={list.length} loading={Boolean(loading)} /> : null}
       <div className="overflow-hidden rounded-card bg-white shadow-card">
-        {loading ? (
-          <TableSkeleton columns={columns.length} label="Loading" />
-        ) : list.length === 0 ? (
-          empty
-        ) : (
-          <Table columns={columns} data={shown} keyField={keyField} variant="modernEmbedded" onRowClick={onRowClick} />
+        {loading ? <TableSkeleton columns={columns.length} /> : !list.length ? empty : (
+          <Table columns={columns} data={list.slice((at - 1) * pageSize, at * pageSize)} keyField="id" variant="modernEmbedded" onRowClick={onRowClick} />
         )}
       </div>
-      <Pagination currentPage={page} totalPages={totalPages} totalItems={list.length} itemsPerPage={pageSize} onPageChange={setPage} />
+      {totalPages > 1 ? <Pagination currentPage={at} totalPages={totalPages} totalItems={list.length} itemsPerPage={pageSize} onPageChange={setPage} /> : null}
     </div>
   )
 }
@@ -72,50 +57,42 @@ export function StatusBadge({ status, map = INVOICE_STATUS }) {
   return <Badge variant={variant}>{label}</Badge>
 }
 
-export function NameCell({ title, subtitle }) {
+/** First column of a list: who, and a quiet line under it. */
+export function NameCell({ title, subtitle, badge }) {
   return (
-    <div className="min-w-0 max-w-md">
-      <p className="truncate font-semibold text-ink">{title}</p>
-      {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
+    <div className="flex min-w-0 max-w-[22rem] items-center gap-3">
+      <Avatar size="sm" fallback={String(title || '?').charAt(0).toUpperCase()} alt="" className="shrink-0" />
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink"><span className="truncate">{title}</span>{badge}</p>
+        {subtitle ? <p className="truncate text-xs text-ink-2">{subtitle}</p> : null}
+      </div>
     </div>
   )
 }
 
-/** Icon-only row action; stops the row click. */
-export function RowAction({ label, icon: Icon, danger, onClick, ...props }) {
+/** Plain text and money cells, so every list lines up the same way. */
+export const TextCell = ({ children }) => <span className="whitespace-nowrap text-sm text-ink-2">{children}</span>
+export const MoneyCell = ({ children, strong = true }) => <span className={`whitespace-nowrap text-sm tabular-nums ${strong ? 'font-semibold text-ink' : 'text-ink-2'}`}>{children}</span>
+
+/** The "…" menu of a row; opening it does not open the row. */
+export function RowMenu({ items, label }) {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      rounded="pill"
-      aria-label={label}
-      title={label}
-      className={danger ? '!px-2 !text-rose-ink hover:!bg-rose-soft' : '!px-2'}
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick?.(e)
-      }}
-      {...props}
-    >
-      <Icon className="h-4 w-4" />
-    </Button>
+    // The shared button has an outline that is too heavy when it repeats on every row.
+    <span className="flex justify-end [&>button]:!border-transparent [&>button]:!bg-transparent" onClick={(e) => e.stopPropagation()}>
+      <MoreMenu items={items} label={label} />
+    </span>
   )
 }
 
-/** Cancel / confirm row at the bottom of a Modal. */
-export function ModalActions({ children }) {
-  return <div className="mt-5 flex items-center justify-end gap-2">{children}</div>
-}
-
-/** Label-above wrapper for anything that is not a shared field (read-only values, custom controls). */
-export function Field({ label, hint, children }) {
+/** Heading row inside a white card. */
+export function CardHead({ title, hint, children }) {
   return (
-    <div>
-      <span className="mb-1.5 block text-xs font-medium text-ink-2">{label}</span>
+    <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {hint ? <p className="mt-0.5 text-xs text-ink-2">{hint}</p> : null}
+      </div>
       {children}
-      {hint && <span className="mt-1 block text-xs text-ink-2">{hint}</span>}
     </div>
   )
 }
-
-export { EmptyState }

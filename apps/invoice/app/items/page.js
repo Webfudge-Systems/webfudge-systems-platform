@@ -1,26 +1,21 @@
 'use client'
 
-import ResourcePage from '../../components/ResourcePage'
-import { NameCell } from '../../components/shared'
-import { itemsApi } from '../../lib/api'
-import { money } from '../../lib/format'
-
-const columns = [
-  { key: 'name', label: 'Item', render: (_, r) => <NameCell title={r.name} subtitle={r.sku} /> },
-  { key: 'type', label: 'Type' },
-  { key: 'hsnSac', label: 'HSN/SAC' },
-  { key: 'rate', label: 'Rate', render: (v) => <span className="tabular-nums">{money(v)}</span> },
-  { key: 'taxRate', label: 'Tax', render: (v) => `${Number(v || 0)}%` },
-]
-const fields = [
-  { key: 'name', label: 'Name', wide: true },
-  { key: 'type', label: 'Type', type: 'select', options: ['SERVICE', 'PRODUCT'] }, { key: 'sku', label: 'SKU' },
-  { key: 'rate', label: 'Rate', type: 'number' }, { key: 'taxRate', label: 'Tax %', type: 'number' },
-  { key: 'hsnSac', label: 'HSN / SAC' }, { key: 'unit', label: 'Unit' },
-  { key: 'description', label: 'Description', type: 'textarea' },
-]
+import { ProductCataloguePage } from '@webfudge/ui'
+import InvoicePageHeader from '../../components/InvoicePageHeader'
+import { productsApi } from '../../lib/api'
+import { billingService } from '../../lib/billing'
+import { invoiceCan } from '../../lib/roles'
+import { useApi } from '../../lib/useApi'
+import { useInvoiceRole } from '../../lib/useInvoiceRole'
 
 export default function ItemsPage() {
-  return <ResourcePage title="Items" subtitle="Products and services you add to invoices." noun="item" api={itemsApi}
-    columns={columns} fields={fields} defaults={{ type: 'SERVICE', unit: 'nos', rate: 0, taxRate: 18 }} searchKeys={['name', 'sku', 'hsnSac']} />
+  const { role } = useInvoiceRole()
+  const { data } = useApi(() => billingService.settings(), [])
+  const header = {
+    title: 'Items',
+    subtitle: data?.apps.grow ? 'What you sell and what it costs. The same list as Products in Fudge Grow.' : 'What you sell and what it costs. Invoices fill in from here.',
+    breadcrumb: [{ label: 'Items', href: '/items' }],
+  }
+  // The server lets managers and admins change the list, the same people who see payments.
+  return <ProductCataloguePage service={productsApi} Header={InvoicePageHeader} header={header} doc="invoice" canManage={invoiceCan(role, 'payments')} emptyHint="A manager can add the products and services you sell." />
 }

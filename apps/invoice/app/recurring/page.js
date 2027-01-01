@@ -1,98 +1,101 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, Checkbox, EmptyState, Input, Modal, SelectField } from '@webfudge/ui'
-import { Pause, Play, Plus } from 'lucide-react'
-import { recurringApi, customersApi, itemsApi } from '../../lib/api'
+import { Pause, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Button, ConfirmModal, EmptyState, InlineNotice, TabsWithActions, billingToday, draftFromInvoice, draftTotals } from '@webfudge/ui'
+import { ScheduleModal } from '../../components/ScheduleModal'
+import { DataTable, MoneyCell, NameCell, Notice, Page, RowMenu, StatusBadge, TextCell, useSaid } from '../../components/shared'
+import { recurringApi } from '../../lib/api'
+import { billingService } from '../../lib/billing'
+import { repeatWords, shortDate, shortMoney, whoOf } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
-import { fmtDate, money, today, computeTotals } from '../../lib/format'
-import { DataTable, ModalActions, NameCell, Notice, Page, RowAction, StatusBadge } from '../../components/shared'
 
-const FREQ = ['WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY']
-const SCHEDULE_STATUS = { ACTIVE: ['Active', 'success'], PAUSED: ['Paused', 'warning'], ENDED: ['Ended', 'default'] }
+const STATUS = { ACTIVE: ['On', 'success'], PAUSED: ['Paused', 'warning'], ENDED: ['Ended', 'default'] }
+const TABS = [['ALL', 'All'], ['ACTIVE', 'On'], ['PAUSED', 'Paused'], ['ENDED', 'Ended']]
 
 export default function RecurringPage() {
-  const list = useApi(() => recurringApi.list({ sort: 'nextRunOn:asc' }), [])
-  const customers = useApi(() => customersApi.list(), [])
-  const items = useApi(() => itemsApi.list(), [])
-  const [open, setOpen] = useState(false)
-  const [f, setF] = useState({ name: '', frequency: 'MONTHLY', nextRunOn: today(), autoSend: false, customerId: '', itemId: '', quantity: 1 })
-  const [error, setError] = useState(null)
-  const [notice, setNotice] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-
-  async function save() {
-    setError(null); setBusy(true)
-    try {
-      const c = (customers.data?.data || []).find((x) => String(x.id) === String(f.customerId))
-      const it = (items.data?.data || []).find((x) => String(x.id) === String(f.itemId))
-      if (!f.name || !c || !it) throw new Error('Name, customer and item are required')
-      const lineItems = [{ description: it.name, hsnSac: it.hsnSac, quantity: Number(f.quantity || 1), rate: Number(it.rate), taxRate: Number(it.taxRate) }]
-      const template = { documentType: 'INVOICE', currency: c.currency || 'INR', lineItems, taxRate: Number(it.taxRate), discount: 0, billToName: c.name, billToCompany: c.company, billToEmail: c.email, billToPhone: c.phone, billToAddress: c.billingAddress, billToGstin: c.gstin }
-      await recurringApi.create({ name: f.name, frequency: f.frequency, nextRunOn: f.nextRunOn, autoSend: f.autoSend, template })
-      setOpen(false); list.reload()
-    } catch (e) { setError(e) } finally { setBusy(false) }
+  const { data, error, loading, reload } = useApi(() => recurringApi.all(), [])
+  const lists = useApi(async () => {
+    const [people, products, settings] = await Promise.all([billingService.customers(), billingService.products().catch(() => []), billingService.settings()])
+    return { people, products, settings: settings.data }
+  }, [])
+  const [added, setAdded] = useState([])
+  const [tab, setTab] = useState('ALL')
+  const [dialog, setDialog] = useState({ kind: null, schedule: null })
+  const [running, setRunning] = useState(false)
+  const [note, say] = useSaid()
+  const all = data || []
+  const waiting = loading && !data
+  const due = all.filter((r) => r.status === 'ACTIVE' && r.nextRunOn && r.nextRunOn <= billingToday())
+  const show = (kind, schedule = null) => setDialog({ kind, schedule })
+  const close = () => setDialog((d) => ({ ...d, kind: null }))
+  const act = async (fn, words) => { try { await fn(); say(words); reload() } catch (e) { say(e) } }
+  const runDue = async () => {
+    setRunning(true)
+    await act(async () => { await recurringApi.runDue() }, `${due.length === 1 ? 'The invoice is' : 'The invoices are'} made. Find ${due.length === 1 ? 'it' : 'them'} in Invoices.`)
+    setRunning(false)
   }
-  async function runDue() {
-    setBusy(true); setError(null)
-    try { const r = await recurringApi.runDue(); setNotice(`${r.data.generated} invoice(s) generated`); list.reload() } catch (e) { setError(e) } finally { setBusy(false) }
-  }
-  const toggle = async (r) => { try { await recurringApi.update(r.id, { status: r.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE' }); list.reload() } catch (e) { setError(e) } }
 
   const columns = [
-    { key: 'name', label: 'Schedule', render: (_, r) => <NameCell title={r.name} subtitle={r.template?.billToCompany || r.template?.billToName} /> },
-    { key: 'frequency', label: 'Repeats', render: (v) => String(v || '').charAt(0) + String(v || '').slice(1).toLowerCase() },
-    { key: 'nextRunOn', label: 'Next run', render: (v) => fmtDate(v) },
-    { key: 'amount', label: 'Amount', render: (_, r) => <span className="font-medium tabular-nums">{money(computeTotals(r.template || {}).total, r.template?.currency)}</span> },
-    { key: 'status', label: 'Status', render: (v) => <StatusBadge status={v} map={SCHEDULE_STATUS} /> },
-    { key: 'actions', label: '', render: (_, r) => <RowAction label={r.status === 'ACTIVE' ? 'Pause schedule' : 'Resume schedule'} icon={r.status === 'ACTIVE' ? Pause : Play} onClick={() => toggle(r)} /> },
-  ]
-  return (
-    <Page
-      title="Recurring"
-      subtitle="Invoices that repeat on a schedule."
-      actions={<>
-        <Button variant="secondary" rounded="pill" disabled={busy} onClick={runDue}><Play className="h-4 w-4" />Run due now</Button>
-        <Button rounded="pill" onClick={() => setOpen(true)}><Plus className="h-4 w-4" />New schedule</Button>
-      </>}
-    >
-      <Notice error={error || list.error} />
-      <Notice tone="success">{notice}</Notice>
-      <Notice>Schedules create their invoices when you press Run due now (or when a scheduler calls it). Nothing is generated automatically yet.</Notice>
-      <DataTable
-        columns={columns}
-        rows={list.data?.data || []}
-        loading={list.loading && !list.data}
-        empty={<EmptyState title="No recurring invoices" description="Set up a schedule for retainers and subscriptions." action={<Button rounded="pill" onClick={() => setOpen(true)}>New schedule</Button>} />}
-      />
-      <Modal isOpen={open} onClose={() => setOpen(false)} title="New recurring invoice" size="lg">
-        <div className="space-y-4">
-          <Input label="Name" value={f.name} onChange={set('name')} placeholder="Monthly retainer — Acme" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <SelectField label="Customer" value={f.customerId} onChange={set('customerId')} placeholder="Select…">
-              <option value="">Select…</option>
-              {(customers.data?.data || []).map((c) => <option key={c.id} value={c.id}>{c.company || c.name}</option>)}
-            </SelectField>
-            <SelectField label="Item" value={f.itemId} onChange={set('itemId')} placeholder="Select…">
-              <option value="">Select…</option>
-              {(items.data?.data || []).map((c) => <option key={c.id} value={c.id}>{`${c.name} (${money(c.rate)})`}</option>)}
-            </SelectField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Input label="Quantity" type="number" min="1" value={f.quantity} onChange={set('quantity')} />
-            <SelectField label="Repeats" value={f.frequency} onChange={set('frequency')}>
-              {FREQ.map((x) => <option key={x} value={x}>{x.charAt(0) + x.slice(1).toLowerCase()}</option>)}
-            </SelectField>
-            <Input label="First run" type="date" value={f.nextRunOn} onChange={set('nextRunOn')} />
-          </div>
-          <Checkbox label="Email each invoice to the customer" checked={f.autoSend} onChange={(v) => setF({ ...f, autoSend: v })} />
-          <ModalActions>
-            <Button variant="secondary" rounded="pill" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button rounded="pill" disabled={busy} onClick={save}>Create</Button>
-          </ModalActions>
+    { key: 'name', label: 'For', render: (_, r) => <NameCell title={whoOf(r.template)} subtitle={r.name} /> },
+    {
+      key: 'frequency', label: 'When',
+      render: (_, r) => (
+        <div className="whitespace-nowrap">
+          <p className="text-sm text-ink">{repeatWords(r.frequency, r.nextRunOn)}</p>
+          <p className="text-xs text-ink-2">{r.status === 'ACTIVE' ? `Next on ${shortDate(r.nextRunOn)}` : r.lastRunOn ? `Last made on ${shortDate(r.lastRunOn)}` : 'None made yet'}</p>
         </div>
-      </Modal>
+      ),
+    },
+    { key: 'autoSend', label: 'Each invoice', render: (v) => <TextCell>{v ? 'Emailed to the customer' : 'Saved as a draft'}</TextCell> },
+    { key: 'amount', label: 'Amount', render: (_, r) => <MoneyCell>{shortMoney(draftTotals(draftFromInvoice(r.template || {})).total, r.template?.currency)}</MoneyCell> },
+    { key: 'status', label: 'Status', render: (v) => <StatusBadge status={v} map={STATUS} /> },
+    {
+      key: 'actions', label: '',
+      render: (_, r) => (
+        <RowMenu
+          label={`More for ${r.name}`}
+          items={[
+            lists.data && { label: 'Edit', icon: Pencil, onClick: () => show('edit', r) },
+            r.status === 'ACTIVE' && { label: 'Pause', icon: Pause, onClick: () => act(() => recurringApi.save(r.id, { status: 'PAUSED' }), 'Paused. No new invoices until you turn it on again.') },
+            r.status === 'PAUSED' && { label: 'Turn on', icon: Play, onClick: () => act(() => recurringApi.save(r.id, { status: 'ACTIVE' }), 'Turned on.') },
+            { label: 'Delete', icon: Trash2, danger: true, onClick: () => show('delete', r) },
+          ]}
+        />
+      ),
+    },
+  ]
+  const add = (variant) => <Button variant={variant} rounded="pill" disabled={!lists.data} onClick={() => show('edit')}><Plus className="mr-1.5 h-4 w-4" aria-hidden />New recurring invoice</Button>
+
+  return (
+    <Page title="Recurring" subtitle="Invoices that repeat, such as a monthly fee." breadcrumb={[{ label: 'Recurring', href: '/recurring' }]} actions={add('primary')}>
+      <Notice error={error || lists.error} />
+      {due.length ? (
+        <InlineNotice tone="warning">
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span>{due.length === 1 ? '1 invoice is due to be made.' : `${due.length} recurring invoices are due.`} They are not made on their own yet.</span>
+            <Button variant="secondary" size="sm" rounded="pill" loading={running} onClick={runDue}>{due.length === 1 ? 'Make it now' : 'Make them now'}</Button>
+          </span>
+        </InlineNotice>
+      ) : null}
+      {waiting || all.length ? (
+        <TabsWithActions tabs={TABS.map(([key, label]) => ({ key, label, badge: waiting ? '' : String(key === 'ALL' ? all.length : all.filter((r) => r.status === key).length) }))} activeTab={tab} onTabChange={setTab} />
+      ) : null}
+      <DataTable
+        columns={columns} rows={all.filter((r) => tab === 'ALL' || r.status === tab)} loading={waiting} onRowClick={(r) => lists.data && show('edit', r)}
+        empty={all.length
+          ? <EmptyState icon={Repeat} title="Nothing here" description="No recurring invoices with this status." />
+          : <EmptyState icon={Repeat} title="No recurring invoices yet" description="Set one up for work you bill every month. When it is due, you make the invoice here with one click." action={add('secondary')} />}
+      />
+      {note}
+      {lists.data ? (
+        <ScheduleModal
+          isOpen={dialog.kind === 'edit'} onClose={close} schedule={dialog.schedule}
+          people={{ ...lists.data.people, data: [...added, ...lists.data.people.data] }} products={lists.data.products} settings={lists.data.settings}
+          onPeopleChange={(c) => setAdded((x) => [c, ...x])} onSaved={(words) => { say(words); reload() }}
+        />
+      ) : null}
+      <ConfirmModal isOpen={dialog.kind === 'delete'} onClose={close} title={`Delete ${dialog.schedule?.name || 'this'}?`} text="No more invoices are made from it. The ones you already have stay." yes="Delete" no="Keep" onYes={() => act(() => recurringApi.remove(dialog.schedule.id), 'Deleted.')} />
     </Page>
   )
 }

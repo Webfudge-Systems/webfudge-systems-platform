@@ -23,7 +23,8 @@ function summarize(invoices, payments, today = new Date()) {
     const k = i.billToCompany || i.billToName || 'Unknown';
     customers[k] = round2((customers[k] || 0) + Number(i.total || 0));
   }
-  const months = [...new Set([...Object.keys(byMonth), ...Object.keys(billedByMonth)])].sort().slice(-12);
+  // The last 12 months in a row, so a quiet month shows as zero instead of disappearing.
+  const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11 + i, 1)).toISOString().slice(0, 7));
   return {
     totals: {
       billed: sum(live, (i) => i.total),

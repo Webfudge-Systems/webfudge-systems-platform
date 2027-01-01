@@ -1,68 +1,94 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Button, EmptyState, TabsWithActions } from '@webfudge/ui'
+import { Suspense, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Button, EmptyState, INVOICE_KINDS, INVOICE_STATUS, Input, Modal, Select, TabsWithActions } from '@webfudge/ui'
+import { FileText, Filter, Plus } from 'lucide-react'
+import { useInvoiceList } from '../../components/invoiceList'
+import { DataTable, Notice, Page } from '../../components/shared'
 import { invoicesApi } from '../../lib/api'
+import { statusOf } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
-import { money, fmtDate, INVOICE_STATUS } from '../../lib/format'
-import { DataTable, NameCell, Notice, Page, StatusBadge } from '../../components/shared'
 
-const TABS = ['ALL', 'DRAFT', 'SENT', 'PARTIAL', 'OVERDUE', 'PAID', 'CANCELLED']
-const today = () => new Date().toISOString().slice(0, 10)
+const TABS = ['ALL', 'DRAFT', 'SENT', 'OVERDUE', 'PARTIAL', 'PAID']
+const NO_FILTER = { type: '', from: '', to: '' }
+const KINDS = Object.entries(INVOICE_KINDS).map(([value, label]) => ({ value, label }))
 
-// A sent invoice past its due date is overdue even if nobody has opened it since.
-const effective = (r, t) => (['SENT', 'PARTIAL'].includes(r.status) && r.dueDate && r.dueDate < t && Number(r.balanceDue) > 0 ? 'OVERDUE' : r.status)
-
-export default function InvoicesPage() {
+function Invoices() {
   const router = useRouter()
-  const { data, error, loading } = useApi(() => invoicesApi.list({ sort: 'invoiceDate:desc', 'pagination[pageSize]': 500 }), [])
-  const [tab, setTab] = useState('ALL')
-  const [q, setQ] = useState('')
+  const wanted = String(useSearchParams().get('status') || '').toUpperCase()
+  const { data, error, loading, reload } = useApi(() => invoicesApi.all(), [])
+  const [tab, setTab] = useState(TABS.includes(wanted) ? wanted : 'ALL')
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState(NO_FILTER)
+  const [picking, setPicking] = useState(null)
+  const list = useInvoiceList({ reload })
+  const waiting = loading && !data
 
-  const all = useMemo(() => {
-    const t = today()
-    return (data?.data || []).map((r) => ({ ...r, effective: effective(r, t) }))
-  }, [data])
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t, t === 'ALL' ? all.length : all.filter((r) => r.effective === t).length])), [all])
-  const rows = useMemo(() => {
-    const s = q.trim().toLowerCase()
-    return all.filter((r) => (tab === 'ALL' || r.effective === tab) && (!s || `${r.invoiceNumber} ${r.billToName} ${r.billToCompany}`.toLowerCase().includes(s)))
-  }, [all, tab, q])
-
-  const columns = [
-    { key: 'invoiceNumber', label: 'Invoice', render: (_, r) => <NameCell title={r.invoiceNumber} subtitle={r.documentType && r.documentType !== 'INVOICE' ? String(r.documentType).replace('_', ' ').toLowerCase() : r.billToEmail} /> },
-    { key: 'billTo', label: 'Customer', render: (_, r) => r.billToCompany || r.billToName || '—' },
-    { key: 'invoiceDate', label: 'Date', render: (v) => fmtDate(v) },
-    { key: 'dueDate', label: 'Due', render: (v) => fmtDate(v) },
-    { key: 'status', label: 'Status', render: (_, r) => <StatusBadge status={r.effective} /> },
-    { key: 'total', label: 'Total', render: (v, r) => <span className="font-medium tabular-nums">{money(v, r.currency)}</span> },
-    { key: 'balanceDue', label: 'Balance', render: (v, r) => <span className="tabular-nums">{money(v, r.currency)}</span> },
-  ]
+  // The tabs count what the search and filter leave, so a number never promises more than the list shows.
+  const found = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return (data || []).filter((i) =>
+      (!q || [i.invoiceNumber, i.billToName, i.billToCompany, i.billToEmail].join(' ').toLowerCase().includes(q))
+      && (!filter.type || (i.documentType || 'INVOICE') === filter.type)
+      && (!filter.from || i.invoiceDate >= filter.from)
+      && (!filter.to || i.invoiceDate <= filter.to))
+  }, [data, query, filter])
+  const rows = tab === 'ALL' ? found : found.filter((i) => statusOf(i) === tab)
+  const filtered = Object.values(filter).some(Boolean)
+  const clear = () => { setQuery(''); setFilter(NO_FILTER); setTab('ALL') }
 
   return (
-    <Page title="Invoices" subtitle="Create, send and track invoices.">
+    <Page
+      title="Invoices"
+      subtitle="Everything you have billed, and what is still to be paid."
+      breadcrumb={[{ label: 'Invoices', href: '/invoices' }]}
+      actions={list.canWrite ? <Link href="/invoices/new"><Button rounded="pill"><Plus className="mr-1.5 h-4 w-4" aria-hidden />New invoice</Button></Link> : null}
+    >
       <Notice error={error} />
       <TabsWithActions
-        variant="pill"
-        tabs={TABS.map((t) => ({ key: t, label: t === 'ALL' ? 'All' : INVOICE_STATUS[t][0], badge: counts[t] }))}
+        tabs={TABS.map((key) => ({ key, label: key === 'ALL' ? 'All' : INVOICE_STATUS[key][0], badge: waiting ? '' : String(key === 'ALL' ? found.length : found.filter((i) => statusOf(i) === key).length) }))}
         activeTab={tab}
         onTabChange={setTab}
         showSearch
-        searchQuery={q}
-        onSearchChange={setQ}
+        searchQuery={query}
+        onSearchChange={setQuery}
         searchPlaceholder="Search number or customer"
-        showAdd
-        addHref="/invoices/new"
-        addTitle="New invoice"
+        showFilter
+        onFilterClick={() => setPicking(filter)}
+        filterTitle="Filter"
+        actions={filtered ? <Button variant="muted" size="sm" rounded="pill" onClick={() => setFilter(NO_FILTER)}>Clear filter</Button> : null}
       />
       <DataTable
-        columns={columns}
+        columns={list.columns}
         rows={rows}
-        loading={loading && !data}
-        onRowClick={(r) => router.push(`/invoices/${r.id}`)}
-        empty={<EmptyState title="No invoices here" description="Create your first invoice and it will show up in this list." action={<Button rounded="pill" onClick={() => router.push('/invoices/new')}>New invoice</Button>} />}
+        loading={waiting}
+        onRowClick={list.open}
+        empty={data?.length
+          ? <EmptyState icon={FileText} title="No invoices here" description="Nothing matches this tab, search and filter together." action={<Button variant="secondary" rounded="pill" onClick={clear}>Show all</Button>} />
+          : <EmptyState icon={FileText} title="No invoices yet" description="Make your first one. It takes about a minute." action={list.canWrite ? <Button rounded="pill" onClick={() => router.push('/invoices/new')}>New invoice</Button> : null} />}
       />
+      {list.dialogs}
+
+      <Modal isOpen={Boolean(picking)} onClose={() => setPicking(null)} title="Filter invoices" icon={Filter}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setFilter(picking); setPicking(null) }}>
+          <Select label="Type" value={picking?.type || ''} onChange={(type) => setPicking((f) => ({ ...f, type }))} options={KINDS} placeholder="Any type" allowEmpty menuPortal />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input label="Dated from" type="date" value={picking?.from || ''} max={picking?.to || undefined} onChange={(e) => setPicking((f) => ({ ...f, from: e.target.value }))} />
+            <Input label="Dated to" type="date" value={picking?.to || ''} min={picking?.from || undefined} onChange={(e) => setPicking((f) => ({ ...f, to: e.target.value }))} />
+          </div>
+          <Modal.Footer>
+            <Button type="button" variant="ghost" rounded="pill" className="mr-auto" onClick={() => { setFilter(NO_FILTER); setPicking(null) }}>Clear all</Button>
+            <Button type="button" variant="secondary" rounded="pill" onClick={() => setPicking(null)}>Cancel</Button>
+            <Button type="submit" rounded="pill">Apply</Button>
+          </Modal.Footer>
+        </form>
+      </Modal>
     </Page>
   )
+}
+
+export default function InvoicesPage() {
+  return <Suspense fallback={<Page title="Invoices"><DataTable columns={TABS} loading /></Page>}><Invoices /></Suspense>
 }

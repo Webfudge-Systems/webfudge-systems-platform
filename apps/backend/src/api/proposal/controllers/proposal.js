@@ -14,7 +14,7 @@ const {
   resolveEntityPkForRouteParam,
 } = require('../../../utils/content-api-helpers');
 const { requireModuleAccess } = require('../../../utils/rbac');
-const { createInvoiceFromQuote } = require('../../../utils/quote-invoice');
+const { billableLines, createInvoiceFromQuote } = require('../../../utils/quote-invoice');
 const { prepareQuoteSave, notifyApprovers, notifyRequester } = require('../../../utils/cpq-quote');
 const { sendBlockReason } = require('../../../utils/cpq');
 const { getEsignProvider } = require('../../../utils/esign');
@@ -169,8 +169,8 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     }
     const blocked = sendBlockReason(quote); // G27
     if (blocked) return conflict(ctx, blocked);
-    if (!Array.isArray(quote.lineItems) || !quote.lineItems.length) {
-      return ctx.badRequest('Only quotes built from products can be converted. Add line items first.');
+    if (!billableLines(quote).length) {
+      return ctx.badRequest('Add at least one priced item first.');
     }
     const { invoice, error } = await createInvoiceFromQuote(strapi, { orgId: ctx.state.orgId, actorId: ctx.state.user.id, quote });
     if (error) return ctx.badRequest(error);

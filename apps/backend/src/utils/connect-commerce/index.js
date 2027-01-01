@@ -409,7 +409,12 @@ async function applyPaidToInvoice(orgId, order) {
   const total = Number(inv.total) || 0;
   const paid = Math.round(((Number(inv.amountPaid) || 0) + order.totalPaise / 100) * 100) / 100;
   const balance = Math.max(0, Math.round((total - paid) * 100) / 100);
-  await q(UID.invoice).update({ where: { id: inv.id }, data: { amountPaid: paid, balanceDue: balance, status: balance === 0 ? 'PAID' : 'PARTIAL' } });
+  const today = new Date().toISOString().slice(0, 10);
+  // A payment row, so it is listed on the invoice and counted when the next payment is recorded.
+  const { keepEarlierPaid } = require('../invoice-service');
+  await keepEarlierPaid(strapi, inv, orgId);
+  await strapi.entityService.create('api::invoice-payment.invoice-payment', { data: { amount: order.totalPaise / 100, paidOn: today, method: 'OTHER', reference: `WhatsApp order #${order.id}`, invoice: inv.id, organization: orgId } });
+  await q(UID.invoice).update({ where: { id: inv.id }, data: { amountPaid: paid, balanceDue: balance, status: balance === 0 ? 'PAID' : 'PARTIAL', paidOn: balance === 0 ? today : null } });
   return true;
 }
 

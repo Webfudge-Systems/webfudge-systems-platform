@@ -7,6 +7,7 @@
  */
 
 const { calculate, r2 } = require('./gst');
+const { reserveInvoiceNumber } = require('./invoice-service');
 
 const INVOICE_UID = 'api::invoice.invoice';
 
@@ -32,21 +33,19 @@ function applyQuoteLines(data, existing) {
   return null;
 }
 
-async function nextInvoiceNumber(strapi, orgId) {
-  const n = await strapi.db.query(INVOICE_UID).count({ where: { organization: orgId } });
-  for (let i = n + 1; i < n + 500; i++) {
-    const candidate = `INV-${String(i).padStart(5, '0')}`;
-    const clash = await strapi.db.query(INVOICE_UID).count({ where: { organization: orgId, invoiceNumber: candidate } });
-    if (!clash) return candidate;
-  }
-  return `INV-${Date.now()}`;
-}
-
 const relId = (v) => (v == null ? null : typeof v === 'object' ? v.id ?? null : Number(v));
+
+/** What a quote or proposal charges for: its lines, or the priced parts of a proposal (no GST is assumed for those). */
+function billableLines(quote) {
+  if (Array.isArray(quote.lineItems) && quote.lineItems.length) return quote.lineItems;
+  return (Array.isArray(quote.modules) ? quote.modules : [])
+    .filter((m) => String(m?.name || '').trim() && Number(m.price) > 0)
+    .map((m) => ({ name: m.name, description: m.deliverables || '', qty: 1, unitPrice: Number(m.price), gstRate: 0 }));
+}
 
 /** Create the draft invoice for a quote (caller checked org + permissions). */
 async function createInvoiceFromQuote(strapi, { orgId, actorId, quote }) {
-  const recalc = calculate(quote.lineItems, { sellerGstin: quote.sellerGstin, buyerGstin: quote.buyerGstin });
+  const recalc = calculate(billableLines(quote), { sellerGstin: quote.sellerGstin, buyerGstin: quote.buyerGstin });
   if (recalc.error) return { error: recalc.error };
   const today = new Date();
   const due = new Date(today.getTime() + 15 * 86400000);
@@ -69,7 +68,7 @@ async function createInvoiceFromQuote(strapi, { orgId, actorId, quote }) {
   const effectiveRate = recalc.subtotal ? Math.round((recalc.taxTotal / recalc.subtotal) * 100 * 10000) / 10000 : 0;
   const invoice = await strapi.entityService.create(INVOICE_UID, {
     data: {
-      invoiceNumber: await nextInvoiceNumber(strapi, orgId),
+      invoiceNumber: await reserveInvoiceNumber(strapi, orgId),
       documentType: 'INVOICE',
       status: 'DRAFT',
       invoiceDate: today.toISOString().slice(0, 10),
@@ -89,7 +88,9 @@ async function createInvoiceFromQuote(strapi, { orgId, actorId, quote }) {
       sameAsShipTo: true,
       lineItems,
       taxRate: effectiveRate,
-      taxLabel: recalc.supply === 'intra' ? 'GST (CGST + SGST)' : 'IGST',
+      taxLabel: 'GST',
+      pdfTemplate: quote.pdfTemplate || null,
+      pdfAccent: quote.pdfAccent || null,
       discount: 0,
       amountPaid: 0,
       subtotal: recalc.subtotal,
@@ -106,4 +107,4 @@ async function createInvoiceFromQuote(strapi, { orgId, actorId, quote }) {
   return { invoice, totals: { ...recalc, lines: undefined } };
 }
 
-module.exports = { applyQuoteLines, createInvoiceFromQuote, r2 };
+module.exports = { billableLines, applyQuoteLines, createInvoiceFromQuote, r2 };

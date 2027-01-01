@@ -18,12 +18,24 @@
     },
     "documentType": {
       "type": "enumeration",
-      "enum": ["INVOICE", "PROFORMA_INVOICE", "CREDIT_NOTE", "RECEIPT"],
+      "enum": [
+        "INVOICE",
+        "PROFORMA_INVOICE",
+        "CREDIT_NOTE",
+        "RECEIPT"
+      ],
       "default": "INVOICE"
     },
     "status": {
       "type": "enumeration",
-      "enum": ["DRAFT", "SENT", "PAID", "OVERDUE", "CANCELLED", "PARTIAL"],
+      "enum": [
+        "DRAFT",
+        "SENT",
+        "PAID",
+        "OVERDUE",
+        "CANCELLED",
+        "PARTIAL"
+      ],
       "default": "DRAFT"
     },
     "invoiceDate": {
@@ -149,6 +161,20 @@
       "type": "relation",
       "relation": "manyToOne",
       "target": "api::deal.deal"
+    },
+    "pdfTemplate": {
+      "type": "string"
+    },
+    "pdfAccent": {
+      "type": "string"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::invoice-customer.invoice-customer"
+    },
+    "paidOn": {
+      "type": "date"
     }
   }
 }
