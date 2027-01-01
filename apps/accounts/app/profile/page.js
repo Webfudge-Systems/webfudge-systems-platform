@@ -2,36 +2,40 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '@webfudge/auth'
-import { Avatar } from '@webfudge/ui'
-import { useHub, initials } from '../../components/saas/HubShell'
-import { Alert, Badge, Button, Card, PageFrame, PasswordInput, TextInput } from '../../components/saas/console'
+import { Button, Card, FormSkeleton, Input, PasswordInput, ProfileHeaderCard, useSaid } from '@webfudge/ui'
+import { initials, useHub } from '../../components/saas/HubShell'
+import OrganizationsCard from '../../components/saas/OrganizationsCard'
+import { Notice, Page } from '../../components/shared'
 import { api } from '../../lib/saas'
 
-export default function ProfilePage() {
+/** Mounted once the person is known, so the fields start with their details in place. */
+function ProfileForms({ user, org, reload }) {
   const router = useRouter()
-  const { user, reload, currentOrg: org } = useHub()
-  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Your account'
   const { setUser, establishSession, logout, organizations } = useAuth()
-  const [profile, setProfile] = useState({ firstName: user?.firstName || '', lastName: user?.lastName || '', phone: user?.phone || '' })
-  const [profileMsg, setProfileMsg] = useState(null)
+  const [note, say] = useSaid()
+  const [profile, setProfile] = useState({ firstName: user.firstName || '', lastName: user.lastName || '', phone: user.phone || '' })
+  const [profileError, setProfileError] = useState(null)
   const [savingProfile, setSavingProfile] = useState(false)
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' })
   const [pwErrors, setPwErrors] = useState({})
-  const [pwMsg, setPwMsg] = useState(null)
   const [savingPw, setSavingPw] = useState(false)
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email
+  const field = (key) => ({ value: profile[key], onChange: (e) => setProfile((p) => ({ ...p, [key]: e.target.value })) })
+  const secret = (key) => ({ value: pw[key], onChange: (e) => setPw((p) => ({ ...p, [key]: e.target.value })), error: pwErrors[key] })
 
   const saveProfile = async (e) => {
     e.preventDefault()
     setSavingProfile(true)
-    setProfileMsg(null)
+    setProfileError(null)
     try {
       const res = await api('/api/auth/profile', { method: 'PUT', body: profile })
       setUser((u) => ({ ...(u || {}), ...res.user }))
       await reload()
-      setProfileMsg({ tone: 'success', text: 'Profile saved.' })
+      say('Your details are saved.')
     } catch (err) {
-      setProfileMsg({ tone: 'error', text: err.message })
+      setProfileError(err)
     } finally {
       setSavingProfile(false)
     }
@@ -40,7 +44,6 @@ export default function ProfilePage() {
   const changePassword = async (e) => {
     e.preventDefault()
     setPwErrors({})
-    setPwMsg(null)
     if (pw.newPassword.length < 8 || !/[A-Za-z]/.test(pw.newPassword) || !/\d/.test(pw.newPassword)) {
       return setPwErrors({ newPassword: 'Use at least 8 characters, with letters and numbers.' })
     }
@@ -49,64 +52,60 @@ export default function ProfilePage() {
       const res = await api('/api/auth/password/change', { method: 'POST', body: pw })
       establishSession({ jwt: res.jwt, user, organizations })
       setPw({ currentPassword: '', newPassword: '' })
-      setPwMsg({ tone: 'success', text: 'Password changed.' })
+      say('Your password is changed.')
     } catch (err) {
-      if (err.field) setPwErrors({ [err.field]: err.message })
-      else setPwMsg({ tone: 'error', text: err.message })
+      setPwErrors({ [err.field || 'form']: err.message })
     } finally {
       setSavingPw(false)
     }
   }
 
   return (
-    <PageFrame title="View Profile" subtitle="Your account details, password and sign-in" breadcrumb={[{ label: 'Profile', href: '/profile' }]}>
-      <div className="flex flex-col gap-4 overflow-hidden rounded-xl border border-gray-200/80 bg-gradient-to-br from-orange-50 via-white to-orange-50/40 p-6 shadow-sm sm:flex-row sm:items-center sm:gap-5">
-        <Avatar
-          fallback={initials(displayName)}
-          alt={displayName}
-          size="xl"
-          className="border-2 border-white bg-gradient-to-br from-orange-500 to-orange-600 text-lg font-bold text-white shadow-lg"
-        />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-xl font-semibold text-gray-900">{displayName}</h2>
-          <p className="mt-0.5 truncate text-sm text-gray-500">{user?.email}</p>
-          {org && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone="green">{org.role}</Badge>
-              <span className="text-sm text-gray-400">•</span>
-              <span className="truncate text-sm font-medium text-gray-800">{org.name}</span>
-            </div>
-          )}
-        </div>
-      </div>
+    <>
+      <ProfileHeaderCard
+        name={name}
+        initials={initials(name)}
+        email={user.email}
+        role={org ? <span className="capitalize">{org.role}</span> : null}
+        organization={org?.name}
+        actions={<Button variant="secondary" rounded="pill" className="gap-2" onClick={() => { logout(); router.replace('/login') }}><LogOut className="h-4 w-4" aria-hidden /> Sign out</Button>}
+      />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Your details" subtitle="Name and mobile shown to your team">
-          {profileMsg && <Alert tone={profileMsg.tone} className="mb-4">{profileMsg.text}</Alert>}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card title="Your details" subtitle="Your team sees this name">
           <form onSubmit={saveProfile} noValidate className="space-y-4">
+            <Notice error={profileError} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextInput label="First name" autoComplete="given-name" value={profile.firstName} onChange={(e) => setProfile((p) => ({ ...p, firstName: e.target.value }))} />
-              <TextInput label="Last name" autoComplete="family-name" value={profile.lastName} onChange={(e) => setProfile((p) => ({ ...p, lastName: e.target.value }))} />
+              <Input label="First name" autoComplete="given-name" {...field('firstName')} />
+              <Input label="Last name" autoComplete="family-name" {...field('lastName')} />
             </div>
-            <TextInput label="Email" value={user?.email || ''} disabled readOnly hint="Contact support to change the email on your account." />
-            <TextInput label="Mobile" optional type="tel" autoComplete="tel" value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} placeholder="+91 98765 43210" />
-            <Button type="submit" loading={savingProfile}>Save details</Button>
+            <Input label="Mobile (optional)" type="tel" autoComplete="tel" placeholder="+91 98765 43210" {...field('phone')} />
+            <Input label="Email" value={user.email || ''} disabled readOnly hint="Contact support to change your email." className="bg-canvas text-ink-2" />
+            <div className="flex justify-end"><Button type="submit" rounded="pill" loading={savingProfile}>Save details</Button></div>
           </form>
         </Card>
 
-        <Card title="Password" subtitle="Changing it signs out your other sessions">
-          {pwMsg && <Alert tone={pwMsg.tone} className="mb-4">{pwMsg.text}</Alert>}
-          <form onSubmit={changePassword} noValidate className="space-y-4">
-            <PasswordInput label="Current password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))} error={pwErrors.currentPassword} />
-            <PasswordInput label="New password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))} error={pwErrors.newPassword} hint="At least 8 characters, with letters and numbers." />
-            <Button type="submit" loading={savingPw}>Change password</Button>
+        <Card title="Password" subtitle="Changing it signs you out on your other devices" className="flex flex-col">
+          <form onSubmit={changePassword} noValidate className="flex flex-1 flex-col gap-4">
+            <Notice error={pwErrors.form} />
+            <PasswordInput label="Current password" autoComplete="current-password" {...secret('currentPassword')} />
+            <PasswordInput label="New password" autoComplete="new-password" hint="At least 8 characters, with letters and numbers." {...secret('newPassword')} />
+            <div className="mt-auto flex justify-end"><Button type="submit" variant="secondary" rounded="pill" loading={savingPw}>Change password</Button></div>
           </form>
         </Card>
       </div>
 
-      <Card title="Sign out" subtitle="Signs you out of Webfudge Accounts, CRM and Projects on this browser.">
-        <Button variant="outline" onClick={() => { logout(); router.replace('/login') }}>Sign out</Button>
-      </Card>
-    </PageFrame>
+      <OrganizationsCard subtitle="What you can do in each one depends on your role there" />
+      {note}
+    </>
+  )
+}
+
+export default function ProfilePage() {
+  const { user, reload, currentOrg, error } = useHub()
+  return (
+    <Page title="Profile" subtitle="Your details, password and organizations" breadcrumb={[{ label: 'Profile', href: '/profile' }]}>
+      {user ? <ProfileForms key={user.id} user={user} org={currentOrg} reload={reload} /> : error ? <Notice error={error} /> : <FormSkeleton card />}
+    </Page>
   )
 }

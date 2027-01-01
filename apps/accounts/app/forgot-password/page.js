@@ -34,7 +34,7 @@ function ForgotForm() {
   return (
     <AuthLayout>
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Reset your password</h1>
-      <p className="mb-7 mt-2 text-[17px] text-[#5C5C5C]">Enter your email and we’ll send you a 6-digit code.</p>
+      <p className="mb-7 mt-2 text-[17px] text-ink-2">Enter your email and we’ll send you a 6-digit code.</p>
       {error && <Alert className="mb-5">{error}</Alert>}
       <form onSubmit={submit} noValidate className="space-y-4">
         <TextInput label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" autoFocus />
@@ -42,9 +42,9 @@ function ForgotForm() {
           Send code
         </Button>
       </form>
-      <p className="mt-6 text-[15px] text-[#5C5C5C]">
+      <p className="mt-6 text-[15px] text-ink-2">
         Remembered it?{' '}
-        <Link href="/login" className="font-semibold text-[#B84A0B] hover:underline">
+        <Link href="/login" className="font-semibold text-accent hover:underline">
           Back to sign in
         </Link>
       </p>

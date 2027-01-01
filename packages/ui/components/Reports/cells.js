@@ -10,7 +10,8 @@ export const rawValue = (col, row) => (col.value ? col.value(row) : row[col.key]
 const plain = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
 export const reportMoney = (v, currency = 'INR') => billingMoney(v, currency, Number.isInteger(Math.round((Number(v) || 0) * 100) / 100) ? 0 : 2)
 
-export const plural = (n, word) => `${new Intl.NumberFormat('en-IN').format(n)} ${word}${n === 1 ? '' : 's'}`
+/** plural(3, 'task') is "3 tasks"; words that do more than add an s pass both: plural(3, 'person', 'people'). */
+export const plural = (n, word, many = `${word}s`) => `${new Intl.NumberFormat('en-IN').format(n)} ${n === 1 ? word : many}`
 
 export function cellText(col, row) {
   const v = rawValue(col, row)

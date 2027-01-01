@@ -64,7 +64,7 @@ export function SidebarProductBranding({
 }) {
   return (
     <div className={`min-w-0 ${className}`.trim()}>
-      <span className="block font-bold text-xl tracking-tight leading-tight bg-gradient-to-r from-orange-700 via-orange-500 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(249,115,22,0.35)]">
+      <span className={`block whitespace-nowrap font-bold ${String(productName).length > 13 ? 'text-[17px]' : 'text-xl'} tracking-tight leading-tight bg-gradient-to-r from-orange-700 via-orange-500 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(249,115,22,0.35)]`}>
         {productName}
       </span>
       <span className="block text-xs font-medium text-gray-500 tracking-tight mt-0.5">

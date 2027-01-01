@@ -2,6 +2,7 @@
 
 const { createCoreController } = require('@strapi/strapi').factories;
 
+const { activityDays } = require('../../../utils/activity-days');
 const UID = 'api::crm-activity.crm-activity';
 const CONTACT_UID = 'api::contact.contact';
 const LEAD_UID = 'api::lead-company.lead-company';
@@ -391,6 +392,25 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     });
 
     return { data: results, meta: { total, start, limit } };
+  },
+
+  /**
+   * GET /crm-activities/daily
+   * How much happened per day, app and person, for the Fudge Accounts dashboard. Newest 50,000 records.
+   */
+  async daily(ctx) {
+    if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');
+    if (!ctx.state.orgId) return ctx.forbidden('No active organization');
+    const list = await strapi.db.query(UID).findMany({
+      where: { organization: ctx.state.orgId },
+      select: ['id', 'createdAt', 'subjectType'],
+      populate: { actor: { select: ['id', 'username', 'firstName', 'lastName', 'email'] } },
+      orderBy: { createdAt: 'desc' },
+      limit: 50000,
+    });
+    ctx.set('Cache-Control', 'no-store');
+    const offset = Number(ctx.query.offset);
+    return { data: activityDays(list, Math.abs(offset) <= 840 ? offset : 0) };
   },
 
   /**

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Printer } from 'lucide-react'
-import { Alert, Button, LoadingBlock, PageFrame } from '../../../../components/saas/console'
+import { Button, DetailSkeleton } from '@webfudge/ui'
+import { Notice, Page } from '../../../../components/shared'
 import { PLAN_LABEL, TOP_UP_LABEL } from '../../../../components/saas/appStatus'
 import { api, APP_META, formatDate, formatINR } from '../../../../lib/saas'
 
@@ -20,15 +21,15 @@ export default function InvoicePage() {
 
   const header = {
     title: invoice ? `Invoice ${invoice.invoiceNumber}` : 'Invoice',
-    subtitle: 'GST tax invoice for your Webfudge subscription',
+    subtitle: 'GST invoice for your Fudge OS plan',
     breadcrumb: [
       { label: 'Apps & billing', href: '/billing' },
       { label: 'Invoice', href: `/billing/invoices/${id}` },
     ],
   }
 
-  if (error) return <PageFrame {...header}><Alert>{error}</Alert></PageFrame>
-  if (!invoice) return <PageFrame {...header}><LoadingBlock /></PageFrame>
+  if (error) return <Page {...header}><Notice error={error} /></Page>
+  if (!invoice) return <Page {...header}><DetailSkeleton /></Page>
 
   const billTo = invoice.billTo || {}
   const address = [billTo.addressLine1, billTo.addressLine2, [billTo.city, billTo.state, billTo.pincode].filter(Boolean).join(', ')].filter(Boolean)
@@ -36,18 +37,16 @@ export default function InvoicePage() {
   const intraState = Boolean(billTo.state) && billTo.state.toLowerCase() === String(invoice.seller.state || '').toLowerCase()
 
   return (
-    <PageFrame
-      {...header}
-      actions={
-        <Button variant="outline" onClick={() => window.print()}>
+    <Page {...header}>
+      <div className="flex justify-end">
+        <Button variant="secondary" rounded="pill" className="gap-2" onClick={() => window.print()}>
           <Printer className="h-4 w-4" aria-hidden="true" /> Print or save as PDF
         </Button>
-      }
-    >
+      </div>
       {/* Print only the invoice, not the console sidebar and header around it. */}
       <style>{`@media print { body * { visibility: hidden !important; } #wf-invoice, #wf-invoice * { visibility: visible !important; } #wf-invoice { position: absolute; left: 0; top: 0; width: 100%; } }`}</style>
 
-      <article id="wf-invoice" className="mx-auto max-w-3xl rounded-card border border-line bg-white p-6 sm:p-10 print:border-0 print:p-0">
+      <article id="wf-invoice" className="mx-auto max-w-3xl rounded-card bg-white p-6 shadow-card sm:p-10 print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -74,7 +73,7 @@ export default function InvoicePage() {
 
         <section className="grid gap-6 border-b border-line py-6 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">Billed to</p>
+            <p className="text-xs font-medium text-ink-2">Billed to</p>
             <p className="mt-2 font-semibold">{billTo.legalName || invoice.organization.name}</p>
             <p className="text-sm leading-relaxed text-ink-2">
               {address.map((line) => (
@@ -85,7 +84,7 @@ export default function InvoicePage() {
             </p>
           </div>
           <div className="sm:text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-2">{TOP_UP_LABEL[invoice.kind] ? 'Date' : 'Service period'}</p>
+            <p className="text-xs font-medium text-ink-2">{TOP_UP_LABEL[invoice.kind] ? 'Date' : 'Service period'}</p>
             <p className="mt-2 text-sm">
               {TOP_UP_LABEL[invoice.kind] ? formatDate(invoice.paidAt) : `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
             </p>
@@ -103,7 +102,7 @@ export default function InvoicePage() {
           <tbody>
             <tr className="border-t border-line">
               <td className="py-3">
-                <span className="font-semibold">Webfudge {APP_META[invoice.app]?.name || invoice.appName}</span> — {TOP_UP_LABEL[invoice.kind] || `${PLAN_LABEL[invoice.planCode]} plan`}
+                <span className="font-semibold">{APP_META[invoice.app]?.name || invoice.appName}</span> — {TOP_UP_LABEL[invoice.kind] || `${PLAN_LABEL[invoice.planCode]} plan`}
                 <span className="block text-[13px] text-ink-2">{invoice.description}
                   {invoice.seller.sac ? ` · SAC ${invoice.seller.sac}` : ''}</span>
               </td>
@@ -145,8 +144,8 @@ export default function InvoicePage() {
           </tfoot>
         </table>
 
-        <p className="mt-10 text-xs leading-relaxed text-[#8A8A8A]">This is a computer-generated invoice and needs no signature.</p>
+        <p className="mt-10 text-xs leading-relaxed text-ink-3">This is a computer-generated invoice and needs no signature.</p>
       </article>
-    </PageFrame>
+    </Page>
   )
 }

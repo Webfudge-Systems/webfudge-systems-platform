@@ -2,17 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  AlertCircle,
-  CheckCircle2,
-  Lock,
-  Mail,
-  Save,
-  Shield,
-} from 'lucide-react'
 import { authService } from '@webfudge/auth'
-import { Button, Card, Checkbox, Input, Select, FormSkeleton } from '@webfudge/ui'
-import AccountsPageHeader from '../../components/AccountsPageHeader'
+import { Card, Checkbox, FormSkeleton, Input, Select, useSaid } from '@webfudge/ui'
+import { Notice, Page, SaveBar } from '../../components/shared'
 import { isOrganizationAdmin } from '../../lib/accountsAccess'
 import { organizationService } from '../../lib/api'
 import {
@@ -22,24 +14,6 @@ import {
   securitySettingsToForm,
   SESSION_TIMEOUT_OPTIONS,
 } from '../../lib/securitySettings'
-
-function StatusBanner({ variant, children }) {
-  const styles =
-    variant === 'success'
-      ? 'border-sage bg-sage text-sage-ink'
-      : variant === 'warning'
-        ? 'border-sand-soft bg-sand-soft text-sand-ink'
-        : 'border-rose-soft bg-rose-soft text-rose-ink'
-
-  const Icon = variant === 'success' ? CheckCircle2 : AlertCircle
-
-  return (
-    <div className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${styles}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <div>{children}</div>
-    </div>
-  )
-}
 
 function roleDisplayLabel(org, fallbackRole) {
   return (
@@ -55,7 +29,7 @@ export default function SecurityPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
+  const [note, say] = useSaid()
   const [error, setError] = useState('')
   const [canManage, setCanManage] = useState(false)
   const [currentRole, setCurrentRole] = useState('')
@@ -67,7 +41,6 @@ export default function SecurityPage() {
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
-    setMessage('')
 
     const clientAdmin = isOrganizationAdmin()
     const clientRole = authService.getCurrentOrgRole()
@@ -122,7 +95,6 @@ export default function SecurityPage() {
   }, [load])
 
   const setField = (key, value) => {
-    setMessage('')
     setError('')
     setForm((prev) => ({ ...prev, [key]: value }))
   }
@@ -130,7 +102,6 @@ export default function SecurityPage() {
   const save = async () => {
     if (!canManage) return
     setSaving(true)
-    setMessage('')
     setError('')
     try {
       const payload = buildSecuritySettingsPayload(form)
@@ -138,7 +109,7 @@ export default function SecurityPage() {
       const nextForm = securitySettingsToForm(payload)
       setForm(nextForm)
       setSavedForm(nextForm)
-      setMessage('Security settings saved successfully.')
+      say('Security settings are saved.')
     } catch (err) {
       setError(err?.message || 'Failed to save security settings')
     } finally {
@@ -149,166 +120,34 @@ export default function SecurityPage() {
   const resetForm = () => {
     setForm(savedForm)
     setError('')
-    setMessage('')
   }
 
+  const locked = !canManage || saving
   return (
-    <div className="min-h-full space-y-6 p-4 md:p-6">
-      <AccountsPageHeader
-        title="Security"
-        subtitle="Authentication policies, session controls, and access restrictions."
-        breadcrumb={[{ label: 'Security', href: '/security' }]}
-        showSearch
-      />
-
-      {loading ? (
-        <FormSkeleton card label="Loading security settings" />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            {error ? <StatusBanner variant="error">{error}</StatusBanner> : null}
-            {message ? <StatusBanner variant="success">{message}</StatusBanner> : null}
-
-            <Card
-              glass
-              title="Authentication"
-              subtitle="Control how users sign in to your organization."
-              actions={<Lock className="h-5 w-5 text-ink-2" />}
-            >
-              <fieldset
-                disabled={!canManage || saving}
-                className="space-y-4 rounded-card border border-line bg-white p-4 disabled:opacity-90"
-              >
-                <div className="flex flex-col gap-3">
-                  <Checkbox
-                    label="Require multi-factor authentication (MFA)"
-                    checked={form.requireMfa}
-                    onChange={(checked) => setField('requireMfa', checked)}
-                  />
-                  <Checkbox
-                    label="Allow email/password login"
-                    checked={form.allowPasswordLogin}
-                    onChange={(checked) => setField('allowPasswordLogin', checked)}
-                  />
-                </div>
-                <Input
-                  label="Minimum password length"
-                  type="number"
-                  min={6}
-                  max={128}
-                  value={String(form.passwordMinLength)}
-                  onChange={(e) => setField('passwordMinLength', e.target.value)}
-                />
-              </fieldset>
+    <Page title="Security" subtitle="How people sign in, and for how long" breadcrumb={[{ label: 'Security', href: '/security' }]}>
+      {error ? <Notice error={error} /> : null}
+      {loading ? <FormSkeleton card /> : (
+        <>
+          {!canManage ? <Notice>You can look but not change these. Your role is {currentRole || 'Member'}; ask an admin to update them.</Notice> : null}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Signing in" subtitle="What everyone in your organization needs to sign in">
+              <div className="space-y-5">
+                <Checkbox label="Ask for a second step" description="People confirm it is them with a code, also called MFA" checked={form.requireMfa} disabled={locked} onChange={(v) => setField('requireMfa', v)} />
+                <Checkbox label="Allow email and password" description="Turn off when everyone signs in another way" checked={form.allowPasswordLogin} disabled={locked} onChange={(v) => setField('allowPasswordLogin', v)} />
+                <Input label="Shortest password allowed" hint="Number of characters, from 6 to 128" type="number" min={6} max={128} value={String(form.passwordMinLength)} disabled={locked} onChange={(e) => setField('passwordMinLength', e.target.value)} />
+              </div>
             </Card>
-
-            <Card
-              glass
-              title="Sessions"
-              subtitle="Manage session lifetime for workspace apps."
-              actions={<Shield className="h-5 w-5 text-ink-2" />}
-            >
-              <fieldset
-                disabled={!canManage || saving}
-                className="rounded-card border border-line bg-white p-4 disabled:opacity-90"
-              >
-                <Select
-                  label="Session timeout"
-                  value={String(form.sessionTimeoutMinutes)}
-                  onChange={(v) => setField('sessionTimeoutMinutes', Number(v))}
-                  options={SESSION_TIMEOUT_OPTIONS}
-                />
-              </fieldset>
+            <Card title="Staying safe" subtitle="When people are signed out, and who can be invited">
+              <div className="space-y-5">
+                <Select label="Sign people out after" value={String(form.sessionTimeoutMinutes)} onChange={(v) => setField('sessionTimeoutMinutes', Number(v))} options={SESSION_TIMEOUT_OPTIONS} allowEmpty={false} disabled={locked} />
+                <Input label="Only invite people with these email endings" hint="Separate them with commas. Leave empty to allow any." placeholder="example.com, company.org" value={form.allowedEmailDomains} disabled={locked} onChange={(e) => setField('allowedEmailDomains', e.target.value)} />
+              </div>
             </Card>
-
-            <Card
-              glass
-              title="Email domain restrictions"
-              subtitle="Limit invitations to specific email domains (comma-separated). Leave empty to allow any domain."
-              actions={<Mail className="h-5 w-5 text-ink-2" />}
-            >
-              <fieldset
-                disabled={!canManage || saving}
-                className="rounded-card border border-line bg-white p-4 disabled:opacity-90"
-              >
-                <Input
-                  placeholder="example.com, company.org"
-                  value={form.allowedEmailDomains}
-                  onChange={(e) => setField('allowedEmailDomains', e.target.value)}
-                />
-              </fieldset>
-            </Card>
-
-            {canManage ? (
-              <Card
-                glass
-                title="Save changes"
-                subtitle={isDirty ? 'You have unsaved security settings.' : 'All changes are saved.'}
-                actions={<Save className="h-5 w-5 text-ink-2" />}
-              >
-                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-                  <Button variant="secondary" onClick={resetForm} disabled={!isDirty || saving}>
-                    Discard
-                  </Button>
-                  <Button loading={saving} variant="primary" onClick={save} disabled={saving || !isDirty}>
-                    <Save className="mr-2 h-4 w-4" />
-                    {saving ? 'Saving…' : 'Save security settings'}
-                  </Button>
-                </div>
-              </Card>
-            ) : null}
           </div>
-
-          <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <div className="h-fit rounded-2xl bg-canvas p-5 shadow-[0_3px_16px_rgba(15,23,42,0.06)]">
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-accent shadow-sm">
-                <Shield className="h-5 w-5" aria-hidden />
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-accent/90">
-                Policy access
-              </p>
-              <h3 className="mb-2 mt-1 text-base font-semibold text-ink">Who can manage</h3>
-              <p className="text-sm leading-relaxed text-ink-2">
-                Only organization Admins can view and update authentication policies, session timeouts, and email domain
-                restrictions for this workspace.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_3px_16px_rgba(15,23,42,0.06)]">
-              <div className="mb-4 flex items-center gap-3 border-b border-line pb-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-canvas text-ink-2">
-                  <Lock className="h-5 w-5" aria-hidden />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-semibold text-ink">Your access</h3>
-                  <p className="text-xs text-ink-2">Role and permissions for this workspace</p>
-                </div>
-              </div>
-
-              <dl className="space-y-2.5">
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas/90 px-3.5 py-3">
-                  <dt className="text-sm text-ink-2">Role</dt>
-                  <dd className="truncate text-sm font-semibold text-ink">{currentRole || '—'}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas/90 px-3.5 py-3">
-                  <dt className="text-sm text-ink-2">Security settings</dt>
-                  <dd>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                        canManage
-                          ? 'border-sage bg-sage text-sage-ink'
-                          : 'border-sand-soft bg-sand-soft text-sand-ink'
-                      }`}
-                    >
-                      {canManage ? 'Can edit' : 'View only'}
-                    </span>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
-        </div>
+          <SaveBar show={canManage && isDirty} saving={saving} onSave={save} onDiscard={resetForm} />
+        </>
       )}
-    </div>
+      {note}
+    </Page>
   )
 }

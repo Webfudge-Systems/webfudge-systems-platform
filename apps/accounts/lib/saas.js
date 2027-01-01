@@ -17,13 +17,13 @@ export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'contact@w
 
 /** App catalogue as shown in Accounts. `href` opens the app for the current organization. */
 export const APP_META = {
-  crm: { name: 'CRM', icon: '/apps/crm.svg', tint: '#FFF1E8', accent: '#F5630F', url: () => getAppUrl('crm') },
-  pm: { name: 'Projects', icon: '/apps/projects.svg', tint: '#EEF1FF', accent: '#1F4FFF', url: () => getAppUrl('pm') },
-  connect: { name: 'Connect', icon: '/apps/connect.svg', tint: '#E7F8EF', accent: '#12B76A', url: () => getAppUrl('connect') },
-  ads: { name: 'Ads', icon: '/apps/ads.svg', tint: '#FFF1E8', accent: '#F5630F', url: () => getAppUrl('ads') },
-  invoice: { name: 'Invoice', icon: '/apps/invoice.svg', tint: '#E6F6FA', accent: '#0891B2', url: () => getAppUrl('invoice') },
-  books: { name: 'Books', icon: '/apps/books.svg', tint: '#E9F8F1', accent: '#0E9F6E', url: null },
-  people: { name: 'People', icon: '/apps/people.svg', tint: '#F3EEFF', accent: '#7A3FF2', url: () => getAppUrl('people') },
+  crm: { name: 'Fudge Grow', icon: '/apps/crm.svg', url: () => getAppUrl('crm') },
+  pm: { name: 'Fudge Work', icon: '/apps/projects.svg', url: () => getAppUrl('pm') },
+  connect: { name: 'Fudge Connect', icon: '/apps/connect.svg', url: () => getAppUrl('connect') },
+  ads: { name: 'Fudge Ads', icon: '/apps/ads.svg', url: () => getAppUrl('ads') },
+  invoice: { name: 'Fudge Invoice', icon: '/apps/invoice.svg', url: () => getAppUrl('invoice') },
+  books: { name: 'Fudge Books', icon: '/apps/books.svg', url: null },
+  people: { name: 'Fudge People', icon: '/apps/people.svg', url: () => getAppUrl('people') },
 }
 
 export function appName(slug, fallback) {

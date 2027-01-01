@@ -25,8 +25,8 @@ export default function TransferUserSelect({
   value,
   onChange,
   disabled = false,
-  label = 'Transfer assignments to',
-  helperText = 'Leads, deals, projects, tasks, client accounts, and other open work will move to this user.',
+  label = 'Who takes over their open work?',
+  helperText = 'Their leads, deals, projects and tasks move to this person.',
 }) {
   const options = useMemo(() => {
     return users
@@ -47,14 +47,14 @@ export default function TransferUserSelect({
         value={value}
         onChange={onChange}
         disabled={disabled || options.length === 0}
-        placeholder="Select a user..."
-        searchPlaceholder="Search users..."
+        placeholder="Choose a person"
+        searchPlaceholder="Search people"
         searchable
         options={options}
       />
       {helperText ? <p className="text-xs text-ink-2">{helperText}</p> : null}
       {options.length === 0 ? (
-        <p className="text-xs text-sand-ink">No other active users are available to receive assignments.</p>
+        <p className="text-xs text-sand-ink">There is nobody else to take it over yet.</p>
       ) : null}
     </div>
   )

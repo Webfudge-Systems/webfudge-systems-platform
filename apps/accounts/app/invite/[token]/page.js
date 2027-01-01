@@ -77,8 +77,8 @@ export default function InvitePage() {
     return (
       <AuthLayout>
         <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">This invitation can’t be used</h1>
-        <p className="mb-7 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">{loadError} Ask the person who invited you to send a new one.</p>
-        <Link href="/login" className="inline-flex min-h-[48px] items-center rounded-full bg-[#0F0F0F] px-6 font-semibold text-white">
+        <p className="mb-7 mt-2 text-[17px] leading-relaxed text-ink-2">{loadError} Ask the person who invited you to send a new one.</p>
+        <Link href="/login" className="inline-flex min-h-[48px] items-center rounded-full bg-ink px-6 font-semibold text-white">
           Go to sign in
         </Link>
       </AuthLayout>
@@ -87,12 +87,12 @@ export default function InvitePage() {
 
   return (
     <AuthLayout>
-      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF1E8] text-[#B84A0B]">
+      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
         <Users className="h-7 w-7" aria-hidden="true" />
       </span>
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Join {invite.organization.name}</h1>
-      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">
-        {invite.invitedBy ? `${invite.invitedBy} invited you` : 'You’re invited'} to join as <strong className="font-semibold text-[#0F0F0F]">{invite.role}</strong>.
+      <p className="mb-7 mt-2 text-[17px] leading-relaxed text-ink-2">
+        {invite.invitedBy ? `${invite.invitedBy} invited you` : 'You’re invited'} to join as <strong className="font-semibold text-ink">{invite.role}</strong>.
       </p>
       {error && <Alert className="mb-5">{error}</Alert>}
 
@@ -101,7 +101,7 @@ export default function InvitePage() {
           <Button variant="primary" size="lg" onClick={accept} loading={busy === 'accept'} disabled={Boolean(busy)} className="w-full !rounded-card">
             Accept and join
           </Button>
-          <Button variant="ghost" onClick={decline} loading={busy === 'decline'} disabled={Boolean(busy)} className="w-full !rounded-card text-[#5C5C5C]">
+          <Button variant="ghost" onClick={decline} loading={busy === 'decline'} disabled={Boolean(busy)} className="w-full !rounded-card text-ink-2">
             Decline
           </Button>
         </div>
@@ -113,7 +113,7 @@ export default function InvitePage() {
           </button>
         </Alert>
       ) : invite.hasAccount ? (
-        <Link href={`/login?email=${encodeURIComponent(invite.email)}&next=${encodeURIComponent(here)}`} className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-[#F5630F] font-semibold text-[#0F0F0F]">
+        <Link href={`/login?email=${encodeURIComponent(invite.email)}&next=${encodeURIComponent(here)}`} className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent font-semibold text-white">
           Sign in as {invite.email} to accept
         </Link>
       ) : (

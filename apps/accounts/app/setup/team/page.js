@@ -46,7 +46,7 @@ function TeamForm() {
   return (
     <AuthLayout steps={SIGNUP_STEPS} current={4}>
       <h1 className="text-[34px] font-medium leading-tight tracking-[-0.03em]">Invite your team</h1>
-      <p className="mb-6 mt-2 text-[17px] leading-relaxed text-[#5C5C5C]">
+      <p className="mb-6 mt-2 text-[17px] leading-relaxed text-ink-2">
         They’ll get an email to join {currentOrg?.name || 'your organization'}. You can do this later from Members.
       </p>
       {error && <Alert className="mb-5">{error}</Alert>}
@@ -54,7 +54,7 @@ function TeamForm() {
       <Button type="button" onClick={send} variant="primary" size="lg" loading={busy === 'send'} disabled={Boolean(busy)} className="mt-6 w-full !rounded-card">
         Send invites and open Webfudge
       </Button>
-      <Button type="button" variant="ghost" onClick={() => { setBusy('skip'); finish() }} loading={busy === 'skip'} disabled={Boolean(busy)} className="mt-2 w-full !rounded-card text-[#5C5C5C]">
+      <Button type="button" variant="ghost" onClick={() => { setBusy('skip'); finish() }} loading={busy === 'skip'} disabled={Boolean(busy)} className="mt-2 w-full !rounded-card text-ink-2">
         Skip for now
       </Button>
     </AuthLayout>

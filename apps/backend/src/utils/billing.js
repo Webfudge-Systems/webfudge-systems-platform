@@ -11,6 +11,9 @@
  * Prices in the catalogue exclude GST; GST is added on top.
  */
 
+/** 31 Jan 2027, as the billing pages write dates. */
+const dayText = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
 const { DAY } = require('./saas-access');
 
 const GST_RATE = Number(process.env.BILLING_GST_RATE ?? 0.18);
@@ -91,12 +94,12 @@ function quote({ plan, cycle, users, memberCount, subscription, lastPaid, noun =
     const remaining = Math.max(0, periodEnd - now);
     const extra = seats - (sub.totalUsers || 0);
     subtotal = round2(unit * extra * (remaining / total));
-    description = `${plan.name} · ${extra} extra ${noun}${extra === 1 ? '' : 's'} until ${periodEnd.toDateString()}`;
+    description = `${plan.name} · ${extra} extra ${noun}${extra === 1 ? '' : 's'} until ${dayText(periodEnd)}`;
   } else if (samePlan) {
     kind = 'renewal';
     periodStart = new Date(sub.currentPeriodEnd);
     periodEnd = addPeriod(periodStart, cycle);
-    description = `${description} · from ${periodStart.toDateString()}`;
+    description = `${description} · from ${dayText(periodStart)}`;
   } else if (paidAndRunning && lastPaid) {
     const start = new Date(lastPaid.periodStart || sub.currentPeriodStart || now);
     const end = new Date(sub.currentPeriodEnd);

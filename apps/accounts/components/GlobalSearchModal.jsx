@@ -37,7 +37,7 @@ export default function GlobalSearchModal({ isOpen, onClose, initialQuery = '' }
       <EmptyState
         icon={Search}
         title="Search is coming soon"
-        description="Global search wiring will use the same backend pattern as CRM/PM."
+        description="Until then, use the search on the Users, Roles and Departments pages."
       />
     </WorkspaceSearchModal>
   )

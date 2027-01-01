@@ -1,18 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
-import { Card } from './console'
-import { api, APP_META, formatDate } from '../../lib/saas'
+import { Card, CardSkeleton, ProgressBar, ReportLine, ReportLines, plural } from '@webfudge/ui'
+import { CardLink } from '../shared'
+import { api, appName, formatDate } from '../../lib/saas'
 
 /** Readable names for AI feature keys; unknown keys fall back to the key itself. */
 const FEATURE_LABEL = {
   'grow.lead_score': 'Lead scoring',
-  'grow.followup_email': 'Follow-up email drafts',
+  'grow.followup_email': 'Follow-up emails',
   'work.task_summary': 'Task summaries',
-  'voice.transcribe': 'Voice-note transcription',
+  'voice.transcribe': 'Voice notes to text',
 }
+const count = (n) => n.toLocaleString('en-IN')
 
 /**
  * Fudge Nexa credits for this month (P5): used / included, when they reset, and what used them.
@@ -25,6 +25,7 @@ export default function AiCreditsCard({ orgId }) {
   useEffect(() => {
     let alive = true
     setUsage(null)
+    setError('')
     api('/api/ai/usage', { orgId })
       .then((res) => alive && setUsage(res.data))
       .catch((e) => alive && setError(e.message))
@@ -34,78 +35,32 @@ export default function AiCreditsCard({ orgId }) {
   }, [orgId])
 
   if (error) return <Card title="AI credits"><p className="text-sm text-ink-2">{error}</p></Card>
-  if (!usage || usage.enabled === false) return null
+  if (!usage) return <CardSkeleton lines={3} />
+  if (usage.enabled === false) return null
 
-  const pct = usage.allowance ? Math.min(100, Math.round((usage.used / usage.allowance) * 100)) : 100
-  const tone = pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-accent' : 'bg-gray-900'
+  const used = usage.allowance ? Math.min(100, Math.round((usage.used / usage.allowance) * 100)) : 0
   const included = Object.entries(usage.byApp || {}).filter(([, a]) => a.credits > 0)
 
   return (
-    <Card title="AI credits" subtitle={`This month’s Fudge Nexa usage. Credits reset on ${formatDate(usage.resetsOn)}.`}>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-card bg-[#FFF1E8] text-[#F5630F]">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <p className="text-2xl font-semibold text-ink">
-            {usage.used.toLocaleString('en-IN')}
-            <span className="text-base font-normal text-ink-2"> / {usage.allowance.toLocaleString('en-IN')} used</span>
-          </p>
-        </div>
-        <p className="text-sm text-ink-2">{usage.remaining.toLocaleString('en-IN')} left</p>
-      </div>
-
-      <div
-        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-canvas"
-        role="progressbar"
-        aria-label="AI credits used this month"
-        aria-valuemin={0}
-        aria-valuemax={usage.allowance}
-        aria-valuenow={usage.used}
-      >
-        <div className={`h-full rounded-full ${tone}`} style={{ width: `${pct}%` }} />
-      </div>
-
+    <Card title="AI credits" subtitle={`What Fudge Nexa used this month. Starts again on ${formatDate(usage.resetsOn)}.`} actions={<CardLink href="/ai-approvals">AI approvals</CardLink>}>
       {usage.allowance === 0 ? (
-        <p className="mt-3 text-sm text-ink-2">Your current plans don’t include AI credits. Choose Pro or Business for an app to use Fudge Nexa.</p>
-      ) : usage.remaining === 0 ? (
-        <p className="mt-3 text-sm text-rose-ink">All credits are used. AI features pause until {formatDate(usage.resetsOn)} — upgrade a plan for more.</p>
-      ) : null}
-
-      {included.length > 0 && (
-        <p className="mt-3 text-xs text-ink-2">
-          Included: {included.map(([app, a]) => `${APP_META[app]?.name || app} ${a.credits.toLocaleString('en-IN')}`).join(' · ')} credits a month
-        </p>
+        <p className="text-sm text-ink-2">Your plans do not include AI credits. Choose Pro or Business for an app to use Fudge Nexa.</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[30px] font-semibold leading-none tracking-tight tabular-nums text-ink">{count(usage.remaining)}<span className="ml-2 text-sm font-normal tracking-normal text-ink-2">credits left</span></p>
+            <p className="text-sm tabular-nums text-ink-2">{count(usage.used)} of {count(usage.allowance)} used</p>
+          </div>
+          <ProgressBar className="mt-4" label={false} value={used} tone={used >= 100 ? 'danger' : 'accent'} aria-label="AI credits used this month" />
+          {usage.remaining === 0 ? <p className="mt-3 text-sm text-rose-ink">All credits are used, so Fudge Nexa waits until {formatDate(usage.resetsOn)}. A bigger plan gives you more.</p> : null}
+          {included.length ? <p className="mt-3 text-xs text-ink-2">Every month you get {included.map(([app, a]) => `${count(a.credits)} with ${appName(app)}`).join(', ')}.</p> : null}
+        </>
       )}
-
-      {usage.byFeature?.length > 0 && (
-        <div className="-mx-2 mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-left text-sm">
-            <thead>
-              <tr className="text-[13px] text-ink-2">
-                <th className="px-2 pb-2 font-medium">Feature</th>
-                <th className="px-2 pb-2 text-right font-medium">Uses</th>
-                <th className="px-2 pb-2 text-right font-medium">Credits</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usage.byFeature.map((f) => (
-                <tr key={f.feature} className="border-t border-line">
-                  <td className="px-2 py-2.5">{FEATURE_LABEL[f.feature] || f.feature}</td>
-                  <td className="px-2 py-2.5 text-right tabular-nums">{f.calls.toLocaleString('en-IN')}</td>
-                  <td className="px-2 py-2.5 text-right font-medium tabular-nums">{f.credits.toLocaleString('en-IN')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {usage.byFeature?.length ? (
+        <div className="mt-5 border-t border-line pt-4">
+          <ReportLines>{usage.byFeature.map((f) => <ReportLine key={f.feature} label={FEATURE_LABEL[f.feature] || f.feature} hint={`Used ${plural(f.calls, 'time')}`} value={plural(f.credits, 'credit')} />)}</ReportLines>
         </div>
-      )}
-
-      <p className="mt-4 text-sm">
-        <Link href="/ai-approvals" className="font-semibold text-accent hover:underline">
-          Review AI drafts waiting for approval
-        </Link>
-      </p>
+      ) : null}
     </Card>
   )
 }

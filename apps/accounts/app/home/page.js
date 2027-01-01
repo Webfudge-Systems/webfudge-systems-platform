@@ -2,15 +2,18 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { ArrowRight, Building2, Clock, CreditCard, Grid3X3, Lock, Mail, Plus, Users } from 'lucide-react'
-import { KPICard, Button as UiButton } from '@webfudge/ui'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { ArrowRight, Plus, UserPlus } from 'lucide-react'
+import { Button, Card, Modal, MoreMenu, PageSkeleton, ProgressBar, plural } from '@webfudge/ui'
 import { useAuth } from '@webfudge/auth'
-import { useHub, orgColor, initials } from '../../components/saas/HubShell'
+import { useHub } from '../../components/saas/HubShell'
 import InviteRows from '../../components/saas/InviteRows'
-import { Alert, AppIcon, Badge, Button, Card, LoadingBlock, Modal, PageFrame } from '../../components/saas/console'
-import { api, APP_META, formatDate, openAppUrl } from '../../lib/saas'
+import OrganizationsCard from '../../components/saas/OrganizationsCard'
+import { AppIcon, KpiRow, Notice, Page, Status } from '../../components/shared'
+import { api, APP_META, appName, formatDate, openAppUrl } from '../../lib/saas'
 import { appMeta, appStatus, PLAN_LABEL } from '../../components/saas/appStatus'
+
+const NO_INVITES = [{ email: '', role: 'member' }]
 
 function greeting() {
   const h = new Date().getHours()
@@ -20,48 +23,37 @@ function greeting() {
 /** The most urgent thing about the organization's apps, if anything. */
 function urgentApp(apps) {
   const order = (a) => (a.access === 'locked' ? 0 : a.access === 'read_only' ? 1 : a.state === 'trial' ? 2 + a.daysLeft : 99)
-  const sorted = [...apps].sort((a, b) => order(a) - order(b))
-  const top = sorted[0]
-  if (!top || order(top) > 2 + 7) return null
-  return top
+  const top = [...apps].sort((a, b) => order(a) - order(b))[0]
+  return top && order(top) <= 2 + 7 ? top : null
 }
 
-function UrgentBanner({ app, isAdmin }) {
-  const name = APP_META[app.slug]?.name || app.name
+function UrgentCard({ app, isAdmin }) {
+  const name = appName(app.slug, app.name)
   const locked = app.access === 'locked'
   const readOnly = app.access === 'read_only'
   const title = locked
     ? `${name} is locked`
     : readOnly
-      ? `Your ${name} trial has ended — it’s read-only now`
-      : `Your ${name} trial ends in ${app.daysLeft} day${app.daysLeft === 1 ? '' : 's'}, on ${formatDate(app.endsAt)}`
+      ? `Your ${name} trial has ended, so it is read-only now`
+      : `Your ${name} trial ends in ${plural(app.daysLeft, 'day')}, on ${formatDate(app.endsAt)}`
   const body = locked
     ? `Your data is safe until ${formatDate(app.deleteAfter)}. Choose a plan to unlock it.`
     : readOnly
       ? `You can still see everything until ${formatDate(app.lockAt)}. Choose a plan to keep working.`
-      : 'Choose a plan to keep your data and your team’s access. Nothing is deleted if you wait.'
-  const danger = locked || readOnly
+      : 'Choose a plan to keep your team working. Nothing is deleted if you wait.'
   return (
-    <section
-      aria-label="Plan status"
-      className={`flex flex-wrap items-center gap-4 rounded-card border px-4 py-4 sm:px-5 ${danger ? 'border-rose-soft bg-rose-soft' : 'border-accent-soft bg-sand-soft'}`}
-    >
-      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white ${danger ? 'text-rose-ink' : 'text-accent'}`}>
-        {locked ? <Lock className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
-      </span>
+    <section aria-label="Plan status" className={`flex flex-wrap items-center gap-4 rounded-card px-6 py-4 ${locked || readOnly ? 'bg-rose-soft' : 'bg-sand-soft'}`}>
       <div className="min-w-[220px] flex-1">
-        <p className="font-semibold text-ink">{title}</p>
-        <p className="mt-0.5 text-sm text-ink-2">{isAdmin ? body : `${body.split('.')[0]}. Ask an admin of your organization to choose a plan.`}</p>
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{isAdmin ? body : 'Ask an admin of your organization to choose a plan.'}</p>
       </div>
-      {isAdmin && (
-        <UiButton as={Link} href={`/billing?app=${app.slug}`} rounded="pill">Choose a plan</UiButton>
-      )}
+      {isAdmin ? <Button as={Link} href={`/billing?app=${app.slug}`} variant="secondary" rounded="pill">Choose a plan</Button> : null}
     </section>
   )
 }
 
 function InviteModal({ org, open, onClose, onSent }) {
-  const [rows, setRows] = useState([{ email: '', role: 'member' }])
+  const [rows, setRows] = useState(NO_INVITES)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const send = async () => {
@@ -70,9 +62,8 @@ function InviteModal({ org, open, onClose, onSent }) {
     setBusy(true)
     setError('')
     try {
-      const res = await api(`/api/saas/organizations/${org.id}/invitations`, { method: 'POST', body: { invites } })
-      onSent(res)
-      setRows([{ email: '', role: 'member' }])
+      onSent(await api(`/api/saas/organizations/${org.id}/invitations`, { method: 'POST', body: { invites } }))
+      setRows(NO_INVITES)
       onClose()
     } catch (e) {
       setError(e.message)
@@ -81,50 +72,47 @@ function InviteModal({ org, open, onClose, onSent }) {
     }
   }
   return (
-    <Modal open={open} onClose={onClose} title={`Invite people to ${org.name}`}>
-      <p className="mb-5 text-sm text-ink-2">They’ll get an email with a link to join. Invitations expire after 7 days.</p>
-      {error && <Alert className="mb-4">{error}</Alert>}
-      <InviteRows rows={rows} setRows={setRows} disabled={busy} />
-      <div className="mt-6 flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
-        <Button onClick={send} loading={busy}>Send invitations</Button>
+    <Modal isOpen={open} onClose={() => !busy && onClose()} title={`Invite people to ${org.name}`} subtitle="They get an email with a link to join. It works for 7 days." icon={UserPlus} size="md">
+      <div className="space-y-4">
+        <Notice error={error} />
+        <InviteRows rows={rows} setRows={setRows} disabled={busy} />
       </div>
+      <Modal.Footer>
+        <Button variant="secondary" rounded="pill" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button rounded="pill" onClick={send} loading={busy}>Send invitations</Button>
+      </Modal.Footer>
     </Modal>
   )
 }
 
 function AppCard({ app, org }) {
+  const router = useRouter()
   const meta = APP_META[app.slug]
   const status = appStatus(app)
-  const href = openAppUrl(app.slug, org.id)
-  const trialPct = app.state === 'trial' ? Math.min(100, Math.round(((14 - app.daysLeft) / 14) * 100)) : null
+  const locked = app.access === 'locked'
+  const billing = `/billing?app=${app.slug}`
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-card">
-      <div className="flex items-center gap-3">
-        <AppIcon src={meta.icon} size={44} tint={meta.tint} />
+    <Card className="flex flex-col">
+      <div className="flex items-start gap-3">
+        <AppIcon src={meta.icon} size={44} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-ink">{meta.name}</h3>
-          <p className="text-xs text-ink-2">{PLAN_LABEL[app.planCode] || 'Plan'}</p>
+          <h3 className="truncate text-base font-semibold text-ink">{meta.name}</h3>
+          <p className="text-[13px] text-ink-2">{PLAN_LABEL[app.planCode] || 'Plan'}</p>
         </div>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <Status tone={status.tone}>{status.label}</Status>
       </div>
-      {trialPct !== null && (
-        <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
-          <div className="h-full bg-accent" style={{ width: `${trialPct}%` }} />
-        </div>
-      )}
-      <p className="text-sm text-ink-2">{appMeta(app)}</p>
-      <div className="mt-auto flex gap-2">
-        {app.access === 'locked' ? (
-          <UiButton as={Link} href={`/billing?app=${app.slug}`} rounded="pill" className="flex-1">Unlock</UiButton>
-        ) : (
-          <UiButton as="a" href={href} rounded="pill" className="flex-1 gap-1.5">Open {meta.name} <ArrowRight className="h-4 w-4" aria-hidden="true" /></UiButton>
+      <p className="mt-4 text-sm text-ink-2">{appMeta(app)}</p>
+      {app.state === 'trial' ? <ProgressBar className="mt-3" size="sm" label={false} value={((14 - app.daysLeft) / 14) * 100} aria-label="Trial days used" /> : null}
+      <div className="mt-auto flex items-center gap-2 pt-5">
+        {locked && !org.isAdmin ? null : (
+          <Button as="a" href={locked ? billing : openAppUrl(app.slug, org.id)} variant="secondary" rounded="pill" className="group flex-1 gap-1.5">
+            {locked ? 'Unlock' : 'Open'}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Button>
         )}
-        {org.isAdmin && (
-          <UiButton as={Link} href={`/billing?app=${app.slug}`} variant="secondary" rounded="pill">Manage</UiButton>
-        )}
+        {org.isAdmin && !locked ? <MoreMenu label={`More for ${meta.name}`} items={[{ label: 'Plan and users', onClick: () => router.push(billing) }]} /> : null}
       </div>
-    </article>
+    </Card>
   )
 }
 
@@ -133,7 +121,7 @@ function HomeContent() {
   const { home, error, reload, orgs, currentOrg: org, user } = useHub()
   const { switchOrg, refreshSession } = useAuth()
   const [inviteOpen, setInviteOpen] = useState(false)
-  const [notice, setNotice] = useState(params.get('welcome') ? 'Your workspace is ready. Open an app to get started.' : '')
+  const [notice, setNotice] = useState(params.get('welcome') ? { text: 'Your workspace is ready. Open an app to get started.' } : null)
   const [busyToken, setBusyToken] = useState('')
   const [pending, setPending] = useState([])
 
@@ -146,30 +134,27 @@ function HomeContent() {
 
   const header = {
     title: `${greeting()}, ${user?.firstName || 'there'}`,
-    subtitle: org ? `${org.name} · ${org.role}` : 'Your apps, organizations and invitations.',
+    subtitle: org ? `Everything ${org.name} uses, in one place` : 'Your apps and organizations',
     breadcrumb: [{ label: 'Home', href: '/home' }],
-    showBack: false,
   }
 
   if (!home || !org) {
     return (
-      <PageFrame {...header}>
+      <Page {...header}>
         {error ? (
-          <Alert>
-            {error}{' '}
-            <button type="button" onClick={reload} className="font-semibold underline">Try again</button>
-          </Alert>
-        ) : (
-          <LoadingBlock />
-        )}
-      </PageFrame>
+          <>
+            <Notice error={error} />
+            <div><Button variant="secondary" rounded="pill" onClick={reload}>Try again</Button></div>
+          </>
+        ) : <PageSkeleton />}
+      </Page>
     )
   }
 
   const apps = org.apps.filter((a) => APP_META[a.slug])
   const urgent = urgentApp(apps)
-  const paid = apps.filter((a) => a.state === 'active' && a.planCode !== 'free' && a.endsAt).sort((a, b) => new Date(a.endsAt) - new Date(b.endsAt))
-  const trials = apps.filter((a) => a.state === 'trial')
+  const trials = apps.filter((a) => a.state === 'trial').length
+  const next = apps.filter((a) => a.state === 'active' && a.planCode !== 'free' && a.endsAt).sort((a, b) => new Date(a.endsAt) - new Date(b.endsAt))[0]
 
   const respond = async (token, action) => {
     setBusyToken(token)
@@ -178,143 +163,74 @@ function HomeContent() {
       if (action === 'accept') {
         await refreshSession()
         switchOrg(res.organizationId)
-        setNotice('You joined the organization.')
+        setNotice({ text: 'You joined the organization.' })
       }
       await reload()
     } catch (e) {
-      setNotice(e.message)
+      setNotice({ tone: 'error', text: e.message })
     } finally {
       setBusyToken('')
     }
   }
 
-  const kpis = [
-    { title: 'Apps', value: apps.length, subtitle: trials.length ? `${trials.length} on free trial` : 'Subscribed to this organization', icon: Grid3X3 },
-    { title: 'Members', value: org.memberCount, subtitle: 'People in this organization', icon: Users },
-    { title: 'Pending invites', value: org.isAdmin ? pending.length : '—', subtitle: org.isAdmin ? 'Awaiting acceptance' : 'Visible to admins', icon: Mail },
-    { title: 'Next renewal', value: paid.length ? formatDate(paid[0].endsAt) : '—', subtitle: paid.length ? `${APP_META[paid[0].slug]?.name} · ${PLAN_LABEL[paid[0].planCode]}` : 'No paid plans yet', icon: CreditCard },
-  ]
-
   return (
-    <PageFrame {...header}>
-      {notice && <Alert tone="success">{notice}</Alert>}
-      {urgent && <UrgentBanner app={urgent} isAdmin={org.isAdmin} />}
+    <Page {...header}>
+      {notice ? <Notice tone={notice.tone || 'success'}>{notice.text}</Notice> : null}
+      {urgent ? <UrgentCard app={urgent} isAdmin={org.isAdmin} /> : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpis.map((k) => (
-          <KPICard key={k.title} title={k.title} value={k.value} subtitle={k.subtitle} icon={k.icon} colorScheme="orange" />
-        ))}
-      </div>
-
-      <Card
-        title="Your apps"
-        subtitle="Open an app or manage its plan"
-        actions={
-          org.isAdmin ? (
-            <Button size="sm" onClick={() => setInviteOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden="true" /> Invite people
-            </Button>
-          ) : null
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {apps.map((app) => (
-            <AppCard key={app.slug} app={app} org={org} />
-          ))}
-          <article className="flex flex-col justify-center gap-2 rounded-card border border-dashed border-line bg-white/60 p-4">
-            <h3 className="font-semibold text-ink">{apps.length ? 'Add an app' : 'Start with an app'}</h3>
-            <p className="text-sm text-ink-2">CRM, Projects and People are ready to try. Books is coming soon.</p>
-            {org.isAdmin ? (
-              <Link href="/billing" className="text-sm font-medium text-accent hover:underline">
-                Browse apps →
-              </Link>
-            ) : (
-              <p className="text-xs text-ink-2">Ask an admin to add apps.</p>
-            )}
-          </article>
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card
-          title="Your organizations"
-          subtitle="Switch workspace or create a new one"
-          actions={
-            <Link href="/setup/organization" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-              <Plus className="h-4 w-4" aria-hidden="true" /> New
-            </Link>
-          }
-        >
-          <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
-            {orgs.map((o) => (
-              <li key={o.id} className="flex items-center gap-3 px-3 py-2.5">
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: orgColor(o.id) }}>
-                  {initials(o.name)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink">{o.name}</p>
-                  <p className="truncate text-xs capitalize text-ink-2">
-                    {o.role} · {o.apps.length ? o.apps.map((a) => APP_META[a.slug]?.name || a.name).join(', ') : 'No apps yet'}
-                  </p>
+      {home.invitations.length ? (
+        <Card title="You are invited" subtitle="Accept to see the organization and its apps">
+          <ul className="divide-y divide-line">
+            {home.invitations.map((inv) => (
+              <li key={inv.token} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-[180px] flex-1">
+                  <p className="text-sm font-semibold text-ink">{inv.organization.name}</p>
+                  <p className="text-xs text-ink-2">{inv.invitedBy ? `${inv.invitedBy} invited you` : 'You are invited'} as {inv.role}</p>
                 </div>
-                {o.id === org.id ? (
-                  <Badge tone="green">Current</Badge>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      if (switchOrg(o.id)) window.location.reload()
-                    }}
-                  >
-                    Switch
-                  </Button>
-                )}
+                <Button size="sm" variant="ghost" rounded="pill" disabled={busyToken === inv.token} onClick={() => respond(inv.token, 'decline')}>Decline</Button>
+                <Button size="sm" rounded="pill" loading={busyToken === inv.token} onClick={() => respond(inv.token, 'accept')}>Accept</Button>
               </li>
             ))}
           </ul>
         </Card>
+      ) : null}
 
-        <Card title="Invitations" subtitle="Organizations that invited you" actions={<Building2 className="h-5 w-5 text-ink-2" />}>
-          {home.invitations.length === 0 ? (
-            <p className="text-sm text-ink-2">No invitations waiting for you.</p>
-          ) : (
-            <ul className="divide-y divide-line rounded-lg border border-line bg-white/80">
-              {home.invitations.map((inv) => (
-                <li key={inv.token} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                  <div className="min-w-[180px] flex-1">
-                    <p className="text-sm font-medium text-ink">{inv.organization.name}</p>
-                    <p className="text-xs text-ink-2">
-                      {inv.invitedBy ? `${inv.invitedBy} invited you` : 'You’re invited'} as {inv.role}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" loading={busyToken === inv.token} onClick={() => respond(inv.token, 'accept')}>
-                      Accept
-                    </Button>
-                    <Button size="sm" variant="outline" disabled={busyToken === inv.token} onClick={() => respond(inv.token, 'decline')}>
-                      Decline
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+      <KpiRow items={[
+        { title: 'Apps', value: apps.length, subtitle: trials ? `${trials} on free trial` : 'In this organization' },
+        { title: 'Members', value: org.memberCount, subtitle: 'People who can sign in' },
+        ...(org.isAdmin ? [{ title: 'Invitations waiting', value: pending.length, subtitle: pending.length ? 'Not accepted yet' : 'Nothing waiting' }] : []),
+        { title: 'Next renewal', value: next ? formatDate(next.endsAt) : 'None', subtitle: next ? `${appName(next.slug)} ${PLAN_LABEL[next.planCode]}` : 'No paid plans yet' },
+      ]} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-ink">Your apps</h2>
+        {org.isAdmin ? (
+          <div className="flex items-center gap-2">
+            <Button as={Link} href="/billing" variant="secondary" rounded="pill">Add an app</Button>
+            <Button rounded="pill" className="gap-1.5" onClick={() => setInviteOpen(true)}><Plus className="h-4 w-4" aria-hidden /> Invite people</Button>
+          </div>
+        ) : null}
       </div>
+      {apps.length ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {apps.map((app) => <AppCard key={app.slug} app={app} org={org} />)}
+        </div>
+      ) : <Card><p className="text-sm text-ink-2">{org.isAdmin ? 'No apps yet. Add one to start a free trial.' : 'No apps yet. Ask an admin to add one.'}</p></Card>}
 
-      {org.isAdmin && (
+      <OrganizationsCard subtitle="Each one has its own people, apps and data" actions={<Button as={Link} href="/setup/organization" variant="secondary" size="sm" rounded="pill">New organization</Button>} />
+
+      {org.isAdmin ? (
         <InviteModal
           org={org}
           open={inviteOpen}
           onClose={() => setInviteOpen(false)}
           onSent={(res) => {
-            setNotice(`Sent ${res.sent} invitation${res.sent === 1 ? '' : 's'}.${res.skipped?.length ? ` ${res.skipped.length} already in the organization.` : ''}`)
+            setNotice({ text: `Sent ${plural(res.sent, 'invitation')}.${res.skipped?.length ? ` ${res.skipped.length} already in the organization.` : ''}` })
             api(`/api/saas/organizations/${org.id}/invitations`).then((d) => setPending(d.invitations)).catch(() => {})
           }}
         />
-      )}
-    </PageFrame>
+      ) : null}
+    </Page>
   )
 }
 

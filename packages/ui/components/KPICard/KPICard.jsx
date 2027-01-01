@@ -84,6 +84,8 @@ function DotMeter({ progress }) {
 }
 
 function SegmentBar({ segments }) {
+  // One segment splits nothing, and would be a solid block as wide as the card.
+  if (segments.length === 1) return <DotMeter progress={100} />
   return (
     <div className="mt-auto flex gap-1.5" aria-hidden>
       {segments.map((s, i) => (
@@ -144,7 +146,8 @@ const KPICard = ({
       variant="elevated"
       className={clsx(
         'group flex flex-col gap-2.5 !rounded-card',
-        hasVisual ? 'min-h-[150px] p-[22px]' : 'min-h-0 px-5 py-4',
+        // Same edges with and without a picture, so the numbers of a row line up.
+        'px-5 py-4', hasVisual && 'min-h-[150px]',
         onClick &&
           'cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_18px_rgba(21,20,15,0.07)] active:translate-y-0',
         className

@@ -2,9 +2,9 @@
 
 export const ACCESS_OPTIONS = [
   { value: 'none', label: 'No access' },
-  { value: 'read', label: 'Read' },
-  { value: 'write', label: 'Write' },
-  { value: 'manage', label: 'Manage (full)' },
+  { value: 'read', label: 'Can view' },
+  { value: 'write', label: 'Can edit' },
+  { value: 'manage', label: 'Full access' },
 ]
 
 export const CRM_MODULES = {
@@ -44,4 +44,12 @@ export function emptyPermissionsDraft() {
     pm.modules[k] = { access: 'read' }
   })
   return { crm, pm }
+}
+
+const RANK = ACCESS_OPTIONS.map((o) => o.value)
+
+/** The most a role can do anywhere in one app, in the same words as the permission fields. */
+export function appLevel(app) {
+  const best = Math.max(0, ...Object.values(app?.modules || {}).map((m) => RANK.indexOf(m?.access || 'none')))
+  return { rank: best, label: ACCESS_OPTIONS[best].label }
 }
