@@ -117,6 +117,7 @@ export {
   ProgressBar,
   MeetingsEmbedList,
   TableSortDropdown,
+  ListTable,
   AccessDeniedPanel,
   WorkspaceLayoutContent,
   SidebarNavRow,

@@ -65,9 +65,11 @@ function Sparkline({ points }) {
   )
 }
 
+/** `progress` is a percentage, 0-100, as `ratioPercent` returns it. Anything above zero lights at least one dot. */
 function DotMeter({ progress }) {
   const total = 14
-  const on = Math.round(Math.min(Math.max(progress, 0), 1) * total)
+  const share = Math.min(Math.max(progress, 0), 100) / 100
+  const on = share > 0 ? Math.max(1, Math.round(share * total)) : 0
   return (
     <div className="mt-auto grid grid-cols-[repeat(14,1fr)] gap-[3px]" aria-hidden>
       {Array.from({ length: total }, (_, i) => (

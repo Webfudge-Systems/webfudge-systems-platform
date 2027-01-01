@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Avatar, Badge, INVOICE_STATUS, InlineNotice, MoreMenu, Pagination, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
+import { Avatar, Badge, Button, INVOICE_STATUS, InlineNotice, Modal, MoreMenu, Pagination, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
+import { Filter } from 'lucide-react'
 import InvoicePageHeader from './InvoicePageHeader'
 
 /** Page shell shared by every Invoice screen: same spacing and header as Connect, Grow and Projects. */
@@ -94,5 +95,24 @@ export function CardHead({ title, hint, children }) {
       </div>
       {children}
     </div>
+  )
+}
+
+/** Filters of a list, applied together: children get (draft, set) and `none` is the empty filter. */
+export function FilterModal({ isOpen, onClose, title, value, none, onApply, children }) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => { if (isOpen) setDraft(value) }, [isOpen, value])
+  const apply = (next) => { onApply(next); onClose() }
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title={title} icon={Filter}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); apply(draft) }}>
+        {children(draft, (patch) => setDraft((f) => ({ ...f, ...patch })))}
+        <Modal.Footer>
+          <Button type="button" variant="ghost" rounded="pill" className="mr-auto" onClick={() => apply(none)}>Clear all</Button>
+          <Button type="button" variant="secondary" rounded="pill" onClick={onClose}>Cancel</Button>
+          <Button type="submit" rounded="pill">Apply</Button>
+        </Modal.Footer>
+      </form>
+    </Modal>
   )
 }

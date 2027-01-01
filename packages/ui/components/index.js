@@ -109,6 +109,7 @@ export { AppPageHeader } from './AppPageHeader';
 export { ProgressBar } from './ProgressBar';
 export { MeetingsEmbedList } from './MeetingsEmbedList';
 export { TableSortDropdown } from './TableSortDropdown';
+export { ListTable } from './ListTable';
 export { AccessDeniedPanel } from './AccessDeniedPanel';
 export { WorkspaceLayoutContent } from './WorkspaceLayoutContent';
 export { SidebarNavRow, SidebarGroupLabel, SidebarBrandHeader, SidebarSectionPanel, SidebarShell, SIDEBAR_CLASS, visibleNavItems } from './SidebarNav';
