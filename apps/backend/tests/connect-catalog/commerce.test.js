@@ -299,6 +299,8 @@ test('agent cart -> summary -> UPI payment request -> verified webhook marks pai
   const invAfter = await db('api::invoice.invoice').findOne({ where: { id: inv.id } });
   assert.equal(Number(invAfter.amountPaid), 1416);
   assert.equal(Number(invAfter.balanceDue), 0);
+  const rows = await db('api::invoice-payment.invoice-payment').findMany({ where: { invoice: inv.id } });
+  assert.deepEqual(rows.map((r) => Number(r.amount)), [1416], 'the payment is listed on the invoice');
   assert.equal(invAfter.status, 'PAID');
 
   // duplicate / late events change nothing (provider retries)

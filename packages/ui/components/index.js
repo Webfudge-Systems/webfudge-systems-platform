@@ -175,3 +175,7 @@ export { ConfirmCard, createConfirmService } from './FudgeAssistant/ConfirmCard'
 // FLOW CANVAS: shared by every flow builder (Grow automations, Connect chatbot flows)
 export { FlowCanvas, FlowStepList, FLOW_STEP_MIME, StepTile, layoutFlow, FLOW_NODE_WIDTH, useHistoryState, FlowBuilderFrame, FlowPanel, FlowField, InsertField, createGraphOps } from './FlowCanvas';
 export { Switch } from './Switch';
+
+// INVOICES, QUOTES AND PRODUCTS: shared by Fudge Grow and Fudge Invoice
+export * from './Billing';
+export * from './ProductCatalogue';

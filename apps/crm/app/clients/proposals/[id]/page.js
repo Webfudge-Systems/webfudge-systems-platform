@@ -1,685 +1,188 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import { Check, Clock, Pencil, PenLine, Receipt, Send, Trash2, X } from 'lucide-react';
 import {
-  Button,
-  Card,
-  Modal,
-  PageSkeleton,
-  Spinner,
+  Badge, BillingDetail, BillingSection, Button, Card, ConfirmModal, DetailSkeleton, InlineNotice, QUOTE_STATUS,
+  billingDate, billingMoney, billingToday, daysBetween, draftFromQuote, draftToDoc, draftTotals,
 } from '@webfudge/ui';
 import CRMPageHeader from '../../../../components/CRMPageHeader';
-import {
-  InfoSection,
-  InfoRow,
-  DetailColumnHeading,
-  SidebarCardTitle,
-} from '@webfudge/ui';
+import { billingService } from '../../../../lib/billing';
+import productService from '../../../../lib/api/productService';
 import proposalService from '../../../../lib/api/proposalService';
-import QuoteItemsCard from '../../../../components/QuoteItemsCard';
-import QuoteApprovalCard from '../../../../components/QuoteApprovalCard';
-import {
-  FileText, Eye, Pencil, Trash2, Download, ArrowLeft,
-  Building2, User, Mail, Phone, MapPin, Calendar, Clock,
-  IndianRupee, Target, Flag,
-  Layers, List, AlignLeft,
-} from 'lucide-react';
-import { getApiUrl } from '@webfudge/utils'
+import { canManageCRM, canWriteCRM } from '../../../../lib/rbac';
 
-// ─── Shared helpers (kept inline to avoid cross-page import complexity) ───────
+const LIST = '/clients/proposals';
+const KIND = { QUOTE: 'Quote', PROPOSAL: 'Proposal', SOW: 'Statement of work' };
+const API = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_STRAPI_URL || '').replace(/\/$/, '');
+const fileUrl = (f) => (!f?.url ? '' : /^https?:/.test(f.url) ? f.url : `${API}${f.url}`);
 
-const formatCurrency = (value, currency = 'INR') => {
-  const num = parseFloat(value) || 0;
-  if (currency === 'INR') {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num);
-  }
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 }).format(num);
-};
-
-const API_BASE_URL =
-  getApiUrl();
-
-function getProposalFileUrl(proposalFile) {
-  const raw = proposalFile?.url;
-  if (!raw) return null;
-  if (raw.startsWith('http')) return raw;
-  return `${API_BASE_URL}${raw.startsWith('/') ? raw : `/${raw}`}`;
+function validity(p) {
+  if (!p.validUntil || !['DRAFT', 'SENT', 'PENDING_APPROVAL'].includes(p.status)) return '';
+  const n = daysBetween(billingToday(), p.validUntil);
+  return n < 0 ? 'Past its last day' : n === 0 ? 'Valid until today' : `Valid for ${n} more ${n === 1 ? 'day' : 'days'}`;
 }
 
-const formatDate = (d) => {
-  if (!d) return '—';
-  const date = new Date(d);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-};
-
-const numberToWords = (num) => {
-  if (!num || isNaN(num)) return '';
-  const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
-  const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
-  const convert = (n) => {
-    if (n < 20) return ones[n];
-    if (n < 100) return tens[Math.floor(n/10)] + (n%10 ? ' '+ones[n%10] : '');
-    if (n < 1000) return ones[Math.floor(n/100)]+' Hundred'+(n%100 ? ' '+convert(n%100) : '');
-    if (n < 100000) return convert(Math.floor(n/1000))+' Thousand'+(n%1000 ? ' '+convert(n%1000) : '');
-    if (n < 10000000) return convert(Math.floor(n/100000))+' Lakh'+(n%100000 ? ' '+convert(n%100000) : '');
-    return convert(Math.floor(n/10000000))+' Crore'+(n%10000000 ? ' '+convert(n%10000000) : '');
-  };
-  const w = convert(Math.floor(num));
-  return w ? w + ' only' : '';
-};
-
-const STATUS_CONFIG = {
-  DRAFT:    { variant: 'default', label: 'Draft', color: 'bg-canvas text-ink-2' },
-  SENT:     { variant: 'info',    label: 'Sent',  color: 'bg-sky-soft text-sky-ink' },
-  ACCEPTED: { variant: 'success', label: 'Accepted', color: 'bg-sage text-sage-ink' },
-  REJECTED: { variant: 'danger',  label: 'Rejected', color: 'bg-rose-soft text-rose-ink' },
-  EXPIRED:  { variant: 'warning', label: 'Expired',  color: 'bg-sand-soft text-sand-ink' },
-  PENDING_APPROVAL: { variant: 'warning', label: 'Pending approval', color: 'bg-sand-soft text-sand-ink' },
-};
-
-// ─── Inline ProposalPreviewDocument (same as new/page.js) ─────────────────────
-
-function SectionHeading({ number, title }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-      <div style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#f97316', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '700', flexShrink: 0 }}>{number}</div>
-      <div style={{ fontSize: '13px', fontWeight: '700', color: '#1a1a2e' }}>{title}</div>
-    </div>
-  );
-}
-
-function ProposalPreviewDocument({ data }) {
-  const p = data;
-  const currency = p.currency || 'INR';
-  const modules = Array.isArray(p.modules) ? p.modules : [];
-  const milestones = Array.isArray(p.milestones) ? p.milestones : [];
-  const assumptions = Array.isArray(p.assumptions) ? p.assumptions : [];
-  const securityItems = Array.isArray(p.securityItems) ? p.securityItems : [];
-  const outOfScope = Array.isArray(p.outOfScope) ? p.outOfScope : [];
-  const handoverDeliverables = Array.isArray(p.handoverDeliverables) ? p.handoverDeliverables : [];
-  const totalValue = p.totalValue || modules.reduce((s, m) => s + (parseFloat(m.price)||0), 0);
-  const totalWords = numberToWords(totalValue);
-  const docTypeLabels = { SOW: 'Statement of Work (SOW)', PROPOSAL: 'Project Proposal', QUOTE: 'Project Quote' };
-
-  return (
-    <div style={{ width: '794px', minWidth: '794px', fontFamily: "'Segoe UI', Arial, sans-serif", fontSize: '11px', lineHeight: '1.6', color: '#1a1a2e', backgroundColor: '#ffffff' }}>
-      <div style={{ background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)', padding: '40px', color: '#fff' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <div style={{ fontSize: '22px', fontWeight: '800', marginBottom: '4px' }}>{p.preparedByCompany || 'Your Company'}</div>
-            <div style={{ fontSize: '12px', opacity: 0.7, marginBottom: '20px' }}>{p.preparedByEmail} &nbsp;|&nbsp; {p.preparedByPhone}</div>
-            <div style={{ fontSize: '18px', fontWeight: '700', color: '#f97316', marginBottom: '6px' }}>{docTypeLabels[p.documentType] || 'Project Proposal'}</div>
-            <div style={{ fontSize: '14px', opacity: 0.9, fontWeight: '600' }}>Project: {p.projectName || 'Untitled'}</div>
-          </div>
-          <div style={{ textAlign: 'right', opacity: 0.85 }}>
-            <div style={{ fontSize: '11px', marginBottom: '4px' }}>Doc No: <strong>{p.proposalNumber}</strong></div>
-            <div style={{ fontSize: '11px', marginBottom: '4px' }}>Date: <strong>{p.date}</strong></div>
-            {p.validUntil && <div style={{ fontSize: '11px' }}>Valid Until: <strong>{p.validUntil}</strong></div>}
-          </div>
-        </div>
-        <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.15)', display: 'flex', gap: '60px' }}>
-          <div>
-            <div style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.6, marginBottom: '6px' }}>Prepared For</div>
-            <div style={{ fontWeight: '700', fontSize: '13px' }}>{p.clientCompanyName || '—'}</div>
-            {p.clientContactName && <div style={{ fontSize: '11px', opacity: 0.8 }}>{p.clientContactName}</div>}
-            {p.clientEmail && <div style={{ fontSize: '11px', opacity: 0.7 }}>{p.clientEmail}</div>}
-          </div>
-          <div>
-            <div style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.6, marginBottom: '6px' }}>Prepared By</div>
-            <div style={{ fontWeight: '700', fontSize: '13px' }}>{p.preparedByCompany || '—'}</div>
-            {p.preparedByName && <div style={{ fontSize: '11px', opacity: 0.8 }}>{p.preparedByName}</div>}
-          </div>
-          <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-            <div style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.6, marginBottom: '6px' }}>Total Value</div>
-            <div style={{ fontWeight: '800', fontSize: '22px', color: '#f97316' }}>{formatCurrency(totalValue, currency)}</div>
-            {totalWords && <div style={{ fontSize: '9px', opacity: 0.6 }}>({totalWords})</div>}
-          </div>
-        </div>
-      </div>
-      <div style={{ padding: '32px 40px' }}>
-        {p.projectOverview && (
-          <div style={{ marginBottom: '28px' }}>
-            <SectionHeading number="1" title="Project Overview" />
-            <p style={{ margin: 0, whiteSpace: 'pre-line', color: '#374151' }}>{p.projectOverview}</p>
-          </div>
-        )}
-        {modules.some(m => m.name) && (
-          <div style={{ marginBottom: '28px' }}>
-            <SectionHeading number="2" title="Scope of Work" />
-            {modules.filter(m => m.name).map((mod, i) => (
-              <div key={i} style={{ marginBottom: '14px', borderLeft: '3px solid #f97316', paddingLeft: '14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <div style={{ fontWeight: '700', fontSize: '12px' }}>Module {i+1} — {mod.name}</div>
-                  {mod.price && <div style={{ fontWeight: '700', color: '#f97316' }}>Price: {formatCurrency(mod.price, currency)}</div>}
-                </div>
-                {mod.deliverables && <div style={{ whiteSpace: 'pre-line', color: '#374151', fontSize: '11px', marginBottom: '4px' }}>{mod.deliverables}</div>}
-                {mod.acceptanceCriteria && <div style={{ whiteSpace: 'pre-line', color: '#6b7280', fontSize: '10.5px', fontStyle: 'italic' }}>{mod.acceptanceCriteria}</div>}
-              </div>
-            ))}
-          </div>
-        )}
-        {milestones.some(m => m.name) && (
-          <div style={{ marginBottom: '28px' }}>
-            <SectionHeading number="3" title="Timeline & Milestones" />
-            {p.estimatedTimeline && <p style={{ color: '#374151', marginTop: 0 }}><strong>Timeline:</strong> {p.estimatedTimeline}</p>}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
-              <thead>
-                <tr style={{ backgroundColor: '#f3f4f6' }}>
-                  {['Milestone','Description','Payment %','Amount'].map(h => (
-                    <th key={h} style={{ padding: '8px 12px', textAlign: 'left', fontWeight: '600', borderBottom: '2px solid #e5e7eb' }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {milestones.filter(m => m.name).map((ms, i) => (
-                  <tr key={i} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                    <td style={{ padding: '8px 12px', fontWeight: '600' }}>{ms.name}</td>
-                    <td style={{ padding: '8px 12px', color: '#6b7280' }}>{ms.description || '—'}</td>
-                    <td style={{ padding: '8px 12px', color: '#f97316', fontWeight: '600' }}>{ms.paymentPercent ? `${ms.paymentPercent}%` : '—'}</td>
-                    <td style={{ padding: '8px 12px', fontWeight: '600' }}>{ms.paymentPercent ? formatCurrency((totalValue * parseFloat(ms.paymentPercent))/100, currency) : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {assumptions.some(a => a?.trim()) && (
-          <div style={{ marginBottom: '28px' }}>
-            <SectionHeading number="4" title="Assumptions" />
-            <ol style={{ margin: 0, paddingLeft: '20px', color: '#374151' }}>{assumptions.filter(a => a?.trim()).map((a,i) => <li key={i}>{a}</li>)}</ol>
-          </div>
-        )}
-        {modules.some(m => m.name) && (
-          <div style={{ marginBottom: '28px' }}>
-            <SectionHeading number="5" title="Pricing Summary" />
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
-              <thead><tr style={{ backgroundColor: '#1a1a2e', color: '#fff' }}><th style={{ padding: '10px 14px', textAlign: 'left' }}>Module</th><th style={{ padding: '10px 14px', textAlign: 'right' }}>Price</th></tr></thead>
-              <tbody>{modules.filter(m => m.name).map((mod, i) => (<tr key={i} style={{ borderBottom: '1px solid #f3f4f6', backgroundColor: i%2===0?'#fff':'#f9fafb' }}><td style={{ padding: '8px 14px' }}>{mod.name}</td><td style={{ padding: '8px 14px', textAlign: 'right', fontWeight: '600' }}>{mod.price ? formatCurrency(mod.price,currency) : '—'}</td></tr>))}</tbody>
-              <tfoot><tr style={{ backgroundColor: '#1a1a2e', color: '#fff' }}><td style={{ padding: '10px 14px', fontWeight: '700' }}>Total</td><td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: '800', color: '#f97316' }}>{formatCurrency(totalValue,currency)}</td></tr></tfoot>
-            </table>
-          </div>
-        )}
-        <div style={{ borderTop: '2px solid #f97316', paddingTop: '20px', display: 'flex', justifyContent: 'space-between' }}>
-          <div>
-            <div style={{ fontWeight: '700', fontSize: '12px', marginBottom: '4px' }}>Contact</div>
-            <div>{p.preparedByName || p.preparedByCompany}</div>
-            <div>{p.preparedByCompany}</div>
-            <div>Email: {p.preparedByEmail}</div>
-            <div>Phone: {p.preparedByPhone}</div>
-          </div>
-          <div style={{ textAlign: 'right', color: '#9ca3af', fontSize: '10px' }}>
-            <div>{p.proposalNumber}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Detail Page ──────────────────────────────────────────────────────────────
-
-export default function ProposalDetailPage() {
-  const params = useParams();
+export default function ProposalPage() {
+  const { id } = useParams();
   const router = useRouter();
-  const previewRef = useRef(null);
-  const id = params?.id;
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
-  const [proposal, setProposal] = useState(null);
-  const [loading, setLoading]   = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [showPreview, setShowPreview]   = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [deleteModal, setDeleteModal]   = useState(false);
-  const [isDeleting, setIsDeleting]     = useState(false);
-
-  useEffect(() => {
-    if (!id) return;
-    (async () => {
-      setLoading(true);
-      try {
-        const res = await proposalService.getOne(id);
-        if (!res?.data) { setNotFound(true); return; }
-        setProposal(res.data);
-      } catch (err) {
-        console.error(err);
-        setNotFound(true);
-      } finally {
-        setLoading(false);
-      }
-    })();
+  const load = useCallback(async () => {
+    const [res, settings] = await Promise.all([proposalService.getOne(id), billingService.settings()]);
+    setData({ p: res.data, settings });
   }, [id]);
+  useEffect(() => { load().catch((e) => setError(e?.message || 'Could not open this proposal')); }, [load]);
+  useEffect(() => { if (!done) return undefined; const t = setTimeout(() => setDone(''), 5000); return () => clearTimeout(t); }, [done]);
 
-  const handleDelete = async () => {
-    setIsDeleting(true);
-    try {
-      await proposalService.delete(id);
-      router.push('/clients/proposals');
-    } catch (err) {
-      console.error(err);
-      setIsDeleting(false);
-      setDeleteModal(false);
-    }
+  const draft = useMemo(() => (data?.p ? draftFromQuote(data.p, data.settings.data) : null), [data]);
+  const doc = useMemo(() => (draft ? draftToDoc(draft, data.settings.data) : null), [draft, data]);
+  const act = async (key, fn, words) => {
+    setBusy(key);
+    setError('');
+    try { const r = await fn(); await load(); setDone((typeof words === 'function' ? words(r) : words) || ''); } catch (e) { setError(e?.message || 'That did not work. Please try again.'); } finally { setBusy(''); }
   };
 
-  const handleStatusChange = async (newStatus) => {
-    try {
-      const res = await proposalService.update(id, { status: newStatus });
-      if (res?.data) setProposal(res.data);
-    } catch (err) { console.error(err); if (typeof window !== 'undefined') window.alert(err?.message || 'Could not change the status'); }
-  };
-
-  const handleDownloadPDF = async () => {
-    if (!previewRef.current) return;
-    setIsDownloading(true);
-    try {
-      const canvas = await html2canvas(previewRef.current, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pdfW = pdf.internal.pageSize.getWidth();
-      const pdfH = pdf.internal.pageSize.getHeight();
-      const imgH = (canvas.height * pdfW) / canvas.width;
-      let left = imgH, pos = 0;
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, pos, pdfW, imgH);
-      left -= pdfH;
-      while (left > 0) { pos -= pdfH; pdf.addPage(); pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, pos, pdfW, imgH); left -= pdfH; }
-      pdf.save(`${proposal?.proposalNumber || 'proposal'}-${(proposal?.clientCompanyName || 'client').replace(/\s+/g,'-')}.pdf`);
-    } catch (err) { console.error(err); }
-    finally { setIsDownloading(false); }
-  };
-
-  if (loading) return <PageSkeleton header kpis={0} className="p-4 md:p-6" label="Loading proposal" />;
-  if (notFound) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <FileText className="w-16 h-16 text-ink-3 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-ink mb-2">Proposal not found</h2>
-        <Button onClick={() => router.push('/clients/proposals')} variant="outline"><ArrowLeft className="w-4 h-4 mr-2" />Back to Proposals</Button>
+  const crumbs = [{ label: 'Dashboard', href: '/' }, { label: 'Proposals', href: LIST }, { label: data?.p?.proposalNumber || 'Proposal' }];
+  if (!draft) {
+    return (
+      <div className="space-y-6 p-4 md:p-6">
+        <CRMPageHeader title="Proposal" breadcrumb={crumbs} />
+        {error ? <InlineNotice tone="error">{error}</InlineNotice> : <DetailSkeleton label="Opening the proposal" />}
       </div>
-    </div>
-  );
+    );
+  }
 
-  if (!proposal) return null;
+  const { p, settings } = data;
+  const canWrite = canWriteCRM('proposals');
+  const money = (v) => billingMoney(v, p.currency);
+  const totals = draftTotals(draft);
+  const file = p.creationMode === 'UPLOAD' ? { url: fileUrl(p.proposalFile) } : null;
+  const approval = p.approval || { state: 'none' };
+  const held = ['pending', 'rejected'].includes(approval.state);
+  const canDecide = approval.state === 'pending' && canManageCRM('proposals');
+  const invoiceId = p.convertedInvoice?.id ?? p.convertedInvoice ?? null;
+  const billable = !file && totals.total > 0;
+  const canInvoice = canWriteCRM('client_invoices') && billable && !held && !invoiceId;
+  const who = p.clientCompanyName || p.clientContactName || 'No client';
+  const clientHref = p.clientAccount?.id ? `/clients/accounts/${p.clientAccount.id}` : p.leadCompany?.id ? `/sales/lead-companies/${p.leadCompany.id}` : null;
+  const history = Array.isArray(p.versionHistory) ? [...p.versionHistory].reverse() : [];
+  const status = (next, words) => () => act(next, () => proposalService.update(id, { status: next }), words);
+  const decide = (decision, words) => act(decision, () => productService.decideApproval(p.id, decision), words);
+  const makeInvoice = async () => {
+    setBusy('invoice');
+    setError('');
+    try { const { invoice } = await productService.convertQuoteToInvoice(p.id); router.push(`/clients/invoices/${invoice.id}`); } catch (e) { setError(e?.message || 'Could not make the invoice'); setBusy(''); }
+  };
 
-  const modules = Array.isArray(proposal.modules) ? proposal.modules : [];
-  const milestones = Array.isArray(proposal.milestones) ? proposal.milestones : [];
-  const assumptions = Array.isArray(proposal.assumptions) ? proposal.assumptions : [];
-  const outOfScope = Array.isArray(proposal.outOfScope) ? proposal.outOfScope : [];
-  const handoverDeliverables = Array.isArray(proposal.handoverDeliverables) ? proposal.handoverDeliverables : [];
-  const statusCfg = STATUS_CONFIG[proposal.status] || STATUS_CONFIG.DRAFT;
-  const isUploadedProposal =
-    proposal.creationMode === 'UPLOAD' || Boolean(proposal.proposalFile?.url || proposal.proposalFile?.id);
-  const uploadedPdfUrl = getProposalFileUrl(proposal.proposalFile);
-
-  const statusActions = Object.entries(STATUS_CONFIG)
-    .filter(([k]) => k !== proposal.status && k !== 'PENDING_APPROVAL')
-    .map(([k, v]) => ({ key: k, label: `Mark as ${v.label}` }));
+  const main = (key, label, Icon, onClick) => <Button rounded="pill" loading={busy === key} disabled={Boolean(busy)} onClick={onClick}><Icon className="mr-1.5 h-4 w-4" aria-hidden />{label}</Button>;
+  const primary = canDecide ? main('approve', 'Approve discount', Check, () => decide('approve', 'Approved. The quote can be sent now.'))
+    : invoiceId ? main('open', 'Open invoice', Receipt, () => router.push(`/clients/invoices/${invoiceId}`))
+      : !canWrite ? null
+        : p.status === 'DRAFT' && !held ? main('SENT', 'Mark as sent', Send, status('SENT', 'Marked as sent.'))
+          : p.status === 'SENT' ? main('ACCEPTED', 'Mark as accepted', Check, status('ACCEPTED', 'Marked as accepted.'))
+            : p.status === 'ACCEPTED' && canInvoice ? main('invoice', 'Make invoice', Receipt, makeInvoice) : null;
 
   return (
-    <div className="min-h-screen">
-      {/* Preview Modal */}
-      <Modal isOpen={showPreview} onClose={() => setShowPreview(false)} title="Proposal Preview" size="2xl"
-        className="max-h-[96vh] flex flex-col" contentClassName="flex flex-col flex-1 overflow-hidden !p-0">
-        <div className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b bg-white">
-          <p className="text-sm text-ink-2">Preview of proposal document</p>
-          <Button onClick={handleDownloadPDF} disabled={isDownloading}
-            className="bg-accent hover:bg-accent/90 text-white flex items-center gap-2">
-            {isDownloading ? <><Spinner className="h-4 w-4" /> Generating...</> : <><Download className="w-4 h-4" /> Download PDF</>}
-          </Button>
-        </div>
-        <div className="flex-1 overflow-y-auto overflow-x-auto bg-canvas p-6">
-          <div className="shadow-card mx-auto" style={{ width: '794px', minWidth: '794px' }}>
-            <div ref={previewRef}><ProposalPreviewDocument data={proposal} /></div>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
-        isOpen={deleteModal}
-        onClose={() => {
-          if (isDeleting) return;
-          setDeleteModal(false);
-        }}
-        title="Delete Proposal"
-        size="md"
-        closeOnBackdrop={!isDeleting}
-      >
-        <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-card border border-rose-soft bg-rose-soft p-4">
-            <Trash2 className="mt-0.5 h-5 w-5 shrink-0 text-rose-ink" />
-            <p className="text-sm text-rose-ink">
-              <span className="font-semibold">This action cannot be undone</span>
+    <BillingDetail
+      Header={CRMPageHeader}
+      header={{ title: p.title || p.projectName || p.proposalNumber || 'Proposal', subtitle: `${KIND[p.documentType] || 'Proposal'} ${p.proposalNumber || ''} for ${who}`, breadcrumb: crumbs, showBack: true }}
+      doc={doc}
+      template={draft.template}
+      accent={draft.accent}
+      file={file}
+      status={QUOTE_STATUS[p.status] || [p.status, 'default']}
+      note={validity(p)}
+      noteTone={/^Past/.test(validity(p)) ? 'bad' : ''}
+      canEdit={canWrite}
+      canSaveDefault={settings.canEdit}
+      onDesign={(pick, asDefault) => act('design', async () => {
+        await proposalService.update(id, { pdfTemplate: pick.template, pdfAccent: pick.accent });
+        if (asDefault) await billingService.saveSettings({ pdfTemplate: pick.template, pdfAccent: pick.accent });
+      }, 'Design changed.')}
+      message={<>
+        {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
+        {done ? <InlineNotice tone="success" floating>{done}</InlineNotice> : null}
+      </>}
+      secondary={canWrite && !invoiceId ? <Button variant="secondary" rounded="pill" onClick={() => router.push(`${LIST}/${id}/edit`)}><Pencil className="mr-1.5 h-4 w-4" aria-hidden />Edit</Button> : null}
+      primary={primary}
+      menu={[
+        canInvoice && p.status !== 'ACCEPTED' && { label: 'Make invoice', icon: Receipt, onClick: makeInvoice },
+        canWrite && !file && !held && { label: 'Send for signature', icon: PenLine, onClick: () => act('esign', () => productService.sendForSignature(p.id), (r) => (r.configured ? 'Sent for signature.' : r.message)) },
+        canWrite && p.status === 'SENT' && { label: 'Mark as declined', icon: X, onClick: status('REJECTED', 'Marked as declined.') },
+        canWrite && p.status === 'SENT' && { label: 'Mark as expired', icon: Clock, onClick: status('EXPIRED', 'Marked as expired.') },
+        canWrite && !invoiceId && ['SENT', 'ACCEPTED', 'REJECTED', 'EXPIRED'].includes(p.status) && { label: 'Back to draft', icon: Pencil, onClick: status('DRAFT', 'Back to draft.') },
+        canManageCRM('proposals') && { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleting(true) },
+      ]}
+      facts={[
+        { label: 'Total', value: file ? (Number(p.totalValue) ? money(p.totalValue) : '') : money(totals.total) },
+        totals.tax ? { label: 'Tax', value: money(totals.tax) } : null,
+        { label: 'Date', value: billingDate(p.date) },
+        { label: 'Valid until', value: billingDate(p.validUntil) },
+        { label: 'Timeline', value: p.estimatedTimeline },
+        { label: 'Prepared by', value: p.preparedByName || p.preparedByCompany },
+        Number(p.quoteVersion) > 1 ? { label: 'Version', value: String(p.quoteVersion) } : null,
+        p.esign?.state === 'sent' ? { label: 'Signature', value: 'Waiting for the client' } : null,
+      ]}
+    >
+      {held || approval.state === 'approved' ? (
+        <Card>
+          <BillingSection title="Discount approval" action={<Badge variant={approval.state === 'approved' ? 'success' : approval.state === 'rejected' ? 'danger' : 'warning'}>{approval.state === 'approved' ? 'Approved' : approval.state === 'rejected' ? 'Not approved' : 'Waiting'}</Badge>}>
+            <p className="text-[13px] text-ink-2">
+              The biggest discount is {approval.maxPct}%{approval.maxAllowedPct != null ? `, the limit is ${approval.maxAllowedPct}%` : ''}.
+              {approval.state === 'pending' ? ' It cannot be sent or invoiced until a manager approves it.' : approval.state === 'rejected' ? ' Lower the discount and save it again.' : ''}
+              {approval.note ? ` ${approval.note}` : ''}
             </p>
-          </div>
-          <p className="text-sm text-ink-2">Are you sure you want to delete this proposal?</p>
-          <div className="mt-1 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="muted"
-              disabled={isDeleting}
-              onClick={() => setDeleteModal(false)}
-              className="w-full rounded-card border-[1.5px] border-gray-400 bg-gray-300 px-5 py-2.5 sm:w-auto"
-            >
-              Cancel
-            </Button>
-            <Button loading={isDeleting}
-              type="button"
-              variant="danger"
-              disabled={isDeleting}
-              onClick={handleDelete}
-              className="w-full min-w-[9rem] rounded-card py-2.5 sm:w-auto"
-            >
-              {isDeleting ? 'Deleting…' : 'Delete Proposal'}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      <div className="space-y-6 p-4 md:p-6">
-        <CRMPageHeader
-          title={proposal.title || proposal.projectName || proposal.proposalNumber || 'Proposal'}
-          subtitle={`${proposal.proposalNumber || ''} · ${proposal.documentType || 'PROPOSAL'}`}
-          breadcrumb={[
-            { label: 'Dashboard', href: '/' },
-            { label: 'Proposals', href: '/clients/proposals' },
-            { label: proposal.proposalNumber || 'Detail', href: `/clients/proposals/${id}` },
-          ]}
-          showProfile={true} showSearch={false} showActions={false}
-        />
-
-        {/* Action bar */}
-        <Card variant="elevated" className="rounded-card p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="inline-flex min-w-max items-center gap-1.5 rounded-card border border-line bg-canvas/70 p-1.5">
-                  <span
-                    className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold shadow-card ${statusCfg.color}`}
-                  >
-                    {statusCfg.label}
-                  </span>
-                  {statusActions.map((a) => (
-                    <button
-                      key={a.key}
-                      type="button"
-                      onClick={() => handleStatusChange(a.key)}
-                      className="inline-flex items-center rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-2 transition-all hover:border-accent-soft hover:bg-accent-soft hover:text-accent"
-                    >
-                      {a.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {isUploadedProposal && uploadedPdfUrl ? (
-                <Button
-                  type="button"
-                  onClick={() => window.open(uploadedPdfUrl, '_blank', 'noopener,noreferrer')}
-                  variant="outline"
-                  className="h-9 px-3 flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
-                >
-                  <Download className="w-4 h-4" /> Open PDF
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  onClick={() => setShowPreview(true)}
-                  variant="outline"
-                  className="h-9 px-3 flex items-center gap-2 border-accent-soft text-accent hover:bg-accent-soft"
-                >
-                  <Eye className="w-4 h-4" /> Preview
-                </Button>
-              )}
-              <Button
-                type="button"
-                onClick={() => router.push(`/clients/proposals/${id}/edit`)}
-                className="h-9 px-3 bg-accent hover:bg-accent/90 text-white flex items-center gap-2"
-              >
-                <Pencil className="w-4 h-4" /> Edit
-              </Button>
-              <button
-                type="button"
-                onClick={() => setDeleteModal(true)}
-                className="h-9 w-9 inline-flex items-center justify-center text-red-400 hover:text-rose-ink hover:bg-rose-soft rounded-lg border border-transparent hover:border-rose-soft transition-colors"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+            {canDecide ? <Button variant="secondary" size="sm" rounded="pill" loading={busy === 'reject'} disabled={Boolean(busy)} onClick={() => decide('reject', 'Discount not approved.')}>Do not approve</Button> : null}
+          </BillingSection>
         </Card>
+      ) : null}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            <Card variant="elevated" className="rounded-card">
-              <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 flex-1 pr-2">
-                  <h2 className="text-xl font-semibold text-ink">Project</h2>
-                  <p className="mt-1.5 text-base text-ink-2">
-                    Key dates, total value, document reference, and overview.
-                  </p>
-                </div>
-                <span
-                  className="inline-flex shrink-0 items-center rounded-card border border-accent-soft/90 bg-accent-soft px-4 py-2 text-sm font-bold uppercase tracking-widest text-orange-900 shadow-card ring-2 ring-accent-soft/70"
-                  title="Document type"
-                >
-                  {proposal.documentType || 'PROPOSAL'}
-                </span>
-              </div>
-
-              <InfoSection title="Summary" icon={Target} isFirst>
-                <div className="mb-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                  <InfoRow label="Project name" icon={FileText} value={proposal.projectName} />
-                  <InfoRow label="Date" icon={Calendar} value={formatDate(proposal.date)} />
-                  <InfoRow label="Valid until" icon={Clock} value={formatDate(proposal.validUntil)} />
-                  <InfoRow
-                    label="Total value"
-                    icon={IndianRupee}
-                    value={formatCurrency(proposal.totalValue, proposal.currency)}
-                    emphasize
-                  />
-                </div>
-              </InfoSection>
-
-              {proposal.proposalNumber ? (
-                <InfoSection title="Document" icon={FileText}>
-                  <InfoRow label="Proposal number" value={proposal.proposalNumber} />
-                </InfoSection>
-              ) : null}
-
-              {proposal.projectOverview ? (
-                <section className="border-t border-line pt-4">
-                  <div className="mb-2 flex items-center gap-2">
-                    <AlignLeft className="h-5 w-5 shrink-0 text-accent" aria-hidden />
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-2">Overview</h3>
-                  </div>
-                  <p className="mt-2.5 whitespace-pre-wrap text-base font-normal leading-relaxed text-ink">
-                    {proposal.projectOverview}
-                  </p>
-                </section>
-              ) : null}
-            </Card>
-
-            <QuoteItemsCard proposal={proposal} />
-            <QuoteApprovalCard proposal={proposal} onChange={setProposal} onDownloadPdf={handleDownloadPDF} />
-
-            {modules.length > 0 && modules.some((m) => m.name) && (
-              <Card variant="elevated" className="rounded-card">
-                <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-ink">Scope of work</h2>
-                  <p className="mt-1.5 text-base text-ink-2">Modules, deliverables, acceptance criteria, and pricing.</p>
-                </div>
-                <InfoSection title="Modules" icon={Layers} isFirst>
-                  <div className="mb-4 space-y-4">
-                    {modules.filter((m) => m.name).map((mod, i) => (
-                      <div key={i} className="border-l-[3px] border-accent py-0.5 pl-4">
-                        <div className="mb-1 flex items-start justify-between gap-3">
-                          <span className="text-base font-semibold text-ink">
-                            Module {i + 1} — {mod.name}
-                          </span>
-                          {mod.price ? (
-                            <span className="shrink-0 text-base font-bold text-accent">
-                              {formatCurrency(mod.price, proposal.currency)}
-                            </span>
-                          ) : null}
-                        </div>
-                        {mod.deliverables ? (
-                          <p className="mt-1 text-base leading-snug text-ink-2 whitespace-pre-line">{mod.deliverables}</p>
-                        ) : null}
-                        {mod.acceptanceCriteria ? (
-                          <p className="mt-1 text-base italic leading-snug text-ink-2 whitespace-pre-line">
-                            Acceptance: {mod.acceptanceCriteria}
-                          </p>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                </InfoSection>
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-                  <span className="text-sm font-medium text-ink-2">Total</span>
-                  <span className="text-xl font-bold text-accent tabular-nums">
-                    {formatCurrency(proposal.totalValue, proposal.currency)}
-                  </span>
-                </div>
-              </Card>
-            )}
-
-            {milestones.some((m) => m.name) && (
-              <Card variant="elevated" className="rounded-card">
-                <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-ink">Milestones</h2>
-                  <p className="mt-1.5 text-base text-ink-2">Payment schedule and timeline.</p>
-                </div>
-                {proposal.estimatedTimeline ? (
-                  <p className="mb-4 text-base text-ink-2">
-                    <span className="font-semibold text-ink">Timeline:</span> {proposal.estimatedTimeline}
-                  </p>
-                ) : null}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-canvas">
-                      <tr>
-                        {['Milestone', 'Description', 'Payment %', 'Amount'].map((h) => (
-                          <th
-                            key={h}
-                            className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-2"
-                          >
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
-                      {milestones.filter((m) => m.name).map((ms, i) => (
-                        <tr key={i} className="hover:bg-canvas">
-                          <td className="px-4 py-3 font-semibold text-ink">{ms.name}</td>
-                          <td className="px-4 py-3 text-ink-2">{ms.description || '—'}</td>
-                          <td className="px-4 py-3 font-semibold text-accent">
-                            {ms.paymentPercent ? `${ms.paymentPercent}%` : '—'}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-ink tabular-nums">
-                            {ms.paymentPercent
-                              ? formatCurrency((proposal.totalValue * parseFloat(ms.paymentPercent)) / 100, proposal.currency)
-                              : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            )}
-
-            {(assumptions.some((a) => a?.trim()) ||
-              outOfScope.some((o) => o?.trim()) ||
-              handoverDeliverables.some((d) => d?.trim())) && (
-              <Card variant="elevated" className="rounded-card">
-                <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-ink">Assumptions, scope &amp; handover</h2>
-                  <p className="mt-1.5 text-base text-ink-2">What we assume, what is excluded, and delivery commitments.</p>
-                </div>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {assumptions.some((a) => a?.trim()) && (
-                    <div className="min-w-0">
-                      <DetailColumnHeading title="Assumptions" icon={List} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
-                        {assumptions.filter((a) => a?.trim()).map((a, i) => (
-                          <li key={i}>{a}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {outOfScope.some((o) => o?.trim()) && (
-                    <div className="min-w-0">
-                      <DetailColumnHeading title="Out of scope" icon={Layers} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
-                        {outOfScope.filter((o) => o?.trim()).map((o, i) => (
-                          <li key={i}>{o}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {handoverDeliverables.some((d) => d?.trim()) && (
-                    <div className="min-w-0">
-                      <DetailColumnHeading title="Handover deliverables" icon={FileText} />
-                      <ul className="mt-2.5 list-inside list-disc space-y-2 text-base leading-snug text-ink-2">
-                        {handoverDeliverables.filter((d) => d?.trim()).map((d, i) => (
-                          <li key={i}>{d}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            )}
+      <Card>
+        <BillingSection title={p.leadCompany?.id && !p.clientAccount?.id ? 'Lead' : 'Client'} action={clientHref ? <Button variant="ghost" size="sm" rounded="pill" className="-mr-3" onClick={() => router.push(clientHref)}>Open</Button> : null}>
+          <div>
+            <p className="text-[13px] font-semibold text-ink">{who}</p>
+            <p className="text-xs leading-relaxed text-ink-2">{[p.clientCompanyName && p.clientContactName, p.clientEmail, p.clientPhone].filter(Boolean).join(' · ') || 'No contact details'}</p>
           </div>
+        </BillingSection>
+      </Card>
 
-          <div className="space-y-6">
-            <Card variant="elevated" className="rounded-card">
-              <SidebarCardTitle title="Client" icon={Building2} />
-              <div className="space-y-4">
-                <InfoRow label="Company" icon={Building2} value={proposal.clientCompanyName} emphasize />
-                <InfoRow label="Contact" icon={User} value={proposal.clientContactName} />
-                <InfoRow label="Email" icon={Mail} value={proposal.clientEmail} />
-                <InfoRow label="Phone" icon={Phone} value={proposal.clientPhone} />
-                <InfoRow label="Address" icon={MapPin} value={proposal.clientAddress} />
-              </div>
-            </Card>
+      {draft.proposal?.milestones.length ? (
+        <Card>
+          <BillingSection title="Payments">
+            <ul className="divide-y divide-line">
+              {draft.proposal.milestones.map((m, i) => (
+                <li key={m.id ?? i} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0"><p className="truncate text-[13px] font-semibold text-ink">{m.name}</p>{m.description ? <p className="truncate text-xs text-ink-2">{m.description}</p> : null}</div>
+                  {Number(m.paymentPercent) ? <p className="shrink-0 text-right text-[13px] font-semibold tabular-nums text-ink">{money((totals.total * m.paymentPercent) / 100)}<span className="ml-2 font-normal text-ink-2">{m.paymentPercent}%</span></p> : null}
+                </li>
+              ))}
+            </ul>
+          </BillingSection>
+        </Card>
+      ) : null}
 
-            <Card variant="elevated" className="rounded-card">
-              <SidebarCardTitle title="Prepared by" icon={User} />
-              <div className="space-y-4">
-                <InfoRow label="Company" icon={Building2} value={proposal.preparedByCompany} />
-                <InfoRow label="Name" icon={User} value={proposal.preparedByName} />
-                <InfoRow label="Email" icon={Mail} value={proposal.preparedByEmail} />
-                <InfoRow label="Phone" icon={Phone} value={proposal.preparedByPhone} />
-              </div>
-            </Card>
+      {history.length ? (
+        <Card>
+          <BillingSection title="Earlier versions">
+            <ul className="divide-y divide-line">
+              {history.map((v) => (
+                <li key={v.version} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <p className="text-[13px] font-semibold text-ink">Version {v.version}<span className="ml-2 font-normal text-ink-2">{[(QUOTE_STATUS[v.status] || [v.status])[0], billingDate(v.savedAt)].filter(Boolean).join(', ')}</span></p>
+                  <span className="text-[13px] tabular-nums text-ink">{money(v.quoteTotals?.total)}</span>
+                </li>
+              ))}
+            </ul>
+          </BillingSection>
+        </Card>
+      ) : null}
 
-            {(proposal.paymentTerms || proposal.taxInfo || proposal.outOfScopeRate || proposal.warrantyDays) && (
-              <Card variant="elevated" className="rounded-card">
-                <SidebarCardTitle title="Billing" icon={IndianRupee} />
-                <div className="space-y-4">
-                  {proposal.outOfScopeRate ? (
-                    <InfoRow
-                      label="Out-of-scope rate"
-                      icon={IndianRupee}
-                      value={`${formatCurrency(proposal.outOfScopeRate, proposal.currency)} / ${proposal.outOfScopeRateUnit || 'hr'}`}
-                    />
-                  ) : null}
-                  {proposal.warrantyDays ? (
-                    <InfoRow label="Warranty" icon={Clock} value={`${proposal.warrantyDays} days`} />
-                  ) : null}
-                  <InfoRow label="Payment terms" icon={List} value={proposal.paymentTerms} />
-                  <InfoRow label="Tax info" icon={List} value={proposal.taxInfo} />
-                </div>
-              </Card>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+      <ConfirmModal isOpen={deleting} onClose={() => setDeleting(false)} title={`Delete ${p.proposalNumber || 'this proposal'}?`} text="It is gone for good. To keep a record, mark it as declined instead." yes="Delete" onYes={async () => { try { await proposalService.delete(id); router.push(LIST); } catch (e) { setError(e?.message || 'Could not delete it'); } }} />
+    </BillingDetail>
   );
 }

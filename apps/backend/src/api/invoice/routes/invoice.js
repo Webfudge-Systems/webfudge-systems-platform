@@ -7,6 +7,7 @@ module.exports = {
   type: 'content-api',
   routes: [
     { method: 'GET',    path: '/invoices/next-number',              handler: `${UID}.nextNumber`,    config: authFalse },
+    { method: 'POST',   path: '/invoices/draft-from-text',         handler: `${UID}.draftFromText`, config: authFalse },
     { method: 'GET',    path: '/invoices',     handler: `${UID}.find`,    config: authFalse },
     { method: 'GET',    path: '/invoices/:id', handler: `${UID}.findOne`, config: authFalse },
     { method: 'POST',   path: '/invoices',     handler: `${UID}.create`,  config: authFalse },

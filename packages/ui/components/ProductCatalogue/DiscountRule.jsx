@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { Button, Card, InlineNotice, Input, Modal, StepTile } from '@webfudge/ui';
-import productService from '../../../lib/api/productService';
+import { Button } from '../Button';
+import { Card } from '../Card';
+import { InlineNotice } from '../InlineNotice';
+import { Input } from '../Input';
+import { Modal } from '../Modal';
+import { StepTile } from '../FlowCanvas';
 import { digits, pctError, pctValue } from './catalogue';
 
 /** The approval rule as one readable sentence; it is changed in a small window. */
-export default function DiscountRule({ max, canEdit, onSaved }) {
+export default function DiscountRule({ service, max, canEdit, onSaved }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,7 +24,7 @@ export default function DiscountRule({ max, canEdit, onSaved }) {
     setBusy(true);
     setError('');
     try {
-      await productService.updateQuotePolicy(pctValue(value));
+      await service.updateQuotePolicy(pctValue(value));
       setOpen(false);
       onSaved(pctValue(value));
     } catch (err) {

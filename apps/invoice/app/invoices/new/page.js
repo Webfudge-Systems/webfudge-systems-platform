@@ -1,12 +1,18 @@
 'use client'
 
-import InvoiceForm from '../../../components/InvoiceForm'
-import { Page } from '../../../components/shared'
+import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { FormSkeleton, InvoiceEditorPage } from '@webfudge/ui'
+import InvoicePageHeader from '../../../components/InvoicePageHeader'
+import { billingService } from '../../../lib/billing'
+
+const CRUMBS = [{ label: 'Invoices', href: '/invoices' }]
+
+function NewInvoice() {
+  const customerId = useSearchParams().get('customer')
+  return <InvoiceEditorPage Header={InvoicePageHeader} breadcrumb={CRUMBS} service={billingService} base="/invoices" customerId={customerId} />
+}
 
 export default function NewInvoicePage() {
-  return (
-    <Page title="New invoice" subtitle="Numbers, tax and totals are worked out for you." breadcrumb={[{ label: 'Invoices', href: '/invoices' }, { label: 'New' }]} showBack>
-      <InvoiceForm />
-    </Page>
-  )
+  return <Suspense fallback={<div className="p-4 md:p-6"><FormSkeleton card /></div>}><NewInvoice /></Suspense>
 }

@@ -1,13 +1,16 @@
 'use strict';
 
 /**
- * Product catalogue + price books (G13). Read: CRM proposals or invoices read. Write: CRM settings manage.
+ * Product catalogue + price books (G13), one list for Grow and Fudge Invoice.
+ * Read: CRM proposals or invoices read, or Invoice. Write: CRM settings manage; products also Invoice manager and up.
  * Price book `prices` = { [productId]: price }; products without an entry use their list price.
  */
 
 const { createCoreController } = require('@strapi/strapi').factories;
 const { orgIdFromRelation } = require('../../../utils/content-api-helpers');
 const { canAccess, requireAppSettingsManage } = require('../../../utils/rbac');
+const { invoiceRoleOf } = require('../../../utils/invoice-access');
+const { invoiceCan } = require('../../../utils/invoice-roles');
 const { GST_RATES, calculate, r2 } = require('../../../utils/gst');
 const { checkDiscount, expandBundleLines, loadPolicy, loadBook, POLICY_UID } = require('../../../utils/cpq-quote');
 
@@ -36,7 +39,12 @@ function guard(ctx) {
 }
 
 function canRead(ctx) {
-  return canAccess(ctx, 'crm', 'proposals', 'read') || canAccess(ctx, 'crm', 'client_invoices', 'read') || canAccess(ctx, 'crm', 'settings', 'read');
+  return canAccess(ctx, 'crm', 'proposals', 'read') || canAccess(ctx, 'crm', 'client_invoices', 'read') || canAccess(ctx, 'crm', 'settings', 'read') || invoiceCan(invoiceRoleOf(ctx), 'items');
+}
+
+/** Products are shared with Fudge Invoice, where managers and admins keep the item list. Price books stay with Grow. */
+function requireProductManage(ctx) {
+  return invoiceCan(invoiceRoleOf(ctx), 'payments') ? null : requireAppSettingsManage(ctx);
 }
 
 function normalizeProduct(body, creating) {
@@ -148,7 +156,7 @@ module.exports = createCoreController(PRODUCT_UID, ({ strapi }) => ({
 
   async create(ctx) {
     if (!guard(ctx)) return;
-    const denied = requireAppSettingsManage(ctx);
+    const denied = requireProductManage(ctx);
     if (denied) return denied;
     const { data, error } = normalizeProduct(ctx.request?.body?.data || ctx.request?.body || {}, true);
     if (error) return ctx.badRequest(error);
@@ -160,7 +168,7 @@ module.exports = createCoreController(PRODUCT_UID, ({ strapi }) => ({
 
   async update(ctx) {
     if (!guard(ctx)) return;
-    const denied = requireAppSettingsManage(ctx);
+    const denied = requireProductManage(ctx);
     if (denied) return denied;
     const row = await loadOwned(strapi, ctx, PRODUCT_UID);
     if (!row) return ctx.notFound('Product not found');
@@ -174,7 +182,7 @@ module.exports = createCoreController(PRODUCT_UID, ({ strapi }) => ({
   /** Deleting keeps existing quotes/invoices intact (they store a copy of each line). */
   async delete(ctx) {
     if (!guard(ctx)) return;
-    const denied = requireAppSettingsManage(ctx);
+    const denied = requireProductManage(ctx);
     if (denied) return denied;
     const row = await loadOwned(strapi, ctx, PRODUCT_UID);
     if (!row) return ctx.notFound('Product not found');

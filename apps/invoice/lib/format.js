@@ -1,52 +1,70 @@
-export function money(value, currency = 'INR') {
-  const n = Number(value || 0)
-  try {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)
-  } catch {
-    return `${currency} ${n.toFixed(2)}`
+import { billingDate, billingMoney, billingToday, daysBetween } from '@webfudge/ui'
+
+const num = (v) => Number(v) || 0
+export const sumOf = (list, pick) => list.reduce((n, x) => n + num(pick(x)), 0)
+
+export const whoOf = (i) => i?.billToCompany || i?.billToName || 'No customer'
+
+/** Real, sent invoices: what counts as billed. */
+export const isLive = (i) => !['DRAFT', 'CANCELLED'].includes(i.status) && i.documentType !== 'CREDIT_NOTE'
+export const isOpen = (i) => isLive(i) && num(i.balanceDue) > 0
+export const daysLate = (i) => (i.dueDate ? daysBetween(i.dueDate, billingToday()) : 0)
+export const isLate = (i) => isOpen(i) && daysLate(i) > 0
+/** A partly paid invoice past its date is late first, the same as on its own page. */
+export const statusOf = (i) => (isLate(i) ? 'OVERDUE' : i.status)
+
+/** "₹12,000", or "₹12,000 + $300": different currencies are never added together. */
+export function moneyOf(list, pick, currencyOf = (x) => x.currency) {
+  const by = new Map()
+  for (const x of list) {
+    const cur = currencyOf(x) || 'INR'
+    by.set(cur, (by.get(cur) || 0) + num(pick(x)))
   }
+  const parts = [...by].filter(([, v]) => v).sort((a, b) => b[1] - a[1])
+  return parts.length ? parts.map(([cur, v]) => shortMoney(v, cur)).join(' + ') : shortMoney(0, by.keys().next().value)
+}
+/** Without the ".00" of a round amount. */
+export const shortMoney = (v, cur) => billingMoney(v, cur, Number.isInteger(Math.round(num(v) * 100) / 100) ? 0 : 2)
+
+/** For axis labels: ₹45k, ₹1.5L, ₹2Cr. */
+export function axisMoney(v, cur = 'INR') {
+  const symbol = billingMoney(0, cur, 0).replace(/[\d\s]/g, '')
+  const steps = cur === 'INR' ? [[1e7, 'Cr'], [1e5, 'L'], [1e3, 'k']] : [[1e9, 'B'], [1e6, 'M'], [1e3, 'k']]
+  const [size, unit] = steps.find(([n]) => v >= n) || [1, '']
+  return `${symbol}${Math.round((v / size) * 10) / 10}${unit}`
 }
 
-export function fmtDate(value) {
-  if (!value) return '—'
-  const d = new Date(String(value).length <= 10 ? `${value}T00:00:00` : value)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+/** The currency most invoices use; charts show only this one. */
+export function mainCurrency(list, fallback = 'INR') {
+  const count = {}
+  for (const i of list) count[i.currency || 'INR'] = (count[i.currency || 'INR'] || 0) + 1
+  return Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0] || fallback
 }
 
-export const today = () => new Date().toISOString().slice(0, 10)
-export const addDays = (date, days) => {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + Number(days || 0))
-  return d.toISOString().slice(0, 10)
+export const monthName = (key, long = false) => new Date(`${key}-01T00:00:00`).toLocaleDateString('en-IN', long ? { month: 'long', year: 'numeric' } : { month: 'short' })
+/** The last `n` months as 'YYYY-MM', oldest first. */
+export function lastMonths(n) {
+  const [y, m] = billingToday().split('-').map(Number)
+  return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y, m - n + i, 1)).toISOString().slice(0, 7))
 }
-
-/** [label, Badge variant] per invoice status. */
-export const INVOICE_STATUS = {
-  DRAFT: ['Draft', 'default'],
-  SENT: ['Sent', 'info'],
-  PARTIAL: ['Partly paid', 'warning'],
-  PAID: ['Paid', 'success'],
-  OVERDUE: ['Overdue', 'danger'],
-  CANCELLED: ['Cancelled', 'default'],
-}
-export const STATUS_LABEL = { DRAFT: 'Draft', SENT: 'Sent', PARTIAL: 'Partly paid', PAID: 'Paid', OVERDUE: 'Overdue', CANCELLED: 'Cancelled' }
-
-/** Same math as the API (apps/backend/src/utils/invoice-math.js), for live totals in the form. */
-export function computeTotals({ lineItems = [], taxRate = 0, discount = 0, amountPaid = 0 }) {
-  let subtotal = 0
-  let tax = 0
-  for (const l of lineItems) {
-    const amount = Number(l.quantity || 0) * Number(l.rate || 0)
-    subtotal += amount
-    tax += amount * (Number(l.taxRate ?? taxRate ?? 0) / 100)
+/** { 'YYYY-MM': total } */
+export function byMonth(list, dateOf, pick) {
+  const out = {}
+  for (const x of list) {
+    const m = String(dateOf(x) || '').slice(0, 7)
+    if (m) out[m] = (out[m] || 0) + num(pick(x))
   }
-  const disc = Math.min(Number(discount || 0), subtotal)
-  const taxAfter = subtotal > 0 ? tax * ((subtotal - disc) / subtotal) : 0
-  const total = Math.round((subtotal - disc + taxAfter) * 100) / 100
-  const paid = Number(amountPaid || 0)
-  return { subtotal: Math.round(subtotal * 100) / 100, tax: Math.round(taxAfter * 100) / 100, total, balanceDue: Math.max(Math.round((total - paid) * 100) / 100, 0) }
+  return out
 }
 
-export function formatInvoiceNumber(prefix, counter, pad = 4) {
-  return `${prefix || 'INV-'}${String(counter || 1).padStart(pad, '0')}`
+const nth = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'}`
+/** "Every month on the 1st" */
+export function repeatWords(frequency, date) {
+  const d = new Date(`${String(date || billingToday()).slice(0, 10)}T00:00:00`)
+  if (frequency === 'WEEKLY') return `Every week on ${d.toLocaleDateString('en-IN', { weekday: 'long' })}`
+  if (frequency === 'QUARTERLY') return `Every 3 months on the ${nth(d.getDate())}`
+  if (frequency === 'YEARLY') return `Every year on ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+  return `Every month on the ${nth(d.getDate())}`
 }
+/** "1 Feb", with the year only when it is another one. */
+export const shortDate = (v) => billingDate(v).replace(` ${billingToday().slice(0, 4)}`, '')

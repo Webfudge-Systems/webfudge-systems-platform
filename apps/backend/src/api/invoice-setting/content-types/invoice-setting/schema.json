@@ -71,6 +71,30 @@
       "type": "relation",
       "relation": "manyToOne",
       "target": "api::organization.organization"
+    },
+    "bankName": {
+      "type": "string"
+    },
+    "accountName": {
+      "type": "string"
+    },
+    "accountNumber": {
+      "type": "string"
+    },
+    "ifsc": {
+      "type": "string"
+    },
+    "upiId": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "pdfTemplate": {
+      "type": "string"
+    },
+    "pdfAccent": {
+      "type": "string"
     }
   }
 }

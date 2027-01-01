@@ -1,10 +1,11 @@
 'use strict';
 
 const { createCoreController } = require('@strapi/strapi').factories;
-const { requireInvoiceArea } = require('../../../utils/invoice-access');
+const { invoiceCan } = require('../../../utils/invoice-roles');
+const { requireInvoiceArea, invoiceRoleOf } = require('../../../utils/invoice-access');
 
 const UID = 'api::invoice-setting.invoice-setting';
-const EDITABLE = ['businessName', 'businessEmail', 'businessPhone', 'businessAddress', 'gstin', 'pan', 'logoUrl', 'numberPrefix', 'nextNumber', 'defaultCurrency', 'defaultTaxRate', 'defaultTaxLabel', 'defaultDueDays', 'defaultNotes', 'defaultTerms', 'showSignature'];
+const EDITABLE = ['businessName', 'businessEmail', 'businessPhone', 'businessAddress', 'gstin', 'pan', 'logoUrl', 'numberPrefix', 'nextNumber', 'defaultCurrency', 'defaultTaxRate', 'defaultTaxLabel', 'defaultDueDays', 'defaultNotes', 'defaultTerms', 'showSignature', 'bankName', 'accountName', 'accountNumber', 'ifsc', 'upiId', 'website', 'pdfTemplate', 'pdfAccent'];
 
 async function loadOrCreate(strapi, orgId) {
   const [row] = await strapi.entityService.findMany(UID, { filters: { organization: orgId }, limit: 1 });
@@ -19,7 +20,8 @@ module.exports = createCoreController(UID, ({ strapi }) => ({
     if (!ctx.state.orgId) return ctx.forbidden('No active organization');
     const denied = requireInvoiceArea(ctx, 'invoices', 'read');
     if (denied) return denied;
-    return { data: await loadOrCreate(strapi, ctx.state.orgId) };
+    const { billingApps } = require('../../../utils/invoice-customers');
+    return { data: await loadOrCreate(strapi, ctx.state.orgId), meta: { canEdit: invoiceCan(invoiceRoleOf(ctx), 'settings'), apps: await billingApps(strapi, ctx.state.orgId) } };
   },
   async saveMe(ctx) {
     if (!ctx.state.user) return ctx.unauthorized('Missing or invalid credentials');

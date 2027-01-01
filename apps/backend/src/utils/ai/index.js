@@ -30,7 +30,7 @@ const { mockRespond } = require('./mock-responder');
 const USAGE_UID = 'api::ai.ai-usage';
 
 /** Feature key prefix → app slug (for upgrade links and the per-app breakdown). */
-const FEATURE_APP = { grow: 'crm', work: 'pm', connect: 'connect', voice: null, memory: null };
+const FEATURE_APP = { grow: 'crm', work: 'pm', connect: 'connect', invoice: 'invoice', voice: null, memory: null };
 
 function aiEnabled() {
   return isSaas() && String(process.env.AI_ENABLED || '').toLowerCase() === 'true';
