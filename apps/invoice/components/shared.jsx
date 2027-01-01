@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Avatar, Badge, Button, INVOICE_STATUS, InlineNotice, Modal, MoreMenu, Pagination, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
+import { Avatar, Badge, Button, INVOICE_STATUS, InlineNotice, Input, Modal, MoreMenu, Pagination, Select, Table, TableResultsCount, TableSkeleton } from '@webfudge/ui'
 import { Filter } from 'lucide-react'
+import { WHEN } from '../lib/format'
 import InvoicePageHeader from './InvoicePageHeader'
 
 /** Page shell shared by every Invoice screen: same spacing and header as Connect, Grow and Projects. */
@@ -114,5 +115,20 @@ export function FilterModal({ isOpen, onClose, title, value, none, onApply, chil
         </Modal.Footer>
       </form>
     </Modal>
+  )
+}
+
+/** "This month", "Last month" and so on, or two dates; `value` holds { when, from, to } for `rangeOf`. */
+export function WhenField({ label, value, set }) {
+  return (
+    <>
+      <Select label={label} value={value.when} onChange={(when) => set({ when, from: '', to: '' })} options={WHEN} placeholder="Any time" allowEmpty menuPortal />
+      {value.when === 'dates' ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input label="From" type="date" value={value.from} max={value.to || undefined} onChange={(e) => set({ from: e.target.value })} />
+          <Input label="To" type="date" value={value.to} min={value.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+        </div>
+      ) : null}
+    </>
   )
 }

@@ -68,3 +68,17 @@ export function repeatWords(frequency, date) {
 }
 /** "1 Feb", with the year only when it is another one. */
 export const shortDate = (v) => billingDate(v).replace(` ${billingToday().slice(0, 4)}`, '')
+
+/** "1 invoice", "3 invoices" */
+export const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
+
+export const WHEN = [{ value: 'month', label: 'This month' }, { value: 'last', label: 'Last month' }, { value: 'year', label: 'This financial year' }, { value: 'dates', label: 'Choose dates' }]
+/** [from, to] as dates; the financial year starts on 1 April. */
+export function rangeOf({ when, from, to }) {
+  const today = billingToday()
+  const [last, now] = lastMonths(2)
+  if (when === 'month') return [`${now}-01`, `${now}-31`]
+  if (when === 'last') return [`${last}-01`, `${last}-31`]
+  if (when === 'year') return [`${Number(today.slice(0, 4)) - (today.slice(5, 7) < '04' ? 1 : 0)}-04-01`, '']
+  return when === 'dates' ? [from, to] : ['', '']
+}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowUpRight, Copy, Download, Mail, Wallet } from 'lucide-react'
-import { PaymentModal, SendInvoiceModal, billingDate, downloadDocumentPdf, draftFromInvoice, draftToDoc, dueNote, sendInvoiceWithPdf } from '@webfudge/ui'
+import { INVOICE_KINDS, INVOICE_STATUS, PaymentModal, SendInvoiceModal, billingDate, downloadDocumentPdf, draftFromInvoice, draftToDoc, dueNote, sendInvoiceWithPdf } from '@webfudge/ui'
 import { billingService } from '../lib/billing'
 import { isLate, isOpen, shortMoney, statusOf, whoOf } from '../lib/format'
 import { invoiceCan } from '../lib/roles'
@@ -31,10 +31,10 @@ export function useInvoiceList({ reload }) {
       await downloadDocumentPdf({ doc: draftToDoc(draft, data), template: draft.template, accent: draft.accent })
     }
     return [
-      { key: 'invoiceNumber', label: 'Invoice', render: (_, i) => <NameCell title={whoOf(i)} subtitle={i.invoiceNumber} /> },
-      { key: 'invoiceDate', label: 'Date', render: (v) => <TextCell>{billingDate(v)}</TextCell> },
+      { key: 'invoiceNumber', label: 'Invoice', fixed: true, width: 280, minWidth: 200, render: (_, i) => <NameCell title={whoOf(i)} subtitle={i.invoiceNumber} /> },
+      { key: 'invoiceDate', label: 'Date', width: 140, render: (v) => <TextCell>{billingDate(v)}</TextCell> },
       {
-        key: 'dueDate', label: 'Due',
+        key: 'dueDate', label: 'Due', width: 160,
         render: (v, i) => (
           <div className="whitespace-nowrap">
             <p className="text-sm text-ink-2">{billingDate(v) || 'No date'}</p>
@@ -42,11 +42,14 @@ export function useInvoiceList({ reload }) {
           </div>
         ),
       },
-      { key: 'total', label: 'Total', render: (v, i) => <MoneyCell>{shortMoney(v, i.currency)}</MoneyCell> },
-      { key: 'balanceDue', label: 'To pay', render: (v, i) => <MoneyCell strong={isOpen(i)}>{isOpen(i) ? shortMoney(v, i.currency) : i.status === 'PAID' ? 'Nothing' : ''}</MoneyCell> },
-      { key: 'status', label: 'Status', render: (_, i) => <StatusBadge status={statusOf(i)} /> },
+      { key: 'total', label: 'Total', width: 150, sortValue: (i) => Number(i.total) || 0, render: (v, i) => <MoneyCell>{shortMoney(v, i.currency)}</MoneyCell> },
+      { key: 'balanceDue', label: 'To pay', width: 150, sortValue: (i) => (isOpen(i) ? Number(i.balanceDue) : 0), render: (v, i) => <MoneyCell strong={isOpen(i)}>{isOpen(i) ? shortMoney(v, i.currency) : i.status === 'PAID' ? 'Nothing' : ''}</MoneyCell> },
+      { key: 'status', label: 'Status', width: 150, sortValue: (i) => INVOICE_STATUS[statusOf(i)]?.[0] || statusOf(i), render: (_, i) => <StatusBadge status={statusOf(i)} /> },
+      { key: 'customer', label: 'Customer', width: 200, hidden: true, sortValue: whoOf, render: (_, i) => <span className="block truncate text-sm text-ink-2">{whoOf(i)}</span> },
+      { key: 'billToEmail', label: 'Email', width: 220, hidden: true, render: (v) => <span className="block truncate text-sm text-ink-2" title={v || undefined}>{v || 'Not added'}</span> },
+      { key: 'documentType', label: 'Type', width: 160, hidden: true, sortValue: (i) => INVOICE_KINDS[i.documentType || 'INVOICE'], render: (v) => <TextCell>{INVOICE_KINDS[v || 'INVOICE'] || v}</TextCell> },
       {
-        key: 'actions', label: '',
+        key: 'actions', label: '', width: 90,
         render: (_, i) => (
           <RowMenu
             label={`More for ${i.invoiceNumber}`}

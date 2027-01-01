@@ -3,29 +3,17 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowUpRight, CreditCard, Trash2 } from 'lucide-react'
-import { Button, ConfirmModal, EmptyState, Input, KPICard, KPICardsRowSkeleton, ListTable, PAYMENT_METHODS, Select, billingDate, billingToday, daysBetween } from '@webfudge/ui'
+import { Button, ConfirmModal, EmptyState, Input, KPICard, KPICardsRowSkeleton, ListTable, PAYMENT_METHODS, Select, billingDate, daysBetween } from '@webfudge/ui'
 import { cumulativeSeries, ratioPercent } from '@webfudge/utils'
-import { FilterModal, MoneyCell, NameCell, Notice, Page, RowMenu, TextCell, useSaid } from '../../components/shared'
+import { FilterModal, MoneyCell, NameCell, Notice, Page, RowMenu, TextCell, WhenField, useSaid } from '../../components/shared'
 import { invoicesApi, paymentsApi } from '../../lib/api'
 import { billingService } from '../../lib/billing'
-import { byMonth, isOpen, lastMonths, mainCurrency, moneyOf, monthName, shortMoney, sumOf, whoOf } from '../../lib/format'
+import { byMonth, isOpen, lastMonths, mainCurrency, many, moneyOf, monthName, rangeOf, shortMoney, sumOf, whoOf } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
 
 const NO_FILTER = { when: '', from: '', to: '', customer: '', min: '', max: '' }
-const WHEN = [{ value: 'month', label: 'This month' }, { value: 'last', label: 'Last month' }, { value: 'year', label: 'This financial year' }, { value: 'dates', label: 'Choose dates' }]
 const currencyOf = (p) => p.invoice?.currency
 const customerOf = (p) => (p.invoice ? whoOf(p.invoice) : 'Deleted invoice')
-const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`
-
-/** [from, to] as dates; the financial year starts on 1 April. */
-function rangeOf({ when, from, to }) {
-  const today = billingToday()
-  const [last, now] = lastMonths(2)
-  if (when === 'month') return [`${now}-01`, `${now}-31`]
-  if (when === 'last') return [`${last}-01`, `${last}-31`]
-  if (when === 'year') return [`${Number(today.slice(0, 4)) - (today.slice(5, 7) < '04' ? 1 : 0)}-04-01`, '']
-  return when === 'dates' ? [from, to] : ['', '']
-}
 
 /** Days from the invoice to its money, for payments whose invoice is known. */
 const daysTaken = (p) => (p.invoice?.invoiceDate && p.paidOn ? Math.max(0, daysBetween(p.invoice.invoiceDate, p.paidOn)) : null)
@@ -143,13 +131,7 @@ export default function PaymentsPage() {
       <FilterModal isOpen={filtering} onClose={() => setFiltering(false)} title="Filter payments" value={filter} none={NO_FILTER} onApply={setFilter}>
         {(f, set) => (
           <>
-            <Select label="Paid" value={f.when} onChange={(when) => set({ when, from: '', to: '' })} options={WHEN} placeholder="Any time" allowEmpty menuPortal />
-            {f.when === 'dates' ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input label="From" type="date" value={f.from} max={f.to || undefined} onChange={(e) => set({ from: e.target.value })} />
-                <Input label="To" type="date" value={f.to} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
-              </div>
-            ) : null}
+            <WhenField label="Paid" value={f} set={set} />
             <Select label="Customer" value={f.customer} onChange={(customer) => set({ customer })} options={customers} placeholder="Anyone" allowEmpty menuPortal />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input label="Amount from" type="number" min="0" step="0.01" value={f.min} onChange={(e) => set({ min: e.target.value })} />

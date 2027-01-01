@@ -8,11 +8,10 @@ import { ratioPercent } from '@webfudge/utils'
 import { DataTable, FilterModal, MoneyCell, NameCell, Notice, Page, RowMenu, StatusBadge, TextCell, useSaid } from '../../components/shared'
 import { invoicesApi } from '../../lib/api'
 import { billingService } from '../../lib/billing'
-import { isLate, isLive, isOpen, mainCurrency, moneyOf, shortMoney, statusOf, sumOf } from '../../lib/format'
+import { isLate, isLive, isOpen, mainCurrency, many, moneyOf, shortMoney, statusOf, sumOf } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
 
 const nameOf = (c) => c?.company || c?.name || 'No name'
-const many = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`
 const NO_FILTER = { owes: '', invoices: '', gstin: '' }
 const OWES = { some: (c) => c.invoices.some(isOpen), late: (c) => c.invoices.some(isLate), none: (c) => !c.invoices.some(isOpen) }
 const OWES_OPTIONS = [{ value: 'some', label: 'Has something to pay' }, { value: 'late', label: 'Is overdue' }, { value: 'none', label: 'Has nothing to pay' }]
