@@ -1,172 +1,98 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Button, Card, IS_SAAS_PLATFORM, SelectField, TableSkeleton } from '@webfudge/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Megaphone } from 'lucide-react';
+import { Button, Card, DashboardProgressRow, EmptyState, FlowFunnel, IS_SAAS_PLATFORM, InlineNotice, ReportKpis, ReportLine, ReportLines, ReportSkeleton, ReportTable, ReportToolbar, SegmentedControl, Select, TrendCard, plural, reportMoney, useReportRange } from '@webfudge/ui';
+import AdSpendModal, { PLATFORMS } from '../../../components/AdSpendModal';
 import CRMPageHeader from '../../../components/CRMPageHeader';
 import adAttributionService from '../../../lib/api/adAttributionService';
+import { buildAdReport } from '../../../lib/analyticsReport';
 import { canWriteCRM } from '../../../lib/rbac';
 
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
-const money = (v) => (v == null ? '—' : inr.format(Number(v) || 0));
-const roas = (v) => (v == null ? '—' : `${v}x`);
-const inputCls = 'rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-accent-soft focus:outline-none';
-
-const COLS = [
-  ['spend', 'Spend', money], ['leads', 'Leads', (v) => v], ['costPerLead', 'Cost / lead', money],
-  ['qualifiedLeads', 'Qualified', (v) => v], ['costPerQualifiedLead', 'Cost / qualified', money],
-  ['sales', 'Sales', (v) => v], ['costPerSale', 'Cost / sale', money], ['revenue', 'Revenue', money], ['roas', 'ROAS', roas],
-];
-
-const SAMPLE = 'date,campaign_name,ad_name,spend\n2026-12-01,Spring Offer,Video A,1200\n2026-12-01,Spring Offer,Carousel B,800';
+const VIEWS = [{ value: 'campaigns', label: 'Campaigns' }, { value: 'ads', label: 'Ads' }];
 
 export default function AdAttributionPage() {
-  const now = new Date();
-  const [from, setFrom] = useState(ymd(new Date(now.getTime() - 29 * 86400000)));
-  const [to, setTo] = useState(ymd(now));
-  const [platform, setPlatform] = useState('meta');
-  const [data, setData] = useState(null);
+  const [platform, setPlatform] = useState('');
+  const [answer, setAnswer] = useState(null); // { now, before }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [open, setOpen] = useState({});
-  const [csv, setCsv] = useState('');
-  const [manual, setManual] = useState({ date: ymd(now), campaignName: '', adName: '', spend: '' });
-  const [notice, setNotice] = useState('');
-  const [adapters, setAdapters] = useState([]);
-  const canWrite = canWriteCRM('analytics');
+  const [view, setView] = useState('campaigns');
+  const [adding, setAdding] = useState(false);
+  const [said, setSaid] = useState('');
+  const latest = useRef(0);
+
+  const range = useReportRange({ first: answer?.now.from || '' });
+  const { max } = range;
+  const [from, to] = max ? ['', ''] : [range.from, range.to];
+  const [oldFrom, oldTo] = range.before ? [range.before.from, range.before.to] : ['', ''];
 
   const load = useCallback(async () => {
+    const mine = ++latest.current;
     setLoading(true);
     setError('');
+    const ask = (period) => adAttributionService.report({ ...period, ...(platform ? { platform } : {}) }).then((r) => r?.data || null);
     try {
-      const res = await adAttributionService.report({ from, to, ...(platform ? { platform } : {}) });
-      setData(res?.data || null);
+      const [now, before] = await Promise.all([ask(max ? { range: 'max' } : { from, to }), oldFrom ? ask({ from: oldFrom, to: oldTo }) : null]);
+      if (mine === latest.current) setAnswer({ now, before });
     } catch (e) {
-      setError(e?.message || 'Could not load the report.');
+      if (mine === latest.current) setError(e?.message || 'Could not load your ad results. Please try again.');
     } finally {
-      setLoading(false);
+      if (mine === latest.current) setLoading(false);
     }
-  }, [from, to, platform]);
+  }, [from, to, max, oldFrom, oldTo, platform]);
 
   useEffect(() => { if (IS_SAAS_PLATFORM) load(); }, [load]);
-  useEffect(() => { if (IS_SAAS_PLATFORM) adAttributionService.adapters().then((r) => setAdapters(r?.data || [])).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!said) return undefined;
+    const timer = setTimeout(() => setSaid(''), 4000);
+    return () => clearTimeout(timer);
+  }, [said]);
 
-  const run = async (fn, okMsg) => {
-    setNotice('');
-    try {
-      const r = await fn();
-      const d = r?.data || {};
-      setNotice(okMsg(d));
-      await load();
-    } catch (e) {
-      setNotice(e?.message || 'That did not work.');
-    }
-  };
+  const platformName = PLATFORMS.find((p) => p.value === platform)?.label;
+  const r = useMemo(() => (answer?.now && !loading && range.from ? buildAdReport(answer.now, answer.before, range, platformName) : null), [answer, loading, range, platformName]);
 
-  if (!IS_SAAS_PLATFORM) return <div className="p-6 text-sm text-ink-2">Ad attribution is available in Fudge Grow.</div>;
-  const t = data?.totals;
+  if (!IS_SAAS_PLATFORM) return <div className="p-6"><InlineNotice>Ad attribution is part of Fudge Grow.</InlineNotice></div>;
+  const canAdd = canWriteCRM('analytics');
+  const addButton = canAdd ? <Button rounded="pill" onClick={() => setAdding(true)}>Add spend</Button> : null;
+  const empty = r && !r.campaigns.rows.length;
 
   return (
-    <div className="space-y-4 p-4 md:p-6">
+    <div className="space-y-6 p-4 md:p-6">
       <CRMPageHeader
         title="Ad attribution"
-        subtitle="Ad spend per campaign and ad, against leads, qualified leads, sales and invoiced revenue"
+        subtitle="What your ads cost and the sales they brought in"
         breadcrumb={[{ label: 'Analytics', href: '/analytics' }, { label: 'Ad attribution', href: '/analytics/ad-attribution' }]}
       />
-
-      <Card className="flex flex-wrap items-end gap-3 border border-line p-4">
-        <label className="text-xs text-ink-2">From<input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className={`${inputCls} mt-1 block`} /></label>
-        <label className="text-xs text-ink-2">To<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={`${inputCls} mt-1 block`} /></label>
-        <label className="text-xs text-ink-2">Platform
-          <SelectField value={platform} onChange={(e) => setPlatform(e.target.value)} className={`${inputCls} mt-1 block`}>
-            <option value="meta">Meta</option><option value="google">Google</option><option value="other">Other</option><option value="">All</option>
-          </SelectField>
-        </label>
-        <p className="ml-auto max-w-sm text-xs text-ink-2">Leads created in this range, followed to their won deals and invoiced revenue. Deals with no invoice count at deal value.</p>
-      </Card>
-
-      {error && <p className="rounded-lg bg-rose-soft px-3 py-2 text-sm text-rose-ink">{error}</p>}
-      {loading && !data ? <TableSkeleton card label="Loading ad results" /> : null}
-
-      {t && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
-          {[['Spend', money(t.spend)], ['Leads', t.leads], ['Cost / lead', money(t.costPerLead)], ['Sales', t.sales], ['Cost / sale', money(t.costPerSale)]].map(([k, v]) => (
-            <Card key={k} className="border border-line p-3"><p className="text-xs text-ink-2">{k}</p><p className="text-xl font-semibold text-ink">{v}</p></Card>
-          ))}
-        </div>
+      <ReportToolbar range={range} ready={Boolean(r)} report={() => r.file}>
+        <Select aria-label="Where the ads ran" containerClassName="w-40" placeholder="All platforms" value={platform} options={PLATFORMS} onChange={(v) => setPlatform(v || '')} />
+        {empty ? null : addButton}
+      </ReportToolbar>
+      {error ? <InlineNotice tone="error">{error}</InlineNotice> : null}
+      {!r ? (error ? null : <ReportSkeleton />) : empty ? (
+        <Card><EmptyState icon={Megaphone} title="No ad results in this period" description="Add what you spent and your leads and sales line up next to it." action={addButton} /></Card>
+      ) : (
+        <>
+          <ReportKpis items={r.kpis} />
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <TrendCard title="Spend over time" measures={[r.spend]} className="xl:col-span-2" />
+            <Card title="From ad to sale" subtitle="Leads from ads in this period" className="flex flex-col">
+              {r.flow[0].value ? <FlowFunnel stages={r.flow} className="flex-1" /> : <p className="flex-1 text-sm text-ink-2">No leads from ads in this period.</p>}
+              <div className="mt-5 border-t border-line pt-4"><ReportLines>{r.facts.map((f) => <ReportLine key={f.label} {...f} />)}</ReportLines></div>
+            </Card>
+          </div>
+          {r.best.length ? (
+            <Card title="Best campaigns" subtitle="By revenue">
+              <div className="grid grid-cols-1 gap-x-10 gap-y-5 lg:grid-cols-2">
+                {r.best.slice(0, 4).map((c, n) => <DashboardProgressRow key={c.id} label={c.name} meta={`${reportMoney(c.spend)} spent, ${plural(c.sales, 'sale')}`} pill={reportMoney(c.revenue)} avatarFallback={c.name.charAt(0).toUpperCase()} percent={(c.revenue / r.best[0].revenue) * 100} highlight={n === 0} />)}
+              </div>
+            </Card>
+          ) : null}
+          <ReportTable key={view} section={r[view]} report={r.file} empty="No ad names were recorded in this period." actions={<SegmentedControl aria-label="Show" options={VIEWS} value={view} onChange={setView} />} />
+          {r.organic?.leads > 0 ? <InlineNotice>{`${plural(r.organic.leads, 'lead')} in this period did not come from a known campaign. They brought ${plural(r.organic.sales, 'sale')} worth ${reportMoney(r.organic.revenue)}.`}</InlineNotice> : null}
+        </>
       )}
-
-      {data && (
-        <Card className="overflow-x-auto border border-line">
-          <table className="w-full text-sm">
-            <thead className="bg-canvas text-left text-xs text-ink-2">
-              <tr><th className="px-3 py-2">Campaign</th>{COLS.map(([k, label]) => <th key={k} className="px-3 py-2 text-right">{label}</th>)}</tr>
-            </thead>
-            <tbody>
-              {data.campaigns.length === 0 && (
-                <tr><td colSpan={COLS.length + 1} className="px-3 py-8 text-center text-ink-2">No spend or attributed leads in this range. Add spend below.</td></tr>
-              )}
-              {data.campaigns.map((c) => {
-                const k = `${c.platform}:${c.campaignId || c.campaignName}`;
-                return (
-                  <Fragment key={k}>
-                    <tr className="border-t border-line hover:bg-canvas">
-                      <td className="px-3 py-2 font-medium text-ink">
-                        {c.creatives.length > 0 ? (
-                          <button type="button" onClick={() => setOpen((o) => ({ ...o, [k]: !o[k] }))} className="text-left" aria-expanded={!!open[k]}>
-                            <span className="mr-1 text-ink-3">{open[k] ? '▾' : '▸'}</span>{c.campaignName}
-                          </button>
-                        ) : c.campaignName}
-                      </td>
-                      {COLS.map(([key, , f]) => <td key={key} className="px-3 py-2 text-right tabular-nums">{f(c[key])}</td>)}
-                    </tr>
-                    {open[k] && c.creatives.map((a) => (
-                      <tr key={`${k}/${a.adId || a.adName}`} className="bg-canvas/60 text-ink-2">
-                        <td className="py-1.5 pl-8 pr-3">{a.adName}</td>
-                        {COLS.map(([key, , f]) => <td key={key} className="px-3 py-1.5 text-right tabular-nums">{f(a[key])}</td>)}
-                      </tr>
-                    ))}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-          {data.unattributed?.leads > 0 && (
-            <p className="border-t border-line px-3 py-2 text-xs text-ink-2">
-              {data.unattributed.leads} lead(s) in this range have no campaign (organic, or captured without UTM tags): {data.unattributed.sales} sale(s), {money(data.unattributed.revenue)}.
-            </p>
-          )}
-        </Card>
-      )}
-
-      {canWrite && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="space-y-3 border border-line p-4">
-            <h2 className="text-sm font-semibold text-ink">Add spend for a day</h2>
-            <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={manual.date} onChange={(e) => setManual({ ...manual, date: e.target.value })} className={inputCls} aria-label="Date" />
-              <input type="number" min="0" placeholder="Spend (INR)" value={manual.spend} onChange={(e) => setManual({ ...manual, spend: e.target.value })} className={inputCls} aria-label="Spend" />
-              <input placeholder="Campaign name" value={manual.campaignName} onChange={(e) => setManual({ ...manual, campaignName: e.target.value })} className={inputCls} aria-label="Campaign name" />
-              <input placeholder="Ad name (optional)" value={manual.adName} onChange={(e) => setManual({ ...manual, adName: e.target.value })} className={inputCls} aria-label="Ad name" />
-            </div>
-            <Button onClick={() => run(() => adAttributionService.addSpend({ ...manual, platform: platform || 'meta' }), () => 'Spend saved.')}>Save spend</Button>
-          </Card>
-
-          <Card className="space-y-3 border border-line p-4">
-            <h2 className="text-sm font-semibold text-ink">Import a CSV</h2>
-            <p className="text-xs text-ink-2">Columns: date, campaign_name (or campaign_id), ad_name, spend. Meta Ads Manager exports work as they are. Re-importing a day updates it.</p>
-            <textarea value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={SAMPLE} rows={4} className={`${inputCls} w-full font-mono text-xs`} aria-label="CSV text" />
-            <div className="flex flex-wrap items-center gap-2">
-              <input type="file" accept=".csv,text/csv" aria-label="CSV file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} className="text-xs" />
-              <Button onClick={() => run(() => adAttributionService.importCsv(csv, platform || 'meta'), (d) => `Imported ${d.created} new, ${d.updated} updated${d.skipped ? `, ${d.skipped} skipped` : ''}.`)}>Import</Button>
-            </div>
-            {adapters.some((a) => a.key === 'mock') && (
-              <Button variant="outline" onClick={() => run(() => adAttributionService.sync('mock', from, to), (d) => `Sample data loaded (${d.created} new).`)}>Load sample data</Button>
-            )}
-          </Card>
-        </div>
-      )}
-      {notice && <p className="text-sm text-ink-2" role="status">{notice}</p>}
+      <AdSpendModal isOpen={adding} onClose={() => setAdding(false)} platform={platform} from={from || answer?.now.from} to={to || answer?.now.to} onSaved={(message) => { setAdding(false); setSaid(message); load(); }} />
+      {said ? <InlineNotice floating tone="success">{said}</InlineNotice> : null}
     </div>
   );
 }

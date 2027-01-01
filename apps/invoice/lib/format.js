@@ -26,13 +26,7 @@ export function moneyOf(list, pick, currencyOf = (x) => x.currency) {
 /** Without the ".00" of a round amount. */
 export const shortMoney = (v, cur) => billingMoney(v, cur, Number.isInteger(Math.round(num(v) * 100) / 100) ? 0 : 2)
 
-/** For axis labels: ₹45k, ₹1.5L, ₹2Cr. */
-export function axisMoney(v, cur = 'INR') {
-  const symbol = billingMoney(0, cur, 0).replace(/[\d\s]/g, '')
-  const steps = cur === 'INR' ? [[1e7, 'Cr'], [1e5, 'L'], [1e3, 'k']] : [[1e9, 'B'], [1e6, 'M'], [1e3, 'k']]
-  const [size, unit] = steps.find(([n]) => v >= n) || [1, '']
-  return `${symbol}${Math.round((v / size) * 10) / 10}${unit}`
-}
+export { axisMoney } from '@webfudge/ui'
 
 /** The currency most invoices use; charts show only this one. */
 export function mainCurrency(list, fallback = 'INR') {

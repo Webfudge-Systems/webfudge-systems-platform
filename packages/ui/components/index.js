@@ -187,3 +187,6 @@ export { Switch } from './Switch';
 // INVOICES, QUOTES AND PRODUCTS: shared by Fudge Grow and Fudge Invoice
 export * from './Billing';
 export * from './ProductCatalogue';
+
+// REPORT PAGES: period bar, charts, tables and export, shared by every app
+export * from './Reports';

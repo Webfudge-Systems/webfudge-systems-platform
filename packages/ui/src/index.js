@@ -231,3 +231,4 @@ export { NexaOrb } from '../components/FudgeAssistant/NexaOrb';
 // INVOICES, QUOTES AND PRODUCTS: shared by Fudge Grow and Fudge Invoice
 export * from '../components/Billing';
 export * from '../components/ProductCatalogue';
+export * from '../components/Reports';

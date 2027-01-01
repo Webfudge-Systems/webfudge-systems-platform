@@ -35,6 +35,7 @@ Pair this with `fudge-minimal-ui` (design tokens and look). This skill is about 
 | Empty and notices | `EmptyState` (one sentence, one button), `InlineNotice` |
 | Detail pages | `EntityDetailLayout`, `EntityActivityPanel`, `EntityFilesPanel` |
 | Team chat about records | `ThreadsInbox` (list, chat, details). Used by Grow Threads and Work Inbox; give it the app's record kinds |
+| Reports and analytics pages | `useReportRange` + `ReportToolbar` (periods, filters as children, Export to PDF, Excel and CSV), then `ReportKpis` with `changeOf`, `TrendCard`, `FlowFunnel`, `HeatGrid`, `ReportLines`, `ReportTable`, and `ReportSkeleton` while loading. Build one report object (see `packages/ui/components/Reports/exportReport.js`) and give it to both the page and the export, so they never disagree. Examples: Invoice Reports, Grow Analytics, Work Reports |
 | Gating | `PlanGate`, `SaasAccessGate`, `AccessDeniedPanel` |
 
 Check `packages/ui/components/index.js` for anything newer before assuming a component is missing.

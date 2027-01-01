@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { IS_SAAS_PLATFORM, SidebarBrandHeader, SidebarGroupLabel, SidebarNavRow, SidebarSectionPanel, SidebarShell, ListSkeleton, visibleNavItems } from '@webfudge/ui'
 import {
   LayoutDashboard,
@@ -15,6 +15,7 @@ import {
   Gauge,
   Building2,
   PieChart,
+  BarChart3,
   Clock,
   Repeat,
   Sparkles,
@@ -33,7 +34,6 @@ import WorkspaceSwitcher from './WorkspaceSwitcher'
 
 export default function PMSidebar({ collapsed = false, onToggle }) {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
   const router = useRouter()
 
   const { inboxCount } = usePmSidebarBadges()
@@ -80,6 +80,7 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
     { id: 'dashboard', module: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/' },
     { id: 'my-tasks', module: 'my_tasks', label: 'My Tasks', icon: CheckSquare, href: '/my-tasks' },
     { id: 'inbox', module: 'inbox', label: 'Inbox', icon: Inbox, href: '/inbox', badge: inboxCount },
+    { id: 'calendar', module: 'calendar', label: 'Calendar', icon: Calendar, href: '/calendar' },
     { id: 'timesheets', module: 'tasks', label: 'Timesheets', icon: Clock, href: '/timesheets' },
     {
       id: 'planning',
@@ -103,17 +104,16 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
         { id: 'weekly-updates', module: 'projects', label: 'Weekly updates', icon: Megaphone, href: '/weekly-updates', saasOnly: true },
       ],
     },
-    { id: 'reports', module: 'analytics', label: 'Portfolio', icon: PieChart, href: '/analytics' },
-  ]
-
-  const pmTools = [
+    { id: 'docs', module: 'projects', label: 'Documents', icon: FileText, href: '/docs' },
     {
-      label: 'Documents',
-      module: 'projects',
-      icon: FileText,
-      href: '/docs',
+      id: 'reports-group',
+      label: 'Reports',
+      icon: BarChart3,
+      children: [
+        { id: 'reports', module: 'analytics', label: 'Reports', icon: BarChart3, href: '/reports' },
+        { id: 'portfolio', module: 'analytics', label: 'Portfolio', icon: PieChart, href: '/analytics' },
+      ],
     },
-    { label: 'Calendar', module: 'calendar', icon: Calendar, href: '/calendar' },
   ]
 
   const canSeeItem = (item) => {
@@ -126,24 +126,8 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
   const isItemActive = (item) =>
     item.children ? item.children.some(isItemActive) : isActive(item.activePrefix || item.href)
   const openGroup = visibleNavigationItems.find((item) => item.children && item.id === openGroupId)
-  const visiblePmTools = pmTools.filter(
-    (item) => (!item.module || canReadPM(item.module)) && !isHiddenInSaas(item.href)
-  )
   const canReadProjects = canReadPM('projects')
   const canCreateProjects = canWritePM('projects') && canCreateProjectsInPm()
-
-  const isPmToolActive = (item) => {
-    if (item.comingSoonFeature) {
-      return pathname === '/coming-soon' && searchParams.get('feature') === item.comingSoonFeature
-    }
-    if (item.href?.startsWith('/coming-soon')) {
-      const feature = item.href.split('feature=')[1]?.split('&')[0]
-      return pathname === '/coming-soon' && searchParams.get('feature') === feature
-    }
-    const pathOnly = item.href.split('?')[0]
-    if (!pathOnly) return false
-    return pathname === pathOnly || pathname.startsWith(`${pathOnly}/`)
-  }
 
   const displayedProjects = useMemo(() => {
     if (loadingProjects) return []
@@ -257,17 +241,6 @@ export default function PMSidebar({ collapsed = false, onToggle }) {
                   </Link>
                 </div>
               )}
-            </>
-          )}
-
-          {!collapsed && (
-            <>
-              {groupLabel('Tools')}
-              <div className="space-y-0.5">
-                {visiblePmTools.map((item, index) => (
-                  <SidebarNavRow key={index} label={item.label} icon={item.icon} href={item.href} active={isPmToolActive(item)} />
-                ))}
-              </div>
             </>
           )}
         </div>

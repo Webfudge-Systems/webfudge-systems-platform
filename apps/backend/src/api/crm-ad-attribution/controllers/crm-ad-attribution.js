@@ -15,6 +15,7 @@ const LEAD_UID = 'api::lead-company.lead-company';
 const DEAL_UID = 'api::deal.deal';
 const INVOICE_UID = 'api::invoice.invoice';
 const MAX_ROWS = 2000;
+const MAX_RANGE_DAYS = 3660;
 
 const body = (ctx) => ctx.request?.body?.data || ctx.request?.body || {};
 
@@ -32,7 +33,7 @@ function range(ctx, src = ctx.query || {}) {
   const to = A.validDate(src.to) || todayIso();
   const from = A.validDate(src.from) || addDays(to, -29);
   if (from > to) return { error: '"from" must not be after "to".' };
-  if (Date.parse(to) - Date.parse(from) > 366 * 86400000) return { error: 'Pick a range of a year or less.' };
+  if (Date.parse(to) - Date.parse(from) > MAX_RANGE_DAYS * 86400000) return { error: 'Pick a range of ten years or less.' };
   return { from, to };
 }
 
@@ -49,6 +50,13 @@ async function spendRows(orgId, from, to) {
     sort: [{ date: 'desc' }],
     limit: 20000,
   });
+}
+
+/** The day of the first lead or ad spend, for the "Maximum" period. */
+async function firstDay(orgId) {
+  const first = (uid, field) => strapi.entityService.findMany(uid, { filters: { organization: { id: orgId } }, fields: [field], sort: [{ [field]: 'asc' }], limit: 1 });
+  const [[lead], [spend]] = await Promise.all([first(LEAD_UID, 'createdAt'), first(SPEND_UID, 'date')]);
+  return [lead && new Date(lead.createdAt).toISOString(), spend?.date].filter(Boolean).map((v) => String(v).slice(0, 10)).sort()[0] || todayIso();
 }
 
 /** Insert or update spend rows (one per day + campaign + ad). Returns counts. */
@@ -83,9 +91,9 @@ function normalizeAll(list, defaults) {
 module.exports = {
   async report(ctx) {
     if (!guard(ctx, 'read')) return;
-    const r = range(ctx);
-    if (r.error) return ctx.badRequest(r.error);
     const orgId = ctx.state.orgId;
+    const r = ctx.query.range === 'max' ? { from: await firstDay(orgId), to: todayIso() } : range(ctx);
+    if (r.error) return ctx.badRequest(r.error);
     const platform = ctx.query.platform ? A.normalizePlatform(ctx.query.platform) : null;
 
     const spend = await spendRows(orgId, r.from, r.to);
@@ -118,7 +126,9 @@ module.exports = {
     const report = A.buildReport({
       spendRows: spend.map(serialize), leads, deals, invoices, platform,
     });
-    ctx.body = { data: { from: r.from, to: r.to, platform, ...report } };
+    const spendDaily = {};
+    for (const x of spend) if (!platform || x.platform === platform) spendDaily[x.date] = Math.round(((spendDaily[x.date] || 0) + (Number(x.spend) || 0)) * 100) / 100;
+    ctx.body = { data: { from: r.from, to: r.to, platform, spendDaily, ...report } };
   },
 
   async listSpend(ctx) {

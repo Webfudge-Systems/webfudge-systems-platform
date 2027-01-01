@@ -58,6 +58,7 @@ const RESOURCE_APPS = {
   timesheets: ['pm'],
   capacity: ['pm'],
   portfolio: ['pm'],
+  'work-reports': ['pm'],
   retainers: ['pm'],
   sprints: ['pm'],
   'smart-triage': ['pm'], // W20 smart triage + meeting -> tasks

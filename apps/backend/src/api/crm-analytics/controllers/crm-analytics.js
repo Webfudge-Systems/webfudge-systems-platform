@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * GET /crm-analytics?from=YYYY-MM-DD&to=YYYY-MM-DD&ownerId=&departmentId=
+ * GET /crm-analytics?from=YYYY-MM-DD&to=YYYY-MM-DD&ownerId=&departmentId=   (range=max for everything there is)
  * Needs CRM analytics read. Analytics / deals managers see the whole org and can filter by rep or
  * department; everyone else only gets their own numbers.
  */
@@ -11,7 +11,7 @@ const { buildAnalytics, departmentMemberIds } = require('../../../utils/crm-anal
 const { hasFeature } = require('../../../utils/saas-plans');
 
 const DAY = 86400000;
-const MAX_RANGE_DAYS = 731;
+const MAX_RANGE_DAYS = 3660;
 
 function parseDay(v, endOfDay) {
   if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return null;
@@ -28,9 +28,9 @@ module.exports = {
 
     const q = ctx.query || {};
     const to = parseDay(q.to, true) || new Date();
-    const from = parseDay(q.from, false) || new Date(to.getTime() - 30 * DAY);
-    if (from > to) return ctx.badRequest('"from" must be before "to"');
-    if ((to - from) / DAY > MAX_RANGE_DAYS) return ctx.badRequest('Pick a range of two years or less');
+    const from = q.range === 'max' ? null : parseDay(q.from, false) || new Date(to.getTime() - 30 * DAY);
+    if (from && from > to) return ctx.badRequest('"from" must be before "to"');
+    if (from && (to - from) / DAY > MAX_RANGE_DAYS) return ctx.badRequest('Pick a range of ten years or less');
 
     const teamView = canAccess(ctx, 'crm', 'analytics', 'manage') || canAccess(ctx, 'crm', 'deals', 'manage');
     let ownerIds = null;
